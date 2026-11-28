@@ -1,7 +1,7 @@
 {
  "v": 1,
  "site": "sealed",
- "generatedAt": "2026-11-28T08:53:44.892Z",
+ "generatedAt": "2026-11-28T21:09:32.821Z",
  "links": {
   "US": {
    "deals": "https://tcgprices.app/black-friday",
@@ -69,29 +69,28 @@
    "kind": "deal",
    "cluster": "cards",
    "region": "US",
+   "title": "Parallactic Fate Booster Case",
+   "url": "https://tcgprices.app/card/parallactic-fate-booster-case",
+   "cents": 62500,
+   "currency": "USD",
+   "store": "Topspot Cards",
+   "refCents": 84990,
+   "refLabel": "TCGplayer market price",
+   "savingPct": 26
+  },
+  {
+   "kind": "deal",
+   "cluster": "cards",
+   "region": "US",
    "title": "The Hobbit - Collector Booster Display Case",
    "url": "https://tcgprices.app/card/the-hobbit-collector-booster-display-case",
    "cents": 379900,
    "currency": "USD",
    "store": "Apollo's Vault",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/692964_200w.jpg",
-   "refCents": 449508,
+   "refCents": 442529,
    "refLabel": "TCGplayer market price",
-   "savingPct": 15
-  },
-  {
-   "kind": "deal",
-   "cluster": "cards",
-   "region": "US",
-   "title": "Premium Trainer's XY Collection",
-   "url": "https://tcgprices.app/card/premium-trainers-xy-collection",
-   "cents": 274999,
-   "currency": "USD",
-   "store": "Sweets and Geeks",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/148226_200w.jpg",
-   "refCents": 312500,
-   "refLabel": "TCGplayer market price",
-   "savingPct": 12
+   "savingPct": 14
   },
   {
    "kind": "preorder",
@@ -143,21 +142,20 @@
    "kind": "preorder",
    "cluster": "cards",
    "region": "US",
-   "title": ".asphodel/cantabile Booster Box",
-   "url": "https://tcgprices.app/preorders/asphodel-cantabile",
-   "cents": 8500,
+   "title": "Beatrice Re:Collection, Master Directive Collection",
+   "url": "https://tcgprices.app/preorders/beatrice-re-collection-master-directive",
+   "cents": 4499,
    "currency": "USD",
-   "store": "Topspot Cards",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/723027_200w.jpg",
+   "store": "Many Realms",
    "releaseDate": "2026-12-11"
   },
   {
    "kind": "preorder",
    "cluster": "cards",
    "region": "US",
-   "title": "Ignition of X Booster Box",
-   "url": "https://tcgprices.app/preorders/ignition-of-x",
-   "cents": 9499,
+   "title": "Casella Re:Collection, Sky's Cantatrice Collection",
+   "url": "https://tcgprices.app/preorders/casella-re-collection-skys-cantatrice",
+   "cents": 4499,
    "currency": "USD",
    "store": "Many Realms",
    "releaseDate": "2026-12-11"

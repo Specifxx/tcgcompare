@@ -1916,8 +1916,8 @@
   {
    "d": "2026-11-28",
    "all": {
-    "n": 3202,
-    "median": 4975,
+    "n": 3209,
+    "median": 4949,
     "level": 100
    },
    "games": {
@@ -1932,18 +1932,18 @@
      "level": 100
     },
     "cardfight-vanguard": {
-     "n": 85,
+     "n": 86,
      "median": 4000,
      "level": 100
     },
     "cookierun-braverse": {
-     "n": 20,
-     "median": 1474,
+     "n": 24,
+     "median": 999,
      "level": 100
     },
     "cyberpunk-tcg": {
      "n": 11,
-     "median": 2495,
+     "median": 2000,
      "level": 100
     },
     "digimon-card-game": {
@@ -1952,7 +1952,7 @@
      "level": 100
     },
     "disney-lorcana": {
-     "n": 109,
+     "n": 107,
      "median": 2875,
      "level": 100
     },
@@ -1967,7 +1967,7 @@
      "level": 100
     },
     "elestrals": {
-     "n": 31,
+     "n": 32,
      "median": 1999,
      "level": 100
     },
@@ -1977,7 +1977,7 @@
      "level": 100
     },
     "flesh-and-blood": {
-     "n": 114,
+     "n": 120,
      "median": 1990,
      "level": 100
     },
@@ -2002,13 +2002,13 @@
      "level": 100
     },
     "magic-the-gathering": {
-     "n": 1075,
-     "median": 6299,
+     "n": 1076,
+     "median": 6300,
      "level": 100
     },
     "one-piece": {
-     "n": 114,
-     "median": 3998,
+     "n": 115,
+     "median": 4000,
      "level": 100
     },
     "palworld": {
@@ -2017,7 +2017,7 @@
      "level": 100
     },
     "pokemon": {
-     "n": 695,
+     "n": 691,
      "median": 5499,
      "level": 100
     },
@@ -2027,8 +2027,8 @@
      "level": 100
     },
     "riftbound": {
-     "n": 39,
-     "median": 2999,
+     "n": 38,
+     "median": 2997,
      "level": 94.52
     },
     "shadowverse-evolve": {
@@ -2037,8 +2037,8 @@
      "level": 100
     },
     "sorcery-contested-realm": {
-     "n": 9,
-     "median": 10995,
+     "n": 8,
+     "median": 9997,
      "level": 100
     },
     "star-wars-unlimited": {
@@ -2052,8 +2052,8 @@
      "level": 100
     },
     "universus": {
-     "n": 44,
-     "median": 1312,
+     "n": 45,
+     "median": 1125,
      "level": 100
     },
     "weiss-schwarz": {
