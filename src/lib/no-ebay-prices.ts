@@ -1,5 +1,5 @@
 // TCG Prices has no eBay prices (owner, 2026-11-14): eBay is the first pinned row of every product as a tagged search,
-// with no price claimed. An eBay offer must never reach the published data, a price row, "Best price" or a
+// with no eBay price claimed (at most our labelled estimate, lib/estimate.ts). An eBay offer must never reach the published data, a price row, "Best price" or a
 // "Cheapest in" box. Script-side: the ops monitor and tests/no-ebay-prices.test.ts read the files with this.
 import fs from "node:fs";
 import path from "node:path";

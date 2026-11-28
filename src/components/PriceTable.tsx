@@ -91,7 +91,7 @@ export function PriceTable({ ebayQuery, tcgUrl, offers, fx, productId, page, com
     </div>
   );
   // eBay is always the first row. With no eBay listing in the data it is a tagged search of the visitor's own eBay
-  // (the US site where eBay has none for the market), labelled Ad, with no price claimed.
+  // (the US site where eBay has none for the market), labelled Ad, with no eBay price claimed (at most our labelled estimate, lib/estimate.ts).
   const ebayMarket = market === "UK" || market === "AU" || market === "CA" ? market : "US";
   // Every price row has an Add to cart (owner, 2026-11-17), even a search row with no price: the line opens the row's own tagged link
   // and says "See today's price" (priceCents 0), left out of the totals.
