@@ -95,7 +95,7 @@ page. `data/public/store-vetting.json` lists who was refused and why. `tests/vet
 This site has NO eBay keyset and must never be given one or pointed at a sister's. eBay is the first pinned row of
 every product (`PriceTable` `ebayQuery`): a tagged search of the visitor's own eBay, labelled Ad, with no price
 claimed. Campaign 5339155912, customid prefix `tcgprices`. Pinned paid rows are eBay then TCGplayer only, both always shown (a "Check" search row without a price); no row is ever highlighted as the cheapest; `AdBanners` (Ad-labelled eBay, TCGplayer, Amazon text banners) never sit under a hero or above a price table (2026-11-19: only at the foot of a game page); every store
-is an ordinary row; Amazon only with a real Amazon price. No eBay price ever reaches an offer, the data or a page, and eBay or Amazon is never "the cheapest" (`src/lib/no-ebay-prices.ts`, ops check "No eBay prices", `tests/no-ebay-prices.test.ts`).
+is an ordinary row; Amazon only with a real Amazon price. The eBay search row may show OUR typical-price estimate (`lib/estimate.ts`, owner 2026-11-29: the median of 2+ in-stock store prices in the market's currency, rounded up, labelled "Estimate · not eBay's price"; never an Amazon row, sort, best price, deal, alert, feed or data). No eBay price ever reaches an offer, the data or a page, and eBay or Amazon is never "the cheapest" (`src/lib/no-ebay-prices.ts`, ops check "No eBay prices", `tests/no-ebay-prices.test.ts`).
 
 ## Amazon's price on the Amazon row (not live yet: no credentials)
 
