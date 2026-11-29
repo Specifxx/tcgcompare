@@ -2337,3 +2337,13 @@ name plus product name (4,588 products). Rules elsewhere unchanged: type, kind, 
 still refuse. Like #194, #221 and #225, this widens what `pickByTitle` takes (owner's yes for title picks at every crawled shop,
 2026-11-16) only where a product could not match its own name; a set name left with no words ("Starter Deck Assortment 1")
 asks nothing of a title, as any numbered set's code may be left out. `tests/crawl.test.ts`.
+
+## 2026-11-29: a labelled estimate on the eBay search row, never on Amazon
+
+The owner asked for a number on every row that had none. This site claims no eBay price and has no keyset, so the eBay search
+row now shows OUR estimate of the typical price (`lib/estimate.ts`): the median of two or more in-stock stores' prices (one per store) in the
+market's own currency (never eBay, TCGplayer, Amazon, pre-orders or converted prices), rounded to a whole unit and held between
+the cheapest and dearest store, labelled "Estimate · not eBay's price". Fewer than two stores: "See prices" as before. It is
+computed at render from the rows already on the page (so it is in the cached HTML) and never written to `data/`, so `no-ebay-prices` still holds. The
+owner chose (decision card, 2026-11-29) to keep the Amazon row free of any number that is not Amazon's own API price:
+Amazon's Associates Program Policies, 2(b), April 2026. `tests/estimate.test.ts`.

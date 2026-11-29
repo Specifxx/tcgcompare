@@ -21,6 +21,7 @@ import { StoreVote } from "./StoreVote";
 import { LiveAgo } from "./LiveAgo";
 import { ago } from "@/lib/format";
 import { TcgSaleChip } from "@/components/TcgSaleChip";
+import { typicalStorePrice } from "@/lib/estimate";
 
 const NAMES: Record<string, string> = {
   tcgplayer: "TCGplayer",
@@ -90,13 +91,15 @@ export function PriceTable({ ebayQuery, tcgUrl, offers, fx, productId, page, com
     </div>
   );
   // eBay is always the first row. With no eBay listing in the data it is a tagged search of the visitor's own eBay
-  // (the US site where eBay has none for the market), labelled Ad, with no price claimed.
+  // (the US site where eBay has none for the market), labelled Ad, with no eBay price claimed (at most our labelled estimate, lib/estimate.ts).
   const ebayMarket = market === "UK" || market === "AU" || market === "CA" ? market : "US";
   // Every price row has an Add to cart (owner, 2026-11-17), even a search row with no price: the line opens the row's own tagged link
   // and says "See today's price" (priceCents 0), left out of the totals.
   const searchCart = (url: string, storeName: string) => ({ href: tagged(url, subId(market, `${page}_cart`, productId)), productUrl: url, storeName, title: product ?? cartTitle ?? "", detail: "Search results", priceCents: 0, currency: cur, image });
   const ebayCart = ebayQuery ? searchCart(ebaySearchUrl(ebayQuery, ebayMarket), ebayMarket === "US" ? "eBay" : `eBay ${ebayMarket}`) : null;
   const tcgCart = tcgUrl ? searchCart(tcgUrl, "TCGplayer") : null;
+  // Our labelled typical-price estimate (lib/estimate.ts), only on the eBay search row, never eBay's own price.
+  const est = typicalStorePrice(inStock, cur);
   const ebaySearchRow = ebayQuery && !pinned.some((o) => o.source === "ebay") ? (
     <tr data-ebay-search-row className="border-t border-line">
       <td className="px-2 py-2.5 sm:px-3">
@@ -105,7 +108,14 @@ export function PriceTable({ ebayQuery, tcgUrl, offers, fx, productId, page, com
         {ebayCart && <span className="block sm:hidden"><CartAddButton {...ebayCart} inline className="text-xs" /></span>}
       </td>
       <td className="hidden px-3 py-2.5 text-xs text-muted sm:table-cell">New and sealed listings, cheapest first</td>
-      <td className="px-2 py-2.5 sm:px-3 text-right text-xs text-muted">See prices</td>
+      {est ? (
+        <td className="px-2 py-2.5 sm:px-3 text-right text-muted" data-estimate title={`Our estimate: the middle of ${est.n} in-stock store prices here today. Not eBay's price; check theirs before you buy.`}>
+          <span className="font-mono italic">≈ {money(est.cents, cur)}</span>
+          <span className="block text-[10px] leading-tight">Estimate · not eBay&apos;s price</span>
+        </td>
+      ) : (
+        <td className="px-2 py-2.5 sm:px-3 text-right text-xs text-muted">See prices</td>
+      )}
       <td className="px-2 py-2.5 sm:px-3 text-right">
         <span className="inline-flex items-center justify-end gap-2">
           {ebayCart && <CartAddButton {...ebayCart} className="hidden text-muted sm:inline-flex" />}
