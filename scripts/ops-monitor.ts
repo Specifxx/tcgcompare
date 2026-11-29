@@ -13,6 +13,7 @@ import type { Meta } from "@/lib/site-types";
 import { SITE_HOST } from "@/lib/site";
 import { readKitFile } from "@/lib/kit-store";
 import { crawlVerdict } from "@/lib/import/crawl";
+import { feedVerdict, type FeedStore } from "@/lib/import/feed";
 import { ebayPriceVerdict } from "@/lib/no-ebay-prices";
 
 type Result = { name: string; status: "ok" | "warn" | "fail"; detail: string };
@@ -109,6 +110,14 @@ async function main() {
       } catch {}
       if (!Array.isArray(listed) || !listed.length) return { status: "ok", detail: "no stores probed yet (data/crawl/stores.json empty): run the Crawl probe workflow" };
       return crawlVerdict(meta, listed.length, Date.now());
+    }),
+    // Shops that sent a Google Shopping feed (data/crawl/feeds.json, lib/import/feed.ts): each read within 54 hours.
+    check("Feed shops", async () => {
+      let feeds: FeedStore[] = [];
+      try {
+        feeds = JSON.parse(fs.readFileSync(path.join(process.cwd(), "data/crawl/feeds.json"), "utf8")) as FeedStore[];
+      } catch {}
+      return feedVerdict(meta.crawl?.seen, Array.isArray(feeds) ? feeds : [], Date.now());
     }),
     // Search Console index-diet tracking (scripts/gsc-weekly.ts, Mondays): a missing credential or a stale week is amber, never red.
     check("Search Console weekly", async () => {

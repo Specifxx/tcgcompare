@@ -24,6 +24,7 @@ import { OFFER_FLOOR, vetStores, type Refusal } from "@/lib/import/vet";
 import { addCrawlOffers, carryCrawl, crawlIndex, crawlStoreKeys, storeIdentity, takeCrawl, type CrawlRun, type CrawlStore, type PickContext } from "@/lib/import/crawl";
 import type { CrawlMeta } from "@/lib/site-types";
 import { sisterHostsByLine } from "./crawl-probe";
+import type { FeedStore } from "@/lib/import/feed";
 import { buildIndex, type MatchIndex, handleOf, isForeign, isPreorder, isUnfitListing, looksSealed, matchCard, matchSealed, printingOf } from "@/lib/import/match";
 import {
   ebayCredentials,
@@ -536,7 +537,10 @@ function mergeOwnCrawl(a: {
   launch?: PickContext["launch"];
 }): CrawlMeta {
   const { res, products, sets, prevMeta, now } = a;
-  const entries = readJson<CrawlStore[]>(path.join(process.cwd(), "data", "crawl", "stores.json"), []);
+  // The shops that sent a Google Shopping feed (data/crawl/feeds.json) are own stores too: listed here so their rows are
+  // carried for 72 hours when the feed is not read (lib/import/feed.ts).
+  const feedShops = readJson<FeedStore[]>(path.join(process.cwd(), "data", "crawl", "feeds.json"), []).map((f): CrawlStore => ({ host: new URL(f.base).hostname.replace(/^www\./, ""), key: f.key, name: f.name, base: f.base, market: f.market, line: "feed", handles: [], probedAt: "", own: true }));
+  const entries = [...readJson<CrawlStore[]>(path.join(process.cwd(), "data", "crawl", "stores.json"), []), ...feedShops];
   let run = readJson<CrawlRun | null>(path.join(process.cwd(), "data", "crawl", "listings.json"), null);
   if (run && !(now.getTime() - Date.parse(run.at) <= CRAWL_RUN_MAX_AGE_H * 3_600_000)) {
     console.warn(`[crawl] data/crawl/listings.json is from ${run.at}: not this run's, ignored`);
