@@ -2381,3 +2381,19 @@ title that also names a bundle, tin or collection keeps that kind. "Deck Display
 `/sealed/deck-display` and game type hubs, so the moved products stay listed) and the home shelf fill (whose old
 "Starter Deck Display" entry matched no type). It stays out of the Amazon search types and the Sealed Sniper, as the
 products already typed Deck Display were.
+
+## 2026-11-29: Google Shopping feeds are a store source (Bangerpack first)
+
+Three shops sent a Google Merchant feed instead of being on Shopify (Bangerpack, Besser Appliances, iTelico), and
+Topaz Cards sits behind Squarespace's block, so a feed would unblock it too. `lib/import/feed.ts` reads a feed
+(RSS `g:` or Atom) into the crawl's own `CrawlListing`, so everything after it is unchanged: `pickByTitle` (strict
+matcher, 40-250% of TCGplayer's market), the vetting, the 72-hour carry (`data/crawl/feeds.json` shops are listed as own
+stores in `mergeOwnCrawl`), the store key and the funnel. The reader only refuses: the price must carry the market's
+currency (Bangerpack's feed is EUR, market EU; never converted, a feed in another currency is refused whole), new
+condition only, a listing's link must be https on the shop's own host (a feed cannot send a visitor elsewhere), a sale
+price only inside its effective dates, one game by the lines' crawl words (none or two is no listing). Polite: one feed
+request a run (plus robots.txt of the feed's host) through `StoreSession`, our User-Agent, a 403/429 or challenge stops
+it, nothing is worked around. Links are the shop's own (no affiliate tag); the backlink rule stays with listing intake.
+Off-niche feeds (Besser Appliances) are not added. The "Feed shops" ops check is amber until a feed has been read,
+red when none was read in 54 hours. Bangerpack's `base` (bangerpack.com) was inferred from its CDN host. To add a
+shop: one entry in `data/crawl/feeds.json`. `tests/feed.test.ts`.

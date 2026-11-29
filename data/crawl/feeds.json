@@ -1,0 +1,9 @@
+[
+ {
+  "key": "bangerpack",
+  "name": "Bangerpack",
+  "base": "https://bangerpack.com",
+  "market": "EU",
+  "feed": "https://cdn.bangerpack.com/shopping-en.xml"
+ }
+]
