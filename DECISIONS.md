@@ -2347,3 +2347,12 @@ the cheapest and dearest store, labelled "Estimate · not eBay's price". Fewer t
 computed at render from the rows already on the page (so it is in the cached HTML) and never written to `data/`, so `no-ebay-prices` still holds. The
 owner chose (decision card, 2026-11-29) to keep the Amazon row free of any number that is not Amazon's own API price:
 Amazon's Associates Program Policies, 2(b), April 2026. `tests/estimate.test.ts`.
+
+## 2026-11-29 — European shops' words for the box, the pack and 1st Edition (own crawl)
+
+Ported from YGO Compare and Gundam Compare's same-day fix, for the titles our own crawl reads (`pickByTitle`, the gap
+games). `sealedTitle` in `lib/import/match.ts` spells out "Display" (no box word) as the booster box, a lone "Booster"
+as one pack and "1. Auflage" / "1a Edizione" / "1.Edition" as 1st Edition, and `matchSealed` tries it ONLY when the
+title as written matched nothing. The edition words count only beside an English marker, and a bare upper-case
+DE/FR/IT/ES/PT refuses. `isForeign` now also reads a bracketed "(DE)", "[FR]" (`FOREIGN_TAG`): inside FOREIGN's
+`\b…\b` those never matched after a space. Both can only find what a title already names, or refuse.

@@ -248,3 +248,29 @@ test("kindAgrees reads a kind as words side by side, from the product or its set
   assert.ok(kindAgrees("Digimon Beatbreak Release Event Welcome Tamers Pack Vol.2", "Welcome Tamers Pack Vol.2 (ST-23 & ST-24)", "Starter Deck 23: Beatbreak Release Event Cards"));
   assert.ok(kindAgrees("Bleach Advanced Deck Display Case", "Bleach: Thousand Year Blood War - Advance Deck Display Case"));
 });
+
+test("European shops' Display, Booster and 1. Auflage titles, and bracketed language tags (EU sweep, 2026-11-29)", async () => {
+  const { isForeign } = await import("@/lib/import/match");
+  const esets = [set(40, "Blue Lock"), set(41, "Mythic Showdown")];
+  const eidx = buildIndex(
+    [
+      sealed(1, "Blue Lock Booster Box", 40),
+      sealed(2, "Blue Lock Booster Pack", 40),
+      sealed(3, "Mythic Showdown Booster Box [1st Edition]", 41),
+    ],
+    esets,
+    "series",
+  );
+  const id = (t: string) => matchSealed(t, eidx)?.product.id ?? null;
+  assert.equal(id("Union Arena - Blue Lock - Display [ENG]"), 1);
+  assert.equal(id("Union Arena Blue Lock Display Box (EN)"), 1);
+  assert.equal(id("Union Arena - Blue Lock - Booster [ENG]"), 2);
+  assert.equal(id("Mythic Showdown Booster Display (1. Auflage) - English"), 3);
+  // Never a count of boosters, a German print or the shop's edition word alone.
+  assert.equal(id("Union Arena Blue Lock 3 Booster"), null);
+  assert.equal(id("Union Arena Blue Lock Display DE"), null);
+  assert.equal(id("Mythic Showdown Booster Display 1. Auflage"), null);
+  assert.equal(id("Union Arena Blue Lock Booster Box (DE)"), null);
+  assert.ok(isForeign("[FR] Union Arena Blue Lock Booster Box"));
+  assert.equal(isForeign("Union Arena Blue Lock Booster Box (EN/DE)"), false);
+});

@@ -357,12 +357,15 @@ export interface MatchResult {
 // "JPN" was missing until 2026-11-08 (Gundam Compare: a store's "... [GD06]
 // JPN" box at a third of the price sat on the English box's page). Japanese,
 // Chinese and Korean script count too.
-const FOREIGN = /\b(japanese|japan|jpn|jap|jp|chinese|simplified|traditional|chn|french|fran[cç]ais|german|deutsch|italian|italiano|spanish|espa[nñ]ol|korean|kor|portuguese|thai|indonesian|\(fr\)|\(de\)|\(it\)|\(jp\)|\(cn\)|\(kr\))\b/i;
+const FOREIGN = /\b(japanese|japan|jpn|jap|jp|chinese|simplified|traditional|chn|french|fran[cç]ais|german|deutsch|italian|italiano|spanish|espa[nñ]ol|korean|kor|portuguese|thai|indonesian)\b/i;
+// "(DE)" and "[FR]" sat inside FOREIGN's \b…\b until 2026-11-29, where a bracket after a space never matched:
+// "Booster Box (DE)" read as English. A bracketed language tag is read on its own; "(EN/DE)" is two languages.
+const FOREIGN_TAG = /[([](fr|de|it|es|pt|jp|cn|kr)[)\]]/i;
 // The same languages named in a European shop's own language (2026-11-26, Haiku trial: "Japans", "japonais" and
 // "Japanisch" boxes got past the English words). No catalogue name contains one of them.
 const FOREIGN_NAMED = /\b(japanse?|japansk\w*|japon(?:ais|aise|ês|es|és|esa)|japanisch\w*|giapponese|japón|koreanisch\w*|koreaans\w*|koreansk\w*|cor[eé]en(?:ne)?|corean[oa]|chinois(?:e)?|chinesisch\w*|chinees|kinesisk\w*|cinese|chino)\b/i;
 const CJK = /[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/;
-export const isForeign = (title: string) => FOREIGN.test(title) || FOREIGN_NAMED.test(title) || CJK.test(title);
+export const isForeign = (title: string) => FOREIGN.test(title) || FOREIGN_TAG.test(title) || FOREIGN_NAMED.test(title) || CJK.test(title);
 
 // A single card's own code in a title: "(ST02-002)", "OP09-118", "BT25-104", "(MPW088)", "LOB-EN001",
 // "UE01BT/BLC-1-001". The catalogue here is sealed only and no sealed name carries one (checked 2026-11-26), so a title
@@ -542,7 +545,31 @@ export function kindAgrees(title: string, productName: string, setName = ""): bo
 // (matchSealed's 0.8), so "Heroic Beginnings Starter Deck Pack" would land on it (2026-11-28).
 const OWN_KIND = ["bonus pack"].map((k) => kindWords(k));
 
+/** European shops name sealed product their own market's way (EU sweep, 2026-11-29, ported from YGO Compare):
+ *  "1. Auflage", "1a Edizione", "1.Edition" for 1st Edition; "Display" with no "box" for the booster box; a lone
+ *  "Booster" for one pack. Tried ONLY when the title as written matched nothing, so no earlier match moves. The shop's
+ *  own edition words count only beside an English marker, and a bare upper-case DE/FR/IT/ES/PT refuses (German and
+ *  French shops print their own language's product that way). tests/match.test.ts carries every format. */
+export function sealedTitle(title: string): string {
+  if (/(?<![A-Za-z])(DE|FR|IT|ES|PT)(?![A-Za-z])/.test(title)) return title;
+  const english = /\b(en|eng|english|englisch|inglese|anglais|ingl[eé]s|engels)\b/i.test(title);
+  if (!english && /auflage|edizione|édition|edición|\b1\s*\.\s*edition/i.test(title)) return title;
+  let t = title;
+  if (!/\b1st\b|first\s+edition/i.test(t) && /(?<![\d.])1\s*(?:\.|a|ª|°)?\s*(?:auflage|edizione|edition|édition|edición)\b|\berstauflage\b/i.test(t)) t = `${t} 1st Edition`;
+  const type = sealedTypeOf(t);
+  if ((type === "Booster Box" || type === "Other") && /\bdisplay\b/i.test(t) && !/\bbox\b|\bcase\b/i.test(t)) t = `${t} Booster Box`;
+  else if ((type === "Other" || type === "Booster Pack") && /\bbooster\b/i.test(t) && !/\bpacks?\b|\bboosters\b|\d+\s*x?\s*booster|\bbox\b|bo[iî]te|caja|scatola|\blot\b|\bbattle\b/i.test(t)) t = `${t} Booster Pack`;
+  return t;
+}
+
 export function matchSealed(title: string, idx: MatchIndex): MatchResult | null {
+  const own = matchSealedAs(title, idx);
+  if (own || isForeign(title)) return own;
+  const spelled = sealedTitle(title);
+  return spelled === title ? null : matchSealedAs(spelled, idx);
+}
+
+function matchSealedAs(title: string, idx: MatchIndex): MatchResult | null {
   if (isForeign(title)) return null;
   const have = new Set(tokens(title).filter((t) => !STOP.has(t) || t === "booster"));
   const type = sealedTypeOf(title);
