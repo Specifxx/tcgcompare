@@ -725,6 +725,12 @@ test("Gundam as a gap game: its card collections at a shop Gundam Compare does n
     { handle: "gundam-card-game", title: "Gundam Card Game", products_count: 30 },
     { handle: "gunpla", title: "Gundam Gunpla", products_count: 300 },
     { handle: "gundam-model-kits", title: "Gundam Model Kits", products_count: 120 },
+    { handle: "gundam-models", title: "Gundam Models", products_count: 90 },
+    { handle: "gundam-hg", title: "Gundam HG", products_count: 60 },
+    { handle: "mg-gundam", title: "MG Gundam", products_count: 60 },
+    { handle: "gundam-model-stands", title: "Gundam Model Stands", products_count: 20 },
+    { handle: "custom-painted-metro-hobbies-mg-3-0-rx-78-2-gundam", title: "Custom Painted MG RX-78-2 Gundam", products_count: 2 },
+    { handle: "gundam-markers", title: "Gundam Markers", products_count: 10 },
   ] } };
   const net = fakeNet({ "https://free.test/collections.json": cols, "https://gundam.test/collections.json": cols });
   const lines = (SITE.lines ?? []).filter((l) => l.gapCrawl).map((l) => ({ id: l.id, crawl: l.ownCrawl }));

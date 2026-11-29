@@ -103,7 +103,7 @@ const OWN_CRAWL: Record<string, GameLine["ownCrawl"]> = {
   lor: { any: ["lorcana"] },
   // Words match whole words, so the plural is its own word ("model kit" never refused "Gundam Model Kits"). Gundam
   // Assemble is a tabletop game, and its paints and the figures are not cards.
-  gun: { any: ["gundam"], not: ["gunpla", "model kit", "model kits", "kit", "kits", "plastic model", "high grade", "master grade", "real grade", "perfect grade", "assemble", "paints", "figures"] },
+  gun: { any: ["gundam"], not: ["gunpla", "model kit", "model kits", "kit", "kits", "plastic model", "high grade", "master grade", "real grade", "perfect grade", "assemble", "paints", "figures", "model", "models", "hg", "mg", "rg", "pg", "sd", "stand", "stands", "painted", "custom", "markers", "marker", "tools", "decals", "action base"] },
   ua: { any: ["union arena"] },
   fw: { any: ["fusion world"] },
   dg: { any: ["digimon"] },
