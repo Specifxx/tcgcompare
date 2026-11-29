@@ -1,7 +1,7 @@
 {
  "v": 1,
  "site": "sealed",
- "generatedAt": "2026-11-29T09:34:08.957Z",
+ "generatedAt": "2026-11-29T21:46:37.722Z",
  "links": {
   "US": {
    "deals": "https://tcgprices.app/black-friday",
@@ -88,9 +88,9 @@
    "currency": "USD",
    "store": "Apollo's Vault",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/692964_200w.jpg",
-   "refCents": 442529,
+   "refCents": 435666,
    "refLabel": "TCGplayer market price",
-   "savingPct": 14
+   "savingPct": 13
   },
   {
    "kind": "preorder",
@@ -132,9 +132,9 @@
    "region": "US",
    "title": "Gift of the Rift Bundle Bundle",
    "url": "https://tcgprices.app/preorders/gift-of-the-rift-bundle",
-   "cents": 11999,
+   "cents": 9999,
    "currency": "USD",
-   "store": "Miniature Market",
+   "store": "Keystone Games LLC",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/714486_200w.jpg",
    "releaseDate": "2026-12-04"
   },

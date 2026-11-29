@@ -2076,7 +2076,7 @@
   {
    "d": "2026-11-29",
    "all": {
-    "n": 3209,
+    "n": 3203,
     "median": 4995,
     "level": 100
    },
@@ -2093,7 +2093,7 @@
     },
     "cardfight-vanguard": {
      "n": 87,
-     "median": 4000,
+     "median": 4500,
      "level": 100
     },
     "cookierun-braverse": {
@@ -2162,13 +2162,13 @@
      "level": 100
     },
     "magic-the-gathering": {
-     "n": 1077,
-     "median": 6300,
+     "n": 1075,
+     "median": 6299,
      "level": 100
     },
     "one-piece": {
-     "n": 115,
-     "median": 3995,
+     "n": 116,
+     "median": 4000,
      "level": 100
     },
     "palworld": {
@@ -2177,7 +2177,7 @@
      "level": 100
     },
     "pokemon": {
-     "n": 685,
+     "n": 683,
      "median": 5499,
      "level": 100
     },
@@ -2217,8 +2217,8 @@
      "level": 100
     },
     "weiss-schwarz": {
-     "n": 146,
-     "median": 2100,
+     "n": 143,
+     "median": 2379,
      "level": 100
     },
     "wixoss": {
