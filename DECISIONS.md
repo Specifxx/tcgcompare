@@ -2356,3 +2356,12 @@ as one pack and "1. Auflage" / "1a Edizione" / "1.Edition" as 1st Edition, and `
 title as written matched nothing. The edition words count only beside an English marker, and a bare upper-case
 DE/FR/IT/ES/PT refuses. `isForeign` now also reads a bracketed "(DE)", "[FR]" (`FOREIGN_TAG`): inside FOREIGN's
 `\b…\b` those never matched after a space. Both can only find what a title already names, or refuse.
+
+## 2026-11-29: tcgprices.app/ig, the link in bio of @tcgprices.app (owner)
+
+Bill turned the @riftcompare Instagram into one account for every card game (DexCompare and MTG Compare are the biggest
+sites, and he wants one profile, not one per site), renamed @tcgprices.app. Its daily reel ends on "Link in bio", and the
+bio link is /ig: the season's deals first (`dealsLink`, by the Sydney date), pre-orders, movers, the giveaway until it
+closes, then six game hubs. Every link stays on tcgprices.app (two-sides rule: one link to another site of ours per page,
+the footer's) and carries `utm_source=instagram&utm_medium=social&utm_campaign=bio&utm_content=<slot>`. Noindex, no data
+read, no price. `tests/instagram-bio.test.ts`.
