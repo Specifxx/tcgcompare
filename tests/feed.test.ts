@@ -18,10 +18,10 @@ const item = (o: { title?: string; link?: string; price?: string; sale?: string;
 </item>`;
 const rss = (...items: string[]) => `<?xml version="1.0"?><rss xmlns:g="http://base.google.com/ns/1.0" version="2.0"><channel><title>x</title><link>https://bangerpack.com</link>${items.join("")}</channel></rss>`;
 
-test("parseFeed reads RSS items, CDATA and entities, the channel is not an item", () => {
+test("parseFeed reads RSS items, CDATA (literal) and entities, the channel is not an item", () => {
   const items = parseFeed(rss(item({})));
   assert.equal(items.length, 1);
-  assert.equal(items[0].title, "Gundam Card Game Booster Box ST01 & Co");
+  assert.equal(items[0].title, "Gundam Card Game Booster Box ST01 &amp; Co");
   assert.equal(items[0].priceText, "89.95 EUR");
   assert.equal(items[0].availability, "in_stock");
 });
@@ -119,4 +119,30 @@ test("feedVerdict: not read yet is amber, all stale red, some stale amber", () =
   assert.equal(feedVerdict({ [ident]: "2026-11-20T12:00:00Z" }, [store], now).status, "fail");
   const two = [store, { ...store, key: "b", base: "https://b.example" }];
   assert.equal(feedVerdict({ [ident]: "2026-11-29T12:00:00Z" }, two, now).status, "warn");
+});
+
+test("a nested shipping price is never the item's price; CDATA stays literal", () => {
+  const ship = `<g:shipping><g:country>DE</g:country><g:price>4.95 EUR</g:price></g:shipping>`;
+  const xml = rss(`<item><title><![CDATA[Gundam Booster Box &amp;amp; more]]></title><link>https://bangerpack.com/p/1</link>${ship}<g:price>89.95 EUR</g:price><g:availability>in_stock</g:availability></item>`);
+  const [it] = parseFeed(xml);
+  assert.equal(it.priceText, "89.95 EUR");
+  assert.equal(it.title, "Gundam Booster Box &amp;amp; more");
+});
+
+test("runFeeds: a feed that yields nothing usable (wrong base, mixed currency) is not 'read'", async () => {
+  const robots = { status: 404, body: "" };
+  const off = fakeFetch({ "https://cdn.bangerpack.com/robots.txt": robots, "https://cdn.bangerpack.com/shopping-en.xml": { status: 200, body: rss(item({ link: "https://other.example/p" }), item({ link: "https://other.example/q" })) } });
+  const [a] = await runFeeds([store], opts(off.f));
+  assert.equal(a.ok, false);
+  assert.match(a.reason ?? "", /no usable listings/);
+  const mixed = fakeFetch({ "https://cdn.bangerpack.com/robots.txt": robots, "https://cdn.bangerpack.com/shopping-en.xml": { status: 200, body: rss(item({ price: "9.00 USD" }), item({ price: "9.00 USD", link: "https://bangerpack.com/p/2" }), item({ link: "https://bangerpack.com/p/3" })) } });
+  const [b] = await runFeeds([store], opts(mixed.f));
+  assert.equal(b.ok, false);
+  assert.match(b.reason ?? "", /currency/);
+});
+
+test("runFeeds: variants on one page stay apart when their titles differ", async () => {
+  const f = fakeFetch({ "https://cdn.bangerpack.com/robots.txt": { status: 404, body: "" }, "https://cdn.bangerpack.com/shopping-en.xml": { status: 200, body: rss(item({ title: "Gundam Booster Box", price: "90.00 EUR" }), item({ title: "Gundam Booster Pack", price: "4.00 EUR" })) } });
+  const [r] = await runFeeds([store], opts(f.f));
+  assert.equal(r.listings.length, 2);
 });

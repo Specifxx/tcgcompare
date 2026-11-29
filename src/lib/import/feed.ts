@@ -42,16 +42,22 @@ export interface FeedItem {
 
 const ENTITIES: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " " };
 export function decodeXml(s: string): string {
+  // CDATA is literal text: entities are decoded only outside it.
   return s
-    .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, (_, c: string) => c)
+    .split(/(<!\[CDATA\[[\s\S]*?\]\]>)/)
+    .map((part) => (part.startsWith("<![CDATA[") ? part.slice(9, -3) : decodeEntities(part)))
+    .join("")
+    .trim();
+}
+function decodeEntities(s: string): string {
+  return s
     .replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (m, e: string) => {
       if (e[0] === "#") {
         const n = e[1].toLowerCase() === "x" ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10);
         return Number.isFinite(n) && n > 0 && n < 0x110000 ? String.fromCodePoint(n) : m;
       }
       return ENTITIES[e.toLowerCase()] ?? m;
-    })
-    .trim();
+    });
 }
 
 /** The text of the first <name> or <g:name> in an item, or undefined. */
@@ -80,7 +86,8 @@ export function parseFeed(xml: string, now = Date.now()): FeedItem[] {
   const re = /<(item|entry)\b[^>]*>([\s\S]*?)<\/\1>/gi;
   let m: RegExpExecArray | null;
   while ((m = re.exec(xml))) {
-    const it = m[2];
+    // Nested blocks carry their own <g:price> (shipping, installment, subscription): never the item's price.
+    const it = m[2].replace(/<(?:g:)?(shipping|installment|subscription_cost|loyalty_points|tax|unit_pricing_measure|unit_pricing_base_measure)\b[^>]*>[\s\S]*?<\/(?:g:)?\1>/gi, "");
     const title = tag(it, "title");
     const link = linkOf(it);
     const sale = tag(it, "sale_price");
@@ -188,13 +195,16 @@ export async function runFeeds(stores: readonly FeedStore[], o: FeedRunOptions):
             refused[r.refuse] = (refused[r.refuse] ?? 0) + 1;
             continue;
           }
-          const cur = byLink.get(r.listing.url);
-          if (!cur || (r.listing.inStock && !cur.inStock) || (r.listing.inStock === cur.inStock && r.listing.cents < cur.cents)) byLink.set(r.listing.url, r.listing);
+          const k = `${r.listing.url}\n${r.listing.title}`; // one product page may carry several variants as items
+          const cur = byLink.get(k);
+          if (!cur || (r.listing.inStock && !cur.inStock) || (r.listing.inStock === cur.inStock && r.listing.cents < cur.cents)) byLink.set(k, r.listing);
         }
         run.listings = [...byLink.values()];
         // A feed in another currency, or one that names no item at all, is a shop we cannot read, not an empty shelf.
+        const unreadable = (refused.currency ?? 0) + (refused["no-price"] ?? 0) + (refused.link ?? 0);
         if (!items.length) run.reason = "feed holds no items";
-        else if (refused.currency === items.length) run.reason = `currency-mismatch: feed is not in ${CURRENCY[st.market]}`;
+        else if ((refused.currency ?? 0) * 2 >= items.length) run.reason = `currency-mismatch: feed is not in ${CURRENCY[st.market]}`;
+        else if (!run.listings.length && unreadable * 2 >= items.length) run.reason = `no usable listings: ${JSON.stringify(refused)} (check the shop's base and feed currency)`;
         else run.ok = true;
         o.log?.(`[feeds] ${st.key} (${st.market}): ${items.length} items, ${run.listings.length} listings, refused ${JSON.stringify(refused)}`);
       }

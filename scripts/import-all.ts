@@ -539,7 +539,13 @@ function mergeOwnCrawl(a: {
   const { res, products, sets, prevMeta, now } = a;
   // The shops that sent a Google Shopping feed (data/crawl/feeds.json) are own stores too: listed here so their rows are
   // carried for 72 hours when the feed is not read (lib/import/feed.ts).
-  const feedShops = readJson<FeedStore[]>(path.join(process.cwd(), "data", "crawl", "feeds.json"), []).map((f): CrawlStore => ({ host: new URL(f.base).hostname.replace(/^www\./, ""), key: f.key, name: f.name, base: f.base, market: f.market, line: "feed", handles: [], probedAt: "", own: true }));
+  const feedShops: CrawlStore[] = [];
+  const feedList = readJson<unknown>(path.join(process.cwd(), "data", "crawl", "feeds.json"), []);
+  for (const f of (Array.isArray(feedList) ? feedList : []) as FeedStore[]) {
+    try {
+      feedShops.push({ host: new URL(f.base).hostname.replace(/^www\./, ""), key: f.key, name: f.name, base: f.base, market: f.market, line: "feed", handles: [], probedAt: "", own: true });
+    } catch {}
+  }
   const entries = [...readJson<CrawlStore[]>(path.join(process.cwd(), "data", "crawl", "stores.json"), []), ...feedShops];
   let run = readJson<CrawlRun | null>(path.join(process.cwd(), "data", "crawl", "listings.json"), null);
   if (run && !(now.getTime() - Date.parse(run.at) <= CRAWL_RUN_MAX_AGE_H * 3_600_000)) {

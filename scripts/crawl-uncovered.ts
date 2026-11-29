@@ -45,18 +45,18 @@ async function main() {
     seen = { ...(c?.seen ?? {}), ...(c?.tried ?? {}) };
   } catch {}
   const minutes = Number(process.env.CRAWL_MAX_MINUTES ?? 45);
-  const deadline = Date.now() + minutes * 60_000;
+  // Feeds first: two requests each, so a long collection crawl never starves them of the run's time.
+  const fed = feeds.length ? await runFeeds(feeds, { lines: SITE.lines ?? [], deadline: Date.now() + 10 * 60_000, log: console.log }) : [];
   const run: CrawlRun = entries.length
     ? await runCrawl(entries, {
         budget: Number(process.env.CRAWL_BUDGET ?? 6000),
         perStoreCap: Number(process.env.CRAWL_STORE_CAP ?? 40),
-        deadline,
+        deadline: Date.now() + minutes * 60_000,
         seen,
         log: console.log,
       })
     : { at: new Date().toISOString(), budget: 0, requests: 0, stores: [] };
-  if (feeds.length) {
-    const fed = await runFeeds(feeds, { lines: SITE.lines ?? [], deadline, log: console.log });
+  if (fed.length) {
     run.stores = [...run.stores, ...fed].sort((a, b) => a.key.localeCompare(b.key) || a.market.localeCompare(b.market));
     run.requests += fed.reduce((n, s) => n + s.requests, 0);
   }
