@@ -70,6 +70,10 @@ export function sealedTypeOf(name: string): string {
   if (/elite trainer box|\betb\b/.test(n)) return "Elite Trainer Box";
   if (/pre-?release|build (&|and) battle/.test(n)) return "Prerelease";
   if (/deck display|decks? \[?display|display of \d+ (starter|structure|theme) decks?/.test(n)) return "Deck Display";
+  // A display of decks whose name sits between the two words: "Starter Deck 37: The Desert Princess and the Pirates
+  // Display", "Champion Deck (Vex) Display", "Trial Deck+ Display". Until 2026-11-29 these fell to \bdisplay\b below
+  // and were typed booster boxes (about 75 products: the game hubs' "cheapest booster box" was a starter deck display).
+  if (/\bdecks?\b.*\bdisplay\b/.test(n) && !/\bboosters?\b/.test(n)) return "Deck Display";
   if (/booster bundle|\bbundle\b|fat pack/.test(n)) return "Bundle";
   if (/trove/.test(n)) return "Illumineer's Trove";
   if (/\bmega[- ]?tins?\b|\btins?\b/.test(n)) return "Tin";

@@ -2365,3 +2365,15 @@ bio link is /ig: the season's deals first (`dealsLink`, by the Sydney date), pre
 closes, then six game hubs. Every link stays on tcgprices.app (two-sides rule: one link to another site of ours per page,
 the footer's) and carries `utm_source=instagram&utm_medium=social&utm_campaign=bio&utm_content=<slot>`. Noindex, no data
 read, no price. `tests/instagram-bio.test.ts`.
+
+## 2026-11-29: A display of decks is a deck display, wherever its name puts the word
+
+TCGplayer names most deck displays "Starter Deck 37: The Desert Princess and the Pirates Display", "Champion Deck (Vex)
+Display", "Trial Deck+ Display": the deck's own name sits between "deck" and "display". `sealedTypeOf` only knew
+"deck display" side by side, so these fell to its `\bdisplay\b` rule and were typed booster boxes: 75 products (One
+Piece 33, Gundam 14, Fusion World 8, Riftbound 8, Weiss 5, UniVersus 5, CookieRun 2). The game hubs' cheapest One
+Piece, Gundam, Fusion World and Riftbound "booster box" was a starter deck display, the popular-box rows and box counts
+carried them, and a shop's "Starter Deck 11 Display" title (typed Deck Display) was refused against its own id as
+another kind. Now a name with "deck(s)" before "display" and no "booster" is a Deck Display, a headline type in the
+same 36-month focus window as a booster box, so no page leaves the catalogue. Slugs are kept by product id, so no URL
+changes. Checked on the 28 Nov catalogue: exactly those 75 move, nothing else (`tests/sealed-type.test.ts`).
