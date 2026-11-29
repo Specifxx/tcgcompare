@@ -2376,4 +2376,8 @@ Piece, Gundam, Fusion World and Riftbound "booster box" was a starter deck displ
 carried them, and a shop's "Starter Deck 11 Display" title (typed Deck Display) was refused against its own id as
 another kind. Now a name with "deck(s)" before "display" and no "booster" is a Deck Display, a headline type in the
 same 36-month focus window as a booster box, so no page leaves the catalogue. Slugs are kept by product id, so no URL
-changes. Checked on the 28 Nov catalogue: exactly those 75 move, nothing else (`tests/sealed-type.test.ts`).
+changes. Checked on the 28 Nov catalogue: exactly those 75 move, nothing else (`tests/sealed-type.test.ts`). A shop
+title that also names a bundle, tin or collection keeps that kind. "Deck Display" joins `SEALED_ORDER` (its own
+`/sealed/deck-display` and game type hubs, so the moved products stay listed) and the home shelf fill (whose old
+"Starter Deck Display" entry matched no type). It stays out of the Amazon search types and the Sealed Sniper, as the
+products already typed Deck Display were.

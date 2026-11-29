@@ -11,8 +11,8 @@ import { slugify } from "@/lib/slug";
 // "LR+" and "LR++" must not share a slug.
 const raritySlug = (r: string) => slugify(r.replace(/\+/g, " plus "));
 
-export const SEALED_ORDER = ["Booster Box", "Case", "Illumineer's Trove", "Booster Pack", "Sleeved Pack", "Starter Deck", "Structure Deck", "Tin", "Special Edition", "Collection", "Prerelease", "Deck", "Other"];
-export const SEALED_PLURAL: Record<string, string> = { "Booster Box": "Booster boxes", Case: "Cases", "Illumineer's Trove": "Illumineer's Troves", "Booster Pack": "Booster packs", "Sleeved Pack": "Sleeved packs", "Starter Deck": "Starter decks", "Structure Deck": "Structure decks", Tin: "Tins", "Special Edition": "Special editions", Collection: "Collections and gift sets", Prerelease: "Prerelease kits", Deck: "Decks", Other: "Other sealed" };
+export const SEALED_ORDER = ["Booster Box", "Case", "Illumineer's Trove", "Booster Pack", "Sleeved Pack", "Starter Deck", "Structure Deck", "Deck Display", "Tin", "Special Edition", "Collection", "Prerelease", "Deck", "Other"];
+export const SEALED_PLURAL: Record<string, string> = { "Booster Box": "Booster boxes", Case: "Cases", "Illumineer's Trove": "Illumineer's Troves", "Booster Pack": "Booster packs", "Sleeved Pack": "Sleeved packs", "Starter Deck": "Starter decks", "Structure Deck": "Structure decks", "Deck Display": "Deck displays", Tin: "Tins", "Special Edition": "Special editions", Collection: "Collections and gift sets", Prerelease: "Prerelease kits", Deck: "Decks", Other: "Other sealed" };
 
 export interface Hub { slug: string; label: string; items: Product[] }
 
@@ -40,7 +40,7 @@ export const sealedHref = (t: string | null) => (t && t !== "Other" && t !== "In
 // first, then other headline sealed (troves, tins, collections, decks) to fill
 // the row. Priced products at or above SITE.featureMinCents only; never cases, loose packs, inserts or pre-orders
 // (the pre-order banner has those).
-const SHELF_FILL = ["Illumineer's Trove", "Special Edition", "Tin", "Collection", "Structure Deck", "Starter Deck Display", "Starter Deck", "Sleeved Pack", "Booster Pack"];
+const SHELF_FILL = ["Illumineer's Trove", "Special Edition", "Tin", "Collection", "Structure Deck", "Deck Display", "Starter Deck", "Sleeved Pack", "Booster Pack"];
 export function featuredSealed(limit = 6): Product[] {
   const released = (p: Product) => { const s = setById(p.setId); return s && !s.upcoming ? s.releasedOn ?? "" : null; };
   const pool = products().filter((p) => p.kind === "sealed" && released(p) !== null && refCents(p.id) != null && worthFeaturing(p.id));

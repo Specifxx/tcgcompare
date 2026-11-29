@@ -36,7 +36,7 @@ export function headlineItem(items: HubItem[], today: string): { item: HubItem; 
 const KINDS: [RegExp, string][] = [
   [/^Booster Box$/, "Booster Boxes"],
   [/^(Booster|Sleeved) Pack$/, "Packs"],
-  [/Deck$/, "Decks"],
+  [/Deck( Display)?$/, "Decks"],
   [/^Elite Trainer Box$/, "ETBs"],
   [/^Case$/, "Cases"],
 ];
