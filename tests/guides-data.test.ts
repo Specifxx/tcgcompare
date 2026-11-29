@@ -34,3 +34,17 @@ test("every guide thumbnail file exists", async () => {
   const fs = await import("node:fs");
   for (const p of POSTS) if (p.image) assert.ok(fs.existsSync(`public${p.image.src}`), `${p.slug} image missing`);
 });
+
+test("the booster box study counts standard boxes only, one per set", async () => {
+  const { standardBoxes } = await import("@/lib/game-study");
+  const { setById } = await import("@/lib/data");
+  for (const r of boxRows()) {
+    const boxes = standardBoxes(r.line);
+    assert.equal(new Set(boxes.map((p) => p.setId)).size, boxes.length, r.line.short);
+    for (const p of boxes) {
+      assert.match(p.name, /booster (box|display)/i);
+      assert.doesNotMatch(`${p.name} ${setById(p.setId)?.name}`, /deck|double pack|case|collector|jumpstart|mastery|carbonite|premium/i, p.name);
+    }
+    assert.ok(boxes.includes(r.newest));
+  }
+});

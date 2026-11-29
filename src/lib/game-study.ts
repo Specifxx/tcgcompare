@@ -21,16 +21,38 @@ const releasedSealed = (line: GameLine, type?: string): Product[] =>
     return !!s && s.line === line.id && !s.upcoming && refCents(p.id) != null;
   });
 
-export interface BoxRow { line: GameLine; count: number; median: number; cheapest: Product; priciest: Product }
+export interface BoxRow { line: GameLine; count: number; median: number; cheapest: Product; priciest: Product; newest: Product }
 
-/** Per game: how many released booster boxes carry a TCGplayer market price, and the median, cheapest and dearest of them. */
+/** Not a standard booster box: displays of decks or double packs, cases, premium and class variants, other languages. */
+const NOT_STANDARD_BOX = /deck|double pack|case|collector|jumpstart|mystery|jumbo|half|bundle|buddyfight|mastery|carbonite|premium|alter edition|japanese|\(jp\)|korean|chinese/i;
+
+/**
+ * A game's standard booster boxes in released sets (2026-11-30, after a reader check: a "Booster Box" type also holds deck
+ * displays, double-pack displays and premium versions, which made medians nobody would recognise). The name must say
+ * Booster Box or Booster Display, nothing in NOT_STANDARD_BOX may appear in it or its set, and each set keeps one box,
+ * its cheapest (the standard print beside a 1st Edition, Precious or Set/Collector version). Pure over the catalogue.
+ */
+export function standardBoxes(line: GameLine): Product[] {
+  const bySet = new Map<number, Product>();
+  for (const p of releasedSealed(line, "Booster Box")) {
+    const s = setById(p.setId);
+    if (!s?.releasedOn || !/booster (box|display)/i.test(p.name) || NOT_STANDARD_BOX.test(p.name) || NOT_STANDARD_BOX.test(s.name)) continue;
+    const cur = bySet.get(p.setId);
+    if (!cur || refCents(p.id)! < refCents(cur.id)!) bySet.set(p.setId, p);
+  }
+  return [...bySet.values()];
+}
+
+/** Per game: its standard released booster boxes with a TCGplayer market price, their median, cheapest, dearest and newest. */
 export function boxRows(minBoxes = 5): BoxRow[] {
   const out: BoxRow[] = [];
   for (const line of LINES) {
-    const boxes = releasedSealed(line, "Booster Box");
+    const boxes = standardBoxes(line);
     if (boxes.length < minBoxes) continue;
     const byPrice = boxes.slice().sort((a, b) => refCents(a.id)! - refCents(b.id)!);
-    out.push({ line, count: boxes.length, median: median(boxes.map((p) => refCents(p.id)!)), cheapest: byPrice[0], priciest: byPrice[byPrice.length - 1] });
+    const rel = (p: Product) => setById(p.setId)?.releasedOn ?? "";
+    const newest = boxes.slice().sort((a, b) => rel(b).localeCompare(rel(a)) || refCents(a.id)! - refCents(b.id)!)[0];
+    out.push({ line, count: boxes.length, median: median(boxes.map((p) => refCents(p.id)!)), cheapest: byPrice[0], priciest: byPrice[byPrice.length - 1], newest });
   }
   return out.sort((a, b) => b.median - a.median);
 }
@@ -54,8 +76,8 @@ const gameLink = (l: GameLine) => `<a href="/games/${l.slug}">${escapeHtml(l.sho
 export function boxTable(): string {
   const rows = boxRows();
   if (!rows.length) return "";
-  const tr = rows.map((r) => `<tr><td>${gameLink(r.line)}</td><td>${r.count}</td><td><b>${money(r.median)}</b></td><td>${link(r.cheapest)}</td><td>${link(r.priciest)}</td></tr>`).join("");
-  return `<table><thead><tr><th>Game</th><th>Boxes</th><th>Median box</th><th>Cheapest box</th><th>Dearest box</th></tr></thead><tbody>${tr}</tbody></table>`;
+  const tr = rows.map((r) => `<tr><td>${gameLink(r.line)}</td><td>${r.count}</td><td><b>${money(r.median)}</b></td><td>${link(r.cheapest)}</td><td>${link(r.priciest)}</td><td>${link(r.newest)}</td></tr>`).join("");
+  return `<table><thead><tr><th>Game</th><th>Boxes</th><th>Median box</th><th>Cheapest box</th><th>Dearest box</th><th>Newest box</th></tr></thead><tbody>${tr}</tbody></table>`;
 }
 
 export function beatTable(): string {
