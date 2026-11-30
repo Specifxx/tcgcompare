@@ -14,7 +14,7 @@ import { isEbayOffer } from "./price-store";
 import { referenceCents } from "./import/tcgcsv";
 import type { Series } from "./series";
 import type { HotInput } from "./hot100";
-import { INDEX_HISTORY_DAYS, INDEX_MIN_OFFERS, isFresh, type IndexSignals } from "./indexing";
+import { INDEX_HISTORY_DAYS, INDEX_MIN_OFFERS, cardIndexable, isFresh, type IndexSignals } from "./indexing";
 import { SITE } from "@/site.config";
 
 const DIR = path.join(process.cwd(), "data");
@@ -185,6 +185,20 @@ export function indexSignals(p: Product, now = Date.now()): IndexSignals {
   // A page Search Console showed demand for before it was noindexed comes back (scripts/gsc-weekly.ts, data/gsc/restore.json).
   if (restored().has(p.slug) && p.sealedType !== "Insert") return { storeOffers: INDEX_MIN_OFFERS, historyPoints: 0, anyPrice: true, fresh: true };
   return { storeOffers: stores.size, historyPoints, anyPrice: offers.some((o) => o.cents > 0) || refCents(p.id) != null, fresh };
+}
+
+/** The fewest indexable sealed products a set page needs to be indexed itself (DECISIONS.md 2026-11-30). */
+export const SET_INDEX_MIN = 2;
+
+/**
+ * A set page asks to be indexed (and goes in the sitemap) only when SET_INDEX_MIN or more of its sealed products do
+ * (lib/indexing.ts cardIndexable). A set with none is a list of noindex pages; a set with one repeats that one product
+ * page. Either stays live and followed, out of the index (Google's core update guidance on thin and scaled pages;
+ * DECISIONS.md 2026-11-30, "Set pages follow their products", first proposed in #116 on 2026-11-19).
+ */
+export function setIndexable(setId: number): boolean {
+  const set = setById(setId);
+  return productsInSet(setId).filter((p) => p.kind === "sealed" && cardIndexable(p, indexSignals(p), set)).length >= SET_INDEX_MIN;
 }
 
 export function productsInSet(setId: number) {

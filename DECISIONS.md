@@ -2453,3 +2453,22 @@ stand. Owner, 2026-11-29: deploy sale work urgently and ignore the deploy limits
 ## 2026-11-30 — The TCGplayer sale card never covers a bar at the foot of the screen
 
 On phones the sale card (TcgSalePopup) is a sheet along the bottom at a high z-index. On Dex it hid the quick-buy bar from 28 Nov and phone store clicks per visit fell by about a third (Click Integrity). While the card is open it now checks the bottom edge every 600 ms. Any fixed or sticky bar there (a quick-buy bar or a dock) lifts the card above it. The same code is on every card site, because each has its own bottom bars. Rides the next release: the CSS lift (Click Integrity, same day) already shipped for the quick-buy bar, and its !important rule wins where both apply.
+
+## 2026-11-30: Set pages follow their products, and guides say who publishes them (core update guidance)
+
+Owner, 30 Nov: fix our SEO "based on the core update" (Google's core updates page and its people-first self-assessment).
+Google impressions fell from about 650 a day (15–24 Nov) to 212 on 25 Nov, 19 on 26 Nov and 11 on 27 Nov. There was no
+technical fault: crawl stats were 100% OK, there was no manual action, and the crawl audit found 0 broken links and 0
+duplicate titles. What the guidance names, and the data shows, is scale without substance. 1,077 set pages were in the
+sitemap, and only 14% of them had any impression in 90 days. 434 sets had no indexable product (they list noindex pages)
+and 316 had only one (they repeat that product page). Changes:
+
+- `setIndexable` (lib/data.ts): a set page is indexed and in the sitemap only with `SET_INDEX_MIN` (2) or more indexable
+  sealed products. 327 of 1,077 sets qualify today. The rest stay live, `noindex, follow`, and nothing 404s or moves (the
+  URL freeze holds). This is the set half of #116 (19 Nov, never merged), with the bar raised from one product to two.
+- Guides (`/blog/<slug>`): a visible "Published by Bill and George" line, linked to /about, with the date and a link to
+  /methodology. The guidance asks "who created the content" and "how"; the About page already said who, but a guide did
+  not. It says "published by", never "by", and the Article JSON-LD keeps the site as author: the founders publish the
+  guides but do not write each one by hand, and a byline must not claim otherwise.
+
+Read on 14 Dec, against 15–24 Nov: impressions a day, and the share of sitemap set pages with an impression.
