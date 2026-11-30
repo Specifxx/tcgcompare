@@ -48,6 +48,8 @@ import { cardIndexable, priceValidUntil } from "@/lib/indexing";
 import { gtinLabel, gtinLd } from "@/lib/gtin";
 import { storeCheckedMap } from "@/lib/store-checked";
 import { JumpLinks } from "@/components/JumpLinks";
+import { buyTiming } from "@/lib/buy-timing";
+import { usStoreLow } from "@/lib/hub-snippet";
 
 export const dynamic = "force-dynamic"; // one CDN copy per URL (next.config.js CDN_PAGES), never ISR
 
@@ -127,6 +129,10 @@ export default function CardPage({ params }: { params: { slug: string } }) {
   // Sealed only: the markets' tagged searches, upgraded to the item's own page and this build's price where the API found them.
   // When each store's price was read (owner's UX review, P0 2): the row says "Checked 3 hours ago".
   const checked = storeCheckedMap(m, SITE.stores, e.offers.map((o) => o.source));
+  // The choice the page helps with (owner, 2026-11-30, after Google's core update): where to buy it now, and whether now is a good time.
+  const storesOpen = new Set(e.offers.filter((o) => o.inStock && !["tcgplayer", "ebay", "amazon"].includes(o.source)).map((o) => o.source)).size;
+  const usLow = usStoreLow(e.offers);
+  const timing = buyTiming({ heading: name, series: storeLowsOf(p).US ?? [], today: historyThrough(), now: usLow ? { cents: usLow.cents, store: sourceNameServer(usLow) } : null, money: (c) => money(c) });
   const amazon = p.kind === "sealed" && amazonCarries(p) ? amazonCells(p.id, amazonSearchUrls(`${SITE.game} ${name}`)) : null;
   return (
     <article className="flex flex-col gap-8">
@@ -222,7 +228,7 @@ export default function CardPage({ params }: { params: { slug: string } }) {
           </header>
           <section id="prices" className="order-2 min-w-0 scroll-mt-28 md:order-none">
             <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-4">
-              <h2 className="text-lg font-bold">Compare prices</h2>
+              <h2 className="text-lg font-bold">{storesOpen > 0 ? `Where to buy it now: ${storesOpen} store${storesOpen === 1 ? "" : "s"} in stock` : "Compare prices"}</h2>
               <CheckedAgo at={m?.updatedAt} />
             </div>
             <PriceTable ebayQuery={ebayQuery} tcgUrl={p.tcgUrl || undefined} offers={e.offers} fx={m?.fx ?? { USD: 1 }} productId={p.id} page="card" amazon={amazon} image={p.image ? imageAt(p.image, "200w") : null} product={`${name}${p.number ? ` ${p.number}` : ""}`} marketplacesBelow checked={checked} />
@@ -253,6 +259,13 @@ export default function CardPage({ params }: { params: { slug: string } }) {
             <h2>Is {name} worth it?</h2>
             {/* Written from this product's own prices, stock and history (lib/buyer-read.ts, 2026-11-23 SEO quality pass). */}
             {read.map((t, k) => <p key={k}>{t}</p>)}
+            {timing && (
+              <>
+                <h3>{timing.q}</h3>
+                <p>{timing.a}</p>
+                <JsonLd data={{ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: [{ "@type": "Question", name: timing.q, acceptedAnswer: { "@type": "Answer", text: timing.a } }] }} />
+              </>
+            )}
             <p className="text-muted">Prices from {SITE.stores.length} stores and TCGplayer are checked twice a day.</p>
           </section>
           {/* Which RiftCompare tool to build here next: a one-tap demand test, low on the page, never by a price (2026-11-18). */}
