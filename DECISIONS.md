@@ -2496,3 +2496,13 @@ market price and the US store count. Class and premium editions (Mastery, Precio
 "booster box" or "booster pack" row, and box toppers never appear. No pack count, MSRP or forecast anywhere
 (`tests/buy-guide.test.ts`). Fusion World is left out until more than a few US stores carry it. The sister-site games
 (Magic, Pokémon, One Piece, Lorcana, Riftbound, Yu-Gi-Oh, Gundam) get none: their sisters rank for those questions.
+
+## 2026-12-01: The product page's Discord box names the game's own hub room
+
+The hub's invites after ten days: MTG Compare 8, RiftCompare 5, DexCompare 3, TCG Prices 0, with the same box,
+wording and placement on all four sites, so the box itself explained nothing. The one untested lever is naming the
+game: on a product page the box now says "<Game> restocks and price drops, free in #<room> on Discord" for the seven
+games with their own room (`hubRoomOf` in `DiscordCta.tsx`), and keeps the general wording with a pointer to
+#more-tcgs for the rest. The footer keeps the general wording. TCG Prices keeps its own invite (s8YRcSgxRy, 0 uses
+on 30 Nov), so its count from 1 Dec is this test's read, taken on 8 Dec beside the email invite. Same box, no new
+prompt.
