@@ -2472,3 +2472,16 @@ and 316 had only one (they repeat that product page). Changes:
   guides but do not write each one by hand, and a byline must not claim otherwise.
 
 Read on 14 Dec, against 15–24 Nov: impressions a day, and the share of sitemap set pages with an impression.
+
+## 2026-11-30: Product pages answer the buying choice ("where to buy it now", "is now a good time")
+
+Owner, 30 Nov, after the core update: Google rewards pages "that really help someone decide… titles and headings focused on the
+choice… answer the next question someone has". Ported from DexCompare (CompareEmpire #421) and MTG Compare (#329):
+
+- The price table's h2 reads "Where to buy it now: N stores in stock" (distinct stores with the product in stock, any market,
+  never TCGplayer, eBay or Amazon), and stays "Compare prices" when none has it.
+- "Is now a good time to buy <product>?" (`lib/buy-timing.ts`) sits under "Is it worth it?", with its own FAQPage JSON-LD.
+  It places today's cheapest in-stock US store price against the median and low of that product's US store-low series
+  (data/store-lows) over the last 30 days. It is asked only with 7 or more priced days and a US store price (3,104 of 4,604
+  sealed pages on 30 Nov). Never TCGplayer, eBay or Amazon, never converted, never a forecast, and it says so.
+- Dex's "best value way to buy the packs" answer is not ported: it needs pack counts, and this site claims none.
