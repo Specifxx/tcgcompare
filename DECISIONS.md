@@ -2496,3 +2496,12 @@ market price and the US store count. Class and premium editions (Mastery, Precio
 "booster box" or "booster pack" row, and box toppers never appear. No pack count, MSRP or forecast anywhere
 (`tests/buy-guide.test.ts`). Fusion World is left out until more than a few US stores carry it. The sister-site games
 (Magic, Pokémon, One Piece, Lorcana, Riftbound, Yu-Gi-Oh, Gundam) get none: their sisters rank for those questions.
+
+## 2026-11-30 — Product meta description leads with the buying answer
+
+Owner's decision-first SEO rule (after Google's November core update): a product page's description now opens with the one
+real answer a buyer wants, "cheapest in stock at a US store is $X at <store>, TCGplayer's market is $Y" (`productDescription`
+in `lib/hub-snippet.ts`, the same `usStoreLow` as the hubs: a store's own in-stock US-dollar price, never TCGplayer, eBay,
+Amazon or a pre-order). With no US store in stock the older "is worth about $Y today" sentence stays, and a page with no
+price claims none. Title, canonical, indexing and every URL are unchanged. Read Google clicks/CTR on product pages with the
+14 Dec core-update read (`tests/hub-snippet.test.ts`).

@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { fitTitle, TITLE_MAX } from "@/lib/seo-title";
-import { sealedIndexDescription, sealedIndexTitleLadder, gameHubDescription, gameHubTitleLadder, headlineItem, kindsPhrase, typeHubDescription, typeHubTitleLadder, usStoreLow, type HubItem } from "@/lib/hub-snippet";
+import { productDescription, sealedIndexDescription, sealedIndexTitleLadder, gameHubDescription, gameHubTitleLadder, headlineItem, kindsPhrase, typeHubDescription, typeHubTitleLadder, usStoreLow, type HubItem } from "@/lib/hub-snippet";
 import type { Offer } from "@/lib/site-types";
 
 // Page scorecard 2026-11-23 (Job D): game hubs rank on page one and are not clicked; the snippet is now written from the data.
@@ -58,4 +58,12 @@ test("/sealed names its kinds and games, and leads with the newest box a US stor
   assert.equal(d, "Newest box in stock in the US: New Box from $85.00 at Shop B (TCGplayer market $90.00). Compare 3 sealed products from 31 card games across 1,350 stores and TCGplayer: booster boxes, cases, ETBs, decks and pre-orders.");
   assert.ok(d.length <= 230, String(d.length));
   assert.ok(!/msrp|ebay|cheapest/i.test(d));
+});
+
+test("the product description gives the buying answer first and falls back to the market price when no US store has it", () => {
+  const base = { lead: "Chivalrous XIII Booster Box", setPart: "Digimon Card Game, Chivalrous XIII", ref: 9000, stores: 14, gameShort: "Digimon ", storeName };
+  assert.equal(productDescription({ ...base, offers: [o("tcgplayer", 1), o("a", 8500), o("b", 8200, { inStock: false })] }), "Chivalrous XIII Booster Box (Digimon Card Game, Chivalrous XIII): cheapest in stock at a US store is $85.00 at Shop A, TCGplayer's market is $90.00. Compare 14 live prices from TCGplayer, eBay and Digimon stores, with price history.");
+  assert.equal(productDescription({ ...base, ref: null, offers: [o("a", 8500)] }), "Chivalrous XIII Booster Box (Digimon Card Game, Chivalrous XIII): cheapest in stock at a US store is $85.00 at Shop A. Compare 14 live prices from TCGplayer, eBay and Digimon stores, with price history.");
+  assert.equal(productDescription({ ...base, offers: [o("a", 8500, { preorder: true }), o("ebay", 100)] }), "Chivalrous XIII Booster Box (Digimon Card Game, Chivalrous XIII) is worth about $90.00 today. Compare 14 live prices from TCGplayer, eBay and Digimon stores, with price history.");
+  assert.ok(!/cheapest/i.test(productDescription({ ...base, offers: [] })));
 });

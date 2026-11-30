@@ -49,7 +49,7 @@ import { gtinLabel, gtinLd } from "@/lib/gtin";
 import { storeCheckedMap } from "@/lib/store-checked";
 import { JumpLinks } from "@/components/JumpLinks";
 import { buyTiming } from "@/lib/buy-timing";
-import { usStoreLow } from "@/lib/hub-snippet";
+import { productDescription, usStoreLow } from "@/lib/hub-snippet";
 
 export const dynamic = "force-dynamic"; // one CDN copy per URL (next.config.js CDN_PAGES), never ISR
 
@@ -65,7 +65,8 @@ export function generateMetadata({ params }: { params: { slug: string } }): Meta
   const stores = new Set(priceOf(p.id).offers.map((o) => o.source)).size;
   const game = set ? lineOfSet(set) : null;
   const lead = set && game && !namesGame(name, game) ? `${game.seo?.name ?? game.short} ${name}` : name;
-  const description = `${lead} (${set ? setPhrase(set) : SITE.gameShort}${p.rarity ? `, ${p.rarity}` : ""}) ${ref ? `is worth about ${money(ref)} today` : "has no TCGplayer market price yet"}. Compare ${stores} live prices from TCGplayer, eBay and ${game ? `${game.short} ` : ""}stores, with price history.`;
+  const setPart = `${set ? setPhrase(set) : SITE.gameShort}${p.rarity ? `, ${p.rarity}` : ""}`;
+  const description = productDescription({ lead, setPart, ref, offers: priceOf(p.id).offers, stores, gameShort: game ? `${game.short} ` : "", storeName: (o) => sourceNameServer(o as Offer) });
   return {
     title: { absolute: title },
     description,
