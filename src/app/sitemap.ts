@@ -2,7 +2,7 @@ import { boardRows } from "@/lib/drop-board-data";
 import type { MetadataRoute } from "next";
 import { editions } from "@/lib/spread-store";
 import { SPREAD_PATH } from "@/lib/spread";
-import { historyOf, indexSignals, meta, products, setById } from "@/lib/data";
+import { historyOf, indexSignals, meta, products, setById, setIndexable } from "@/lib/data";
 import { productLastmod } from "@/lib/sitemap-lastmod";
 import { posts } from "@/lib/posts";
 import { preorderSetList, sealedHubs, sealedSets } from "@/lib/hubs";
@@ -36,7 +36,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...gameViews().flatMap((v) => gameTypeHubs(v.line).filter((h) => h.items.length >= GAME_TYPE_MIN).map((h) => ({ url: `${SITE_URL}/games/${v.line.slug}/${h.slug}`, lastModified: at, changeFrequency: "daily" as const, priority: 0.8 }))),
     ...sealedHubs().map((h) => ({ url: `${SITE_URL}/sealed/${h.slug}`, lastModified: at, changeFrequency: "daily" as const, priority: 0.8 })),
     ...preorderSetList().map((s) => ({ url: `${SITE_URL}${preorderPath(s)}`, lastModified: at, changeFrequency: "daily" as const, priority: 0.8 })),
-    ...sealedSets().map((s) => ({ url: `${SITE_URL}/sets/${s.slug}`, lastModified: at, priority: 0.7 })),
+    ...sealedSets().filter((s) => setIndexable(s.id)).map((s) => ({ url: `${SITE_URL}/sets/${s.slug}`, lastModified: at, priority: 0.7 })),
     // Store pages with enough in stock to say something of their own (lib/store-pages.ts, DECISIONS.md 2026-11-28).
     ...SITE.stores.filter((st) => storeIndexable(storeStats().get(st.key))).map((st) => ({ url: `${SITE_URL}${storePath(st.key)}`, lastModified: at, priority: 0.5 })),
     ...posts().map((p) => ({ url: `${SITE_URL}/blog/${p.slug}`, lastModified: new Date(p.updated ?? p.date), priority: 0.6 })),

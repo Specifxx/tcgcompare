@@ -28,10 +28,17 @@ export default function PostPage({ params }: { params: { slug: string } }) {
   if (!p) notFound();
   return (
     <article className="mx-auto max-w-3xl">
-      <JsonLd data={{ "@context": "https://schema.org", "@type": "Article", headline: p.title, description: p.description, datePublished: p.date, dateModified: p.updated ?? p.date, image: abs(p.image?.src ?? "/opengraph-image.jpg"), author: { "@type": "Organization", name: SITE.name, url: abs("/about") }, publisher: { "@type": "Organization", name: SITE.name, url: abs("/"), logo: { "@type": "ImageObject", url: abs("/icon.svg") } }, mainEntityOfPage: abs(`/blog/${p.slug}`) }} />
+      <JsonLd data={{ "@context": "https://schema.org", "@type": "Article", headline: p.title, description: p.description, datePublished: p.date, dateModified: p.updated ?? p.date, image: abs(p.image?.src ?? "/opengraph-image.jpg"), author: [{ "@type": "Person", name: "Bill", url: abs("/about"), worksFor: { "@type": "Organization", name: SITE.name } }, { "@type": "Person", name: "George", url: abs("/about"), worksFor: { "@type": "Organization", name: SITE.name } }], publisher: { "@type": "Organization", name: SITE.name, url: abs("/"), logo: { "@type": "ImageObject", url: abs("/icon.svg") } }, mainEntityOfPage: abs(`/blog/${p.slug}`) }} />
       {p.faq && <JsonLd data={{ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: p.faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: renderPost(f.a) } })) }} />}
       <Breadcrumbs items={[{ name: "Guides", href: "/blog" }, { name: p.title }]} />
-      <p className="text-xs text-muted">{p.updated ? `Updated ${shortDate(p.updated)}` : shortDate(p.date)}</p>
+      {/* Who wrote it and when, in the page (Google's core update guidance asks for a clear byline; the founders are named on /about). */}
+      <p className="text-xs text-muted">
+        By{" "}
+        <Link className="link" href="/about">
+          Bill and George
+        </Link>
+        , {SITE.name} · {p.updated ? `Updated ${shortDate(p.updated)}` : shortDate(p.date)} · Prices from our daily store check (<Link className="link" href="/methodology">how we check</Link>)
+      </p>
       <h1 className="mt-2 font-display text-3xl font-black md:text-4xl">{p.title}</h1>
       <p className="mt-3 text-lg text-muted">{p.description}</p>
       <ShareButton path={`/blog/${p.slug}`} name={p.title} medium="guide" text={`${p.title}, on ${SITE.name}`} className="mt-3" />
