@@ -1,7 +1,7 @@
 {
  "v": 1,
  "site": "sealed",
- "generatedAt": "2026-11-29T21:46:37.722Z",
+ "generatedAt": "2026-11-30T13:07:42.591Z",
  "links": {
   "US": {
    "deals": "https://tcgprices.app/black-friday",
@@ -69,14 +69,15 @@
    "kind": "deal",
    "cluster": "cards",
    "region": "US",
-   "title": "Parallactic Fate Booster Case",
-   "url": "https://tcgprices.app/card/parallactic-fate-booster-case",
-   "cents": 62500,
+   "title": "Premium Booster Vol. 2 - Booster Box Case",
+   "url": "https://tcgprices.app/card/premium-booster-vol-2-booster-box-case",
+   "cents": 310799,
    "currency": "USD",
-   "store": "Topspot Cards",
-   "refCents": 84990,
+   "store": "Burbank Sportscards",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/628453_200w.jpg",
+   "refCents": 361986,
    "refLabel": "TCGplayer market price",
-   "savingPct": 26
+   "savingPct": 14
   },
   {
    "kind": "deal",
