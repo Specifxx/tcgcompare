@@ -2433,3 +2433,11 @@ Lunar New Year (published dates in `LUNAR_NEW_YEAR`), Valentine's Day (9 to 14 F
 chip and the TCGplayer card's headline follow it; the words still claim only TCGplayer's standing offer. A sale whose dates its
 organiser announces each year (Prime Day, Click Frenzy, EOFY, a partner's own promotion) is never guessed: a standing weekly
 watch adds it as a site's OfferEvent or a new BF_MODE once it is published.
+
+## 2026-11-30: Tools hub, selling-fee calculator and movers go in the sitemap (SEO audit)
+
+The crawl audit (`crawl-audit-sites` in TCGEmpire, now with titles, descriptions and link text) found `/tools`,
+`/tools/selling-fees` and `/movers` indexable and linked from the nav but missing from the sitemap; `/tools/selling-fees`
+was already in `PROSE_PAGES` (no lastmod), so leaving it out was a slip. All three are added. `/restocks` stays out, as
+its own entry asked, until its visits are read; its title is shortened to fit Google's ~60 characters. Every other check
+passed: no broken internal links, no missing or duplicate titles or descriptions, no vague or empty link text.

@@ -13,7 +13,7 @@ import { DropVotes, DropViewBeacon } from "@/components/DropVotes";
 
 export const revalidate = 86400;
 export const metadata: Metadata = {
-  title: "Back in stock: sealed trading card product at independent stores",
+  title: "Back in stock: sealed TCG product restocked at stores",
   description: "Booster boxes, bundles and decks that were sold out at an independent store and are in stock again, from our twice-daily store checks. Compare every store before you buy.",
   ...canon("/restocks"),
   alternates: { canonical: "/restocks", types: { "application/rss+xml": "/restocks.xml" } },
