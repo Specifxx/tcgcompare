@@ -2485,3 +2485,14 @@ choice… answer the next question someone has". Ported from DexCompare (Compare
   (data/store-lows) over the last 30 days. It is asked only with 7 or more priced days and a US store price (3,104 of 4,604
   sealed pages on 30 Nov). Never TCGplayer, eBay or Amazon, never converted, never a forecast, and it says so.
 - Dex's "best value way to buy the packs" answer is not ported: it needs pack counts, and this site claims none.
+
+## 2026-11-30: "Which product should I buy?" guides for the games no sister covers
+
+Owner, 2026-11-30: "useful guides to get our seo up", after the core update rewarded pages that help someone decide. Five guides
+(Flesh and Blood, Star Wars Unlimited, Weiss Schwarz, Digimon, Union Arena; `src/content/blog/which-product-to-buy.ts`) answer
+the first choice a buyer makes: which kind of product. Each is built around `{{study:buy:<game>}}` (`lib/buy-guide.ts`): for
+every kind of sealed product, the newest released one a US store has in stock today, its cheapest US store price, TCGplayer's
+market price and the US store count. Class and premium editions (Mastery, Precious, Carbonite, Collector) are never the
+"booster box" or "booster pack" row, and box toppers never appear. No pack count, MSRP or forecast anywhere
+(`tests/buy-guide.test.ts`). Fusion World is left out until more than a few US stores carry it. The sister-site games
+(Magic, Pokémon, One Piece, Lorcana, Riftbound, Yu-Gi-Oh, Gundam) get none: their sisters rank for those questions.

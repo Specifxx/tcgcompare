@@ -6,6 +6,7 @@
 //   {{rarity:NAME:N}}        the N most valuable cards of one rarity
 //   {{sealed:SETID}}         the set's sealed products, cheapest in-stock offer
 //   {{card:ID}}              link to a product page with its name
+//   {{study:buy:GAME}}       which product to buy: per kind, the newest in stock (lib/buy-guide.ts)
 //   {{study:boxes}} / {{study:beat}}   per-game tables (lib/game-study.ts); {{fact:KEY}} one figure from them
 //   {{attrstats:FACET}}      per value of an attribute hub (SITE.cardHubs): cards, median, $10+, most valuable
 import { byValue, priceOf, productById, products, productsInSet, refCents, setById, summaryOf } from "./data";
@@ -16,6 +17,7 @@ import { sourceNameServer } from "./sources";
 import type { Product } from "./site-types";
 import { facetStats } from "./hubs";
 import { beatTable, boxTable, fact, productFigure, setBoxTable, variantTable } from "./game-study";
+import { buyTable } from "./buy-guide";
 
 function table(rows: Product[], withSet: boolean): string {
   // A sealed-only catalogue has no cards: the table is left out rather than drawn empty.
@@ -41,6 +43,7 @@ export function renderPost(html: string): string {
     .replace(/\{\{rarity:([^:}]+):(\d+)\}\}/g, (_, r, n) => table(byValue(products().filter((p) => p.kind === "card" && p.rarity === r)).slice(0, Number(n)), true))
     .replace(/\{\{study:boxes\}\}/g, () => boxTable())
     .replace(/\{\{study:beat\}\}/g, () => beatTable())
+    .replace(/\{\{study:buy:([a-z0-9]+)\}\}/g, (_, g) => buyTable(g))
     .replace(/\{\{study:setboxes:([a-z0-9]+)\}\}/g, (_, g) => setBoxTable(g))
     .replace(/\{\{study:variant:([a-z0-9]+):([A-Za-z]+)\}\}/g, (_, g, w) => variantTable(g, w))
     .replace(/\{\{ratio:(\d+):(\d+)\}\}/g, (_, a, b) => {

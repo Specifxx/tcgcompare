@@ -8,6 +8,7 @@ import { storesVsTcgplayer, type ReportRow } from "./market-report";
 import { shortName } from "./names";
 import { escapeHtml } from "./html";
 import type { GameLine, Product } from "./site-types";
+import { buyFact } from "./buy-guide";
 
 const median = (xs: number[]): number => {
   const s = xs.slice().sort((a, b) => a - b);
@@ -176,6 +177,7 @@ export function productFigure(id: number): string {
  *  A missing game or empty list gives an empty string. */
 function factArg(key: string): string {
   const [k, id] = key.split(":");
+  if (k.startsWith("buy")) return buyFact(k, id);
   const v = variantPairs(id, "Carbonite");
   const r = v.map((x) => x.ratio).sort((a, b) => a - b);
   const one = (x: number | undefined) => (x == null ? "" : `${x.toFixed(1)}×`);
