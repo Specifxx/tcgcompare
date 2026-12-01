@@ -2506,3 +2506,7 @@ games with their own room (`hubRoomOf` in `DiscordCta.tsx`), and keeps the gener
 #more-tcgs for the rest. The footer keeps the general wording. TCG Prices keeps its own invite (s8YRcSgxRy, 0 uses
 on 30 Nov), so its count from 1 Dec is this test's read, taken on 8 Dec beside the email invite. Same box, no new
 prompt.
+
+## 2026-12-01 — Premium keeps the ads (owner)
+
+The owner found that "no ads" was a Premium perk while most new accounts were on a free pass or the free week, so those visitors saw no eBay or TCGplayer links at all. Those ads are useful to a buyer and are the sites' income, so **members see every ad**. The `data-adfree` flag is never set now (the boot script is empty, the sync only clears a leftover one) and every "no banner ads" / "ad-free" line is gone from the Premium copy. The pop-up rules still hold: one a visit, never while typing, no eBay or Amazon in pop-ups.
