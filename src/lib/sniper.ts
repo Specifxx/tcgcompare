@@ -17,6 +17,8 @@
 // TCGplayer rows carry the affiliate tags (lib/affiliate.ts). No eBay API call, no eBay price.
 import { CURRENCY, type Market } from "./site-types";
 import { money } from "./format";
+import { ebayAffiliateUrl, ebaySearchUrl, subId, tcgplayerAffiliateUrl } from "./affiliate";
+import { lineById } from "./lines";
 
 /** The games the Sniper covers (SITE.lines ids): every game one of our sites covers, plus Star Wars: Unlimited and Flesh
  * and Blood (owner, 2026-11-23: "cover all the tcgs we have"). Pokémon Japan stays out: its prices are in yen. */
@@ -56,6 +58,8 @@ export interface SniperProduct {
   line: string | null;
   /** TCGplayer market, US cents (Normal printing) */
   marketCents: number | null;
+  /** TCGplayer's own product page, for the drop's tagged TCGplayer link */
+  tcgUrl?: string | null;
 }
 export interface SniperStore {
   key: string;
@@ -415,6 +419,7 @@ export function telegramText(embeds: DiscordEmbed[], now = Date.now(), hook: str
       .replace(/<t:(\d+):R>/g, (_, s: string) => `at ${new Date(Number(s) * 1000).toISOString().slice(11, 16)} UTC`)
       .replace(/\[([^\]]+)\]\(([^)]+)\)/g, "$1: $2")
       .replace(/\*\*/g, "")
+      .replace(/\*\(([^)]*)\)\*/g, "($1)")
       .replace(/utm_source=discord/g, "utm_source=telegram");
   const parts: string[] = [];
   const promo = extensionPromo("telegram", now);
@@ -428,11 +433,27 @@ export function telegramText(embeds: DiscordEmbed[], now = Date.now(), hook: str
   return parts.length ? [head(parts.length), ...parts].join("\n\n") : "";
 }
 
+// ── affiliate links in the drop (owner, 2026-12-01: "our bot should have some affiliate links to ebay and tcgplayer") ──
+// Each post links a tagged eBay search of the market's own eBay (no eBay price, ever: this site has no keyset) and
+// TCGplayer's own product page through the Impact link, both labelled as affiliate links in the post. The customid /
+// subId1 is `tcgprices-discord-<market>-<kind>-<product id>` so the earnings read apart from the site's.
+const EBAY_MARKETS = new Set<Market>(["US", "UK", "AU", "CA"]);
+
+export function dropLinks(e: SniperEvent): { ebay: string | null; tcgplayer: string | null } {
+  const m = e.store.market;
+  const sub = subId("discord", m, e.kind, e.product.id);
+  const words = `${lineById(e.product.line)?.ebayQuery ?? ""} ${e.product.name}`.replace(/\s+/g, " ").trim();
+  const ebay = EBAY_MARKETS.has(m) ? ebayAffiliateUrl(ebaySearchUrl(words, m as "US" | "UK" | "AU" | "CA"), sub) : null;
+  const tcgplayer = e.product.tcgUrl && /^https:\/\/www\.tcgplayer\.com\//.test(e.product.tcgUrl) ? tcgplayerAffiliateUrl(e.product.tcgUrl, sub) : null;
+  return { ebay, tcgplayer };
+}
+
 /** One Discord embed for a checked event. `checkedAt` is the live check's time (ms), shown as a live relative timestamp. */
 export function embedFor(e: SniperEvent, liveCents: number, checkedAt: number, siteUrl: string, drop?: string): DiscordEmbed {
   const cur = CURRENCY[e.store.market];
   const game = GAME_LABEL[e.product.line ?? ""] ?? "";
   const ts = Math.floor(checkedAt / 1000);
+  const links = dropLinks(e);
   const lines = [
     `${FLAG[e.store.market]} **${money(liveCents, cur)}** at **${e.store.name}**`,
     e.kind === "preorder"
@@ -440,7 +461,9 @@ export function embedFor(e: SniperEvent, liveCents: number, checkedAt: number, s
       : e.kind === "restock" ? "Sold out at our previous check, in stock now." : `Cheapest ${e.store.market} store price was ${money(e.was, cur)} at our previous check (${e.pct}% lower now).`,
     e.product.marketCents ? `TCGplayer market: ${money(e.product.marketCents, "USD")}` : null,
     `${e.kind === "preorder" ? "Open for pre-order" : "In stock"} at the store when checked <t:${ts}:R>. Stock can sell out fast; the store's page has the final word.`,
-    `[Compare every store](${productUrl(siteUrl, e.product.slug, drop, checkedAt)})`,
+    [`[Compare every store](${productUrl(siteUrl, e.product.slug, drop, checkedAt)})`, links.ebay ? `[eBay](${links.ebay})` : null, links.tcgplayer ? `[TCGplayer](${links.tcgplayer})` : null]
+      .filter(Boolean)
+      .join(" · ") + (links.ebay || links.tcgplayer ? " *(eBay and TCGplayer are affiliate links)*" : ""),
     e.product.line === "rb" ? `Every Riftbound price, every day, on [RiftCompare](${riftCompareUrl(checkedAt, drop)})` : null,
   ].filter(Boolean);
   return {

@@ -2505,3 +2505,26 @@ in `lib/hub-snippet.ts`, the same `usStoreLow` as the hubs: a store's own in-sto
 Amazon or a pre-order). With no US store in stock the older "is worth about $Y today" sentence stays, and a page with no
 price claims none. Title, canonical, indexing and every URL are unchanged. Read Google clicks/CTR on product pages with the
 14 Dec core-update read (`tests/hub-snippet.test.ts`).
+
+## 2026-12-01: The product page's Discord box names the game's own hub room
+
+The hub's invites after ten days: MTG Compare 8, RiftCompare 5, DexCompare 3, TCG Prices 0, with the same box,
+wording and placement on all four sites, so the box itself explained nothing. The one untested lever is naming the
+game: on a product page the box now says "<Game> restocks and price drops, free in #<room> on Discord" for the seven
+games with their own room (`hubRoomOf` in `DiscordCta.tsx`), and keeps the general wording with a pointer to
+#more-tcgs for the rest. The footer keeps the general wording. TCG Prices keeps its own invite (s8YRcSgxRy, 0 uses
+on 30 Nov), so its count from 1 Dec is this test's read, taken on 8 Dec beside the email invite. Same box, no new
+prompt.
+
+## 2026-12-01 — Premium keeps the ads (owner)
+
+The owner found that "no ads" was a Premium perk while most new accounts were on a free pass or the free week, so those visitors saw no eBay or TCGplayer links at all. Those ads are useful to a buyer and are the sites' income, so **members see every ad**. The `data-adfree` flag is never set now (the boot script is empty, the sync only clears a leftover one) and every "no banner ads" / "ad-free" line is gone from the Premium copy. The pop-up rules still hold: one a visit, never while typing, no eBay or Amazon in pop-ups.
+## 2026-12-01: Sealed Sniper posts link eBay and TCGplayer through our affiliate tags
+
+The owner asked for it ("our bot should have some affiliate links to ebay and tcgplayer"). Each post in a drop now
+ends "Compare every store · eBay · TCGplayer *(eBay and TCGplayer are affiliate links)*" (`dropLinks` in
+`lib/sniper.ts`): a tagged search of the market's own eBay (US, UK, AU, CA; none for the EU or Singapore) and
+TCGplayer's own product page through the Impact link, both tagged `tcgprices-discord-<market>-<kind>-<product id>`.
+This reverses the earlier "no eBay link of our own" in the post. Still no eBay price anywhere, no eBay API call, and
+the script itself never names eBay. Telegram gets the same links as plain text. The #sealed-sniper topic also states
+the links are affiliate links.

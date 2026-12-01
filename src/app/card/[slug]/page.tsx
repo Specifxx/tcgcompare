@@ -251,7 +251,7 @@ export default function CardPage({ params }: { params: { slug: string } }) {
               at={Date.now()}
               className="mt-4"
             />
-            <DiscordCta href={SITE.discordInvite} className="mt-4" />
+            <DiscordCta href={SITE.discordInvite} game={lineOfSet(set)} className="mt-4" />
             {/* Page budget rule 4 (one promo per page; Noor, 22 Nov): the extension card waits until the Cyber banner has gone. */}
             {cyberBannerState(Date.now()) === "off" && <ExtensionCta className="mt-4" from="card" />}
           </div>

@@ -11,3 +11,15 @@ test("the Discord box links this site's own hub invite, never above a price", ()
   assert.match(readFileSync("src/components/Footer.tsx", "utf8"), /<DiscordCta href=\{SITE\.discordInvite\}/);
   assert.match(readFileSync("src/components/DiscordCta.tsx", "utf8"), /Restock and price-drop alerts/);
 });
+
+// Game rooms on the product page (2026-12-01): the box names the game's own room, else #more-tcgs.
+test("the product page's Discord box names the game's own hub room", async () => {
+  const { hubRoomOf } = await import("../src/components/DiscordCta");
+  assert.deepEqual(hubRoomOf("pkm"), { room: "pokemon", own: true });
+  assert.deepEqual(hubRoomOf("pkj"), { room: "pokemon", own: true });
+  assert.deepEqual(hubRoomOf("op"), { room: "one-piece", own: true });
+  assert.deepEqual(hubRoomOf("mtg"), { room: "magic", own: true });
+  assert.deepEqual(hubRoomOf("ac"), { room: "more-tcgs", own: false });
+  assert.deepEqual(hubRoomOf(null), { room: "more-tcgs", own: false });
+  assert.match(readFileSync("src/app/card/[slug]/page.tsx", "utf8"), /<DiscordCta href=\{SITE\.discordInvite\} game=\{lineOfSet\(set\)\}/);
+});
