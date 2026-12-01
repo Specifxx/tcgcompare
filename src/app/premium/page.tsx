@@ -9,9 +9,9 @@ const CONTACT_EMAIL = SITE.supportEmail;
 import { PREMIUM_PRICE_LINE } from "@/lib/premium-member";
 
 // TCG Prices Premium (owner, 2026-11-10): a RiftCompare Premium account works here. Static; the browser asks RiftCompare.
-const DESCRIPTION = `Premium for ${SITE_NAME}: no banner ads, up to 200 price alerts and a watch list on every device. ${PREMIUM_PRICE_LINE}. Comparing prices stays free.`;
+const DESCRIPTION = `Premium for ${SITE_NAME}: up to 200 price alerts and a watch list on every device. ${PREMIUM_PRICE_LINE}. Comparing prices stays free.`;
 export const metadata: Metadata = {
-  title: `${SITE_NAME} Premium: no ads, 200 price alerts`,
+  title: `${SITE_NAME} Premium: 200 price alerts`,
   description: DESCRIPTION,
   alternates: { canonical: `${SITE_URL}/premium` },
 };
@@ -26,7 +26,7 @@ export default function PremiumPage() {
           {SITE_NAME} <span className="bg-gradient-to-r from-amber-400 to-orange-500 bg-clip-text text-transparent">Premium</span>
         </h1>
         <p className="mt-3 text-lg">
-          Comparing sealed prices stays free, and so do price alerts and the weekly biggest-drops email. Premium is for people who watch a lot of products and want a calmer site.
+          Comparing sealed prices stays free, and so do price alerts and the weekly biggest-drops email. Premium is for people who watch a lot of products and want alerts that follow them.
         </p>
       </div>
       <div className="mt-6">
@@ -35,7 +35,6 @@ export default function PremiumPage() {
       <div className="prose-site mt-8">
         <h2>What you get</h2>
         <ul>
-          <li><strong>No banner ads.</strong> The sponsored banners and the phone dock disappear while you are signed in. Price tables, the stores in them and their order do not change.</li>
           <li><strong>Up to 200 price alerts</strong> instead of 25.</li>
           <li><strong>A watch list</strong> at <a href="/watches">My watches</a>: every alert you have set, with the lowest in-stock price now, and a button to stop each.</li>
         </ul>
