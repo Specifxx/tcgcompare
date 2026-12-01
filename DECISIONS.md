@@ -2510,3 +2510,12 @@ prompt.
 ## 2026-12-01 — Premium keeps the ads (owner)
 
 The owner found that "no ads" was a Premium perk while most new accounts were on a free pass or the free week, so those visitors saw no eBay or TCGplayer links at all. Those ads are useful to a buyer and are the sites' income, so **members see every ad**. The `data-adfree` flag is never set now (the boot script is empty, the sync only clears a leftover one) and every "no banner ads" / "ad-free" line is gone from the Premium copy. The pop-up rules still hold: one a visit, never while typing, no eBay or Amazon in pop-ups.
+## 2026-12-01: Sealed Sniper posts link eBay and TCGplayer through our affiliate tags
+
+The owner asked for it ("our bot should have some affiliate links to ebay and tcgplayer"). Each post in a drop now
+ends "Compare every store · eBay · TCGplayer *(eBay and TCGplayer are affiliate links)*" (`dropLinks` in
+`lib/sniper.ts`): a tagged search of the market's own eBay (US, UK, AU, CA; none for the EU or Singapore) and
+TCGplayer's own product page through the Impact link, both tagged `tcgprices-discord-<market>-<kind>-<product id>`.
+This reverses the earlier "no eBay link of our own" in the post. Still no eBay price anywhere, no eBay API call, and
+the script itself never names eBay. Telegram gets the same links as plain text. The #sealed-sniper topic also states
+the links are affiliate links.

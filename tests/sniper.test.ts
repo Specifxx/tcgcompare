@@ -119,7 +119,8 @@ test("the post: the live price in the store's own currency, a live 'checked' tim
   assert.match(em.description, new RegExp(`<t:${NOW / 1000}:R>`));
   assert.equal(em.url, "https://tcgprices.app/card/some-booster-box?utm_source=discord&utm_medium=social&utm_campaign=price-gap", "price-gap through the TCGplayer sale");
   assert.match(embedFor(r, 14999, Date.UTC(2026, 11, 2), "https://tcgprices.app").url, /utm_campaign=sealed-sniper$/);
-  assert.doesNotMatch(JSON.stringify(em), /ebay/i, "no eBay price, no eBay link of our own");
+  // owner, 2026-12-01: the post now links a tagged eBay search (dropLinks, below); never an eBay price
+  assert.doesNotMatch(em.description, /\[eBay\][^\n]*?[$£€]\s?\d|eBay price/i, "no eBay price");
 });
 
 test("the script checks the store before every post and never calls eBay", () => {
@@ -246,4 +247,29 @@ test("through the TCGplayer sale a drop leads with one real price gap, every lin
   assert.doesNotMatch(t, /\*\*|<https/);
   assert.match(embedFor(r, 10999, PRICE_GAP_UNTIL, "https://tcgprices.app").url, /utm_campaign=sealed-sniper/, "after the sale the plain feed returns");
   assert.ok(PRICE_GAP_UNTIL <= Date.UTC(2026, 11, 1, 4, 0));
+});
+
+// Affiliate links in the drop (owner, 2026-12-01): a tagged eBay search and TCGplayer's page, labelled, no eBay price.
+test("each drop post links eBay and TCGplayer through the affiliate tags, labelled", async () => {
+  const { dropLinks } = await import("@/lib/sniper");
+  const p: SniperProduct = { ...box, id: 42, tcgUrl: "https://www.tcgplayer.com/product/42/pokemon-some-booster-box" };
+  const r = { kind: "restock" as const, product: p, store: { key: "s", name: "Shop", base: "https://shop.example", market: "US" as const }, cents: 14999, ref: "h" };
+  const l = dropLinks(r);
+  assert.match(l.ebay!, /^https:\/\/www\.ebay\.com\/sch\/i\.html\?_nkw=pokemon\+Some\+Booster\+Box|_nkw=pokemon%20Some%20Booster%20Box/);
+  assert.match(l.ebay!, /campid=5339155912/);
+  assert.match(l.ebay!, /customid=tcgprices-discord-us-restock-42/);
+  assert.match(l.tcgplayer!, /^https:\/\/partner\.tcgplayer\.com\/c\/.*subId1=tcgprices-discord-us-restock-42.*u=https%3A%2F%2Fwww\.tcgplayer\.com%2Fproduct%2F42/);
+  const em = embedFor(r, 14999, NOW, "https://tcgprices.app");
+  assert.match(em.description, /\[eBay\]\(https:\/\/www\.ebay\.com/);
+  assert.match(em.description, /affiliate links/);
+  assert.doesNotMatch(em.description, /eBay[^\n]*\$\d/, "no eBay price");
+  // the EU and Singapore have no eBay site in the rotation: TCGplayer only
+  assert.equal(dropLinks({ ...r, store: { ...r.store, market: "EU" } }).ebay, null);
+  // no TCGplayer page known: no TCGplayer link, and no label when neither link is there
+  const bare = embedFor({ ...r, product: { ...box }, store: { ...r.store, market: "SG" } }, 14999, NOW, "https://tcgprices.app");
+  assert.doesNotMatch(bare.description, /affiliate/);
+  const tg = telegramText([em], NOW);
+  assert.match(tg, /eBay: https:\/\/www\.ebay\.com/);
+  assert.match(tg, /\(eBay and TCGplayer are affiliate links\)/);
+  assert.doesNotMatch(tg, /\*\(/);
 });
