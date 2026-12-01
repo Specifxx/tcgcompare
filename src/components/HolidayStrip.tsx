@@ -63,7 +63,12 @@ export function HolidayStrip() {
       {strip}
     </BfModeBar>
     {/* TCGplayer's sale card (owner, 2026-11-27): once a visit, never while typing, closes for good (TcgSalePopup.tsx). */}
-    <TcgSalePopup slotKey="ce_prompt_slot" dealsHref="/black-friday" offerHref={"/drops"}>
+    <TcgSalePopup slotKey="ce_prompt_slot" dealsHref="/black-friday" offerHref={"/drops"} gifts={<>
+        <a href={goHref({ url: `https://www.tcgplayer.com/search/pokemon/product?productLineName=pokemon&q=elite+trainer+box&ProductTypeName=Sealed+Products`, source: "tcgplayer", market: "US" }, undefined, "gift_popup")} rel="sponsored nofollow noopener"><b>Under the tree</b><span>Pokémon Elite Trainer Boxes</span></a>
+        <a href={goHref({ url: `https://www.tcgplayer.com/search/magic/product?productLineName=magic&q=commander+deck&ProductTypeName=Sealed+Products`, source: "tcgplayer", market: "US" }, undefined, "gift_popup")} rel="sponsored nofollow noopener"><b>For a new player</b><span>Magic Commander decks</span></a>
+        <a href={goHref({ url: `https://www.tcgplayer.com/search/one-piece-card-game/product?productLineName=one-piece-card-game&q=booster+box&ProductTypeName=Sealed+Products`, source: "tcgplayer", market: "US" }, undefined, "gift_popup")} rel="sponsored nofollow noopener"><b>The big gift</b><span>One Piece booster boxes</span></a>
+        <a href={goHref({ url: `https://www.tcgplayer.com/search/pokemon/product?productLineName=pokemon&q=booster+bundle&ProductTypeName=Sealed+Products`, source: "tcgplayer", market: "US" }, undefined, "gift_popup")} rel="sponsored nofollow noopener"><b>Stocking stuffers</b><span>Pokémon booster bundles</span></a>
+      </>}>
       <a href={goHref({ url: `https://www.tcgplayer.com/search/pokemon/product?productLineName=pokemon&ProductTypeName=Sealed+Products`, source: "tcgplayer", market: "US" }, undefined, "bf_popup")} rel="sponsored nofollow noopener">Pokémon sealed</a>
       <a href={goHref({ url: `https://www.tcgplayer.com/search/magic/product?productLineName=magic&ProductTypeName=Sealed+Products`, source: "tcgplayer", market: "US" }, undefined, "bf_popup")} rel="sponsored nofollow noopener">Magic sealed</a>
       <a href={goHref({ url: `https://www.tcgplayer.com/search/one-piece-card-game/product?productLineName=one-piece-card-game&ProductTypeName=Sealed+Products`, source: "tcgplayer", market: "US" }, undefined, "bf_popup")} rel="sponsored nofollow noopener">One Piece sealed</a>
