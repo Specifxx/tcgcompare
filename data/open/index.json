@@ -2392,6 +2392,166 @@
      "level": 100
     }
    }
+  },
+  {
+   "d": "2026-12-01",
+   "all": {
+    "n": 3202,
+    "median": 4995,
+    "level": 100
+   },
+   "games": {
+    "alpha-clash": {
+     "n": 11,
+     "median": 2489,
+     "level": 100
+    },
+    "battle-spirits-saga": {
+     "n": 9,
+     "median": 399,
+     "level": 100
+    },
+    "cardfight-vanguard": {
+     "n": 89,
+     "median": 4000,
+     "level": 100
+    },
+    "cookierun-braverse": {
+     "n": 24,
+     "median": 999,
+     "level": 100
+    },
+    "cyberpunk-tcg": {
+     "n": 11,
+     "median": 2803,
+     "level": 100
+    },
+    "digimon-card-game": {
+     "n": 74,
+     "median": 1299,
+     "level": 100
+    },
+    "disney-lorcana": {
+     "n": 108,
+     "median": 2587,
+     "level": 100
+    },
+    "dragon-ball-super-fusion-world": {
+     "n": 26,
+     "median": 11286,
+     "level": 100
+    },
+    "dragon-ball-super-masters": {
+     "n": 11,
+     "median": 10095,
+     "level": 100
+    },
+    "elestrals": {
+     "n": 32,
+     "median": 1999,
+     "level": 100
+    },
+    "final-fantasy-tcg": {
+     "n": 32,
+     "median": 4750,
+     "level": 100
+    },
+    "flesh-and-blood": {
+     "n": 120,
+     "median": 1990,
+     "level": 100
+    },
+    "godzilla-card-game": {
+     "n": 5,
+     "median": 4895,
+     "level": 100
+    },
+    "grand-archive": {
+     "n": 41,
+     "median": 3000,
+     "level": 100
+    },
+    "gundam-card-game": {
+     "n": 52,
+     "median": 3999,
+     "level": 100
+    },
+    "hololive": {
+     "n": 28,
+     "median": 1799,
+     "level": 100
+    },
+    "magic-the-gathering": {
+     "n": 1071,
+     "median": 6300,
+     "level": 100
+    },
+    "one-piece": {
+     "n": 116,
+     "median": 4000,
+     "level": 100
+    },
+    "palworld": {
+     "n": 7,
+     "median": 1700,
+     "level": 100
+    },
+    "pokemon": {
+     "n": 685,
+     "median": 5499,
+     "level": 100
+    },
+    "pokemon-japan": {
+     "n": 89,
+     "median": 5999,
+     "level": 100
+    },
+    "riftbound": {
+     "n": 39,
+     "median": 2995,
+     "level": 94.52
+    },
+    "shadowverse-evolve": {
+     "n": 34,
+     "median": 3999,
+     "level": 100
+    },
+    "sorcery-contested-realm": {
+     "n": 9,
+     "median": 10995,
+     "level": 100
+    },
+    "star-wars-unlimited": {
+     "n": 68,
+     "median": 2234,
+     "level": 95.59
+    },
+    "union-arena": {
+     "n": 61,
+     "median": 1200,
+     "level": 100
+    },
+    "universus": {
+     "n": 47,
+     "median": 1499,
+     "level": 100
+    },
+    "weiss-schwarz": {
+     "n": 145,
+     "median": 2200,
+     "level": 100
+    },
+    "wixoss": {
+     "n": 1,
+     "median": 2295,
+     "level": 100
+    },
+    "yugioh": {
+     "n": 157,
+     "median": 1995,
+     "level": 100
+    }
+   }
   }
  ]
 }
