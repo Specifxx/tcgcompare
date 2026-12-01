@@ -99,3 +99,15 @@ export function sealedIndexDescription(i: { items: HubItem[]; games: number; sto
   const n = i.items.length.toLocaleString("en-US");
   return `${lead}Compare ${n} sealed products from ${i.games} card games across ${i.stores.toLocaleString("en-US")} stores and TCGplayer: booster boxes, cases, ETBs, decks and pre-orders.`;
 }
+
+// A product page's meta description (owner's decision-first SEO rule, 2026-11-30): the buying answer first, from one real
+// in-stock US store price beside TCGplayer's market; the older "worth about" sentence stays when no US store has it.
+export function productDescription(i: { lead: string; setPart: string; ref: number | null; offers: Offer[]; stores: number; gameShort: string; storeName: (o: Offer) => string }): string {
+  const low = usStoreLow(i.offers);
+  const tail = `Compare ${i.stores} live prices from TCGplayer, eBay and ${i.gameShort}stores, with price history.`;
+  if (low) {
+    const vs = i.ref ? `, TCGplayer's market is ${money(i.ref)}` : "";
+    return `${i.lead} (${i.setPart}): cheapest in stock at a US store is ${money(low.cents)} at ${i.storeName(low).trim()}${vs}. ${tail}`;
+  }
+  return `${i.lead} (${i.setPart}) ${i.ref ? `is worth about ${money(i.ref)} today` : "has no TCGplayer market price yet"}. ${tail}`;
+}
