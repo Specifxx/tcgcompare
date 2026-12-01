@@ -106,7 +106,7 @@ async function main() {
     console.log("sniper: no Discord webhook and no Telegram bot, nothing posted");
     return;
   }
-  const catalog = readJson<{ sets: { id: number; line?: string }[]; products: { id: number; slug: string; name: string; setId: number; sealedType?: string | null; image?: string | null; kind: string }[] }>(CATALOG_FILE);
+  const catalog = readJson<{ sets: { id: number; line?: string }[]; products: { id: number; slug: string; name: string; setId: number; sealedType?: string | null; image?: string | null; kind: string; tcgUrl?: string | null }[] }>(CATALOG_FILE);
   const summary = readJson<Record<string, { t?: Record<string, { market?: number | null }> }>>(SUMMARY_FILE);
   const meta = readJson<{ fx?: Record<string, number> }>(META_FILE);
   const restocks = readRestocks();
@@ -118,7 +118,7 @@ async function main() {
   const products = new Map<number, SniperProduct>();
   for (const p of catalog.products) {
     if (p.kind !== "sealed") continue;
-    products.set(p.id, { id: p.id, slug: p.slug, name: p.name, sealedType: p.sealedType ?? null, image: p.image ?? null, line: lineOf.get(p.setId) ?? null, marketCents: summary[String(p.id)]?.t?.Normal?.market ?? null });
+    products.set(p.id, { id: p.id, slug: p.slug, name: p.name, sealedType: p.sealedType ?? null, image: p.image ?? null, line: lineOf.get(p.setId) ?? null, marketCents: summary[String(p.id)]?.t?.Normal?.market ?? null, tcgUrl: p.tcgUrl ?? null });
   }
   const stores = new Map<string, SniperStore>(SITE.stores.map((s) => [s.key, { key: s.key, name: s.name, base: s.base, market: s.market }]));
   const demand = readJson<{ views?: Record<string, [number, number]> }>(DEMAND_FILE)?.views ?? {};
