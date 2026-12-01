@@ -91,11 +91,13 @@ const SVG = { width: 22, height: 22, viewBox: "0 0 24 24", fill: "none", stroke:
 // A function, so no JSX runs when the module loads (the tests import this file before React exists globally).
 const tabs = (): Tab[] => [
   { key: "home", label: "Home", href: "/", icon: <svg {...SVG}><path d="M3 11 12 4l9 7M5 10v10h14V10M10 20v-5h4v5" /></svg> },
+  // Singles and the card scanner (owner, 2026-12-01: the singles site moved here, "I really like the bottom navigation bar … and the
+  // scanner card feature is really cool"): the singles app's own tabs and icons, Scan in the middle as there.
+  { key: "singles", label: "Singles", href: "/singles", icon: <svg {...SVG}><rect x="3" y="4" width="11" height="15" rx="2" transform="rotate(-8 8.5 11.5)" /><rect x="10" y="5" width="11" height="15" rx="2" /></svg> },
+  { key: "scan", label: "Scan", href: "/singles/scan", icon: <svg {...SVG}><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3" /><rect x="9" y="7.5" width="6" height="9" rx="1" /></svg> },
   { key: "search", label: "Search", href: "/search", icon: <Icon name="search" size={22} /> },
-  { key: "deals", label: "Deals", href: "/tools/deal-finder", also: ["/movers", "/restocks", "/drops"], icon: <Icon name="tag" size={22} /> },
-  { key: "cart", label: "Cart", icon: <CartIcon size={22} /> },
   // My collection (owner, 2026-11-19: "instead of the menu on the navbar, it should be like my collection"); the header keeps its menu
-  // button on phones.
+  // button on phones, and its cart link (the bar's Cart tab gave way to Singles and Scan, 2026-12-01).
   { key: "collection", label: "Collection", href: "/collection", icon: <svg aria-hidden viewBox="0 0 24 24" width={22} height={22} fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><rect x="7" y="3" width="13" height="17" rx="2" /><path d="M4 7v12a2 2 0 0 0 2 2h10" /></svg> },
 ];
 
@@ -293,7 +295,13 @@ export function BottomNav({ mode }: { mode: BottomNavMode }) {
           const active = t.href ? isActivePath(pathname, t.href, t.also) && (t.href !== "/" || pathname === "/") : false;
           return (
             <li key={t.key} className="bn-cell">
-              {t.href ? (
+              {t.href?.startsWith("/singles") ? (
+                // The singles are another app behind a proxy (next.config.js): a full page load, never this app's client router.
+                <a href={t.href} aria-current={active ? "page" : undefined} data-bn={t.key} className="bn-tab">
+                  <span className="bn-ico">{t.icon}</span>
+                  <span className="bn-label">{t.label}</span>
+                </a>
+              ) : t.href ? (
                 <Link
                   href={t.href}
                   prefetch={false}

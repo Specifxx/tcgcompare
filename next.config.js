@@ -1,3 +1,6 @@
+/** Where the singles app runs (tests/singles-proxy.test.ts). */
+const SINGLES_ORIGIN = "https://tcgsinglesdb.com";
+
 /** @type {import('next').NextConfig} */
 // Cost notes (mirrors Rift Compare, DECISIONS.md "Cached pages refresh every 6
 // to 24 hours"): public pages read committed JSON under data/, never the
@@ -36,6 +39,12 @@ module.exports = {
   // site). Vercel proxies these three paths to the service; the browser's address bar never leaves this site. Only these paths.
   async rewrites() {
     return [
+      // Single cards (owner, 2026-12-01: "we pretty much want the entire TCG Singles DB site to get put onto tcgprices.app";
+      // DECISIONS.md "Singles move onto tcgprices.app"). The singles app (Specifxx/tcgsinglesdb) answers under its basePath
+      // /singles; Vercel proxies every /singles path to it, pages, assets and its API alike, so the address bar stays here. Its
+      // own data, import and cache stay in that repository: nothing of it is bundled into this site's functions.
+      { source: "/singles", destination: `${SINGLES_ORIGIN}/singles` },
+      { source: "/singles/:path*", destination: `${SINGLES_ORIGIN}/singles/:path*` },
       { source: "/account-service/alerts/:path(confirm|manage|unsubscribe)", destination: "https://riftcompare.com/api/sister-alerts/:path" },
       { source: "/account-service/oauth/:provider(google|discord)", destination: "https://riftcompare.com/api/sister-premium/oauth/:provider" },
       { source: "/account-service/oauth/:provider(google|discord)/callback", destination: "https://riftcompare.com/api/auth/oauth/:provider/callback" },
