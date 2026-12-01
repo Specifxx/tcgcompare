@@ -32,17 +32,17 @@ export const newTcgReleasesDecember2026: Post = {
 {{sealed:24932}}
 {{sealed:24929}}
 
-<h2>11 December: four sets in one day</h2>
+<h2>11 December: three sets in one day</h2>
 <h3>Digimon Card Game: Ignition of X</h3>
 {{sealed:24865}}
-<h3>Dragon Ball Super Fusion World: Reach the God</h3>
-{{sealed:24783}}
 <h3>Union Arena: My Hero Academia Special Booster</h3>
 {{sealed:24849}}
 <h3>Grand Archive: .asphodel/cantabile</h3>
 {{sealed:24904}}
 
 <h2>18 December</h2>
+<h3>Dragon Ball Super Fusion World: Reach the God</h3>
+{{sealed:24783}}
 <h3>Weiss Schwarz: Persona 30th Anniversary</h3>
 {{sealed:24872}}
 
@@ -57,7 +57,7 @@ export const newTcgReleasesDecember2026: Post = {
 <p>Every upcoming release, in every game we cover, is on the <a href="/preorders">pre-orders page</a>. For what a box usually costs in each game, see <a href="/blog/how-much-does-a-booster-box-cost">How much does a booster box cost?</a></p>
 `,
   faq: [
-    { q: "What TCG sets release in December 2026?", a: "Among others: Digimon's Starter Decks 25 and 26 on 4 December; Digimon's Ignition of X, Fusion World's Reach the God, Union Arena's My Hero Academia Special Booster and Grand Archive's .asphodel/cantabile on 11 December; and Weiss Schwarz's Persona 30th Anniversary on 18 December, by TCGplayer's listed dates." },
+    { q: "What TCG sets release in December 2026?", a: "Among others: Digimon's Starter Decks 25 and 26 on 4 December; Digimon's Ignition of X, Union Arena's My Hero Academia Special Booster and Grand Archive's .asphodel/cantabile on 11 December; and Fusion World's Reach the God and Weiss Schwarz's Persona 30th Anniversary on 18 December, by TCGplayer's listed dates (Reach the God's English date is Bandai's 18 December, as reported by Shonen TCG)." },
     { q: "When does Dragon Ball Super Chromatic Ascension release?", a: "27 November 2026, by TCGplayer's listed date." },
     { q: "When does Digimon Ignition of X release?", a: "11 December 2026, by TCGplayer's listed date." },
     { q: "Do the prices include shipping?", a: "No. Every price is the store's item price before shipping, in the store's own currency." },
