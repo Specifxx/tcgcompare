@@ -22,10 +22,11 @@ const QUERY_ALLOWS = ["/_next/", "/*opengraph-image", "/*twitter-image", "/icon"
 export default function robots(): MetadataRoute.Robots {
   return {
     rules: [
-      { userAgent: "*", allow: ["/", ...QUERY_ALLOWS], disallow: ["/api/", "/go", "/*?"] },
+      { userAgent: "*", allow: ["/", ...QUERY_ALLOWS], disallow: ["/api/", "/go", "/*?", "/singles/api/", "/singles/out/", "/singles/search"] },
       { userAgent: BLOCKED_BOTS, disallow: "/" },
     ],
-    sitemap: [`${SITE_URL}/sitemap.xml`, `${SITE_URL}/sitemap-index.xml`],
+    // The singles (tcgprices.app/singles, a proxied app with its own sitemap index; owner, 2026-12-01).
+    sitemap: [`${SITE_URL}/sitemap.xml`, `${SITE_URL}/sitemap-index.xml`, `${SITE_URL}/singles/sitemap.xml`],
     host: SITE_URL,
   };
 }

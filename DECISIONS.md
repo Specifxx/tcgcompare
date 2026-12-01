@@ -2546,3 +2546,24 @@ of TCGplayer's sale through the offer calendar's Christmas phases, the TCGplayer
 Owner (1 Dec): "make the see the deals underlined and the ad the actual button for all sites". The partner link (eBay Daily Deals or
 TCGplayer's standing offer) is the yellow pill with its "Ad" label inside; our own deals page is an underlined link. Released urgently on the
 owner's go (decision card, 1 Dec 07:36 UTC).
+
+## 2026-12-01: Singles move onto tcgprices.app
+
+Owner, 2026-12-01: "let's merge TCG singles DB and TCG prices.app … we pretty much want the entire TCG Singles DB site to get
+put onto tcgprices.app", with its phone bottom bar and card scanner (he chose on 30 Nov to wait for the 9 Dec Google read, then
+asked for it now). The singles app stays its own repository (`Specifxx/tcgsinglesdb`: its 222 MB of card data, daily import,
+store crawl and CDN cache) and now answers under the basePath `/singles`; this site proxies every `/singles` path to it
+(`next.config.js` rewrites, `tests/singles-proxy.test.ts`), so the visitor's address bar is tcgprices.app throughout and none of
+that data is bundled into this site's functions (bundling 105 MB of card files into every function here was the alternative).
+Every old singles URL 301s to the same path under tcgprices.app/singles (that repository's `next.config.js`), and its
+canonicals, sitemaps and IndexNow pings name tcgprices.app/singles. Its pages carry TCG Prices' name and logo, and their logo
+and a "Sealed" link lead to this site's home.
+
+- Order matters: this proxy ships first. Until the singles app's own release (21:23 UTC) its /singles paths 404, but nothing
+  links there yet; once it ships, its old URLs redirect here and the proxy already answers.
+- The phone bottom bar's tabs are now Home, Singles, Scan (the singles app's card scanner), Search and Collection, the singles'
+  own tab icons; the cart stays in the header. Singles tabs are plain links (another app: a full page load, never this app's
+  client router).
+- `robots.txt` lists the singles sitemap index and keeps `/singles/api/`, `/singles/out/` and `/singles/search` uncrawled.
+- Follow-up: the collection app reads the singles' open API at tcgsinglesdb.com/api/open, which then redirects here; point it at
+  `/singles/api/open` once the singles release is live.
