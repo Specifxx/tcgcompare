@@ -139,3 +139,13 @@ test("a product kept only for a down sister's stock is held, not culled", () => 
   assert.deepEqual(held.map((p) => p.slug), ["old-box"]);
   assert.deepEqual(heldForDownSisters({ products, keptIds: new Set(), previous, prevById, downStores: new Set() }), []);
 });
+
+test("a generic Deck of a set not out yet stays when TCGplayer prices it (FaB Outbreak Deck, 2026-12-01)", () => {
+  const now = new Date("2026-12-01T00:00:00Z");
+  const upcoming = { ...set(7, "silver-age-outbreak", "fab", "2027-02-05"), upcoming: true };
+  const deck = prod(70, "outbreak-deck-mortimer-living-virus", 7, { sealedType: "Deck" });
+  const pack = prod(71, "outbreak-booster-pack", 7, { sealedType: "Booster Pack" });
+  const tcg = { 70: { Normal: { market: 3499, low: 3000, mid: 3500 } }, 71: { Normal: { market: 3499, low: 3000, mid: 3500 } } };
+  const kept = focusCatalog({ products: [deck, pack], sets: [upcoming], offers: new Map(), tcg, rule: SITE.catalogFocus!, now });
+  assert.deepEqual(kept.map((p) => p.slug), ["outbreak-deck-mortimer-living-virus"]);
+});

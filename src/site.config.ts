@@ -261,7 +261,7 @@ export const SITE: SiteConfig = {
   // 36 months (boxes, cases, trainer boxes, bundles, tins, collections, decks) or 18 months (loose packs and the
   // rest); or two of our sister sites' stores in one market with it in stock today, whatever its age.
   catalogFocus: {
-    headlineTypes: ["Booster Box", "Case", "Elite Trainer Box", "Bundle", "Tin", "Collection", "Commander Deck", "Structure Deck", "Starter Deck", "Deck Display", "Illumineer's Trove", "Special Edition"],
+    headlineTypes: ["Booster Box", "Case", "Elite Trainer Box", "Bundle", "Tin", "Collection", "Commander Deck", "Structure Deck", "Starter Deck", "Deck Display", "Deck", "Illumineer's Trove", "Special Edition"],
     headlineMaxAgeMonths: 36,
     otherMaxAgeMonths: 18,
     minCents: 500,
