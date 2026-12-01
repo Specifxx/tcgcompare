@@ -2534,3 +2534,9 @@ the links are affiliate links.
 The game-room box on the card page (#255, read 8 Dec) used `s8YRcSgxRy`, the same invite as the footer box and every TCG
 Prices email, so its joins could not be told apart. It now uses `SITE.discordInviteRoomBox` (`4Yk724J47T`, made by the hub
 bot's `invite` mode in TCGEmpire); the footer and emails keep `s8YRcSgxRy`. The 8 Dec read counts the new code alone.
+
+## 2026-12-01 — Christmas gift ideas in the TCGplayer card (owner)
+
+Bill (2026-12-01): after Cyber Monday the site should be poised around Christmas, with pop-ups that carry suggestions. From the end
+of TCGplayer's sale through the offer calendar's Christmas phases, the TCGplayer card is a big, calm gift guide: the calendar's words
+(TCGplayer's standing offer only) and four gift ideas, each a tagged TCGplayer search. Once a visit, never while typing, nothing flashes.
