@@ -2396,7 +2396,7 @@
   {
    "d": "2026-12-01",
    "all": {
-    "n": 3202,
+    "n": 3194,
     "median": 4995,
     "level": 100
    },
@@ -2412,8 +2412,8 @@
      "level": 100
     },
     "cardfight-vanguard": {
-     "n": 89,
-     "median": 4000,
+     "n": 87,
+     "median": 4499,
      "level": 100
     },
     "cookierun-braverse": {
@@ -2423,7 +2423,7 @@
     },
     "cyberpunk-tcg": {
      "n": 11,
-     "median": 2803,
+     "median": 2723,
      "level": 100
     },
     "digimon-card-game": {
@@ -2438,7 +2438,7 @@
     },
     "dragon-ball-super-fusion-world": {
      "n": 26,
-     "median": 11286,
+     "median": 11399,
      "level": 100
     },
     "dragon-ball-super-masters": {
@@ -2457,13 +2457,13 @@
      "level": 100
     },
     "flesh-and-blood": {
-     "n": 120,
+     "n": 119,
      "median": 1990,
      "level": 100
     },
     "godzilla-card-game": {
      "n": 5,
-     "median": 4895,
+     "median": 4999,
      "level": 100
     },
     "grand-archive": {
@@ -2472,7 +2472,7 @@
      "level": 100
     },
     "gundam-card-game": {
-     "n": 52,
+     "n": 50,
      "median": 3999,
      "level": 100
     },
@@ -2483,7 +2483,7 @@
     },
     "magic-the-gathering": {
      "n": 1071,
-     "median": 6300,
+     "median": 6299,
      "level": 100
     },
     "one-piece": {
@@ -2497,8 +2497,8 @@
      "level": 100
     },
     "pokemon": {
-     "n": 685,
-     "median": 5499,
+     "n": 681,
+     "median": 5500,
      "level": 100
     },
     "pokemon-japan": {
@@ -2517,13 +2517,13 @@
      "level": 100
     },
     "sorcery-contested-realm": {
-     "n": 9,
-     "median": 10995,
+     "n": 10,
+     "median": 9997,
      "level": 100
     },
     "star-wars-unlimited": {
-     "n": 68,
-     "median": 2234,
+     "n": 67,
+     "median": 1999,
      "level": 95.59
     },
     "union-arena": {
@@ -2537,8 +2537,8 @@
      "level": 100
     },
     "weiss-schwarz": {
-     "n": 145,
-     "median": 2200,
+     "n": 146,
+     "median": 2100,
      "level": 100
     },
     "wixoss": {

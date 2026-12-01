@@ -1,7 +1,7 @@
 {
  "v": 1,
  "site": "sealed",
- "generatedAt": "2026-12-01T03:59:09.965Z",
+ "generatedAt": "2026-12-01T23:17:06.424Z",
  "links": {
   "US": {
    "deals": "https://tcgprices.app/black-friday",
@@ -19,9 +19,9 @@
    "currency": "USD",
    "store": "Primepull TCG",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/544384_200w.jpg",
-   "refCents": 230563,
+   "refCents": 227507,
    "refLabel": "TCGplayer market price",
-   "savingPct": 38
+   "savingPct": 37
   },
   {
    "kind": "deal",
@@ -33,7 +33,7 @@
    "currency": "USD",
    "store": "Primepull TCG",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/679558_200w.jpg",
-   "refCents": 157041,
+   "refCents": 155737,
    "refLabel": "TCGplayer market price",
    "savingPct": 31
   },
@@ -69,29 +69,29 @@
    "kind": "deal",
    "cluster": "cards",
    "region": "US",
-   "title": "Premium Booster Vol. 2 - Booster Box Case",
-   "url": "https://tcgprices.app/card/premium-booster-vol-2-booster-box-case",
-   "cents": 310799,
-   "currency": "USD",
-   "store": "Burbank Sportscards",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/628453_200w.jpg",
-   "refCents": 361986,
-   "refLabel": "TCGplayer market price",
-   "savingPct": 14
-  },
-  {
-   "kind": "deal",
-   "cluster": "cards",
-   "region": "US",
    "title": "The Hobbit - Collector Booster Display Case",
    "url": "https://tcgprices.app/card/the-hobbit-collector-booster-display-case",
    "cents": 379900,
    "currency": "USD",
    "store": "Apollo's Vault",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/692964_200w.jpg",
-   "refCents": 435666,
+   "refCents": 421705,
    "refLabel": "TCGplayer market price",
-   "savingPct": 13
+   "savingPct": 10
+  },
+  {
+   "kind": "deal",
+   "cluster": "cards",
+   "region": "US",
+   "title": "Romance Dawn - Booster Box (Wave 1 - Blue)",
+   "url": "https://tcgprices.app/card/romance-dawn-booster-box-wave-1-blue",
+   "cents": 390775,
+   "currency": "USD",
+   "store": "Common Lands",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/450086_200w.jpg",
+   "refCents": 429893,
+   "refLabel": "TCGplayer market price",
+   "savingPct": 9
   },
   {
    "kind": "preorder",
