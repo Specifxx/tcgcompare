@@ -21,5 +21,8 @@ test("the product page's Discord box names the game's own hub room", async () =>
   assert.deepEqual(hubRoomOf("mtg"), { room: "magic", own: true });
   assert.deepEqual(hubRoomOf("ac"), { room: "more-tcgs", own: false });
   assert.deepEqual(hubRoomOf(null), { room: "more-tcgs", own: false });
-  assert.match(readFileSync("src/app/card/[slug]/page.tsx", "utf8"), /<DiscordCta href=\{SITE\.discordInvite\} game=\{lineOfSet\(set\)\}/);
+  assert.match(readFileSync("src/app/card/[slug]/page.tsx", "utf8"), /<DiscordCta href=\{SITE\.discordInviteRoomBox \?\? SITE\.discordInvite\} game=\{lineOfSet\(set\)\}/);
+  // Its own invite, so the room-name box's joins count apart from the footer and the emails (2026-12-01).
+  assert.match(SITE.discordInviteRoomBox ?? "", /^https:\/\/discord\.gg\/[A-Za-z0-9]+$/);
+  assert.notEqual(SITE.discordInviteRoomBox, SITE.discordInvite);
 });

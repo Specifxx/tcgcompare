@@ -149,6 +149,8 @@ export interface SiteConfig {
   supportEmail: string;
   /** This site's own never-expiring invite to the family's Discord hub (DECISIONS.md, 2026-11-20). Unset: no box. */
   discordInvite?: string;
+  /** The card page's game-room box only, so its joins count apart from the footer and emails. */
+  discordInviteRoomBox?: string;
   /** Our Instagram account (owner, 2026-11-29: @tcgprices.app, one account for every game). */
   instagram?: string;
   /** Private: where the ops monitor and form notifications go. Never rendered. */

@@ -2528,3 +2528,9 @@ TCGplayer's own product page through the Impact link, both tagged `tcgprices-dis
 This reverses the earlier "no eBay link of our own" in the post. Still no eBay price anywhere, no eBay API call, and
 the script itself never names eBay. Telegram gets the same links as plain text. The #sealed-sniper topic also states
 the links are affiliate links.
+
+## 2026-12-01: the card page's Discord box gets its own invite
+
+The game-room box on the card page (#255, read 8 Dec) used `s8YRcSgxRy`, the same invite as the footer box and every TCG
+Prices email, so its joins could not be told apart. It now uses `SITE.discordInviteRoomBox` (`4Yk724J47T`, made by the hub
+bot's `invite` mode in TCGEmpire); the footer and emails keep `s8YRcSgxRy`. The 8 Dec read counts the new code alone.

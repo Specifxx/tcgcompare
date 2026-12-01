@@ -228,6 +228,8 @@ export const SITE: SiteConfig = {
   supportEmail: "compareempire@gmail.com",
   // The Discord hub's invite for this site (lands in #sealed-sniper, the feed this site's prices drive), 2026-11-20.
   discordInvite: "https://discord.gg/s8YRcSgxRy",
+  // The card page's game-room box alone (2026-12-01): s8YRcSgxRy is shared with the footer and the emails.
+  discordInviteRoomBox: "https://discord.gg/4Yk724J47T",
   instagram: "https://www.instagram.com/tcgprices.app/",
   ownerEmail: "compareempire@gmail.com",
 
