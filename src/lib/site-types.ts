@@ -403,6 +403,10 @@ export interface Offer {
   printing?: string; // "Foil", "Normal"…
   preorder?: boolean;
   shippingCents?: number | null;
+  /** When this offer's price was last checked (a carried TCGplayer low's date); absent means the run's own time (Meta.updatedAt). */
+  checkedAt?: string;
+  /** Past the TCGplayer age bound: the last price we have, with its last-checked time, never the best price (owner, 2026-12-02: keep expired TCGplayer data instead of an empty row). This site carries no eBay prices at all. */
+  stale?: boolean;
 }
 
 export interface TcgPrice {
