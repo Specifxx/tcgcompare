@@ -1,7 +1,7 @@
 {
  "v": 1,
  "site": "sealed",
- "generatedAt": "2026-12-01T23:17:06.424Z",
+ "generatedAt": "2026-12-02T18:17:08.586Z",
  "links": {
   "US": {
    "deals": "https://tcgprices.app/black-friday",
@@ -137,7 +137,7 @@
    "url": "https://tcgprices.app/preorders/gift-of-the-rift-bundle",
    "cents": 9999,
    "currency": "USD",
-   "store": "Keystone Games LLC",
+   "store": "Double Infinity Gaming",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/714486_200w.jpg",
    "releaseDate": "2026-12-04"
   },
