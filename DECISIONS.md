@@ -2571,3 +2571,7 @@ and a "Sealed" link lead to this site's home.
 ## 2026-12-02: Job D fixes from the 30 Nov page scorecard (selling-fees, price-report)
 
 /tools/selling-fees (61 impressions, position 11, no clicks) got a specific title ("TCG Selling Fee Calculator: TCGplayer vs eBay"), a description that states the real rates the calculator uses, and a visible "rates used" list. /price-report (79 impressions at position 38, no clicks) is noindex,follow and out of the sitemap, per the scorecard verdict; it stays in the nav. The Unova Heavy Hitters page and /games/yugioh already carry the data-written descriptions (#252, 23 Nov hub snippets): recheck their CTR after the next release rather than editing again.
+
+## 2026-12-02: "Share this deal" button retired
+
+The group-chat share button under the best price (DropShare, 23 Nov) logged 2 shares and 0 visits from its links across all nine card sites from 23 Nov to 2 Dec, including Black Friday and Cyber Weekend. Product & UX rule (24 Nov handover): near zero after Cyber Weekend means remove it to cut clutter (UX guard, Bill 23 Nov). The component and its mount are gone; the text helpers in lib stay (tested, cheap) in case a share idea comes back as a test. The regular Share button is unchanged.

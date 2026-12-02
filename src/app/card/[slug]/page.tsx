@@ -37,7 +37,6 @@ import { amazonCarries, amazonCells } from "@/lib/amazon-live";
 import { abs } from "@/lib/site";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { ShareButton } from "@/components/ShareButton";
-import { DropShare } from "@/components/DropShare";
 import { ToolInterest } from "@/components/ToolInterest";
 import { attrHref, rarityHref, sealedHref } from "@/lib/hubs";
 import { packOfBox } from "@/lib/packs";
@@ -210,7 +209,6 @@ export default function CardPage({ params }: { params: { slug: string } }) {
             {/* One short row of actions (Fiverr usability review, 2026-11-25: "a lot of the buttons have a lot of text"). */}
             <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
               <VaultOwn id={p.id} name={`${name}${p.number ? ` ${p.number}` : ""}`} href={`/card/${p.slug}`} image={p.image ? imageAt(p.image, "200w") : null} prices={lowestByMarket(e.offers)} hint={false} />
-              <DropShare path={`/card/${p.slug}`} name={`${name}${p.number ? ` ${p.number}` : ""}`} offers={e.offers} short />
               {/* The watch A/B's button (frozen until 2 Dec) sits in the same row; opened, its form takes the full width. */}
               {SITE.priceAlerts && (
                 <div className="[&>button]:mt-0 has-[form]:basis-full">
