@@ -174,15 +174,17 @@ h1, h2, h3 { letter-spacing: -0.01em; }
   .btn-ad {
     @apply btn border border-transparent bg-[#3665f3] text-[#ffffff] hover:bg-[#2a50c8];
   }
-  /* Amazon's button (owner, 2026-11-18): a calm amber with near-black words (9:1) in both themes, so it never reads as the site's own buy button or as eBay's or TCGplayer's. */
-  .btn-amazon {
-    @apply btn border border-[#B7791F] bg-[#F5A524] text-[#111111] hover:bg-[#DC8A0B];
-  }
+  /* The Amazon row used to have its own amber button (owner, 2026-11-18); removed 2026-12-02 (mobile fixes, DexCompare BUG-02): the Amazon
+     row uses the site's own buy button like every other row. */
   .ad-chip {
     @apply inline-flex items-center gap-1.5 rounded-full border border-dashed border-ad-line bg-surface px-3 py-1 text-xs font-medium text-ink transition-colors hover:border-ink;
   }
   .ad-pill {
     @apply inline-flex shrink-0 items-center rounded border border-ad-line px-1.5 text-[11px] font-bold leading-[18px] text-muted;
+  }
+  /* The cheapest row's badge (mobile fixes 2026-12-02, DexCompare BUG-02): the big green Best price chip, TCGplayer included. */
+  .best-pill {
+    @apply inline-flex shrink-0 items-center rounded-full bg-[#15803d] px-2 py-0.5 text-xs font-black uppercase tracking-wide text-white;
   }
   .eyebrow {
     @apply text-xs font-semibold uppercase tracking-[0.12em] text-muted;
@@ -1502,12 +1504,8 @@ html[data-bottomnav] [data-return-nudge], html[data-bottomnav] [data-leave-nudge
 .bn-badge { position: absolute; right: -10px; top: -6px; min-width: 16px; padding: 0 4px; border-radius: 999px; background: rgb(var(--ink)); color: rgb(var(--bg)); font-size: 10px; font-weight: 700; line-height: 16px; text-align: center; }
 @media (prefers-reduced-motion: reduce) { .bn, .bn[data-bottomnav-bar="hidden"], .bn-ico { transition: none; } }
 
-/* Premium members (lib/premium-member.ts, 2026-11-18): no banner ads. The sponsored banners, the inline block and the phone dock go;
-   price tables and their pinned rows are untouched. */
-html[data-adfree] [data-ad="banners"],
-html[data-adfree] [data-ad="inline"] {
-  display: none;
-}
+/* Premium ad-free, removed 2026-12-02 (mobile fixes; Bill): Premium members
+   see all ads, so no rule hides the banner ads or the inline block. */
 
 /* The dock A/B (lib/dock-arm.ts, 2026-11-18): in the "on" arm the phone dock stays up while the bottom nav shows, lifted just above it
    (the nav is 56px plus its 1px border; the dock's own safe-area padding sits under the nav). Moved with `translate` only (CLS 0). */
