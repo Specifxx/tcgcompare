@@ -2574,4 +2574,4 @@ and a "Sealed" link lead to this site's home.
 the title is now "Sell on TCGplayer or eBay? What you keep after fees", and the description and a server-rendered "Which keeps more?"
 list state what a seller keeps on a US$25, US$100 and US$500 sale from the same rates as the calculator (`lib/selling-fees.ts`, one
 copy of the math, `tests/selling-fees.test.ts`). URL unchanged. Read its Google CTR with the other Job D pages ~22 Dec. /games/yugioh
-(the other 30 Nov fix row) is next. `tests/best-price.test.ts` "the phone buy button ... plain one" already fails on main (not touched here).
+(the other 30 Nov fix row) is next. `tests/best-price.test.ts` "the phone buy button ... plain one" already fails on main, fixed here: the test predated the min-h-11 phone tap target.
