@@ -37,7 +37,7 @@ const DOCK_BELOW = Math.min(MIN_WIDTH, 1280);
 /**
  * The phone dock (owner, 2026-11-06: the rails "on mobile … in the best way that doesn't interrupt user experience"): the rails'
  * own tiles, eBay and TCGplayer taking turns, in one bar along the foot of a narrow screen. AdDock.tsx has the rules; it yields to
- * every ad unit on the page (.ad-box, [data-ad]) and never shows on a card page (its buy bar, CardBuy's data-buybar).
+ * every ad unit on the page (.promo-box, [data-ad]) and never shows on a card page (its buy bar, CardBuy's data-buybar).
  */
 function PhoneDock({ ads }: { ads: CardAds }) {
   const { market } = useMarket();
@@ -75,7 +75,7 @@ function PhoneDock({ ads }: { ads: CardAds }) {
   if (sides.length === 0) return null;
   return (
     <DockGate minWidth={DOCK_BELOW}>
-      <AdDock label={`Sponsored: ${SITE.gameShort} on eBay and TCGplayer`} sides={sides} placement="dock" minWidth={DOCK_BELOW} yieldTo=".ad-box, [data-ad]" />
+      <AdDock label={`Sponsored: ${SITE.gameShort} on eBay and TCGplayer`} sides={sides} placement="dock" minWidth={DOCK_BELOW} yieldTo=".promo-box, [data-ad]" />
     </DockGate>
   );
 }

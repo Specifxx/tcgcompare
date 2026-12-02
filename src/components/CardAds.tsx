@@ -94,7 +94,7 @@ export function CompactCardAds({ ads, page, ebayQuery, tcgplayerUrl, limit = 10,
   const searchMarket = (EBAY_SEARCH_MARKETS as readonly string[]).includes(market) ? (market as (typeof EBAY_SEARCH_MARKETS)[number]) : "US";
   const tag = `${page}-mini`;
   return (
-    <aside data-ad aria-label={showAmazon ? "Sponsored listings on eBay, TCGplayer and Amazon" : "Sponsored listings on eBay and TCGplayer"} className="ad-box grid gap-2 p-2 lg:grid-cols-2">
+    <aside data-ad aria-label={showAmazon ? "Sponsored listings on eBay, TCGplayer and Amazon" : "Sponsored listings on eBay and TCGplayer"} className="promo-box grid gap-2 p-2 lg:grid-cols-2">
       {showEbay && (
         <MiniRow
           large={large}
