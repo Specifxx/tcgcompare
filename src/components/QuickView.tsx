@@ -184,17 +184,15 @@ export function QuickView() {
             <Skeleton />
           ) : data ? (
             <>
-              {/* The small eBay + TCGplayer pair leads the prices (2026-12-02: ads at the point of decision, above the rows, on phones
-                  and desktop alike; below the table they sat under ten rows and were never seen). Never Amazon here. */}
-              {data.ads && data.adSearch && <div className="mb-4"><CompactCardAds ads={data.ads} page="quickview" limit={8} {...data.adSearch} /></div>}
-              <PriceTable ebayQuery={data.ebayQuery ?? undefined} tcgUrl={data.tcgUrl ?? undefined} offers={data.offers} fx={data.fx} productId={data.id} page="quickview" maxRows={10} amazon={data.amazon} tableId={null} image={data.img} cartTitle={data.name} />
-            </>
+              <PriceTable ebayQuery={data.ebayQuery ?? undefined} tcgUrl={data.tcgUrl ?? undefined} offers={data.offers} fx={data.fx} productId={data.id} page="quickview" maxRows={10} amazon={data.amazon} tableId={null} image={data.img} cartTitle={data.name} marketplacesBelow />
+              {/* The small eBay + TCGplayer pair, as on the card page (owner, 2026-11-03). Never Amazon here. Bigger tiles in the quick view (mobile fixes 2026-12-02). */}
+              {data.ads && data.adSearch && <div className="mt-4"><CompactCardAds ads={data.ads} page="quickview" limit={6} large {...data.adSearch} /></div>}            </>
           ) : (
             <p className="rounded-xl border border-line p-4 text-sm text-muted">Prices did not load. The full page has every price.</p>
           )}
           {/* The price history sits below the rows (owner, 2026-11-17: moved from the top); the rows and ads above it are untouched. */}
           {got && ((got.history?.length ?? 0) >= 2 || Object.keys(got.lows ?? {}).length > 0) && (
-            <div className="mt-4 shrink-0 rounded-xl border border-ink-700 p-3 [min-height:12rem]">
+            <div className="mt-4 shrink-0 rounded-xl border border-ink-700 p-3 [min-height:6rem]">
               <PriceHistory tcg={got.history} lows={got.lows} fx={got.fx} through={got.through ?? Math.floor(Date.now() / 86_400_000)} days={365} compact />
             </div>
           )}
