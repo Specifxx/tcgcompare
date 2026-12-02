@@ -4,13 +4,13 @@ import { readFileSync } from "node:fs";
 import { isCheckoutLink, shopifyCartUrl } from "../src/lib/checkout-link";
 import { goHref, tagged } from "../src/lib/affiliate";
 
-// Straight to checkout (owner, 2026-11-06), as RiftCompare #340 and OP Compare #99.
-// The engine's Shopify reader already stores ?variant=<id> on every offer URL.
+// A buy link goes to the store's product page, never to checkout (mobile fixes 2026-12-02, DexCompare BUG-01). The cart's own
+// checkout buttons call tagged(url, ref, { checkout: true }) directly (lib/checkout-link.ts) and are untouched.
 const URL_V = "https://www.example-store.com/products/booster-box?variant=44123456789012";
 
-test("an in-stock store row's /go link asks for checkout; sold out, eBay, TCGplayer and Amazon do not", () => {
+test("no /go link asks for checkout, not even an in-stock store row with a Shopify variant", () => {
   const q = (o: Parameters<typeof goHref>[0]) => new URL(goHref(o, 1, "card"), "https://x.test").searchParams.get("c");
-  assert.equal(q({ url: URL_V, source: "store1", market: "US", inStock: true }), "1");
+  assert.equal(q({ url: URL_V, source: "store1", market: "US", inStock: true }), null);
   assert.equal(q({ url: URL_V, source: "store1", market: "US", inStock: false }), null);
   assert.equal(q({ url: "https://www.example-store.com/products/booster-box", source: "store1", market: "US", inStock: true }), null);
   assert.equal(q({ url: "https://www.ebay.com/itm/1", source: "ebay", market: "US", inStock: true }), null);
