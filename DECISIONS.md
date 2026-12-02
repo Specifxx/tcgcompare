@@ -2567,3 +2567,7 @@ and a "Sealed" link lead to this site's home.
 - `robots.txt` lists the singles sitemap index and keeps `/singles/api/`, `/singles/out/` and `/singles/search` uncrawled.
 - Follow-up: the collection app reads the singles' open API at tcgsinglesdb.com/api/open, which then redirects here; point it at
   `/singles/api/open` once the singles release is live.
+
+## 2026-12-02: Job D fixes from the 30 Nov page scorecard (selling-fees, price-report)
+
+/tools/selling-fees (61 impressions, position 11, no clicks) got a specific title ("TCG Selling Fee Calculator: TCGplayer vs eBay"), a description that states the real rates the calculator uses, and a visible "rates used" list. /price-report (79 impressions at position 38, no clicks) is noindex,follow and out of the sitemap, per the scorecard verdict; it stays in the nav. The Unova Heavy Hitters page and /games/yugioh already carry the data-written descriptions (#252, 23 Nov hub snippets): recheck their CTR after the next release rather than editing again.
