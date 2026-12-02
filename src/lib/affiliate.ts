@@ -180,8 +180,11 @@ export const isPaidSource = (source: string): boolean => PAID_SOURCES.includes(s
 
 export function goHref(o: { url: string; source: string; market: string; inStock?: boolean }, productId?: number, page?: string, ctx?: ClickCtx): string {
   const q = new URLSearchParams({ u: o.url, s: o.source, m: o.market });
-  // An in-stock store row whose URL names its Shopify variant: /go opens the store's checkout.
-  if (o.inStock && !/^(ebay|tcgplayer|amazon)/.test(o.source) && shopifyCartUrl(o.url)) q.set("c", "1");
+  // No checkout flag here, ever (mobile fixes, 2026-12-02; DexCompare
+  // BUG-01): a buy link goes to the store's product page, not its checkout.
+  // The cart's own checkout buttons call tagged(url, ref, { checkout: true })
+  // directly (lib/checkout-link.ts) and are untouched; /go still honours c=1
+  // on links an old build already emitted.
   if (productId) q.set("p", String(productId));
   if (page) q.set("from", page);
   if (ctx?.pos) q.set("r", String(ctx.pos));
