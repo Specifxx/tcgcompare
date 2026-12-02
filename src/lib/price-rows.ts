@@ -2,19 +2,31 @@
 // table, the phone buy block and the sticky buy bar so they can never disagree
 // about which row is "cheapest" (RiftCompare's computeMarket, same rule).
 //
-//   1. the market's own in-stock offers, cheapest item price first
+//   1. the market's own in-stock offers, cheapest DELIVERED TOTAL first
 //   2. outside the US, TCGplayer and eBay US as the reference ("≈" converted)
-//   3. the market's out-of-stock offers, cheapest first (the table folds them)
+//   3. the market's out-of-stock offers, cheapest total first (the table folds them)
 //
-// Item price only, like every RiftCompare row: postage is shown, never added,
-// because most stores' postage depends on the basket.
+// Delivered total, not item price (mobile fixes, 2026-12-02; DexCompare
+// BUG-05): a row whose postage is known ranks by item + postage; a row whose
+// postage is unknown ranks after every known-total row, in item-price order,
+// because its total could be anything. The table shows the total as the main
+// price and the item price under it, so the order on screen is the order of
+// the numbers the visitor actually pays.
+//
+// eBay and TCGplayer CAN be the cheapest (owner rule of 2026-11-14 reversed
+// 2026-12-02, Bill: if eBay or TCGplayer have the best price they get the big
+// BEST PRICE badge and the header names them). TCGplayer is eligible here;
+// eBay stays excluded because this site carries no eBay prices at all (lib/
+// no-ebay-prices.ts: eBay offers are dropped when a stored entry is read, so
+// an eBay row can never be a real price). Amazon stays excluded: its table
+// row is a pinned estimate, not a live offer.
 import type { Market, Offer } from "./site-types";
 
 export interface PriceRows {
   inStock: Offer[];
   refs: Offer[];
   outOfStock: Offer[];
-  /** The market's cheapest in-stock offer, or null. Never a reference row. */
+  /** The market's cheapest in-stock offer by delivered total, or null. Never a reference row, never Amazon, never eBay (this site carries no eBay prices). */
   cheapest: Offer | null;
   /**
    * When `cheapest` is a store (whose link pays nothing), the market's cheapest
@@ -36,27 +48,40 @@ export interface PriceRows {
   pinned: Offer[];
 }
 
-/** At most 50% above the cheapest in-stock item price (20% until 2026-10-28, when the owner asked for eBay to be pushed harder). */
+/** At most 50% above the cheapest in-stock delivered total (20% until 2026-10-28, when the owner asked for eBay to be pushed harder). */
 export const PAID_ALTERNATIVE_BAND = 1.5;
 
 const isPaidSource = (o: Offer) => o.source === "ebay" || o.source === "tcgplayer";
 
-const byPrice = (a: Offer, b: Offer) => a.cents - b.cents;
+/** Delivered total in cents, or null when the postage is unknown. */
+export const deliveredTotalOf = (o: Pick<Offer, "cents" | "shippingCents">): number | null =>
+  o.shippingCents == null ? null : o.cents + o.shippingCents;
 
-/** eBay and Amazon are never "the cheapest" or "Best price" (owner rule, every Compare site). */
-export const neverCheapest = (o: Offer) => o.source === "ebay" || o.source === "amazon";
+/** Known totals first by total, then unknown-postage rows by item price. */
+const byTotal = (a: Offer, b: Offer) => {
+  const ta = deliveredTotalOf(a);
+  const tb = deliveredTotalOf(b);
+  if (ta != null && tb != null) return ta - tb;
+  if (ta != null) return -1;
+  if (tb != null) return 1;
+  return a.cents - b.cents;
+};
+
+const byPrice = (a: Offer, b: Offer) => a.cents - b.cents;
 
 export function priceRows(offers: Offer[], market: Market): PriceRows {
   const local = offers.filter((o) => o.market === market);
-  const inStock = local.filter((o) => o.inStock).sort(byPrice);
-  const outOfStock = local.filter((o) => !o.inStock).sort(byPrice);
+  const inStock = local.filter((o) => o.inStock).sort(byTotal);
+  const outOfStock = local.filter((o) => !o.inStock).sort(byTotal);
   const refs = market === "US" ? [] : offers.filter((o) => o.market === "US" && (o.source === "tcgplayer" || o.source === "ebay")).sort(byPrice);
-  const cheapest = inStock.find((o) => !neverCheapest(o)) ?? null;
+  const cheapest = inStock.find((o) => o.source !== "amazon" && o.source !== "ebay") ?? null;
   let paidAlternative: PriceRows["paidAlternative"] = null;
   if (cheapest && !isPaidSource(cheapest)) {
     const alt = inStock.find(isPaidSource);
-    if (alt && alt.cents >= cheapest.cents && alt.cents <= cheapest.cents * PAID_ALTERNATIVE_BAND) {
-      paidAlternative = { offer: alt, pctMore: cheapest.cents > 0 ? Math.round(((alt.cents - cheapest.cents) / cheapest.cents) * 100) : 0 };
+    const ct = deliveredTotalOf(cheapest) ?? cheapest.cents;
+    const at = alt ? (deliveredTotalOf(alt) ?? alt.cents) : null;
+    if (alt && at != null && at >= ct && at <= ct * PAID_ALTERNATIVE_BAND) {
+      paidAlternative = { offer: alt, pctMore: ct > 0 ? Math.round(((at - ct) / ct) * 100) : 0 };
     }
   }
   const live = [...inStock, ...refs];
