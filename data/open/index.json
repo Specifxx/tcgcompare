@@ -2556,7 +2556,7 @@
   {
    "d": "2026-12-02",
    "all": {
-    "n": 3200,
+    "n": 3199,
     "median": 4995,
     "level": 100
    },
@@ -2653,12 +2653,12 @@
     },
     "palworld": {
      "n": 7,
-     "median": 1700,
+     "median": 1999,
      "level": 100
     },
     "pokemon": {
      "n": 688,
-     "median": 5500,
+     "median": 5538,
      "level": 100
     },
     "pokemon-japan": {
@@ -2697,8 +2697,8 @@
      "level": 100
     },
     "weiss-schwarz": {
-     "n": 145,
-     "median": 2000,
+     "n": 144,
+     "median": 2200,
      "level": 100
     },
     "wixoss": {
