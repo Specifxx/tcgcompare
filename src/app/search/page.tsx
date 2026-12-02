@@ -17,7 +17,7 @@ export const metadata: Metadata = {
 export default function SearchPage() {
   return (
     <div className="mx-auto w-full max-w-3xl">
-      <h1 className="mb-6 font-display text-3xl font-black">Search</h1>
+      <h1 className="mb-3 font-display text-3xl font-black">Search</h1>
       <Suspense fallback={null}>
         <SearchResults />
       </Suspense>
