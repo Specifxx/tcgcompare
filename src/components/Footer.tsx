@@ -15,6 +15,7 @@ export function footerColumns(history: boolean): { title: string; links: FooterL
       title: "Prices",
       links: [
         { href: "/sealed", label: "Sealed prices" },
+        { href: "/compare-trading-card-game-prices", label: "Compare TCG prices" },
         { href: "/sealed/booster-box", label: "Booster box prices" },
         { href: "/sets", label: "Sets" },
         ...(SITE.kits ? [{ href: "/kits", label: `${SITE.kits.label} prices` }] : []),
