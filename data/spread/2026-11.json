@@ -1,0 +1,3337 @@
+{
+ "v": 1,
+ "id": "2026-11",
+ "title": "The Spread, November 2026",
+ "published": "2026-12-02",
+ "from": "2026-11-16",
+ "to": "2026-11-30",
+ "gapDate": "2026-12-02",
+ "markets": [
+  {
+   "market": "US",
+   "currency": "USD",
+   "tracked": 3337,
+   "change": {
+    "n": 2525,
+    "median": 0,
+    "fell": 29.6,
+    "rose": 13.1,
+    "flat": 57.3
+   },
+   "soldOut": {
+    "n": 45,
+    "pct": 1.8
+   },
+   "gap": {
+    "n": 1794,
+    "toMedian": 20.2,
+    "toDearest": 58.1,
+    "stores": 7
+   },
+   "games": [
+    {
+     "slug": "magic-the-gathering",
+     "name": "Magic: The Gathering",
+     "change": {
+      "n": 838,
+      "median": 0,
+      "fell": 19.6,
+      "rose": 17.4,
+      "flat": 63
+     },
+     "gap": {
+      "n": 544,
+      "toMedian": 16.3,
+      "toDearest": 50,
+      "stores": 5
+     }
+    },
+    {
+     "slug": "pokemon",
+     "name": "Pokémon",
+     "change": {
+      "n": 576,
+      "median": 0,
+      "fell": 41.7,
+      "rose": 18.9,
+      "flat": 39.4
+     },
+     "gap": {
+      "n": 417,
+      "toMedian": 15.4,
+      "toDearest": 49.5,
+      "stores": 9
+     }
+    },
+    {
+     "slug": "yugioh",
+     "name": "Yu-Gi-Oh!",
+     "change": {
+      "n": 135,
+      "median": 0,
+      "fell": 8.9,
+      "rose": 5.2,
+      "flat": 85.9
+     },
+     "gap": {
+      "n": 95,
+      "toMedian": 33.6,
+      "toDearest": 66.7,
+      "stores": 7
+     }
+    },
+    {
+     "slug": "disney-lorcana",
+     "name": "Disney Lorcana",
+     "change": {
+      "n": 108,
+      "median": 0,
+      "fell": 18.5,
+      "rose": 21.3,
+      "flat": 60.2
+     },
+     "gap": {
+      "n": 82,
+      "toMedian": 27.5,
+      "toDearest": 83.9,
+      "stores": 14.5
+     }
+    },
+    {
+     "slug": "one-piece",
+     "name": "One Piece Card Game",
+     "change": {
+      "n": 104,
+      "median": -0.6,
+      "fell": 50,
+      "rose": 5.8,
+      "flat": 44.2
+     },
+     "gap": {
+      "n": 72,
+      "toMedian": 22,
+      "toDearest": 58.9,
+      "stores": 6
+     }
+    },
+    {
+     "slug": "flesh-and-blood",
+     "name": "Flesh and Blood",
+     "change": {
+      "n": 92,
+      "median": 0,
+      "fell": 27.2,
+      "rose": 5.4,
+      "flat": 67.4
+     },
+     "gap": {
+      "n": 88,
+      "toMedian": 33.4,
+      "toDearest": 67.2,
+      "stores": 7
+     }
+    },
+    {
+     "slug": "pokemon-japan",
+     "name": "Pokémon Japan",
+     "change": {
+      "n": 89,
+      "median": 0,
+      "fell": 41.6,
+      "rose": 10.1,
+      "flat": 48.3
+     },
+     "gap": {
+      "n": 82,
+      "toMedian": 29.9,
+      "toDearest": 100.2,
+      "stores": 11
+     }
+    },
+    {
+     "slug": "weiss-schwarz",
+     "name": "Weiß Schwarz",
+     "change": {
+      "n": 77,
+      "median": 0,
+      "fell": 14.3,
+      "rose": 3.9,
+      "flat": 81.8
+     },
+     "gap": {
+      "n": 51,
+      "toMedian": 22.2,
+      "toDearest": 66.7,
+      "stores": 4
+     }
+    },
+    {
+     "slug": "digimon-card-game",
+     "name": "Digimon Card Game",
+     "change": {
+      "n": 57,
+      "median": 0,
+      "fell": 28.1,
+      "rose": 3.5,
+      "flat": 68.4
+     },
+     "gap": {
+      "n": 48,
+      "toMedian": 24.9,
+      "toDearest": 50.3,
+      "stores": 7
+     }
+    },
+    {
+     "slug": "star-wars-unlimited",
+     "name": "Star Wars: Unlimited",
+     "change": {
+      "n": 56,
+      "median": -13.8,
+      "fell": 67.9,
+      "rose": 0,
+      "flat": 32.1
+     },
+     "gap": {
+      "n": 59,
+      "toMedian": 49.8,
+      "toDearest": 84.3,
+      "stores": 11
+     }
+    },
+    {
+     "slug": "cardfight-vanguard",
+     "name": "Cardfight!! Vanguard",
+     "change": {
+      "n": 49,
+      "median": 0,
+      "fell": 26.5,
+      "rose": 4.1,
+      "flat": 69.4
+     },
+     "gap": {
+      "n": 38,
+      "toMedian": 13.7,
+      "toDearest": 37,
+      "stores": 4
+     }
+    },
+    {
+     "slug": "gundam-card-game",
+     "name": "Gundam Card Game",
+     "change": {
+      "n": 48,
+      "median": -0.4,
+      "fell": 50,
+      "rose": 10.4,
+      "flat": 39.6
+     },
+     "gap": {
+      "n": 28,
+      "toMedian": 36.9,
+      "toDearest": 93.4,
+      "stores": 13.5
+     }
+    },
+    {
+     "slug": "union-arena",
+     "name": "Union Arena",
+     "change": {
+      "n": 46,
+      "median": 0,
+      "fell": 21.7,
+      "rose": 2.2,
+      "flat": 76.1
+     },
+     "gap": {
+      "n": 30,
+      "toMedian": 20.5,
+      "toDearest": 49.9,
+      "stores": 4.5
+     }
+    },
+    {
+     "slug": "grand-archive",
+     "name": "Grand Archive",
+     "change": {
+      "n": 35,
+      "median": 0,
+      "fell": 34.3,
+      "rose": 5.7,
+      "flat": 60
+     },
+     "gap": {
+      "n": 24,
+      "toMedian": 11.8,
+      "toDearest": 50,
+      "stores": 5
+     }
+    },
+    {
+     "slug": "riftbound",
+     "name": "Riftbound",
+     "change": {
+      "n": 27,
+      "median": -11.9,
+      "fell": 74.1,
+      "rose": 3.7,
+      "flat": 22.2
+     },
+     "gap": {
+      "n": 25,
+      "toMedian": 25,
+      "toDearest": 75.8,
+      "stores": 20
+     }
+    },
+    {
+     "slug": "shadowverse-evolve",
+     "name": "Shadowverse: Evolve",
+     "change": {
+      "n": 26,
+      "median": 0,
+      "fell": 30.8,
+      "rose": 0,
+      "flat": 69.2
+     },
+     "gap": {
+      "n": 10,
+      "toMedian": 34.3,
+      "toDearest": 62.7,
+      "stores": 3
+     }
+    },
+    {
+     "slug": "elestrals",
+     "name": "Elestrals",
+     "change": {
+      "n": 25,
+      "median": 0,
+      "fell": 24,
+      "rose": 0,
+      "flat": 76
+     },
+     "gap": {
+      "n": 10,
+      "toMedian": 37.1,
+      "toDearest": 83.4,
+      "stores": 4
+     }
+    },
+    {
+     "slug": "dragon-ball-super-fusion-world",
+     "name": "Dragon Ball Super Fusion World",
+     "change": {
+      "n": 23,
+      "median": 0,
+      "fell": 17.4,
+      "rose": 8.7,
+      "flat": 73.9
+     },
+     "gap": null
+    },
+    {
+     "slug": "hololive",
+     "name": "hololive OFFICIAL CARD GAME",
+     "change": {
+      "n": 23,
+      "median": 0,
+      "fell": 21.7,
+      "rose": 0,
+      "flat": 78.3
+     },
+     "gap": {
+      "n": 13,
+      "toMedian": 11.1,
+      "toDearest": 29.1,
+      "stores": 3
+     }
+    },
+    {
+     "slug": "universus",
+     "name": "UniVersus",
+     "change": {
+      "n": 23,
+      "median": 0,
+      "fell": 21.7,
+      "rose": 0,
+      "flat": 78.3
+     },
+     "gap": {
+      "n": 14,
+      "toMedian": 30.1,
+      "toDearest": 60.1,
+      "stores": 4
+     }
+    },
+    {
+     "slug": "cookierun-braverse",
+     "name": "CookieRun: Braverse",
+     "change": {
+      "n": 20,
+      "median": 0,
+      "fell": 40,
+      "rose": 5,
+      "flat": 55
+     },
+     "gap": {
+      "n": 21,
+      "toMedian": 33.4,
+      "toDearest": 67.2,
+      "stores": 8
+     }
+    },
+    {
+     "slug": "final-fantasy-tcg",
+     "name": "Final Fantasy TCG",
+     "change": {
+      "n": 18,
+      "median": 0,
+      "fell": 27.8,
+      "rose": 11.1,
+      "flat": 61.1
+     },
+     "gap": {
+      "n": 14,
+      "toMedian": 19.4,
+      "toDearest": 36.3,
+      "stores": 3.5
+     }
+    },
+    {
+     "slug": "cyberpunk-tcg",
+     "name": "Cyberpunk TCG",
+     "change": {
+      "n": 10,
+      "median": -6,
+      "fell": 70,
+      "rose": 20,
+      "flat": 10
+     },
+     "gap": null
+    }
+   ],
+   "types": [
+    {
+     "type": "Booster Pack",
+     "gap": {
+      "n": 384,
+      "toMedian": 24.9,
+      "toDearest": 66.7,
+      "stores": 9
+     }
+    },
+    {
+     "type": "Booster Box",
+     "gap": {
+      "n": 378,
+      "toMedian": 19.9,
+      "toDearest": 56,
+      "stores": 7
+     }
+    },
+    {
+     "type": "Starter Deck",
+     "gap": {
+      "n": 221,
+      "toMedian": 36.4,
+      "toDearest": 83.6,
+      "stores": 7
+     }
+    },
+    {
+     "type": "Other",
+     "gap": {
+      "n": 202,
+      "toMedian": 11.1,
+      "toDearest": 37.5,
+      "stores": 4
+     }
+    },
+    {
+     "type": "Collection",
+     "gap": {
+      "n": 153,
+      "toMedian": 18.1,
+      "toDearest": 50,
+      "stores": 7
+     }
+    },
+    {
+     "type": "Commander Deck",
+     "gap": {
+      "n": 92,
+      "toMedian": 16.9,
+      "toDearest": 52.9,
+      "stores": 12
+     }
+    },
+    {
+     "type": "Tin",
+     "gap": {
+      "n": 67,
+      "toMedian": 19.1,
+      "toDearest": 59.8,
+      "stores": 5
+     }
+    },
+    {
+     "type": "Bundle",
+     "gap": {
+      "n": 59,
+      "toMedian": 19.6,
+      "toDearest": 60,
+      "stores": 18
+     }
+    },
+    {
+     "type": "Elite Trainer Box",
+     "gap": {
+      "n": 58,
+      "toMedian": 12,
+      "toDearest": 50.4,
+      "stores": 15
+     }
+    },
+    {
+     "type": "Prerelease",
+     "gap": {
+      "n": 58,
+      "toMedian": 20,
+      "toDearest": 50,
+      "stores": 7
+     }
+    },
+    {
+     "type": "Deck",
+     "gap": {
+      "n": 45,
+      "toMedian": 30.4,
+      "toDearest": 60.1,
+      "stores": 6
+     }
+    },
+    {
+     "type": "Blister Pack",
+     "gap": {
+      "n": 32,
+      "toMedian": 18.2,
+      "toDearest": 56.3,
+      "stores": 4
+     }
+    },
+    {
+     "type": "Case",
+     "gap": {
+      "n": 25,
+      "toMedian": 20.2,
+      "toDearest": 42.9,
+      "stores": 4
+     }
+    },
+    {
+     "type": "Illumineer's Trove",
+     "gap": {
+      "n": 12,
+      "toMedian": 12.9,
+      "toDearest": 45.3,
+      "stores": 7.5
+     }
+    }
+   ],
+   "falls": [
+    {
+     "id": 672180,
+     "name": "Touken Ranbu Booster Box",
+     "game": "Cardfight!! Vanguard",
+     "set": "DZ-TB02: Touken Ranbu Online",
+     "slug": "touken-ranbu-booster-box",
+     "from": 4299,
+     "to": 1999,
+     "pct": -53.5,
+     "stores": 10
+    },
+    {
+     "id": 702796,
+     "name": "BanG Dream! Girls Band Party! Booster Display",
+     "game": "Cardfight!! Vanguard",
+     "set": "DZ-TBP01: BanG Dream! Girls Band Party!",
+     "slug": "bang-dream-girls-band-party-booster-display",
+     "from": 5499,
+     "to": 3000,
+     "pct": -45.4,
+     "stores": 5
+    },
+    {
+     "id": 636327,
+     "name": "Teenage Mutant Ninja Turtles Booster Box",
+     "game": "UniVersus",
+     "set": "Teenage Mutant Ninja Turtles",
+     "slug": "teenage-mutant-ninja-turtles-booster-box",
+     "from": 8995,
+     "to": 4995,
+     "pct": -44.5,
+     "stores": 8
+    },
+    {
+     "id": 704155,
+     "name": "30th Celebration Sylveon ex Box",
+     "game": "Pokémon",
+     "set": "ME: 30th Celebration",
+     "slug": "30th-celebration-sylveon-ex-box",
+     "from": 4300,
+     "to": 2499,
+     "pct": -41.9,
+     "stores": 31
+    },
+    {
+     "id": 672389,
+     "name": "Mordred Re: Collection, Aurelian Regent Box",
+     "game": "Grand Archive",
+     "set": "Mordred Re: Collection, Aurelian Regent",
+     "slug": "mordred-re-collection-aurelian-regent-box",
+     "from": 4999,
+     "to": 3000,
+     "pct": -40,
+     "stores": 5
+    },
+    {
+     "id": 710969,
+     "name": "Homeworlds Carbonite Edition - Booster Pack",
+     "game": "Star Wars: Unlimited",
+     "set": "Homeworlds",
+     "slug": "homeworlds-carbonite-edition-booster-pack",
+     "from": 2499,
+     "to": 1499,
+     "pct": -40,
+     "stores": 3
+    }
+   ],
+   "rises": [
+    {
+     "id": 656732,
+     "name": "FINAL FANTASY Commander Deck - FINAL FANTASY VII Limit Break (Game Edition)",
+     "game": "Magic: The Gathering",
+     "set": "Commander: FINAL FANTASY",
+     "slug": "final-fantasy-commander-deck-final-fantasy-vii-limit-break-game-edition",
+     "from": 4878,
+     "to": 7999,
+     "pct": 64,
+     "stores": 11
+    },
+    {
+     "id": 541199,
+     "name": "Modern Horizons 3 Commander Deck - Creative Energy (Collector's Edition)",
+     "game": "Magic: The Gathering",
+     "set": "Commander: Modern Horizons 3",
+     "slug": "modern-horizons-3-commander-deck-creative-energy-collectors-edition",
+     "from": 9499,
+     "to": 14999,
+     "pct": 57.9,
+     "stores": 3
+    },
+    {
+     "id": 706140,
+     "name": "Star Trek - Play Booster Display Case",
+     "game": "Magic: The Gathering",
+     "set": "Star Trek",
+     "slug": "star-trek-play-booster-display-case",
+     "from": 54999,
+     "to": 83999,
+     "pct": 52.7,
+     "stores": 3
+    },
+    {
+     "id": 514070,
+     "name": "Paradox Rift Build & Battle Stadium",
+     "game": "Pokémon",
+     "set": "SV04: Paradox Rift",
+     "slug": "paradox-rift-build-and-battle-stadium",
+     "from": 6000,
+     "to": 8999,
+     "pct": 50,
+     "stores": 3
+    },
+    {
+     "id": 618890,
+     "name": "FINAL FANTASY - Play Booster Display",
+     "game": "Magic: The Gathering",
+     "set": "FINAL FANTASY",
+     "slug": "final-fantasy-play-booster-display",
+     "from": 16000,
+     "to": 24000,
+     "pct": 50,
+     "stores": 16
+    },
+    {
+     "id": 593457,
+     "name": "Prismatic Evolutions Mini Tin [Flareon]",
+     "game": "Pokémon",
+     "set": "SV: Prismatic Evolutions",
+     "slug": "prismatic-evolutions-mini-tin-flareon",
+     "from": 2399,
+     "to": 3375,
+     "pct": 40.7,
+     "stores": 3
+    },
+    {
+     "id": 658225,
+     "name": "Resonance of Rivals Booster Box",
+     "game": "Godzilla Card Game",
+     "set": "Booster Set 3: Resonance of Rivals",
+     "slug": "resonance-of-rivals-booster-box",
+     "from": 4999,
+     "to": 6999,
+     "pct": 40,
+     "stores": 4
+    },
+    {
+     "id": 706171,
+     "name": "Star Trek Commander Deck - We Are the Borg",
+     "game": "Magic: The Gathering",
+     "set": "Commander: Star Trek",
+     "slug": "star-trek-commander-deck-we-are-the-borg",
+     "from": 4640,
+     "to": 6495,
+     "pct": 40,
+     "stores": 39
+    }
+   ]
+  },
+  {
+   "market": "UK",
+   "currency": "GBP",
+   "tracked": 1354,
+   "change": {
+    "n": 909,
+    "median": 0,
+    "fell": 28.8,
+    "rose": 12.9,
+    "flat": 58.3
+   },
+   "soldOut": {
+    "n": 84,
+    "pct": 8.5
+   },
+   "gap": {
+    "n": 515,
+    "toMedian": 20,
+    "toDearest": 41.2,
+    "stores": 6
+   },
+   "games": [
+    {
+     "slug": "magic-the-gathering",
+     "name": "Magic: The Gathering",
+     "change": {
+      "n": 255,
+      "median": 0,
+      "fell": 30.2,
+      "rose": 13.7,
+      "flat": 56.1
+     },
+     "gap": {
+      "n": 139,
+      "toMedian": 20.9,
+      "toDearest": 41.3,
+      "stores": 8
+     }
+    },
+    {
+     "slug": "pokemon",
+     "name": "Pokémon",
+     "change": {
+      "n": 189,
+      "median": 0,
+      "fell": 32.3,
+      "rose": 27,
+      "flat": 40.7
+     },
+     "gap": {
+      "n": 91,
+      "toMedian": 16.7,
+      "toDearest": 46.1,
+      "stores": 6
+     }
+    },
+    {
+     "slug": "pokemon-japan",
+     "name": "Pokémon Japan",
+     "change": {
+      "n": 84,
+      "median": 0,
+      "fell": 10.7,
+      "rose": 13.1,
+      "flat": 76.2
+     },
+     "gap": {
+      "n": 68,
+      "toMedian": 18.8,
+      "toDearest": 51.9,
+      "stores": 5
+     }
+    },
+    {
+     "slug": "yugioh",
+     "name": "Yu-Gi-Oh!",
+     "change": {
+      "n": 61,
+      "median": 0,
+      "fell": 8.2,
+      "rose": 1.6,
+      "flat": 90.2
+     },
+     "gap": {
+      "n": 11,
+      "toMedian": 33.3,
+      "toDearest": 52.2,
+      "stores": 4
+     }
+    },
+    {
+     "slug": "disney-lorcana",
+     "name": "Disney Lorcana",
+     "change": {
+      "n": 59,
+      "median": 0,
+      "fell": 30.5,
+      "rose": 11.9,
+      "flat": 57.6
+     },
+     "gap": {
+      "n": 38,
+      "toMedian": 23,
+      "toDearest": 50.7,
+      "stores": 5.5
+     }
+    },
+    {
+     "slug": "flesh-and-blood",
+     "name": "Flesh and Blood",
+     "change": {
+      "n": 56,
+      "median": 0,
+      "fell": 41.1,
+      "rose": 3.6,
+      "flat": 55.4
+     },
+     "gap": {
+      "n": 41,
+      "toMedian": 15.4,
+      "toDearest": 24.9,
+      "stores": 5
+     }
+    },
+    {
+     "slug": "one-piece",
+     "name": "One Piece Card Game",
+     "change": {
+      "n": 46,
+      "median": 0,
+      "fell": 15.2,
+      "rose": 8.7,
+      "flat": 76.1
+     },
+     "gap": {
+      "n": 10,
+      "toMedian": 14.3,
+      "toDearest": 29.3,
+      "stores": 3
+     }
+    },
+    {
+     "slug": "star-wars-unlimited",
+     "name": "Star Wars: Unlimited",
+     "change": {
+      "n": 26,
+      "median": -10,
+      "fell": 57.7,
+      "rose": 3.8,
+      "flat": 38.5
+     },
+     "gap": {
+      "n": 26,
+      "toMedian": 25,
+      "toDearest": 41.4,
+      "stores": 7
+     }
+    },
+    {
+     "slug": "weiss-schwarz",
+     "name": "Weiß Schwarz",
+     "change": {
+      "n": 24,
+      "median": 0,
+      "fell": 16.7,
+      "rose": 0,
+      "flat": 83.3
+     },
+     "gap": null
+    },
+    {
+     "slug": "riftbound",
+     "name": "Riftbound",
+     "change": {
+      "n": 21,
+      "median": -0.3,
+      "fell": 47.6,
+      "rose": 9.5,
+      "flat": 42.9
+     },
+     "gap": {
+      "n": 14,
+      "toMedian": 27.5,
+      "toDearest": 37,
+      "stores": 8
+     }
+    },
+    {
+     "slug": "digimon-card-game",
+     "name": "Digimon Card Game",
+     "change": {
+      "n": 20,
+      "median": 0,
+      "fell": 10,
+      "rose": 0,
+      "flat": 90
+     },
+     "gap": {
+      "n": 15,
+      "toMedian": 22,
+      "toDearest": 46.3,
+      "stores": 4
+     }
+    },
+    {
+     "slug": "hololive",
+     "name": "hololive OFFICIAL CARD GAME",
+     "change": {
+      "n": 17,
+      "median": -25.3,
+      "fell": 58.8,
+      "rose": 5.9,
+      "flat": 35.3
+     },
+     "gap": {
+      "n": 15,
+      "toMedian": 27.2,
+      "toDearest": 28.6,
+      "stores": 4
+     }
+    },
+    {
+     "slug": "gundam-card-game",
+     "name": "Gundam Card Game",
+     "change": {
+      "n": 14,
+      "median": 0,
+      "fell": 35.7,
+      "rose": 7.1,
+      "flat": 57.1
+     },
+     "gap": {
+      "n": 20,
+      "toMedian": 13.5,
+      "toDearest": 24.6,
+      "stores": 5.5
+     }
+    },
+    {
+     "slug": "cardfight-vanguard",
+     "name": "Cardfight!! Vanguard",
+     "change": {
+      "n": 12,
+      "median": -12.3,
+      "fell": 66.7,
+      "rose": 8.3,
+      "flat": 25
+     },
+     "gap": {
+      "n": 10,
+      "toMedian": 43,
+      "toDearest": 70.3,
+      "stores": 4
+     }
+    }
+   ],
+   "types": [
+    {
+     "type": "Booster Pack",
+     "gap": {
+      "n": 143,
+      "toMedian": 20.1,
+      "toDearest": 44.9,
+      "stores": 6
+     }
+    },
+    {
+     "type": "Booster Box",
+     "gap": {
+      "n": 118,
+      "toMedian": 15.3,
+      "toDearest": 36.2,
+      "stores": 5
+     }
+    },
+    {
+     "type": "Starter Deck",
+     "gap": {
+      "n": 87,
+      "toMedian": 30.1,
+      "toDearest": 50,
+      "stores": 5
+     }
+    },
+    {
+     "type": "Commander Deck",
+     "gap": {
+      "n": 35,
+      "toMedian": 21.2,
+      "toDearest": 41.7,
+      "stores": 8
+     }
+    },
+    {
+     "type": "Collection",
+     "gap": {
+      "n": 33,
+      "toMedian": 22.4,
+      "toDearest": 45.9,
+      "stores": 5
+     }
+    },
+    {
+     "type": "Bundle",
+     "gap": {
+      "n": 30,
+      "toMedian": 16.4,
+      "toDearest": 45.7,
+      "stores": 8.5
+     }
+    },
+    {
+     "type": "Deck",
+     "gap": {
+      "n": 23,
+      "toMedian": 17.4,
+      "toDearest": 24.9,
+      "stores": 5
+     }
+    },
+    {
+     "type": "Elite Trainer Box",
+     "gap": {
+      "n": 15,
+      "toMedian": 16.7,
+      "toDearest": 50,
+      "stores": 5
+     }
+    },
+    {
+     "type": "Other",
+     "gap": {
+      "n": 14,
+      "toMedian": 28.4,
+      "toDearest": 40.1,
+      "stores": 7.5
+     }
+    }
+   ],
+   "falls": [
+    {
+     "id": 690417,
+     "name": "Armory Deck: Olympia",
+     "game": "Flesh and Blood",
+     "set": "Armory Deck: Olympia",
+     "slug": "armory-deck-olympia",
+     "from": 3700,
+     "to": 1500,
+     "pct": -59.5,
+     "stores": 6
+    },
+    {
+     "id": 641637,
+     "name": "Super Brave Detonation Booster Box",
+     "game": "Cardfight!! Vanguard",
+     "set": "DZ-BT09: Super Brave Detonation",
+     "slug": "super-brave-detonation-booster-box",
+     "from": 4795,
+     "to": 2495,
+     "pct": -48,
+     "stores": 4
+    },
+    {
+     "id": 704190,
+     "name": "30th Celebration Ultra-Premium Collection [Day]",
+     "game": "Pokémon",
+     "set": "ME: 30th Celebration",
+     "slug": "30th-celebration-ultra-premium-collection-day",
+     "from": 29900,
+     "to": 16999,
+     "pct": -43.1,
+     "stores": 5
+    },
+    {
+     "id": 668937,
+     "name": "Lyrical Monasterio Season of Wonders Booster Box",
+     "game": "Cardfight!! Vanguard",
+     "set": "DZ-LBT02: Lyrical Monasterio Season of Wonders",
+     "slug": "lyrical-monasterio-season-of-wonders-booster-box",
+     "from": 4995,
+     "to": 2995,
+     "pct": -40,
+     "stores": 4
+    },
+    {
+     "id": 502000,
+     "name": "151 Booster Bundle",
+     "game": "Pokémon",
+     "set": "SV: Scarlet & Violet 151",
+     "slug": "151-booster-bundle",
+     "from": 22999,
+     "to": 13995,
+     "pct": -39.1,
+     "stores": 3
+    },
+    {
+     "id": 623065,
+     "name": "Disney Lorcana: Illumineer's Quest: Palace Heist",
+     "game": "Disney Lorcana",
+     "set": "Illumineer's Quest: Palace Heist",
+     "slug": "disney-lorcana-illumineers-quest-palace-heist",
+     "from": 4795,
+     "to": 3000,
+     "pct": -37.4,
+     "stores": 12
+    },
+    {
+     "id": 614673,
+     "name": "Jump to Lightspeed - Spotlight Deck: Boba Fett",
+     "game": "Star Wars: Unlimited",
+     "set": "Jump to Lightspeed",
+     "slug": "jump-to-lightspeed-spotlight-deck-boba-fett",
+     "from": 2499,
+     "to": 1600,
+     "pct": -36,
+     "stores": 7
+    },
+    {
+     "id": 675630,
+     "name": "Marvel Super Heroes Commander Deck - Doom Prevails (Collector's Edition)",
+     "game": "Magic: The Gathering",
+     "set": "Commander: Marvel Super Heroes",
+     "slug": "marvel-super-heroes-commander-deck-doom-prevails-collectors-edition",
+     "from": 12495,
+     "to": 8000,
+     "pct": -36,
+     "stores": 13
+    }
+   ],
+   "rises": [
+    {
+     "id": 648415,
+     "name": "Mega Evolution Pokemon Center Elite Trainer Box (Exclusive) [Mega Gardevoir]",
+     "game": "Pokémon",
+     "set": "ME01: Mega Evolution",
+     "slug": "mega-evolution-pokemon-center-elite-trainer-box-exclusive-mega-gardevoir",
+     "from": 7899,
+     "to": 15500,
+     "pct": 96.2,
+     "stores": 4
+    },
+    {
+     "id": 624676,
+     "name": "Destined Rivals Elite Trainer Box",
+     "game": "Pokémon",
+     "set": "SV10: Destined Rivals",
+     "slug": "destined-rivals-elite-trainer-box",
+     "from": 5199,
+     "to": 9495,
+     "pct": 82.6,
+     "stores": 13
+    },
+    {
+     "id": 654136,
+     "name": "Phantasmal Flames Elite Trainer Box",
+     "game": "Pokémon",
+     "set": "ME02: Phantasmal Flames",
+     "slug": "phantasmal-flames-elite-trainer-box",
+     "from": 6995,
+     "to": 11999,
+     "pct": 71.5,
+     "stores": 5
+    },
+    {
+     "id": 637386,
+     "name": "White Flare Booster Box",
+     "game": "Pokémon Japan",
+     "set": "SV11W: White Flare",
+     "slug": "white-flare-booster-box",
+     "from": 8495,
+     "to": 12999,
+     "pct": 53,
+     "stores": 7
+    },
+    {
+     "id": 560625,
+     "name": "Charizard ex Super-Premium Collection",
+     "game": "Pokémon",
+     "set": "Miscellaneous Cards & Products",
+     "slug": "charizard-ex-super-premium-collection",
+     "from": 5391,
+     "to": 7999,
+     "pct": 48.4,
+     "stores": 5
+    },
+    {
+     "id": 637384,
+     "name": "Black Bolt Booster Box",
+     "game": "Pokémon Japan",
+     "set": "SV11B: Black Bolt",
+     "slug": "black-bolt-booster-box",
+     "from": 8995,
+     "to": 12999,
+     "pct": 44.5,
+     "stores": 6
+    },
+    {
+     "id": 704148,
+     "name": "30th Celebration 2-Pack Blister",
+     "game": "Pokémon",
+     "set": "ME: 30th Celebration",
+     "slug": "30th-celebration-2-pack-blister",
+     "from": 2499,
+     "to": 3599,
+     "pct": 44,
+     "stores": 6
+    },
+    {
+     "id": 565255,
+     "name": "Battle Region Booster Box",
+     "game": "Pokémon Japan",
+     "set": "S9a: Battle Region",
+     "slug": "battle-region-booster-box",
+     "from": 6495,
+     "to": 9299,
+     "pct": 43.2,
+     "stores": 3
+    }
+   ]
+  },
+  {
+   "market": "CA",
+   "currency": "CAD",
+   "tracked": 2497,
+   "change": {
+    "n": 1932,
+    "median": 0,
+    "fell": 30.2,
+    "rose": 10.5,
+    "flat": 59.4
+   },
+   "soldOut": {
+    "n": 46,
+    "pct": 2.3
+   },
+   "gap": {
+    "n": 1383,
+    "toMedian": 21.2,
+    "toDearest": 55.6,
+    "stores": 9
+   },
+   "games": [
+    {
+     "slug": "magic-the-gathering",
+     "name": "Magic: The Gathering",
+     "change": {
+      "n": 506,
+      "median": 0,
+      "fell": 28.3,
+      "rose": 18,
+      "flat": 53.8
+     },
+     "gap": {
+      "n": 279,
+      "toMedian": 21.2,
+      "toDearest": 59.1,
+      "stores": 14
+     }
+    },
+    {
+     "slug": "pokemon",
+     "name": "Pokémon",
+     "change": {
+      "n": 500,
+      "median": 0,
+      "fell": 32.2,
+      "rose": 13.2,
+      "flat": 54.6
+     },
+     "gap": {
+      "n": 393,
+      "toMedian": 19.7,
+      "toDearest": 52.9,
+      "stores": 11
+     }
+    },
+    {
+     "slug": "yugioh",
+     "name": "Yu-Gi-Oh!",
+     "change": {
+      "n": 130,
+      "median": 0,
+      "fell": 23.1,
+      "rose": 3.8,
+      "flat": 73.1
+     },
+     "gap": {
+      "n": 111,
+      "toMedian": 25.1,
+      "toDearest": 51.6,
+      "stores": 7
+     }
+    },
+    {
+     "slug": "one-piece",
+     "name": "One Piece Card Game",
+     "change": {
+      "n": 118,
+      "median": 0,
+      "fell": 36.4,
+      "rose": 10.2,
+      "flat": 53.4
+     },
+     "gap": {
+      "n": 79,
+      "toMedian": 23.9,
+      "toDearest": 52.7,
+      "stores": 9
+     }
+    },
+    {
+     "slug": "disney-lorcana",
+     "name": "Disney Lorcana",
+     "change": {
+      "n": 90,
+      "median": 0,
+      "fell": 41.1,
+      "rose": 3.3,
+      "flat": 55.6
+     },
+     "gap": {
+      "n": 74,
+      "toMedian": 34,
+      "toDearest": 98.4,
+      "stores": 19
+     }
+    },
+    {
+     "slug": "pokemon-japan",
+     "name": "Pokémon Japan",
+     "change": {
+      "n": 82,
+      "median": 0,
+      "fell": 9.8,
+      "rose": 3.7,
+      "flat": 86.6
+     },
+     "gap": {
+      "n": 69,
+      "toMedian": 22.3,
+      "toDearest": 55,
+      "stores": 7
+     }
+    },
+    {
+     "slug": "flesh-and-blood",
+     "name": "Flesh and Blood",
+     "change": {
+      "n": 79,
+      "median": 0,
+      "fell": 16.5,
+      "rose": 6.3,
+      "flat": 77.2
+     },
+     "gap": {
+      "n": 73,
+      "toMedian": 26.3,
+      "toDearest": 50,
+      "stores": 8
+     }
+    },
+    {
+     "slug": "digimon-card-game",
+     "name": "Digimon Card Game",
+     "change": {
+      "n": 56,
+      "median": 0,
+      "fell": 17.9,
+      "rose": 3.6,
+      "flat": 78.6
+     },
+     "gap": {
+      "n": 49,
+      "toMedian": 27.1,
+      "toDearest": 71.5,
+      "stores": 9
+     }
+    },
+    {
+     "slug": "star-wars-unlimited",
+     "name": "Star Wars: Unlimited",
+     "change": {
+      "n": 50,
+      "median": -15.3,
+      "fell": 70,
+      "rose": 2,
+      "flat": 28
+     },
+     "gap": {
+      "n": 49,
+      "toMedian": 18.4,
+      "toDearest": 50.7,
+      "stores": 7
+     }
+    },
+    {
+     "slug": "weiss-schwarz",
+     "name": "Weiß Schwarz",
+     "change": {
+      "n": 50,
+      "median": 0,
+      "fell": 8,
+      "rose": 2,
+      "flat": 90
+     },
+     "gap": {
+      "n": 19,
+      "toMedian": 12.5,
+      "toDearest": 33.3,
+      "stores": 3
+     }
+    },
+    {
+     "slug": "union-arena",
+     "name": "Union Arena",
+     "change": {
+      "n": 43,
+      "median": -0.5,
+      "fell": 53.5,
+      "rose": 0,
+      "flat": 46.5
+     },
+     "gap": {
+      "n": 35,
+      "toMedian": 10,
+      "toDearest": 28.6,
+      "stores": 5
+     }
+    },
+    {
+     "slug": "cardfight-vanguard",
+     "name": "Cardfight!! Vanguard",
+     "change": {
+      "n": 31,
+      "median": 0,
+      "fell": 22.6,
+      "rose": 0,
+      "flat": 77.4
+     },
+     "gap": {
+      "n": 15,
+      "toMedian": 10.1,
+      "toDearest": 29.5,
+      "stores": 4
+     }
+    },
+    {
+     "slug": "grand-archive",
+     "name": "Grand Archive",
+     "change": {
+      "n": 31,
+      "median": 0,
+      "fell": 38.7,
+      "rose": 3.2,
+      "flat": 58.1
+     },
+     "gap": {
+      "n": 25,
+      "toMedian": 16.7,
+      "toDearest": 36.9,
+      "stores": 6
+     }
+    },
+    {
+     "slug": "gundam-card-game",
+     "name": "Gundam Card Game",
+     "change": {
+      "n": 31,
+      "median": -10,
+      "fell": 74.2,
+      "rose": 3.2,
+      "flat": 22.6
+     },
+     "gap": {
+      "n": 28,
+      "toMedian": 26,
+      "toDearest": 92.5,
+      "stores": 15
+     }
+    },
+    {
+     "slug": "riftbound",
+     "name": "Riftbound",
+     "change": {
+      "n": 31,
+      "median": -12.5,
+      "fell": 54.8,
+      "rose": 22.6,
+      "flat": 22.6
+     },
+     "gap": {
+      "n": 22,
+      "toMedian": 42.8,
+      "toDearest": 87.7,
+      "stores": 17.5
+     }
+    },
+    {
+     "slug": "dragon-ball-super-fusion-world",
+     "name": "Dragon Ball Super Fusion World",
+     "change": {
+      "n": 26,
+      "median": 0,
+      "fell": 23.1,
+      "rose": 0,
+      "flat": 76.9
+     },
+     "gap": {
+      "n": 13,
+      "toMedian": 17.4,
+      "toDearest": 31.6,
+      "stores": 4
+     }
+    },
+    {
+     "slug": "hololive",
+     "name": "hololive OFFICIAL CARD GAME",
+     "change": {
+      "n": 22,
+      "median": 0,
+      "fell": 4.5,
+      "rose": 0,
+      "flat": 95.5
+     },
+     "gap": {
+      "n": 13,
+      "toMedian": 11.5,
+      "toDearest": 38.4,
+      "stores": 4
+     }
+    },
+    {
+     "slug": "cookierun-braverse",
+     "name": "CookieRun: Braverse",
+     "change": {
+      "n": 10,
+      "median": 0,
+      "fell": 20,
+      "rose": 0,
+      "flat": 80
+     },
+     "gap": null
+    },
+    {
+     "slug": "universus",
+     "name": "UniVersus",
+     "change": {
+      "n": 10,
+      "median": 0,
+      "fell": 0,
+      "rose": 10,
+      "flat": 90
+     },
+     "gap": null
+    }
+   ],
+   "types": [
+    {
+     "type": "Booster Pack",
+     "gap": {
+      "n": 347,
+      "toMedian": 24.9,
+      "toDearest": 66.4,
+      "stores": 9
+     }
+    },
+    {
+     "type": "Booster Box",
+     "gap": {
+      "n": 306,
+      "toMedian": 20,
+      "toDearest": 50,
+      "stores": 9
+     }
+    },
+    {
+     "type": "Starter Deck",
+     "gap": {
+      "n": 187,
+      "toMedian": 25,
+      "toDearest": 65.2,
+      "stores": 7
+     }
+    },
+    {
+     "type": "Collection",
+     "gap": {
+      "n": 123,
+      "toMedian": 25,
+      "toDearest": 59.4,
+      "stores": 10
+     }
+    },
+    {
+     "type": "Commander Deck",
+     "gap": {
+      "n": 76,
+      "toMedian": 20.6,
+      "toDearest": 55.8,
+      "stores": 13
+     }
+    },
+    {
+     "type": "Tin",
+     "gap": {
+      "n": 63,
+      "toMedian": 10.1,
+      "toDearest": 42.8,
+      "stores": 6
+     }
+    },
+    {
+     "type": "Elite Trainer Box",
+     "gap": {
+      "n": 57,
+      "toMedian": 13.4,
+      "toDearest": 44.4,
+      "stores": 16
+     }
+    },
+    {
+     "type": "Prerelease",
+     "gap": {
+      "n": 52,
+      "toMedian": 16.3,
+      "toDearest": 45.3,
+      "stores": 7
+     }
+    },
+    {
+     "type": "Bundle",
+     "gap": {
+      "n": 46,
+      "toMedian": 23.1,
+      "toDearest": 63.2,
+      "stores": 24.5
+     }
+    },
+    {
+     "type": "Deck",
+     "gap": {
+      "n": 34,
+      "toMedian": 29.3,
+      "toDearest": 50,
+      "stores": 7.5
+     }
+    },
+    {
+     "type": "Other",
+     "gap": {
+      "n": 32,
+      "toMedian": 29.7,
+      "toDearest": 71.4,
+      "stores": 11
+     }
+    },
+    {
+     "type": "Blister Pack",
+     "gap": {
+      "n": 30,
+      "toMedian": 14,
+      "toDearest": 37,
+      "stores": 6
+     }
+    },
+    {
+     "type": "Case",
+     "gap": {
+      "n": 16,
+      "toMedian": 7,
+      "toDearest": 21.7,
+      "stores": 4
+     }
+    }
+   ],
+   "falls": [
+    {
+     "id": 710638,
+     "name": "Starter Deck 13: Silent Barrage",
+     "game": "Gundam Card Game",
+     "set": "Starter Deck 13: Silent Barrage",
+     "slug": "starter-deck-13-silent-barrage",
+     "from": 6800,
+     "to": 999,
+     "pct": -85.3,
+     "stores": 12
+    },
+    {
+     "id": 701135,
+     "name": "Illumineer's Quest: The Great Hunny Rescue",
+     "game": "Disney Lorcana",
+     "set": "Illumineer's Quest: The Great Hunny Rescue",
+     "slug": "illumineers-quest-the-great-hunny-rescue",
+     "from": 6495,
+     "to": 3219,
+     "pct": -50.4,
+     "stores": 52
+    },
+    {
+     "id": 578939,
+     "name": "Twilight of the Republic - Booster Display",
+     "game": "Star Wars: Unlimited",
+     "set": "Twilight of the Republic",
+     "slug": "twilight-of-the-republic-booster-display",
+     "from": 7999,
+     "to": 3999,
+     "pct": -50,
+     "stores": 7
+    },
+    {
+     "id": 672180,
+     "name": "Touken Ranbu Booster Box",
+     "game": "Cardfight!! Vanguard",
+     "set": "DZ-TB02: Touken Ranbu Online",
+     "slug": "touken-ranbu-booster-box",
+     "from": 5995,
+     "to": 2999,
+     "pct": -50,
+     "stores": 6
+    },
+    {
+     "id": 675613,
+     "name": "Marvel Super Heroes - Beginner Box",
+     "game": "Magic: The Gathering",
+     "set": "Marvel Super Heroes",
+     "slug": "marvel-super-heroes-beginner-box",
+     "from": 2990,
+     "to": 1499,
+     "pct": -49.9,
+     "stores": 71
+    },
+    {
+     "id": 533897,
+     "name": "Spark of Rebellion - Booster Display",
+     "game": "Star Wars: Unlimited",
+     "set": "Spark of Rebellion",
+     "slug": "spark-of-rebellion-booster-display",
+     "from": 14995,
+     "to": 7999,
+     "pct": -46.7,
+     "stores": 5
+    },
+    {
+     "id": 606588,
+     "name": "Hero of Hope Starter Deck",
+     "game": "Digimon Card Game",
+     "set": "Starter Deck 21: Hero of Hope",
+     "slug": "hero-of-hope-starter-deck",
+     "from": 2995,
+     "to": 1595,
+     "pct": -46.7,
+     "stores": 10
+    },
+    {
+     "id": 623065,
+     "name": "Disney Lorcana: Illumineer's Quest: Palace Heist",
+     "game": "Disney Lorcana",
+     "set": "Illumineer's Quest: Palace Heist",
+     "slug": "disney-lorcana-illumineers-quest-palace-heist",
+     "from": 6499,
+     "to": 3499,
+     "pct": -46.2,
+     "stores": 39
+    }
+   ],
+   "rises": [
+    {
+     "id": 618903,
+     "name": "FINAL FANTASY Commander Deck - FINAL FANTASY VI Revival Trance",
+     "game": "Magic: The Gathering",
+     "set": "Commander: FINAL FANTASY",
+     "slug": "final-fantasy-commander-deck-final-fantasy-vi-revival-trance",
+     "from": 4527,
+     "to": 6995,
+     "pct": 54.5,
+     "stores": 20
+    },
+    {
+     "id": 501748,
+     "name": "25th Anniversary Rarity Collection Booster Box",
+     "game": "Yu-Gi-Oh!",
+     "set": "25th Anniversary Rarity Collection",
+     "slug": "25th-anniversary-rarity-collection-booster-box",
+     "from": 9499,
+     "to": 13999,
+     "pct": 47.4,
+     "stores": 6
+    },
+    {
+     "id": 693140,
+     "name": "Foundations Commander Deck - Calling All Angels",
+     "game": "Magic: The Gathering",
+     "set": "Commander: Foundations",
+     "slug": "foundations-commander-deck-calling-all-angels",
+     "from": 4999,
+     "to": 6999,
+     "pct": 40,
+     "stores": 5
+    },
+    {
+     "id": 644362,
+     "name": "Mega Evolution Booster Bundle",
+     "game": "Pokémon",
+     "set": "ME01: Mega Evolution",
+     "slug": "mega-evolution-booster-bundle",
+     "from": 5499,
+     "to": 7700,
+     "pct": 40,
+     "stores": 17
+    },
+    {
+     "id": 275409,
+     "name": "Unfinity - Collector Booster Pack",
+     "game": "Magic: The Gathering",
+     "set": "Unfinity",
+     "slug": "unfinity-collector-booster-pack",
+     "from": 3574,
+     "to": 4999,
+     "pct": 39.9,
+     "stores": 7
+    },
+    {
+     "id": 496075,
+     "name": "Universes Beyond: Doctor Who - Collector Booster Pack",
+     "game": "Magic: The Gathering",
+     "set": "Universes Beyond: Doctor Who",
+     "slug": "universes-beyond-doctor-who-collector-booster-pack",
+     "from": 7000,
+     "to": 8999,
+     "pct": 28.6,
+     "stores": 4
+    },
+    {
+     "id": 593458,
+     "name": "Prismatic Evolutions Mini Tin [Espeon]",
+     "game": "Pokémon",
+     "set": "SV: Prismatic Evolutions",
+     "slug": "prismatic-evolutions-mini-tin-espeon",
+     "from": 3499,
+     "to": 4495,
+     "pct": 28.5,
+     "stores": 4
+    },
+    {
+     "id": 241093,
+     "name": "Marnie Premium Tournament Collection Box",
+     "game": "Pokémon",
+     "set": "Miscellaneous Cards & Products",
+     "slug": "marnie-premium-tournament-collection-box",
+     "from": 12199,
+     "to": 15627,
+     "pct": 28.1,
+     "stores": 6
+    }
+   ]
+  },
+  {
+   "market": "AU",
+   "currency": "AUD",
+   "tracked": 1535,
+   "change": {
+    "n": 1126,
+    "median": 0,
+    "fell": 22.9,
+    "rose": 8.3,
+    "flat": 68.8
+   },
+   "soldOut": {
+    "n": 50,
+    "pct": 4.3
+   },
+   "gap": {
+    "n": 656,
+    "toMedian": 20.1,
+    "toDearest": 47.2,
+    "stores": 6
+   },
+   "games": [
+    {
+     "slug": "magic-the-gathering",
+     "name": "Magic: The Gathering",
+     "change": {
+      "n": 305,
+      "median": 0,
+      "fell": 20,
+      "rose": 10.5,
+      "flat": 69.5
+     },
+     "gap": {
+      "n": 162,
+      "toMedian": 25,
+      "toDearest": 57.3,
+      "stores": 13
+     }
+    },
+    {
+     "slug": "pokemon",
+     "name": "Pokémon",
+     "change": {
+      "n": 233,
+      "median": 0,
+      "fell": 27.9,
+      "rose": 10.7,
+      "flat": 61.4
+     },
+     "gap": {
+      "n": 138,
+      "toMedian": 17,
+      "toDearest": 46.9,
+      "stores": 6
+     }
+    },
+    {
+     "slug": "one-piece",
+     "name": "One Piece Card Game",
+     "change": {
+      "n": 103,
+      "median": 0,
+      "fell": 16.5,
+      "rose": 7.8,
+      "flat": 75.7
+     },
+     "gap": {
+      "n": 34,
+      "toMedian": 21.5,
+      "toDearest": 51.4,
+      "stores": 4.5
+     }
+    },
+    {
+     "slug": "pokemon-japan",
+     "name": "Pokémon Japan",
+     "change": {
+      "n": 83,
+      "median": 0,
+      "fell": 22.9,
+      "rose": 12,
+      "flat": 65.1
+     },
+     "gap": {
+      "n": 50,
+      "toMedian": 19,
+      "toDearest": 49.9,
+      "stores": 5
+     }
+    },
+    {
+     "slug": "disney-lorcana",
+     "name": "Disney Lorcana",
+     "change": {
+      "n": 64,
+      "median": 0,
+      "fell": 29.7,
+      "rose": 9.4,
+      "flat": 60.9
+     },
+     "gap": {
+      "n": 50,
+      "toMedian": 28.9,
+      "toDearest": 64.8,
+      "stores": 9
+     }
+    },
+    {
+     "slug": "flesh-and-blood",
+     "name": "Flesh and Blood",
+     "change": {
+      "n": 60,
+      "median": 0,
+      "fell": 35,
+      "rose": 3.3,
+      "flat": 61.7
+     },
+     "gap": {
+      "n": 47,
+      "toMedian": 18.8,
+      "toDearest": 33.6,
+      "stores": 6
+     }
+    },
+    {
+     "slug": "yugioh",
+     "name": "Yu-Gi-Oh!",
+     "change": {
+      "n": 57,
+      "median": 0,
+      "fell": 14,
+      "rose": 1.8,
+      "flat": 84.2
+     },
+     "gap": {
+      "n": 13,
+      "toMedian": 21.7,
+      "toDearest": 30.4,
+      "stores": 5
+     }
+    },
+    {
+     "slug": "grand-archive",
+     "name": "Grand Archive",
+     "change": {
+      "n": 35,
+      "median": 0,
+      "fell": 11.4,
+      "rose": 0,
+      "flat": 88.6
+     },
+     "gap": {
+      "n": 24,
+      "toMedian": 14.3,
+      "toDearest": 26.7,
+      "stores": 5
+     }
+    },
+    {
+     "slug": "digimon-card-game",
+     "name": "Digimon Card Game",
+     "change": {
+      "n": 34,
+      "median": 0,
+      "fell": 5.9,
+      "rose": 0,
+      "flat": 94.1
+     },
+     "gap": {
+      "n": 23,
+      "toMedian": 22.2,
+      "toDearest": 50.4,
+      "stores": 4
+     }
+    },
+    {
+     "slug": "star-wars-unlimited",
+     "name": "Star Wars: Unlimited",
+     "change": {
+      "n": 31,
+      "median": 0,
+      "fell": 41.9,
+      "rose": 0,
+      "flat": 58.1
+     },
+     "gap": {
+      "n": 26,
+      "toMedian": 22.7,
+      "toDearest": 28.6,
+      "stores": 4
+     }
+    },
+    {
+     "slug": "riftbound",
+     "name": "Riftbound",
+     "change": {
+      "n": 28,
+      "median": 0,
+      "fell": 17.9,
+      "rose": 14.3,
+      "flat": 67.9
+     },
+     "gap": {
+      "n": 24,
+      "toMedian": 19.4,
+      "toDearest": 42,
+      "stores": 7
+     }
+    },
+    {
+     "slug": "gundam-card-game",
+     "name": "Gundam Card Game",
+     "change": {
+      "n": 19,
+      "median": -0.1,
+      "fell": 47.4,
+      "rose": 10.5,
+      "flat": 42.1
+     },
+     "gap": {
+      "n": 21,
+      "toMedian": 17.9,
+      "toDearest": 50,
+      "stores": 7
+     }
+    },
+    {
+     "slug": "dragon-ball-super-fusion-world",
+     "name": "Dragon Ball Super Fusion World",
+     "change": {
+      "n": 15,
+      "median": 0,
+      "fell": 13.3,
+      "rose": 6.7,
+      "flat": 80
+     },
+     "gap": null
+    },
+    {
+     "slug": "cardfight-vanguard",
+     "name": "Cardfight!! Vanguard",
+     "change": {
+      "n": 13,
+      "median": 0,
+      "fell": 23.1,
+      "rose": 0,
+      "flat": 76.9
+     },
+     "gap": {
+      "n": 18,
+      "toMedian": 27.3,
+      "toDearest": 36.9,
+      "stores": 3
+     }
+    }
+   ],
+   "types": [
+    {
+     "type": "Booster Box",
+     "gap": {
+      "n": 199,
+      "toMedian": 17,
+      "toDearest": 40.9,
+      "stores": 6
+     }
+    },
+    {
+     "type": "Booster Pack",
+     "gap": {
+      "n": 138,
+      "toMedian": 19.7,
+      "toDearest": 44.4,
+      "stores": 6
+     }
+    },
+    {
+     "type": "Starter Deck",
+     "gap": {
+      "n": 83,
+      "toMedian": 25.2,
+      "toDearest": 59.9,
+      "stores": 5
+     }
+    },
+    {
+     "type": "Collection",
+     "gap": {
+      "n": 57,
+      "toMedian": 25,
+      "toDearest": 46.8,
+      "stores": 6
+     }
+    },
+    {
+     "type": "Commander Deck",
+     "gap": {
+      "n": 45,
+      "toMedian": 26.3,
+      "toDearest": 55.6,
+      "stores": 11
+     }
+    },
+    {
+     "type": "Bundle",
+     "gap": {
+      "n": 35,
+      "toMedian": 26.5,
+      "toDearest": 84.5,
+      "stores": 14
+     }
+    },
+    {
+     "type": "Deck",
+     "gap": {
+      "n": 23,
+      "toMedian": 20,
+      "toDearest": 33.3,
+      "stores": 6
+     }
+    },
+    {
+     "type": "Elite Trainer Box",
+     "gap": {
+      "n": 18,
+      "toMedian": 23.3,
+      "toDearest": 66.6,
+      "stores": 11
+     }
+    },
+    {
+     "type": "Other",
+     "gap": {
+      "n": 17,
+      "toMedian": 24.9,
+      "toDearest": 66.6,
+      "stores": 10
+     }
+    },
+    {
+     "type": "Prerelease",
+     "gap": {
+      "n": 12,
+      "toMedian": 24.4,
+      "toDearest": 48.8,
+      "stores": 8
+     }
+    },
+    {
+     "type": "Case",
+     "gap": {
+      "n": 11,
+      "toMedian": 9.1,
+      "toDearest": 22.2,
+      "stores": 4
+     }
+    }
+   ],
+   "falls": [
+    {
+     "id": 543864,
+     "name": "Disney Lorcana: Ursula's Return Starter Deck (Sapphire & Steel)",
+     "game": "Disney Lorcana",
+     "set": "Ursula's Return",
+     "slug": "disney-lorcana-ursulas-return-starter-deck-sapphire-and-steel",
+     "from": 2500,
+     "to": 800,
+     "pct": -68,
+     "stores": 3
+    },
+    {
+     "id": 712901,
+     "name": "The Dominance of God Booster Box",
+     "game": "One Piece Card Game",
+     "set": "The Dominance of God",
+     "slug": "the-dominance-of-god-booster-box",
+     "from": 40000,
+     "to": 15000,
+     "pct": -62.5,
+     "stores": 6
+    },
+    {
+     "id": 706237,
+     "name": "Vendetta - Showdown Decks: Zed vs Shen Display",
+     "game": "Riftbound",
+     "set": "Vendetta",
+     "slug": "vendetta-showdown-decks-zed-vs-shen-display",
+     "from": 6000,
+     "to": 3399,
+     "pct": -43.3,
+     "stores": 5
+    },
+    {
+     "id": 482406,
+     "name": "Disney Lorcana: The First Chapter Booster Pack",
+     "game": "Disney Lorcana",
+     "set": "The First Chapter",
+     "slug": "disney-lorcana-the-first-chapter-booster-pack",
+     "from": 2995,
+     "to": 1800,
+     "pct": -39.9,
+     "stores": 3
+    },
+    {
+     "id": 619666,
+     "name": "Tarkir: Dragonstorm Commander Deck - Sultai Arisen",
+     "game": "Magic: The Gathering",
+     "set": "Commander: Tarkir: Dragonstorm",
+     "slug": "tarkir-dragonstorm-commander-deck-sultai-arisen",
+     "from": 14000,
+     "to": 9000,
+     "pct": -35.7,
+     "stores": 3
+    },
+    {
+     "id": 641637,
+     "name": "Super Brave Detonation Booster Box",
+     "game": "Cardfight!! Vanguard",
+     "set": "DZ-BT09: Super Brave Detonation",
+     "slug": "super-brave-detonation-booster-box",
+     "from": 9900,
+     "to": 6795,
+     "pct": -31.4,
+     "stores": 5
+    },
+    {
+     "id": 594613,
+     "name": "Omniscient Awakening Booster Box",
+     "game": "Cardfight!! Vanguard",
+     "set": "DZ-BT05: Omniscient Awakening",
+     "slug": "omniscient-awakening-booster-box",
+     "from": 11500,
+     "to": 7995,
+     "pct": -30.5,
+     "stores": 3
+    },
+    {
+     "id": 662600,
+     "name": "Armory Deck: Arakni",
+     "game": "Flesh and Blood",
+     "set": "Armory Deck: Arakni",
+     "slug": "armory-deck-arakni",
+     "from": 5000,
+     "to": 3499,
+     "pct": -30,
+     "stores": 7
+    }
+   ],
+   "rises": [
+    {
+     "id": 704894,
+     "name": "Starter Deck 35: RED/BLACK Sabo",
+     "game": "One Piece Card Game",
+     "set": "ST-35: Starter Deck 35 RED/BLACK Sabo",
+     "slug": "starter-deck-35-red-black-sabo",
+     "from": 2121,
+     "to": 3500,
+     "pct": 65,
+     "stores": 9
+    },
+    {
+     "id": 675567,
+     "name": "Secrets of Strixhaven Commander Deck - Silverquill Influence",
+     "game": "Magic: The Gathering",
+     "set": "Commander: Secrets of Strixhaven",
+     "slug": "secrets-of-strixhaven-commander-deck-silverquill-influence",
+     "from": 6995,
+     "to": 9900,
+     "pct": 41.5,
+     "stores": 10
+    },
+    {
+     "id": 678155,
+     "name": "Unleashed - Champion Deck (Vex)",
+     "game": "Riftbound",
+     "set": "Unleashed",
+     "slug": "unleashed-champion-deck-vex",
+     "from": 2800,
+     "to": 3895,
+     "pct": 39.1,
+     "stores": 5
+    },
+    {
+     "id": 704890,
+     "name": "Starter Deck 33: BLUE Kuzan",
+     "game": "One Piece Card Game",
+     "set": "ST-33: Starter Deck 33 BLUE Kuzan",
+     "slug": "starter-deck-33-blue-kuzan",
+     "from": 2665,
+     "to": 3500,
+     "pct": 31.3,
+     "stores": 9
+    },
+    {
+     "id": 604250,
+     "name": "Aetherdrift - Play Booster Display",
+     "game": "Magic: The Gathering",
+     "set": "Aetherdrift",
+     "slug": "aetherdrift-play-booster-display",
+     "from": 15500,
+     "to": 19900,
+     "pct": 28.4,
+     "stores": 22
+    },
+    {
+     "id": 692942,
+     "name": "Pitch Black Booster Bundle",
+     "game": "Pokémon",
+     "set": "ME05: Pitch Black",
+     "slug": "pitch-black-booster-bundle",
+     "from": 5499,
+     "to": 6995,
+     "pct": 27.2,
+     "stores": 11
+    },
+    {
+     "id": 555205,
+     "name": "Armory Deck: Boltyn",
+     "game": "Flesh and Blood",
+     "set": "Armory Deck: Boltyn",
+     "slug": "armory-deck-boltyn",
+     "from": 4000,
+     "to": 4995,
+     "pct": 24.9,
+     "stores": 3
+    },
+    {
+     "id": 675630,
+     "name": "Marvel Super Heroes Commander Deck - Doom Prevails (Collector's Edition)",
+     "game": "Magic: The Gathering",
+     "set": "Commander: Marvel Super Heroes",
+     "slug": "marvel-super-heroes-commander-deck-doom-prevails-collectors-edition",
+     "from": 19900,
+     "to": 23900,
+     "pct": 20.1,
+     "stores": 11
+    }
+   ]
+  },
+  {
+   "market": "EU",
+   "currency": "EUR",
+   "tracked": 1506,
+   "change": {
+    "n": 967,
+    "median": 0,
+    "fell": 36.7,
+    "rose": 10.1,
+    "flat": 53.2
+   },
+   "soldOut": {
+    "n": 26,
+    "pct": 2.6
+   },
+   "gap": {
+    "n": 691,
+    "toMedian": 25,
+    "toDearest": 62.6,
+    "stores": 6
+   },
+   "games": [
+    {
+     "slug": "pokemon",
+     "name": "Pokémon",
+     "change": {
+      "n": 303,
+      "median": 0,
+      "fell": 24.1,
+      "rose": 8.3,
+      "flat": 67.7
+     },
+     "gap": {
+      "n": 184,
+      "toMedian": 19.4,
+      "toDearest": 55.5,
+      "stores": 6
+     }
+    },
+    {
+     "slug": "magic-the-gathering",
+     "name": "Magic: The Gathering",
+     "change": {
+      "n": 205,
+      "median": 0,
+      "fell": 39.5,
+      "rose": 15.6,
+      "flat": 44.9
+     },
+     "gap": {
+      "n": 138,
+      "toMedian": 26.9,
+      "toDearest": 59.3,
+      "stores": 9
+     }
+    },
+    {
+     "slug": "one-piece",
+     "name": "One Piece Card Game",
+     "change": {
+      "n": 95,
+      "median": -6.9,
+      "fell": 58.9,
+      "rose": 10.5,
+      "flat": 30.5
+     },
+     "gap": {
+      "n": 81,
+      "toMedian": 40.4,
+      "toDearest": 105.6,
+      "stores": 7
+     }
+    },
+    {
+     "slug": "pokemon-japan",
+     "name": "Pokémon Japan",
+     "change": {
+      "n": 82,
+      "median": -0.2,
+      "fell": 48.8,
+      "rose": 12.2,
+      "flat": 39
+     },
+     "gap": {
+      "n": 73,
+      "toMedian": 33.8,
+      "toDearest": 67.2,
+      "stores": 7
+     }
+    },
+    {
+     "slug": "disney-lorcana",
+     "name": "Disney Lorcana",
+     "change": {
+      "n": 77,
+      "median": 0,
+      "fell": 29.9,
+      "rose": 11.7,
+      "flat": 58.4
+     },
+     "gap": {
+      "n": 60,
+      "toMedian": 31.4,
+      "toDearest": 68.4,
+      "stores": 6
+     }
+    },
+    {
+     "slug": "yugioh",
+     "name": "Yu-Gi-Oh!",
+     "change": {
+      "n": 46,
+      "median": 0,
+      "fell": 43.5,
+      "rose": 6.5,
+      "flat": 50
+     },
+     "gap": {
+      "n": 28,
+      "toMedian": 26,
+      "toDearest": 64.6,
+      "stores": 4
+     }
+    },
+    {
+     "slug": "flesh-and-blood",
+     "name": "Flesh and Blood",
+     "change": {
+      "n": 35,
+      "median": 0,
+      "fell": 34.3,
+      "rose": 5.7,
+      "flat": 60
+     },
+     "gap": {
+      "n": 23,
+      "toMedian": 17.1,
+      "toDearest": 33.3,
+      "stores": 5
+     }
+    },
+    {
+     "slug": "riftbound",
+     "name": "Riftbound",
+     "change": {
+      "n": 22,
+      "median": -5.4,
+      "fell": 68.2,
+      "rose": 9.1,
+      "flat": 22.7
+     },
+     "gap": {
+      "n": 25,
+      "toMedian": 32.1,
+      "toDearest": 113.5,
+      "stores": 8
+     }
+    },
+    {
+     "slug": "digimon-card-game",
+     "name": "Digimon Card Game",
+     "change": {
+      "n": 17,
+      "median": 0,
+      "fell": 23.5,
+      "rose": 5.9,
+      "flat": 70.6
+     },
+     "gap": {
+      "n": 17,
+      "toMedian": 22.8,
+      "toDearest": 37.6,
+      "stores": 4
+     }
+    },
+    {
+     "slug": "dragon-ball-super-fusion-world",
+     "name": "Dragon Ball Super Fusion World",
+     "change": {
+      "n": 17,
+      "median": -0.1,
+      "fell": 47.1,
+      "rose": 5.9,
+      "flat": 47.1
+     },
+     "gap": {
+      "n": 14,
+      "toMedian": 11.3,
+      "toDearest": 53.8,
+      "stores": 4.5
+     }
+    },
+    {
+     "slug": "grand-archive",
+     "name": "Grand Archive",
+     "change": {
+      "n": 15,
+      "median": 0,
+      "fell": 13.3,
+      "rose": 0,
+      "flat": 86.7
+     },
+     "gap": null
+    },
+    {
+     "slug": "gundam-card-game",
+     "name": "Gundam Card Game",
+     "change": {
+      "n": 12,
+      "median": -6.4,
+      "fell": 66.7,
+      "rose": 0,
+      "flat": 33.3
+     },
+     "gap": {
+      "n": 23,
+      "toMedian": 33.4,
+      "toDearest": 123.2,
+      "stores": 7
+     }
+    },
+    {
+     "slug": "star-wars-unlimited",
+     "name": "Star Wars: Unlimited",
+     "change": {
+      "n": 12,
+      "median": -22.4,
+      "fell": 66.7,
+      "rose": 25,
+      "flat": 8.3
+     },
+     "gap": {
+      "n": 18,
+      "toMedian": 26.5,
+      "toDearest": 42.1,
+      "stores": 4
+     }
+    }
+   ],
+   "types": [
+    {
+     "type": "Booster Pack",
+     "gap": {
+      "n": 181,
+      "toMedian": 28.3,
+      "toDearest": 69.3,
+      "stores": 6
+     }
+    },
+    {
+     "type": "Booster Box",
+     "gap": {
+      "n": 170,
+      "toMedian": 23.6,
+      "toDearest": 54.8,
+      "stores": 6.5
+     }
+    },
+    {
+     "type": "Starter Deck",
+     "gap": {
+      "n": 113,
+      "toMedian": 34.7,
+      "toDearest": 100,
+      "stores": 6
+     }
+    },
+    {
+     "type": "Collection",
+     "gap": {
+      "n": 61,
+      "toMedian": 20.4,
+      "toDearest": 62.8,
+      "stores": 6
+     }
+    },
+    {
+     "type": "Bundle",
+     "gap": {
+      "n": 37,
+      "toMedian": 20.4,
+      "toDearest": 71.3,
+      "stores": 12
+     }
+    },
+    {
+     "type": "Commander Deck",
+     "gap": {
+      "n": 32,
+      "toMedian": 22.3,
+      "toDearest": 57.7,
+      "stores": 5
+     }
+    },
+    {
+     "type": "Elite Trainer Box",
+     "gap": {
+      "n": 27,
+      "toMedian": 11.9,
+      "toDearest": 45.4,
+      "stores": 5
+     }
+    },
+    {
+     "type": "Blister Pack",
+     "gap": {
+      "n": 14,
+      "toMedian": 18.4,
+      "toDearest": 46.5,
+      "stores": 4.5
+     }
+    },
+    {
+     "type": "Other",
+     "gap": {
+      "n": 13,
+      "toMedian": 26.7,
+      "toDearest": 47,
+      "stores": 12
+     }
+    },
+    {
+     "type": "Deck",
+     "gap": {
+      "n": 12,
+      "toMedian": 60,
+      "toDearest": 182.5,
+      "stores": 6
+     }
+    },
+    {
+     "type": "Tin",
+     "gap": {
+      "n": 11,
+      "toMedian": 16.8,
+      "toDearest": 306.9,
+      "stores": 8
+     }
+    }
+   ],
+   "falls": [
+    {
+     "id": 455868,
+     "name": "Starter Deck 6: Absolute Justice",
+     "game": "One Piece Card Game",
+     "set": "ST-06: Starter Deck 6 Absolute Justice",
+     "slug": "starter-deck-6-absolute-justice",
+     "from": 3499,
+     "to": 1299,
+     "pct": -62.9,
+     "stores": 9
+    },
+    {
+     "id": 623065,
+     "name": "Disney Lorcana: Illumineer's Quest: Palace Heist",
+     "game": "Disney Lorcana",
+     "set": "Illumineer's Quest: Palace Heist",
+     "slug": "disney-lorcana-illumineers-quest-palace-heist",
+     "from": 4995,
+     "to": 2000,
+     "pct": -60,
+     "stores": 12
+    },
+    {
+     "id": 693639,
+     "name": "Ashes of the Empire - Spotlight Deck: Emperor Palpatine",
+     "game": "Star Wars: Unlimited",
+     "set": "Ashes of the Empire",
+     "slug": "ashes-of-the-empire-spotlight-deck-emperor-palpatine",
+     "from": 2499,
+     "to": 1000,
+     "pct": -60,
+     "stores": 4
+    },
+    {
+     "id": 480236,
+     "name": "Starter Deck 7: Big Mom Pirates",
+     "game": "One Piece Card Game",
+     "set": "ST-07: Starter Deck 7 Big Mom Pirates",
+     "slug": "starter-deck-7-big-mom-pirates",
+     "from": 4500,
+     "to": 1999,
+     "pct": -55.6,
+     "stores": 5
+    },
+    {
+     "id": 563833,
+     "name": "Emperors in the New World - Booster Pack",
+     "game": "One Piece Card Game",
+     "set": "Emperors in the New World",
+     "slug": "emperors-in-the-new-world-booster-pack",
+     "from": 2199,
+     "to": 999,
+     "pct": -54.6,
+     "stores": 3
+    },
+    {
+     "id": 689336,
+     "name": "The Time of Battle Booster Box",
+     "game": "One Piece Card Game",
+     "set": "The Time of Battle",
+     "slug": "the-time-of-battle-booster-box",
+     "from": 19990,
+     "to": 9150,
+     "pct": -54.2,
+     "stores": 21
+    },
+    {
+     "id": 711385,
+     "name": "Extra Booster: One Piece Heroines Edition Vol.2 - Booster Box",
+     "game": "One Piece Card Game",
+     "set": "Extra Booster: One Piece Heroines Edition Vol. 2",
+     "slug": "extra-booster-one-piece-heroines-edition-vol-2-booster-box",
+     "from": 19992,
+     "to": 9900,
+     "pct": -50.5,
+     "stores": 27
+    },
+    {
+     "id": 594069,
+     "name": "Extra Booster: Anime 25th Collection Box",
+     "game": "One Piece Card Game",
+     "set": "Extra Booster: Anime 25th Collection",
+     "slug": "extra-booster-anime-25th-collection-box",
+     "from": 69995,
+     "to": 35000,
+     "pct": -50,
+     "stores": 6
+    }
+   ],
+   "rises": [
+    {
+     "id": 547129,
+     "name": "Palafin ex Box",
+     "game": "Pokémon",
+     "set": "Miscellaneous Cards & Products",
+     "slug": "palafin-ex-box",
+     "from": 2090,
+     "to": 3999,
+     "pct": 91.3,
+     "stores": 3
+    },
+    {
+     "id": 718620,
+     "name": "MEGA Expansion 30th Celebration Booster Box",
+     "game": "Pokémon Japan",
+     "set": "M6a: MEGA Expansion 30th Celebration",
+     "slug": "mega-expansion-30th-celebration-booster-box",
+     "from": 7490,
+     "to": 10990,
+     "pct": 46.7,
+     "stores": 20
+    },
+    {
+     "id": 621112,
+     "name": "Marvel's Spider-Man - Prerelease Pack",
+     "game": "Magic: The Gathering",
+     "set": "Marvel's Spider-Man",
+     "slug": "marvels-spider-man-prerelease-pack",
+     "from": 2793,
+     "to": 3499,
+     "pct": 25.3,
+     "stores": 6
+    },
+    {
+     "id": 600518,
+     "name": "Prismatic Evolutions Booster Bundle",
+     "game": "Pokémon",
+     "set": "SV: Prismatic Evolutions",
+     "slug": "prismatic-evolutions-booster-bundle",
+     "from": 7999,
+     "to": 9990,
+     "pct": 24.9,
+     "stores": 12
+    },
+    {
+     "id": 565252,
+     "name": "VSTAR Universe Booster Box",
+     "game": "Pokémon Japan",
+     "set": "S12a: VSTAR Universe",
+     "slug": "vstar-universe-booster-box",
+     "from": 18490,
+     "to": 22499,
+     "pct": 21.7,
+     "stores": 4
+    },
+    {
+     "id": 648643,
+     "name": "Avatar: The Last Airbender - Play Booster Display",
+     "game": "Magic: The Gathering",
+     "set": "Avatar: The Last Airbender",
+     "slug": "avatar-the-last-airbender-play-booster-display",
+     "from": 10990,
+     "to": 12943,
+     "pct": 17.8,
+     "stores": 16
+    },
+    {
+     "id": 629197,
+     "name": "Glory of Team Rocket Booster Box",
+     "game": "Pokémon Japan",
+     "set": "SV10: The Glory of Team Rocket",
+     "slug": "glory-of-team-rocket-booster-box",
+     "from": 11999,
+     "to": 13999,
+     "pct": 16.7,
+     "stores": 11
+    },
+    {
+     "id": 562156,
+     "name": "Magic: The Gathering Foundations - Jumpstart Booster Display",
+     "game": "Magic: The Gathering",
+     "set": "Foundations Jumpstart",
+     "slug": "magic-the-gathering-foundations-jumpstart-booster-display",
+     "from": 8739,
+     "to": 9998,
+     "pct": 14.4,
+     "stores": 5
+    }
+   ]
+  },
+  {
+   "market": "SG",
+   "currency": "SGD",
+   "tracked": 510,
+   "change": {
+    "n": 413,
+    "median": 0,
+    "fell": 12.1,
+    "rose": 4.6,
+    "flat": 83.3
+   },
+   "soldOut": {
+    "n": 13,
+    "pct": 3.1
+   },
+   "gap": {
+    "n": 110,
+    "toMedian": 10.1,
+    "toDearest": 30.6,
+    "stores": 4
+   },
+   "games": [
+    {
+     "slug": "magic-the-gathering",
+     "name": "Magic: The Gathering",
+     "change": {
+      "n": 149,
+      "median": 0,
+      "fell": 7.4,
+      "rose": 6,
+      "flat": 86.6
+     },
+     "gap": {
+      "n": 44,
+      "toMedian": 9.5,
+      "toDearest": 24.1,
+      "stores": 4
+     }
+    },
+    {
+     "slug": "pokemon",
+     "name": "Pokémon",
+     "change": {
+      "n": 131,
+      "median": 0,
+      "fell": 14.5,
+      "rose": 6.9,
+      "flat": 78.6
+     },
+     "gap": {
+      "n": 40,
+      "toMedian": 16.1,
+      "toDearest": 36.4,
+      "stores": 4
+     }
+    },
+    {
+     "slug": "pokemon-japan",
+     "name": "Pokémon Japan",
+     "change": {
+      "n": 45,
+      "median": 0,
+      "fell": 6.7,
+      "rose": 2.2,
+      "flat": 91.1
+     },
+     "gap": {
+      "n": 13,
+      "toMedian": 8.1,
+      "toDearest": 55,
+      "stores": 3
+     }
+    },
+    {
+     "slug": "flesh-and-blood",
+     "name": "Flesh and Blood",
+     "change": {
+      "n": 25,
+      "median": 0,
+      "fell": 20,
+      "rose": 0,
+      "flat": 80
+     },
+     "gap": null
+    },
+    {
+     "slug": "disney-lorcana",
+     "name": "Disney Lorcana",
+     "change": {
+      "n": 24,
+      "median": 0,
+      "fell": 16.7,
+      "rose": 0,
+      "flat": 83.3
+     },
+     "gap": null
+    },
+    {
+     "slug": "grand-archive",
+     "name": "Grand Archive",
+     "change": {
+      "n": 14,
+      "median": 0,
+      "fell": 7.1,
+      "rose": 0,
+      "flat": 92.9
+     },
+     "gap": null
+    },
+    {
+     "slug": "riftbound",
+     "name": "Riftbound",
+     "change": {
+      "n": 10,
+      "median": 0,
+      "fell": 40,
+      "rose": 0,
+      "flat": 60
+     },
+     "gap": null
+    }
+   ],
+   "types": [
+    {
+     "type": "Booster Box",
+     "gap": {
+      "n": 38,
+      "toMedian": 10,
+      "toDearest": 29.7,
+      "stores": 3
+     }
+    },
+    {
+     "type": "Booster Pack",
+     "gap": {
+      "n": 22,
+      "toMedian": 9.4,
+      "toDearest": 29.8,
+      "stores": 3.5
+     }
+    },
+    {
+     "type": "Bundle",
+     "gap": {
+      "n": 18,
+      "toMedian": 12.4,
+      "toDearest": 33.8,
+      "stores": 4
+     }
+    }
+   ],
+   "falls": [
+    {
+     "id": 692939,
+     "name": "Pitch Black Booster Box",
+     "game": "Pokémon",
+     "set": "ME05: Pitch Black",
+     "slug": "pitch-black-booster-box",
+     "from": 22500,
+     "to": 12500,
+     "pct": -44.4,
+     "stores": 10
+    },
+    {
+     "id": 622770,
+     "name": "Prismatic Evolutions Super-Premium Collection",
+     "game": "Pokémon",
+     "set": "SV: Prismatic Evolutions",
+     "slug": "prismatic-evolutions-super-premium-collection",
+     "from": 55000,
+     "to": 36842,
+     "pct": -33,
+     "stores": 3
+    },
+    {
+     "id": 693380,
+     "name": "Vendetta - Booster Display",
+     "game": "Riftbound",
+     "set": "Vendetta",
+     "slug": "vendetta-booster-display",
+     "from": 21600,
+     "to": 15000,
+     "pct": -30.6,
+     "stores": 3
+    },
+    {
+     "id": 716519,
+     "name": "Legends Awaken Booster Box",
+     "game": "Palworld Card Game",
+     "set": "BP02: Legends Awaken",
+     "slug": "legends-awaken-booster-box",
+     "from": 8000,
+     "to": 6000,
+     "pct": -25,
+     "stores": 3
+    },
+    {
+     "id": 712097,
+     "name": "Delta Reign Booster Bundle",
+     "game": "Pokémon",
+     "set": "ME06: Delta Reign",
+     "slug": "delta-reign-booster-bundle",
+     "from": 5000,
+     "to": 4200,
+     "pct": -16,
+     "stores": 8
+    },
+    {
+     "id": 684456,
+     "name": "Chaos Rising Booster Bundle",
+     "game": "Pokémon",
+     "set": "ME04: Chaos Rising",
+     "slug": "chaos-rising-booster-bundle",
+     "from": 4800,
+     "to": 4200,
+     "pct": -12.5,
+     "stores": 5
+    },
+    {
+     "id": 607758,
+     "name": "Disney Lorcana: Archazia's Island Booster Box",
+     "game": "Disney Lorcana",
+     "set": "Archazia's Island",
+     "slug": "disney-lorcana-archazias-island-booster-box",
+     "from": 19200,
+     "to": 17000,
+     "pct": -11.5,
+     "stores": 3
+    },
+    {
+     "id": 692947,
+     "name": "Pitch Black Elite Trainer Box",
+     "game": "Pokémon",
+     "set": "ME05: Pitch Black",
+     "slug": "pitch-black-elite-trainer-box",
+     "from": 9000,
+     "to": 8000,
+     "pct": -11.1,
+     "stores": 6
+    }
+   ],
+   "rises": [
+    {
+     "id": 675633,
+     "name": "Marvel Super Heroes Commander Deck - Wakanda Forever",
+     "game": "Magic: The Gathering",
+     "set": "Commander: Marvel Super Heroes",
+     "slug": "marvel-super-heroes-commander-deck-wakanda-forever",
+     "from": 4800,
+     "to": 6900,
+     "pct": 43.8,
+     "stores": 3
+    },
+    {
+     "id": 668541,
+     "name": "Ascended Heroes Booster Bundle",
+     "game": "Pokémon",
+     "set": "ME: Ascended Heroes",
+     "slug": "ascended-heroes-booster-bundle",
+     "from": 9550,
+     "to": 12000,
+     "pct": 25.7,
+     "stores": 4
+    },
+    {
+     "id": 675603,
+     "name": "Marvel Super Heroes - Play Booster Display",
+     "game": "Magic: The Gathering",
+     "set": "Marvel Super Heroes",
+     "slug": "marvel-super-heroes-play-booster-display",
+     "from": 12450,
+     "to": 13300,
+     "pct": 6.8,
+     "stores": 8
+    }
+   ]
+  }
+ ],
+ "events": [
+  {
+   "label": "Black Friday",
+   "day": "2026-11-27",
+   "vs": "2026-11-20",
+   "markets": [
+    {
+     "market": "US",
+     "change": {
+      "n": 3118,
+      "median": 0,
+      "fell": 19.8,
+      "rose": 8.6,
+      "flat": 71.6
+     }
+    },
+    {
+     "market": "UK",
+     "change": {
+      "n": 1077,
+      "median": 0,
+      "fell": 21.7,
+      "rose": 6.8,
+      "flat": 71.5
+     }
+    },
+    {
+     "market": "CA",
+     "change": {
+      "n": 2255,
+      "median": 0,
+      "fell": 20.8,
+      "rose": 7,
+      "flat": 72.2
+     }
+    },
+    {
+     "market": "AU",
+     "change": {
+      "n": 1351,
+      "median": 0,
+      "fell": 11.5,
+      "rose": 6.2,
+      "flat": 82.2
+     }
+    },
+    {
+     "market": "EU",
+     "change": {
+      "n": 1167,
+      "median": 0,
+      "fell": 26.5,
+      "rose": 5,
+      "flat": 68.6
+     }
+    },
+    {
+     "market": "SG",
+     "change": {
+      "n": 459,
+      "median": 0,
+      "fell": 7,
+      "rose": 3.9,
+      "flat": 89.1
+     }
+    }
+   ]
+  },
+  {
+   "label": "Cyber Monday",
+   "day": "2026-11-30",
+   "vs": "2026-11-23",
+   "markets": [
+    {
+     "market": "US",
+     "change": {
+      "n": 3138,
+      "median": 0,
+      "fell": 16,
+      "rose": 9.4,
+      "flat": 74.6
+     }
+    },
+    {
+     "market": "UK",
+     "change": {
+      "n": 1098,
+      "median": 0,
+      "fell": 20,
+      "rose": 5.7,
+      "flat": 74.2
+     }
+    },
+    {
+     "market": "CA",
+     "change": {
+      "n": 2280,
+      "median": 0,
+      "fell": 19.4,
+      "rose": 7.1,
+      "flat": 73.5
+     }
+    },
+    {
+     "market": "AU",
+     "change": {
+      "n": 1359,
+      "median": 0,
+      "fell": 12.4,
+      "rose": 7.4,
+      "flat": 80.2
+     }
+    },
+    {
+     "market": "EU",
+     "change": {
+      "n": 1155,
+      "median": 0,
+      "fell": 26.8,
+      "rose": 8.6,
+      "flat": 64.6
+     }
+    },
+    {
+     "market": "SG",
+     "change": {
+      "n": 456,
+      "median": 0,
+      "fell": 6.6,
+      "rose": 4.4,
+      "flat": 89
+     }
+    }
+   ]
+  }
+ ],
+ "notes": [
+  "For the same sealed product on 2 December, the typical US store charged 20.2% more than the cheapest store and the dearest 58.1% more. The gap was about the same in the UK, Canada and Australia (20 to 21%), wider in the euro area (25%) and narrower in Singapore (10%), where fewer stores compete. Starter decks had the widest gap of any product type in the US (36%), booster boxes about 20%.",
+  "Prices fell more often than they rose over the fortnight. In the US the cheapest store price dropped for 29.6% of 2,525 products and rose for 13.1%. Among the larger games, One Piece (half of its products) and Pokémon (42%) fell most often; Magic had nearly as many rises as falls, led by Final Fantasy and Star Trek boxes and Commander decks.",
+  "Black Friday was a modest event for sealed card product. Against the Friday before, about one product in five was cheaper at the cheapest US, UK and Canadian store on 27 November, and fewer than one in ten was dearer; the rest did not move. Cyber Monday looked much the same. Euro-area stores cut most often (27% of products), Singapore stores least (7%).",
+  "We do not know why each price moved. A cheapest price falls when a store runs a sale and rises when the cheapest store sells out, and both happened in this period. Two large falls in the first cut were removed after checking: The Time of Battle booster box and the Twilight Masquerade booster box case, where the new cheapest price was far below every other store and we could not confirm it was the same product."
+ ],
+ "corrections": []
+}
