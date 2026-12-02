@@ -18,6 +18,7 @@ export function GET() {
     "",
     "## Main pages",
     `- [Booster box and sealed prices](${SITE_URL}/sealed)`,
+    `- [Compare trading card game prices](${SITE_URL}/compare-trading-card-game-prices): every store's price for the same sealed product, across every card game`,
     `- [Sets in order](${SITE_URL}/sets): every set's booster boxes and sealed with prices`,
     `- [Price movers](${SITE_URL}/movers): biggest risers and fallers this week`,
     `- [Pre-orders](${SITE_URL}/preorders)`,
