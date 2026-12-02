@@ -2584,3 +2584,11 @@ ad-free was already dropped earlier today; this is the other half. The gate and 
 `SiteBanner` draws the one banner row under any page that has no block of its own (pages in `OWN_AD_PREFIXES` keep theirs). Nothing reads
 the session, so every visitor sees the same ads. Unchanged: one prompt per visit, never while typing, no eBay in pop-ups, no Amazon in
 pop-ups or the strip. `tests/ads-for-everyone.test.ts` pins it. Supersedes the 2026-11-19 ad-free-pages entry.
+
+## 2026-12-03: eBay and TCGplayer lead the one price table again (owner)
+
+Owner, 2 Dec (all sites): "eBay and TCGplayer should behave exactly like the other store prices … except they have an extra best price tag
+(if they are), are always shown on top, and have coloured buttons." This reverses the 2026-11-23 and 2026-12-02 "Marketplaces block below the
+stores" (`marketplacesBelow`) on the card page and in the quick view. The table is again eBay (a tagged search row with our labelled estimate,
+never an eBay price), TCGplayer, Amazon (a live price from its own API only), then every store by delivered total, in the store rows' layout
+with the cart button and stock age; "Best price" stays on the cheapest row, TCGplayer included. Links, tags and rel="sponsored" unchanged.

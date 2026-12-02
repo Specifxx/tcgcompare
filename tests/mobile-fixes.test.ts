@@ -12,9 +12,9 @@ test("BUG-01: goHref never emits a checkout flag; buy links go to the store prod
   assert.match(fn, /No checkout flag here/);
 });
 
-test("BUG-02: the quick view puts marketplaces below the stores, and the cheapest row gets a Best price badge", () => {
+test("BUG-02 (owner, 2026-12-02: marketplaces on top again): the quick view keeps marketplaces first, and the cheapest row gets a Best price badge", () => {
   const qv = read("src/components/QuickView.tsx");
-  assert.match(qv, /marketplacesBelow/);
+  assert.doesNotMatch(qv, /marketplacesBelow/);
   const table = read("src/components/PriceTable.tsx");
   assert.match(table, /best-pill/);
   assert.match(table, /o === cheapest/);

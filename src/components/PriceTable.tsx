@@ -63,10 +63,11 @@ export function StaleAge({ at }: { at: string | null | undefined }) {
   );
 }
 
-export function PriceTable({ ebayQuery, tcgUrl, offers, fx, productId, page, compact = false, maxRows, amazon = null, tableId = PRICE_TABLE_ID, product, image = null, cartTitle, marketplacesBelow = false, checked }: { /** the product page (owner's UX review, 2026-11-23, P1 10): the stores lead, cheapest first, and eBay, TCGplayer and Amazon sit under a labelled "Marketplaces · Ad" block; the quick view keeps them on top */ marketplacesBelow?: boolean; /** store key → when its price was last read (lib/store-checked.ts), shown on its row (P0 2) */ checked?: Record<string, string>; /** this site's eBay row when the data holds no eBay listing: a tagged search for exactly this product (owner, 2026-11-14: no eBay API here, "but we obviously want to make eBay money") */ ebayQuery?: string; /** TCGplayer's own page for this product: a pinned "Check TCGplayer" row when the data holds no TCGplayer price (owner, 2026-11-14) */ tcgUrl?: string; /** the product's picture, for the cart list (components/cart) */ image?: string | null; offers: Offer[]; fx: Record<string, number>; productId: number; page: string; compact?: boolean; /** the quick view lists at most this many rows (owner, 2026-11-17: 10 stores), pinned paid rows first, then the cheapest; the full page lists all */ maxRows?: number; amazon?: Partial<Record<Market, string | AmazonCell>> | null; /** null in the quick view: the page's own table keeps the id the buy bar watches */ tableId?: string | null; /** the product's name: shows "Report a wrong price" under the table */ product?: string; /** the cart's line title where `product` is left out (the quick view) */ cartTitle?: string }) {
+export function PriceTable({ ebayQuery, tcgUrl, offers, fx, productId, page, compact = false, maxRows, amazon = null, tableId = PRICE_TABLE_ID, product, image = null, cartTitle, checked }: { /** store key → when its price was last read (lib/store-checked.ts), shown on its row (P0 2) */ checked?: Record<string, string>; /** this site's eBay row when the data holds no eBay listing: a tagged search for exactly this product (owner, 2026-11-14: no eBay API here, "but we obviously want to make eBay money") */ ebayQuery?: string; /** TCGplayer's own page for this product: a pinned "Check TCGplayer" row when the data holds no TCGplayer price (owner, 2026-11-14) */ tcgUrl?: string; /** the product's picture, for the cart list (components/cart) */ image?: string | null; offers: Offer[]; fx: Record<string, number>; productId: number; page: string; compact?: boolean; /** the quick view lists at most this many rows (owner, 2026-11-17: 10 stores), pinned paid rows first, then the cheapest; the full page lists all */ maxRows?: number; amazon?: Partial<Record<Market, string | AmazonCell>> | null; /** null in the quick view: the page's own table keeps the id the buy bar watches */ tableId?: string | null; /** the product's name: shows "Report a wrong price" under the table */ product?: string; /** the cart's line title where `product` is left out (the quick view) */ cartTitle?: string }) {
   const { market, setMarket } = useMarket();
   const [showOut, setShowOut] = useState(false);
-  // eBay and TCGplayer lead the table (lib/price-rows.ts `display`); the
+  // eBay and TCGplayer lead the table, on the product page and in the quick view (owner, 2026-12-02: "always shown on top"; no
+  // "Marketplaces" block below the stores). (lib/price-rows.ts `display`); the
   // cheapest row by delivered total, TCGplayer included (this site carries no
   // eBay prices), carries a Best price badge (renderRow; mobile fixes
   // 2026-12-02, DexCompare BUG-02). No wording about the order (owner,
@@ -217,11 +218,6 @@ export function PriceTable({ ebayQuery, tcgUrl, offers, fx, productId, page, com
   };
   // Amazon is the row right under the last pinned row (eBay, then TCGplayer), first when there is none.
   const amazonAfter = shown.reduce((at, o, i) => (pinned.includes(o) ? i : at), -1);
-  // Below mode: ONE order for the stores (cheapest in stock first, then the folded out-of-stock rows), and every eBay, TCGplayer and
-  // Amazon row in the marketplaces block, the pinned pair first. No marketplace row sits among the stores (owner's UX review, P0 4).
-  const isMarketplace = (o: Offer) => o.source === "ebay" || o.source === "tcgplayer" || o.source === "amazon";
-  const storeRowsBelow = shown.filter((o) => !isMarketplace(o));
-  const pinnedBelow = [...shown.filter((o) => pinned.includes(o)), ...shown.filter((o) => isMarketplace(o) && !pinned.includes(o))];
   const renderRow = (o: Offer, i: number, pos: number, below: boolean) => {
             const c = conv(o);
             // Delivered total (item + postage) when the postage is known: the
@@ -295,21 +291,6 @@ export function PriceTable({ ebayQuery, tcgUrl, offers, fx, productId, page, com
           </tr>
         </thead>
         <tbody>
-          {marketplacesBelow ? (
-            <>
-              {storeRowsBelow.map((o, i) => renderRow(o, shown.indexOf(o), i + 1, true))}
-              {/* The marketplaces (owner's UX review, P1 10): labelled, under the stores, each still its own tagged row. */}
-              <tr data-marketplaces className="border-t border-line bg-raised">
-                <th colSpan={4} scope="rowgroup" className="px-2.5 py-1.5 sm:px-3 text-left text-xs font-semibold uppercase tracking-wide text-muted">
-                  Marketplaces <span className="ad-pill ml-1">Ad</span>
-                </th>
-              </tr>
-              {ebaySearchRow}
-              {pinned.some((o) => o.source === "ebay") ? null : tcgSearchRow}
-              {pinnedBelow.map((o, i) => renderRow(o, shown.indexOf(o), storeRowsBelow.length + i + 1, true))}
-              {amazonRow}
-            </>
-          ) : (
             <>
               {ebaySearchRow}
               {/* TCGplayer's link row sits right under eBay; a priced TCGplayer row is already the second pinned row. */}
@@ -317,7 +298,6 @@ export function PriceTable({ ebayQuery, tcgUrl, offers, fx, productId, page, com
               {amazonAfter < 0 && amazonRow}
               {shown.map((o, i) => renderRow(o, i, i + 1 + rowsAbove + (amazonAfter >= 0 && i > amazonAfter && amazonRow ? 1 : 0), false))}
             </>
-          )}
         </tbody>
       </table>
       {amazonLive && <p className="border-t border-ink-800 px-3 py-2 text-xs text-muted">* Amazon price: {AMAZON_PRICE_DISCLAIMER}</p>}
