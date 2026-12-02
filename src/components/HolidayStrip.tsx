@@ -34,6 +34,7 @@ export function HolidayStrip() {
       on={on} phase={bfPhase(now)} now={now}
       href="/black-friday"
       evergreen={{
+        tcgplayer: true,
         title: "Sealed deals for every card game",
         line: "store prices under TCGplayer today",
         href: "/drops",
