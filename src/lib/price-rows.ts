@@ -43,8 +43,13 @@ const isPaidSource = (o: Offer) => o.source === "ebay" || o.source === "tcgplaye
 
 const byPrice = (a: Offer, b: Offer) => a.cents - b.cents;
 
-/** eBay and Amazon are never "the cheapest" or "Best price" (owner rule, every Compare site). */
-export const neverCheapest = (o: Offer) => o.source === "ebay" || o.source === "amazon";
+/** Amazon is never "the cheapest" or "Best price" here: its price is a live cell in the table, not an offer. eBay is never
+ *  either: this site holds no eBay prices at all (lib/no-ebay-prices.ts), so an eBay offer in the data is a bug, never a
+ *  price. TCGplayer IS: its offers are real, rebuilt each import from TCGplayer low prices, so when one is the cheapest
+ *  in-stock offer it is the cheapest, full stop (owner, 2026-12-02, withdrawing the old "eBay and Amazon are never the
+ *  cheapest" rule for the marketplace row that does have prices). The eBay search row's Estimate is not an offer and is
+ *  never the cheapest (lib/estimate.ts). */
+export const neverCheapest = (o: Offer) => o.source === "amazon" || o.source === "ebay";
 
 export function priceRows(offers: Offer[], market: Market): PriceRows {
   const local = offers.filter((o) => o.market === market);

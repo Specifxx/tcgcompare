@@ -184,6 +184,32 @@ h1, h2, h3 { letter-spacing: -0.01em; }
   .ad-pill {
     @apply inline-flex shrink-0 items-center rounded border border-ad-line px-1.5 text-[11px] font-bold leading-[18px] text-muted;
   }
+  /* Quick view (components/QuickView.tsx, owner 2026-12-02): the pinned eBay, TCGplayer and Amazon rows are the ad, so in the
+     quick view they are bigger than a store row: a larger price, a larger button, more room, on phones and desktops alike. The
+     best-price row stays the most prominent (its green Best price pill and the "Cheapest in" header are untouched). */
+  .qv-table tr[data-pinned] td,
+  .qv-table [data-ebay-search-row] td,
+  .qv-table [data-tcg-search-row] td,
+  .qv-table [data-amazon-row] td {
+    padding-top: 0.875rem;
+    padding-bottom: 0.875rem;
+  }
+  .qv-table tr[data-pinned] td:nth-child(3),
+  .qv-table [data-amazon-row] td:nth-child(3) {
+    font-size: 1.125rem;
+  }
+  .qv-table [data-ebay-search-row] td:nth-child(3),
+  .qv-table [data-tcg-search-row] td:nth-child(3) {
+    font-size: 0.875rem;
+  }
+  .qv-table tr[data-pinned] td:last-child a,
+  .qv-table [data-ebay-search-row] td:last-child a,
+  .qv-table [data-tcg-search-row] td:last-child a,
+  .qv-table [data-amazon-row] td:last-child a {
+    min-height: 3rem;
+    padding: 0.625rem 1.25rem;
+    font-size: 1rem;
+  }
   .eyebrow {
     @apply text-xs font-semibold uppercase tracking-[0.12em] text-muted;
   }
@@ -1501,13 +1527,6 @@ html[data-bottomnav] [data-return-nudge], html[data-bottomnav] [data-leave-nudge
 .bn-tab[aria-current="page"] .bn-ico { transform: translateY(-1px); }
 .bn-badge { position: absolute; right: -10px; top: -6px; min-width: 16px; padding: 0 4px; border-radius: 999px; background: rgb(var(--ink)); color: rgb(var(--bg)); font-size: 10px; font-weight: 700; line-height: 16px; text-align: center; }
 @media (prefers-reduced-motion: reduce) { .bn, .bn[data-bottomnav-bar="hidden"], .bn-ico { transition: none; } }
-
-/* Premium members (lib/premium-member.ts, 2026-11-18): no banner ads. The sponsored banners, the inline block and the phone dock go;
-   price tables and their pinned rows are untouched. */
-html[data-adfree] [data-ad="banners"],
-html[data-adfree] [data-ad="inline"] {
-  display: none;
-}
 
 /* The dock A/B (lib/dock-arm.ts, 2026-11-18): in the "on" arm the phone dock stays up while the bottom nav shows, lifted just above it
    (the nav is 56px plus its 1px border; the dock's own safe-area padding sits under the nav). Moved with `translate` only (CLS 0). */
