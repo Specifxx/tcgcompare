@@ -21,7 +21,7 @@ export function EbayCallout({ offers, productId, query }: { offers: Offer[]; pro
   const pick = ebay.filter((o) => o.market === market).sort((a, b) => a.cents - b.cents)[0] ?? ebay.filter((o) => o.market === "US").sort((a, b) => a.cents - b.cents)[0];
   const searchMarket = market === "UK" || market === "AU" || market === "CA" ? market : "US";
   return (
-    <div className="flex flex-wrap items-center gap-x-4 gap-y-2 ad-box px-4 py-3">
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-2 promo-box px-4 py-3">
       <EbayWord className="text-2xl" />
       {pick ? (
         <p className="flex-1 text-sm">
