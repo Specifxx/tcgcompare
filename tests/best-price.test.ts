@@ -35,7 +35,7 @@ test("an affiliate cheapest row keeps the full highlight and no hint", () => {
 
 test("the phone buy button and the quick-buy button are the plain one for a store that pays nothing", () => {
   const card = readFileSync("src/components/CardBuy.tsx", "utf8");
-  assert.match(card, /isPaidRow\(o\) \? "btn-buy px-4 py-2" : "btn-soft px-4 py-2"/);
+  assert.match(card, /isPaidRow\(o\) \? "btn-buy min-h-11 px-4 py-2" : "btn-soft min-h-11 px-4 py-2"/);
   const qb = readFileSync("src/components/SealedQuickBuy.tsx", "utf8");
   assert.match(qb, /isPaidRow\(o\) \? "btn-buy" : "btn-soft"/);
 });
