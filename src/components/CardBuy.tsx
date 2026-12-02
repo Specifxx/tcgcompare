@@ -13,7 +13,7 @@
 import { useEffect, useState } from "react";
 import { ebaySearchUrl, goHref } from "@/lib/affiliate";
 import { ago, money } from "@/lib/format";
-import { priceRows } from "@/lib/price-rows";
+import { deliveredTotalOf, priceRows } from "@/lib/price-rows";
 import { isPaidRow } from "@/lib/best-price";
 import { MARKET_LABEL, type Offer } from "@/lib/site-types";
 import { useMarket } from "./ClientPrefs";
@@ -27,15 +27,19 @@ function postage(o: Offer) {
 }
 
 function buyClass(o: Offer) {
-  if (o.source === "ebay") return "btn bg-[#0064d2] px-4 py-2 text-white hover:bg-[#0053ad]";
+  // 44px tap targets (mobile fixes 2026-12-02, DexCompare BUG-07).
+  if (o.source === "ebay") return "btn min-h-11 bg-[#0064d2] px-4 py-2 text-white hover:bg-[#0053ad]";
   // A cheapest store that pays nothing gets the plain button, not the loud green (lib/best-price.ts, owner 2026-11-18).
-  return isPaidRow(o) ? "btn-buy px-4 py-2" : "btn-soft px-4 py-2";
+  return isPaidRow(o) ? "btn-buy min-h-11 px-4 py-2" : "btn-soft min-h-11 px-4 py-2";
 }
 
 export function CardTopBuy({ offers, productId, ebayQuery }: { offers: Offer[]; productId: number; ebayQuery?: string }) {
   const { market } = useMarket();
   const { cheapest: best, paidAlternative: alt } = priceRows(offers, market);
   if (!best) return null;
+  // The main price is the delivered total when the postage is known (mobile fixes 2026-12-02, DexCompare BUG-05).
+  const bestTotal = deliveredTotalOf(best);
+  const bestPrice = bestTotal != null ? money(bestTotal, best.currency) : money(best.cents, best.currency);
   // No eBay or TCGplayer row close enough: a labelled eBay search instead (owner, 2026-10-28: push eBay harder). Never a price.
   const searchMarket = market === "UK" || market === "AU" || market === "CA" ? market : "US";
   const search = !alt && ebayQuery && best.source !== "ebay" && best.source !== "tcgplayer" ? goHref({ url: ebaySearchUrl(ebayQuery, searchMarket), source: "ebay", market: searchMarket }, productId, "card_top_ebay_search") : null;
@@ -44,8 +48,8 @@ export function CardTopBuy({ offers, productId, ebayQuery }: { offers: Offer[]; 
       <div className="flex items-center justify-between gap-3">
         <div className="min-w-0">
           <div className="eyebrow">Cheapest in {MARKET_LABEL[market]}</div>
-          <div className="text-lg font-bold tabular-nums text-fg">{money(best.cents, best.currency)}</div>
-          <div className="truncate text-xs text-muted">at {sourceName(best)}{postage(best)}</div>
+          <div className="text-lg font-bold tabular-nums text-fg">{bestPrice}</div>
+          <div className="truncate text-xs text-muted">at {sourceName(best)}{bestTotal != null ? (best.shippingCents === 0 ? " · free postage" : " · incl. postage") : postage(best)}</div>
         </div>
         <a href={goHref(best, productId, "card_top")} rel="sponsored nofollow noopener" target="_blank" className={`${buyClass(best)} shrink-0`}>
           Buy →
@@ -113,7 +117,7 @@ export function CardStickyBuyBar({ offers, productId }: { offers: Offer[]; produ
     >
       <div className="mx-auto flex max-w-xl items-center gap-2">
         <div className="min-w-0 flex-1 truncate text-sm">
-          <span className="font-bold tabular-nums text-fg">{money(best.cents, best.currency)}</span>
+          <span className="font-bold tabular-nums text-fg">{money(deliveredTotalOf(best) ?? best.cents, best.currency)}</span>
           <span className="text-muted"> at {name.length > 22 ? `${name.slice(0, 21)}…` : name}</span>
         </div>
         <a href={goHref(best, productId, "card_bar")} tabIndex={show ? 0 : -1} rel="sponsored nofollow noopener" target="_blank" className={`${buyClass(best)} shrink-0`}>
