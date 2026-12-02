@@ -9,7 +9,7 @@
 //     header, so it ends where the content ends. Below GUTTER_MIN nothing mounts (phones keep the dock).
 //   • Browser only: nothing in the server HTML (no SEO change), absolutely placed, so nothing on the page moves when it mounts (CLS 0).
 //   • Calm and labelled: the site's card, an "Ad" pill, rel sponsored through /go under `gutter-ebay` / `gutter-tcg` (and `-all`).
-//   • Never in the app (.capacitor-native), never on the ad-free pages (AdRouteGate).
+//   • Never in the app (.capacitor-native), on every page, Premium and signed-in included (2026-12-02).
 //   • Static: nothing animates, nothing opens, nothing covers anything; the tiles scroll inside the card when the window is short.
 //   • `sides`: "both" (eBay left, TCGplayer right) on a heavy-ad site, "right" (TCGplayer only) on a light one. TCG Prices takes the
 //     TCGplayer column only: it has no eBay keyset, so its eBay tiles would be searches, not listings.
