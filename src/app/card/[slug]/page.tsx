@@ -235,7 +235,7 @@ export default function CardPage({ params }: { params: { slug: string } }) {
             <PriceTable ebayQuery={ebayQuery} tcgUrl={p.tcgUrl || undefined} offers={e.offers} fx={m?.fx ?? { USD: 1 }} productId={p.id} page="card" amazon={amazon} image={p.image ? imageAt(p.image, "200w") : null} product={`${name}${p.number ? ` ${p.number}` : ""}`} marketplacesBelow checked={checked} />
             {/* Fiverr usability review, 2026-11-25: "is this looking at all the pricing, or only the sites you get a commission from?" */}
             <p className="mt-2 text-xs text-muted">
-              Every store we track is listed, whether it pays us or not, in price order. <Link className="link" href="/methodology">How we compare</Link>
+              Every store we track is listed, whether it pays us or not, sorted by total with delivery. <Link className="link" href="/methodology">How we compare</Link>
             </p>
           </section>
           {/* The alert and the promos: after the price history on a phone, under the prices on a desktop. */}
