@@ -74,7 +74,7 @@ test("the two themes are read from the stylesheet: the dark theme is the default
 test("every filled control in the stylesheet reads at 4.5:1 or better in the light theme and in the dark one", () => {
   const rules = filled();
   // Nothing measured is a failure, not a pass: the buttons, the chips and the card's badge are all in this list.
-  for (const name of [".btn-primary", ".btn-buy", ".btn-tcg", ".btn-ad", ".btn-amazon", ".chip-on", ".pc-badge"]) {
+  for (const name of [".btn-primary", ".btn-buy", ".btn-tcg", ".btn-ad", ".best-pill", ".chip-on", ".pc-badge"]) {
     assert.ok(rules.some((r) => r.rule === name), `${name} is measured`);
   }
   assert.ok(rules.length >= 12, `${rules.length} filled rules measured`);

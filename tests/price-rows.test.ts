@@ -31,6 +31,24 @@ test("paidAlternative: eBay or TCGplayer within 50% when a store is cheapest, wi
   assert.equal(priceRows([o("tcgplayer", "US", 1000), o("au1", "AU", 1000)], "AU").paidAlternative, null, "a US reference is never a local alternative");
 });
 
+test("delivered total decides the order and the cheapest, not the item price (mobile fixes 2026-12-02, DexCompare BUG-05)", () => {
+  const os = (source: string, cents: number, shippingCents: number | null): Offer => ({ source, market: "US", currency: "USD", cents, shippingCents, inStock: true, url: "", title: "" });
+  // A cheaper item with $5 postage loses to a dearer item with free postage.
+  const r = priceRows([os("a", 900, 500), os("b", 1000, 0)], "US");
+  assert.deepEqual(r.inStock.map((x) => x.source), ["b", "a"]);
+  assert.equal(r.cheapest?.source, "b");
+  // A row whose postage is unknown ranks after every known-total row, in item-price order.
+  const u = priceRows([os("a", 900, null), os("b", 1000, 0), os("c", 950, null)], "US");
+  assert.deepEqual(u.inStock.map((x) => x.source), ["b", "a", "c"]);
+  assert.equal(u.cheapest?.source, "b");
+});
+
+test("TCGplayer can be the cheapest by delivered total (mobile fixes 2026-12-02; eBay stays excluded, this site carries no eBay prices)", () => {
+  const r = priceRows([o("tcgplayer", "US", 900), o("store1", "US", 1000)], "US");
+  assert.equal(r.cheapest?.source, "tcgplayer");
+  assert.equal(r.paidAlternative, null, "the cheapest already pays");
+});
+
 test("display: eBay first, then TCGplayer (local rows, else the US references), the rest by price, cheapest unchanged (owner, 2026-11-06)", () => {
   const us = priceRows([o("store1", "US", 1000), o("tcgplayer", "US", 1100), o("store2", "US", 1050), o("ebay", "US", 1300), o("store3", "US", 900, false)], "US");
   assert.deepEqual(us.display.map((x) => x.source), ["ebay", "tcgplayer", "store1", "store2", "store3"]);
