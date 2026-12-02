@@ -49,6 +49,7 @@ export default function PremiumPage() {
         <ul>
           <li>Change which stores show, or their order.</li>
           <li>Hide any price.</li>
+          <li>Remove ads: Premium members see the same ads as everyone else.</li>
           <li>Promise stock: a fast seller can be gone by the time you click.</li>
         </ul>
         <p className="text-sm text-muted">Prices are the lowest in-stock store price, before postage.</p>

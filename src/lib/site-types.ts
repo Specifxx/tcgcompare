@@ -403,6 +403,8 @@ export interface Offer {
   printing?: string; // "Foil", "Normal"…
   preorder?: boolean;
   shippingCents?: number | null;
+  /** When a carried (stale) offer's price was last verified (scripts/import-all.ts TCGplayer carry, owner 2026-12-02): the row shows it. */
+  checkedAt?: string;
 }
 
 export interface TcgPrice {

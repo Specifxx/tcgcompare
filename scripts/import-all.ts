@@ -436,6 +436,15 @@ async function main() {
         url: p.tcgUrl,
         title: `${p.name} on TCGplayer`,
       });
+    } else {
+      // No TCGplayer price today: carry the last one, with the date it was last verified, rather than blanking the row
+      // (owner, 2026-12-02: keep expired TCGplayer data with its last-checked time, never an empty row). Same 72h window
+      // as a failed store's carry (STORE_CARRY_H), measured from the price's last verification, not from the last run.
+      const prevTcg = prevPrices.byId[p.id]?.offers.find((o) => o.source === "tcgplayer");
+      const lastVerified = prevTcg?.checkedAt ?? prevMeta?.updatedAt;
+      if (prevTcg && lastVerified && now.getTime() - Date.parse(lastVerified) < STORE_CARRY_H * 3_600_000) {
+        offers.push({ ...prevTcg, checkedAt: lastVerified });
+      }
     }
     offers.sort((a, b) => Number(b.inStock) - Number(a.inStock) || a.cents - b.cents);
     offerCount += offers.length;

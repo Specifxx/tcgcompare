@@ -56,14 +56,17 @@ test("each store row says when its price was read: the crawl's last read, else i
   assert.deepEqual(storeCheckedMap(null, stores, ["a"]), {});
 });
 
-test("the product page: stores first, the marketplaces in a labelled block below, jump links, history beside the price", () => {
+test("the product page: the pinned eBay, TCGplayer and Amazon rows lead the table, jump links, history beside the price", () => {
+  // Owner, 2026-12-02, withdrawing the 2026-11-23 UX review's marketplaces-below block: the affiliate rows sit at the point
+  // of decision, above the stores, never demoted below them. The pinned rows lead on the card page and in the quick view alike.
   const page = src("src/app/card/[slug]/page.tsx");
-  assert.match(page, /marketplacesBelow checked=\{checked\}/);
+  assert.doesNotMatch(page, /marketplacesBelow/);
   assert.match(page, /<JumpLinks /);
   assert.ok(page.indexOf('id="history"') < page.indexOf('id="prices"'), "history sits in the first column, beside the prices");
   const table = src("src/components/PriceTable.tsx");
-  assert.match(table, /data-marketplaces/);
-  assert.match(table, /Marketplaces <span className="ad-pill/);
+  assert.doesNotMatch(table, /marketplacesBelow|data-marketplaces/);
+  assert.match(table, /eBay, TCGplayer and Amazon are never demoted below the stores/);
+  assert.match(table, /data-pinned=\{pinned\.includes\(o\) \|\| undefined\}/);
 });
 
 test("the cart reads as a Shortlist and says the site sells nothing", () => {
