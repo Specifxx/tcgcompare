@@ -184,7 +184,7 @@ h1, h2, h3 { letter-spacing: -0.01em; }
   }
   /* The cheapest row's badge (mobile fixes 2026-12-02, DexCompare BUG-02): the big green Best price chip, TCGplayer included. */
   .best-pill {
-    @apply inline-flex shrink-0 items-center rounded-full bg-[#15803d] px-2 py-0.5 text-xs font-black uppercase tracking-wide text-white;
+    @apply inline-flex shrink-0 items-center whitespace-nowrap rounded-full bg-[#15803d] px-2 py-0.5 text-[11px] leading-4 sm:text-xs font-black uppercase tracking-wide text-white;
   }
   .eyebrow {
     @apply text-xs font-semibold uppercase tracking-[0.12em] text-muted;
