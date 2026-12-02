@@ -436,6 +436,11 @@ async function main() {
         url: p.tcgUrl,
         title: `${p.name} on TCGplayer`,
       });
+    } else {
+      // Owner, 2026-12-02: TCGplayer left the feed for this product — keep the last price we have, with its
+      // last-checked time, instead of no row. Never the best price. (No eBay carry here: this site never has eBay prices.)
+      const prevTcg = prevPrices.byId[p.id]?.offers.find((o) => o.source === "tcgplayer");
+      if (prevTcg) offers.push({ ...prevTcg, inStock: false, stale: true, checkedAt: prevTcg.checkedAt || prevPrices.generatedAt || undefined });
     }
     offers.sort((a, b) => Number(b.inStock) - Number(a.inStock) || a.cents - b.cents);
     offerCount += offers.length;

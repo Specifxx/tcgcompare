@@ -26,6 +26,8 @@ export interface PriceRows {
   inStock: Offer[];
   refs: Offer[];
   outOfStock: Offer[];
+  /** Stale TCGplayer rows (past the age bound): the last price with its last-checked time, never the best price (owner, 2026-12-02). This site carries no eBay prices, so no stale eBay row can exist here. */
+  stale: Offer[];
   /** The market's cheapest in-stock offer by delivered total, or null. Never a reference row, never Amazon, never eBay (this site carries no eBay prices). */
   cheapest: Offer | null;
   /**
@@ -41,8 +43,8 @@ export interface PriceRows {
    * The table's display order (owner, 2026-10-27: "the top rows should be eBay
    * and TCGplayer, even if they are not the cheapest"): the market's cheapest
    * eBay offer and its cheapest TCGplayer offer (a local row, else the US
-   * reference), eBay on top (`pinnedOrder`), then every other live row (in stock, then references), then
-   * out of stock. `pinned` holds the two moved rows. `cheapest` is unchanged.
+   * reference), eBay on top (`pinnedOrder`), then every other live row (in stock, then references), then the stale
+   * TCGplayer rows with their last price, then out of stock. `pinned` holds the two moved rows. `cheapest` is unchanged.
    */
   display: Offer[];
   pinned: Offer[];
@@ -72,7 +74,10 @@ const byPrice = (a: Offer, b: Offer) => a.cents - b.cents;
 export function priceRows(offers: Offer[], market: Market): PriceRows {
   const local = offers.filter((o) => o.market === market);
   const inStock = local.filter((o) => o.inStock).sort(byTotal);
-  const outOfStock = local.filter((o) => !o.inStock).sort(byTotal);
+  // Stale marketplace rows are neither live nor out of stock: they keep showing with their last price and last-checked time.
+  // TCGplayer only: this site carries no eBay prices (lib/no-ebay-prices.ts).
+  const stale = local.filter((o) => o.stale && o.source === "tcgplayer").sort(byTotal);
+  const outOfStock = local.filter((o) => !o.inStock && !o.stale).sort(byTotal);
   const refs = market === "US" ? [] : offers.filter((o) => o.market === "US" && (o.source === "tcgplayer" || o.source === "ebay")).sort(byPrice);
   const cheapest = inStock.find((o) => o.source !== "amazon" && o.source !== "ebay") ?? null;
   let paidAlternative: PriceRows["paidAlternative"] = null;
@@ -87,8 +92,11 @@ export function priceRows(offers: Offer[], market: Market): PriceRows {
   const live = [...inStock, ...refs];
   const pick = (src: string) => inStock.find((o) => o.source === src) ?? refs.find((o) => o.source === src);
   const pinned = pinnedOrder(pick("ebay") ?? null, pick("tcgplayer") ?? null, market);
-  const display = [...pinned, ...live.filter((o) => !pinned.includes(o)), ...outOfStock];
-  return { inStock, refs, outOfStock, cheapest, paidAlternative, display, pinned };
+  // The pinned rows lead, then the other live rows, then the stale TCGplayer rows with their last price, then out of
+  // stock. A stale US TCGplayer row in a non-US market rides in refs (its usual reference spot), labelled stale; the
+  // !live filter keeps it showing exactly once.
+  const display = [...pinned, ...live.filter((o) => !pinned.includes(o)), ...stale.filter((o) => !live.includes(o)), ...outOfStock];
+  return { inStock, refs, outOfStock, stale, cheapest, paidAlternative, display, pinned };
 }
 
 /**

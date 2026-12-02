@@ -3,20 +3,21 @@
 // store's config and a store URL kept as its /products/ path, they are a
 // fraction of that.
 //
-//   [source, cents, flags, ref, printing?, shippingCents?, market?]
-//   flags: 1 = in stock, 2 = pre-order
+//   [source, cents, flags, ref, printing?, shippingCents?, market?, checkedAt?]
+//   flags: 1 = in stock, 2 = pre-order, 4 = stale (last-known price, never the best price)
 //   ref:   store offers → "handle?variant=id" (after <base>/products/);
 //          eBay / TCGplayer → the full URL
 //   market: only for eBay and TCGplayer (stores take theirs from config)
+//   checkedAt: only for TCGplayer (the last-checked time of a stale row; this site carries no eBay prices)
 import { SITE } from "@/site.config";
 import { CURRENCY, type Market, type Offer } from "./site-types";
 
-export type OfferTuple = [string, number, number, string, string?, (number | null)?, Market?];
+export type OfferTuple = [string, number, number, string, string?, (number | null)?, Market?, string?];
 
 const STORE = new Map(SITE.stores.map((s) => [s.key, s]));
 
 export function encodeOffer(o: Offer): OfferTuple | null {
-  const flags = (o.inStock ? 1 : 0) | (o.preorder ? 2 : 0);
+  const flags = (o.inStock ? 1 : 0) | (o.preorder ? 2 : 0) | (o.stale ? 4 : 0);
   const store = STORE.get(o.source);
   if (store) {
     const prefix = `${store.base}/products/`;
@@ -25,11 +26,12 @@ export function encodeOffer(o: Offer): OfferTuple | null {
     if (o.printing && o.printing !== "Normal") t[4] = o.printing;
     return t;
   }
-  return [o.source, o.cents, flags, o.url, o.printing && o.printing !== "Normal" ? o.printing : "", o.shippingCents ?? null, o.market];
+  const t: OfferTuple = [o.source, o.cents, flags, o.url, o.printing && o.printing !== "Normal" ? o.printing : "", o.shippingCents ?? null, o.market, o.checkedAt];
+  return t;
 }
 
 export function decodeOffer(t: OfferTuple): Offer | null {
-  const [source, cents, flags, ref, printing, ship, mk] = t;
+  const [source, cents, flags, ref, printing, ship, mk, checkedAt] = t;
   const store = STORE.get(source);
   let market: Market;
   let url: string;
@@ -55,5 +57,7 @@ export function decodeOffer(t: OfferTuple): Offer | null {
     title: "",
     printing: printing || undefined,
     shippingCents: ship ?? null,
+    checkedAt: checkedAt || undefined,
+    stale: (flags & 4) === 4 || undefined,
   };
 }

@@ -5,7 +5,7 @@
 // Out-of-stock rows fold behind a button, as on RiftCompare: they are the
 // last thing a buyer needs and used to push the live prices off the screen.
 // Row order is lib/price-rows.ts, shared with the phone buy block.
-import { Fragment, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { AmazonPrice, AMAZON_PRICE_DISCLAIMER } from "./AmazonPrice";
 import type { AmazonCell } from "@/lib/amazon-live";
 import { SITE } from "@/site.config";
@@ -51,6 +51,18 @@ export const PIN_OUTLINE = {
 /** Where the phone's sticky buy bar hides (components/CardBuy.tsx). */
 export const PRICE_TABLE_ID = "price-comparison";
 
+/** "Last known price · checked 5 hours ago" (owner, 2026-12-02): a stale TCGplayer row keeps its last price with its last-checked time, never a bare "In stock" and never struck through. Relative in the browser, like LiveAgo, because the page around it is cached for hours. */
+export function StaleAge({ at }: { at: string | null | undefined }) {
+  const [text, setText] = useState<string | null>(null);
+  useEffect(() => setText(ago(at)), [at]);
+  if (!at) return <span className="block text-xs text-muted">Last known price</span>;
+  return (
+    <span className="block text-xs text-muted" title={new Date(at).toUTCString()} suppressHydrationWarning>
+      Last known price · checked {text ?? new Date(at).toISOString().slice(0, 10)}
+    </span>
+  );
+}
+
 export function PriceTable({ ebayQuery, tcgUrl, offers, fx, productId, page, compact = false, maxRows, amazon = null, tableId = PRICE_TABLE_ID, product, image = null, cartTitle, marketplacesBelow = false, checked }: { /** the product page (owner's UX review, 2026-11-23, P1 10): the stores lead, cheapest first, and eBay, TCGplayer and Amazon sit under a labelled "Marketplaces · Ad" block; the quick view keeps them on top */ marketplacesBelow?: boolean; /** store key → when its price was last read (lib/store-checked.ts), shown on its row (P0 2) */ checked?: Record<string, string>; /** this site's eBay row when the data holds no eBay listing: a tagged search for exactly this product (owner, 2026-11-14: no eBay API here, "but we obviously want to make eBay money") */ ebayQuery?: string; /** TCGplayer's own page for this product: a pinned "Check TCGplayer" row when the data holds no TCGplayer price (owner, 2026-11-14) */ tcgUrl?: string; /** the product's picture, for the cart list (components/cart) */ image?: string | null; offers: Offer[]; fx: Record<string, number>; productId: number; page: string; compact?: boolean; /** the quick view lists at most this many rows (owner, 2026-11-17: 10 stores), pinned paid rows first, then the cheapest; the full page lists all */ maxRows?: number; amazon?: Partial<Record<Market, string | AmazonCell>> | null; /** null in the quick view: the page's own table keeps the id the buy bar watches */ tableId?: string | null; /** the product's name: shows "Report a wrong price" under the table */ product?: string; /** the cart's line title where `product` is left out (the quick view) */ cartTitle?: string }) {
   const { market, setMarket } = useMarket();
   const [showOut, setShowOut] = useState(false);
@@ -71,7 +83,7 @@ export function PriceTable({ ebayQuery, tcgUrl, offers, fx, productId, page, com
   // row with a green outline, Amazon the second with an amber one, and both carry the
   // store row's thumbs and cart button (lib/cart-list.ts: manual lines on their tagged
   // links). With no Amazon price there is no row (owner, 2026-11-12).
-  const { inStock, refs, outOfStock, display, pinned, cheapest } = priceRows(offers, market);
+  const { inStock, refs, outOfStock, stale, display, pinned, cheapest } = priceRows(offers, market);
   const rows = display;
   const cur = CURRENCY[market];
   const conv = (o: Offer) => (o.currency === cur ? null : Math.round((o.cents / (fx[o.currency] ?? 1)) * (fx[cur] ?? 1)));
@@ -130,8 +142,9 @@ export function PriceTable({ ebayQuery, tcgUrl, offers, fx, productId, page, com
     </tr>
   ) : null;
   // TCGplayer is always the second pinned row: with no TCGplayer price in the data, a link to its own page for this product,
-  // with no price claimed (owner, 2026-11-14: "Same for tcgplayer").
-  const tcgSearchRow = tcgUrl && !pinned.some((o) => o.source === "tcgplayer") ? (
+  // with no price claimed (owner, 2026-11-14: "Same for tcgplayer"). A stale TCGplayer row counts as a price: the search
+  // row stays hidden while the last-known price shows (owner, 2026-12-02).
+  const tcgSearchRow = tcgUrl && !pinned.some((o) => o.source === "tcgplayer") && !offers.some((o) => o.source === "tcgplayer" && o.stale) ? (
     <tr data-tcg-search-row className="border-t border-line">
       <td className="px-2 py-2.5 sm:px-3">
         <span className="font-medium text-ink [overflow-wrap:anywhere]">TCGplayer</span>
@@ -159,7 +172,7 @@ export function PriceTable({ ebayQuery, tcgUrl, offers, fx, productId, page, com
         {product && <div className="px-4 pb-3"><ReportPrice product={product} region={market} buttonClassName="btn-ghost px-2.5 py-1.5 sm:px-3" /></div>}
       </div>
     );
-  const live = [...inStock, ...refs];
+  const live = [...inStock, ...refs, ...stale];
   // Out-of-stock rows show when asked, or when nothing is in stock at all.
   const unfold = showOut || live.length === 0;
   // Owner, 2026-11-17 (final): eBay first, then TCGplayer, then Amazon (priced), all above the stores; the pinned rows keep that order.
@@ -216,12 +229,13 @@ export function PriceTable({ ebayQuery, tcgUrl, offers, fx, productId, page, com
             const total = deliveredTotalOf(o);
             return (
               <Fragment key={i}>
-                <tr className={`border-t border-line ${o.inStock ? "" : "opacity-60"} ${o.source === "ebay" && pinned.includes(o) ? PIN_OUTLINE.ebay : ""}`}>
+                <tr className={`border-t border-line ${o.inStock || o.stale ? "" : "opacity-60"} ${o.source === "ebay" && pinned.includes(o) ? PIN_OUTLINE.ebay : ""}`}>
                   <td className="px-2 py-2.5 sm:px-3">
                     <span className="font-medium text-ink [overflow-wrap:anywhere]">{sourceName(o)}</span>
                     {/* The cheapest row by delivered total, TCGplayer included, gets the big Best price badge (BUG-02). */}
                     {o === cheapest && <span className="best-pill ml-2">Best price</span>}
                     {o.source === "tcgplayer" ? <TcgSaleChip className="ml-2" /> : null}
+                    {o.stale ? <StaleAge at={o.checkedAt} /> : null}
                     <StoreVote url={o.url} name={sourceName(o)} className="ml-2 hidden text-muted sm:inline-flex" />
                     {/* Phones: when the price was last read, not a bare "In stock" (BUG-08). */}
                     {o.inStock && checked?.[o.source] && <span className="block text-xs text-muted sm:hidden">In stock as of <LiveAgo iso={checked[o.source]} initial={ago(checked[o.source])} /></span>}
@@ -234,9 +248,10 @@ export function PriceTable({ ebayQuery, tcgUrl, offers, fx, productId, page, com
                   <td className="hidden px-3 py-2.5 text-xs text-muted sm:table-cell">
                     {o.printing && o.printing !== "Normal" && <span className="tag mr-1">{o.printing}</span>}
                     {o.preorder && <span className="tag mr-1 border-pre text-pre">Pre-order</span>}
-                    {!o.inStock && <span className="tag mr-1">Out of stock</span>}
+                    {o.stale && <span className="tag mr-1">Stale price</span>}
+                    {!o.inStock && !o.stale && <span className="tag mr-1">Out of stock</span>}
                     {o.source === "tcgplayer" && <span>Lowest listing</span>}
-                    {checked?.[o.source] && <span className="mr-1 whitespace-nowrap">Checked <LiveAgo iso={checked[o.source]} initial={ago(checked[o.source])} /></span>}
+                    {!o.stale && checked?.[o.source] && <span className="mr-1 whitespace-nowrap">Checked <LiveAgo iso={checked[o.source]} initial={ago(checked[o.source])} /></span>}
                     {o.shippingCents != null && <span>+{money(o.shippingCents, o.currency)} shipping</span>}
                     {o.shippingCents != null && o.shippingCents > 0 && <span className="ml-1 font-semibold text-ink">· ≈ {money(o.cents + o.shippingCents, o.currency)} total</span>}
                   </td>
