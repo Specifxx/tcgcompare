@@ -38,7 +38,7 @@ import { AskSheet } from "@/components/AskSheet";
 import { adSearch, cardAds } from "@/lib/card-ads";
 import { ReturnBeacon } from "@/components/ReturnBeacon";
 import { SinceLastVisit } from "@/components/SinceLastVisit";
-import { AdRouteGate } from "@/components/AdRouteGate";
+import { SiteBanner } from "@/components/SiteBanner";
 import { ImageFallback } from "@/components/ImageFallback";
 
 // Type (owner, 2026-11-28: "it looks extremely vibe coded … maybe it's the font"): Archivo for every word, a sturdy grotesque
@@ -122,18 +122,16 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           {/* Retention lever 2 (2026-11-18): a returning visitor's first page of a day, only when something they looked at is cheaper. */}
           {SITE.priceAlerts && <SinceLastVisit wrap="page" />}
           <main id="main" className="relative min-w-0 flex-1">
-            <div className="page py-6">{children}</div>
+            <div className="page py-6">{children}<SiteBanner {...adSearch()} /></div>
             {/* The gutter ads (owner, 2026-11-25): a labelled TCGplayer column in the empty right side of a wide window, from 1440px. */}
-            <AdRouteGate>
-              <GutterAds ads={cardAds({ limit: 14 })} search={adSearch()} sides="right" />
-            </AdRouteGate>
+            <GutterAds ads={cardAds({ limit: 14 })} search={adSearch()} sides="right" />
           </main>
           <Footer />
           <QuickView />
           {/* Rate us (owner, 2026-11-03): the corner card, asking only after real use; RiftCompare keeps the ratings. */}
           <RateCard />
           {/* The phone dock (the side rails are gone, owner 2026-11-13): eBay and TCGplayer tiles along the foot of a narrow screen, after a scroll. */}
-          <AdRouteGate><DockAds ads={cardAds({ limit: 10 })} /></AdRouteGate>
+          <DockAds ads={cardAds({ limit: 10 })} />
           {(SITE.bottomNav ?? "off") !== "off" && <BottomNav mode={SITE.bottomNav ?? "off"} />}
           {SITE.ask && <AskSheet games={(SITE.lines ?? []).map((l) => ({ slug: l.slug, short: l.short, name: l.name }))} />}
         </PrefsProvider>

@@ -2575,3 +2575,12 @@ and a "Sealed" link lead to this site's home.
 ## 2026-12-02: "Share this deal" button retired
 
 The group-chat share button under the best price (DropShare, 23 Nov) logged 2 shares and 0 visits from its links across all nine card sites from 23 Nov to 2 Dec, including Black Friday and Cyber Weekend. Product & UX rule (24 Nov handover): near zero after Cyber Weekend means remove it to cut clutter (UX guard, Bill 23 Nov). The component and its mount are gone; the text helpers in lib stay (tested, cheap) in case a share idea comes back as a test. The regular Share button is unchanged.
+
+## 2026-12-02: ads on every page, for every visitor (owner)
+
+Bill, signed in as Premium, saw almost no ads: `AdRouteGate` hid the gutter column and phone dock on Premium, account, sign-in,
+collection, watches, giveaway, profile and dashboard pages (2026-11-19), and those pages draw no inline block of their own. Premium
+ad-free was already dropped earlier today; this is the other half. The gate and `lib/ad-free-paths.ts` are deleted; the layout's
+`SiteBanner` draws the one banner row under any page that has no block of its own (pages in `OWN_AD_PREFIXES` keep theirs). Nothing reads
+the session, so every visitor sees the same ads. Unchanged: one prompt per visit, never while typing, no eBay in pop-ups, no Amazon in
+pop-ups or the strip. `tests/ads-for-everyone.test.ts` pins it. Supersedes the 2026-11-19 ad-free-pages entry.
