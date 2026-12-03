@@ -39,7 +39,6 @@ import { amazonCarries, amazonCells } from "@/lib/amazon-live";
 import { abs } from "@/lib/site";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { ShareButton } from "@/components/ShareButton";
-import { ToolInterest } from "@/components/ToolInterest";
 import { attrHref, rarityHref, sealedHref } from "@/lib/hubs";
 import { packOfBox } from "@/lib/packs";
 
@@ -278,8 +277,6 @@ export default function CardPage({ params }: { params: { slug: string } }) {
             )}
             <p className="text-muted">Prices from {SITE.stores.length} stores and TCGplayer are checked twice a day.</p>
           </section>
-          {/* Which RiftCompare tool to build here next: a one-tap demand test, low on the page, never by a price (2026-11-18). */}
-          <ToolInterest page="card" className="order-6 md:order-none" />
         </div>
       </div>
       {related.length > 0 && (
