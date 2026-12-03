@@ -55,3 +55,33 @@ export function launchReferenceCents(ref: number | null | undefined, storeUsd: n
   const mid = s.length % 2 ? s[s.length >> 1] : (s[s.length / 2 - 1] + s[s.length / 2]) / 2;
   return Math.min(ref, mid);
 }
+
+/** A launch reference that 3+ stores set is held this long after the last import that saw 3+ stores (2026-12-03: the
+ *  Weiss Schwarz Persona 30th box had three US pre-orders at US$44-63 against a US$199.69 pre-order market on 2 Dec; on
+ *  3 Dec one of the three left, the reference fell back to the market and the other two, the same listings at the same
+ *  prices, were refused with it). One store leaving is not evidence that the other stores' prices became wrong. */
+export const LAUNCH_REF_HOLD_H = 7 * 24;
+
+/** The launch reference as stored in meta.json: the reference (USD cents) and when 3+ stores last set it. */
+export interface LaunchRef {
+  cents: number;
+  at: string;
+}
+
+/** launchReferenceCents, except that with one or two stores left a reference 3+ stores set within LAUNCH_REF_HOLD_H
+ *  (`held`, already filtered by age) still stands. It never rises above TCGplayer's market, and with no store at all
+ *  there is nothing to judge, so the market stands. */
+export function heldLaunchReference(ref: number | null | undefined, storeUsd: number[], held: number | null | undefined): number | null {
+  if (ref == null) return null;
+  if (storeUsd.length >= LAUNCH_MIN_STORES || held == null || !(held > 0) || storeUsd.length === 0) return launchReferenceCents(ref, storeUsd);
+  return Math.min(ref, held);
+}
+
+/** Tomorrow's held references: today's 3+-store reference where it is under the market (`at` = now), else yesterday's,
+ *  kept until LAUNCH_REF_HOLD_H after it was set; only for products `keep` says are still upcoming. */
+export function nextLaunchRefs(prev: ReadonlyMap<number, LaunchRef>, fresh: ReadonlyMap<number, number>, now: Date, keep: (id: number) => boolean): Map<number, LaunchRef> {
+  const out = new Map<number, LaunchRef>();
+  for (const [id, r] of prev) if (keep(id) && now.getTime() - Date.parse(r.at) <= LAUNCH_REF_HOLD_H * 3_600_000) out.set(id, r);
+  for (const [id, cents] of fresh) if (keep(id)) out.set(id, { cents: Math.round(cents), at: now.toISOString() });
+  return out;
+}

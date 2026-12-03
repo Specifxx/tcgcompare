@@ -18,7 +18,7 @@ import type { GameLine, Market, Meta, Offer, Product, SetInfo, StoreConfig } fro
 import { CURRENCY } from "@/lib/site-types";
 import { buildIndex, handleOf, hasWord, isForeign, isMulti, isPreorder, isUnfitListing, matchSealed, namesCardCode, rawHandleOf, type IndexOptions, type MatchIndex, type NumberStyle } from "./match";
 import { sealedTypeOf } from "./tcgcsv";
-import { launchReferenceCents } from "./sanity";
+import { heldLaunchReference } from "./sanity";
 import { tokens } from "@/lib/slug";
 
 // ── What the crawl reads ────────────────────────────────────────────────────
@@ -257,6 +257,9 @@ export interface PickContext {
     marketCents: (id: number) => number | null;
     /** A price in `market`'s currency, in USD cents. */
     usd: (cents: number, market: Market) => number;
+    /** The reference 3+ stores set for this product in the last LAUNCH_REF_HOLD_H (lib/import/sanity.ts), or null. With
+     *  one or two stores today it still stands (heldLaunchReference). Left out, never. */
+    held?: (id: number) => number | null;
   };
 }
 
@@ -600,7 +603,8 @@ export function takeCrawl(run: CrawlRun, ctx: PickContext, keyOf: ReadonlyMap<st
   }
   // Upcoming products: the band is judged again against the lower of TCGplayer's pre-order market and the median of the
   // cheapest in-stock price of 3+ distinct stores (the held listings and the rows already taken), never above 250% of
-  // the market. Under three stores, or a median at or above the market, the refusal stands.
+  // the market. Under three stores, or a median at or above the market, the refusal stands, unless 3+ stores set a
+  // reference in the last week (launch.held, heldLaunchReference).
   const launch = ctx.launch;
   const heldBy = new Map<number, typeof held>();
   for (const h of held) heldBy.set(h.id, [...(heldBy.get(h.id) ?? []), h]);
@@ -612,7 +616,7 @@ export function takeCrawl(run: CrawlRun, ctx: PickContext, keyOf: ReadonlyMap<st
     };
     for (const o of offers.get(id) ?? []) if (o.inStock) note(o.source, launch!.usd(o.cents, o.market));
     for (const h of hs) note(h.key, launch!.usd(h.l.cents, h.market));
-    const ref = launchReferenceCents(market, [...cheapest.values()]);
+    const ref = heldLaunchReference(market, [...cheapest.values()], launch!.held?.(id));
     for (const h of hs) {
       const usd = launch!.usd(h.l.cents, h.market);
       if (market == null || ref == null || ref >= market || usd < ref * 0.4 || usd > market * 2.5) {
