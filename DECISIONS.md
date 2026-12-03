@@ -2592,3 +2592,18 @@ Owner, 2 Dec (all sites): "eBay and TCGplayer should behave exactly like the oth
 stores" (`marketplacesBelow`) on the card page and in the quick view. The table is again eBay (a tagged search row with our labelled estimate,
 never an eBay price), TCGplayer, Amazon (a live price from its own API only), then every store by delivered total, in the store rows' layout
 with the cart button and stock age; "Best price" stays on the cheapest row, TCGplayer included. Links, tags and rel="sponsored" unchanged.
+
+## 2026-12-03: The pop-up advertiser test, TCGplayer's card against live eBay listings
+
+The owner (2026-12-03): "change the pop up ad from TCGplayer to eBay listings across all sites and see if that gives us more
+revenue". An explicit, one-off override of the standing "no eBay in pop-ups" rule, for this test only. Only a split can show
+whether eBay earns more, so it is 50/50 by visitor, not a switch (RiftCompare DECISIONS.md, 2026-12-03, has the full entry).
+
+- `lib/popup-arm.ts` + `lib/popup-ab.ts`: the corner card (`TcgSalePopup`) is `tcg` (today's) or `ebay` for half the visitors,
+  sticky in localStorage `pop-arm`, 3 Dec 03:00 to 10 Dec 03:00 UTC (`POPUP_TEST`), then everyone is back on TCGplayer's card.
+  The eBay arm keeps every rule of the slot (once a visit, never while typing, the visit's one prompt, no backdrop) and shows up to
+  four live eBay listings from this site's own day-old eBay data (cardAds tiles through /api/popup-ebay): no new eBay call. Labelled "Ad · eBay", rel sponsored,
+  its own EPN placement (`from=ebay_popup` on /go), never Amazon. A market with fewer than two listings shows TCGplayer's card and is recorded
+  `ebay_empty`. The last-day Cyber Monday card is never part of it.
+- Measured with `popup_shown {arm, site, market}` and `popup_click {arm, site, kind}` (3 properties each) and the networks' own
+  custom id per placement; read on 6 Dec (first) and 10 Dec (earnings per exposed visitor). Keep eBay: `popupArm()` returns `ebay`.
