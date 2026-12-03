@@ -2626,3 +2626,16 @@ AND it has a TCGplayer market price, or when Search Console already shows it (`d
 script's list). Two paths are gone: one store plus four history days, and an upcoming set with any price. Everything else
 stays live, linked and `noindex, follow`, with no URL change. On today's data this takes indexable sealed pages from
 1,160 to 1,031 of 4,630; set pages follow their products (`setIndexable`). No new page types before the 17 Dec re-read.
+
+## 2026-12-03: Drops widget and The Spread's share charts
+
+Top of funnel (owner via the community thread: "attention is all we need"). Two free, linkable assets that pitches and
+partner asks can offer:
+
+- `/embed/drops/<room>` (`lib/drops-embed.ts`): the Discord hub's embed spec (26 Nov). One game per widget (pokemon,
+  one-piece, riftbound, magic, lorcana, yugioh, other, all), the newest five drops the Sniper actually posted (the same
+  log `/restocks` reads), each linked to its product page with `utm_medium=embed&utm_campaign=sniper-<room>` and the
+  host's own hostname as `utm_source` (read from the referrer inside the iframe), plus one quiet "Get these in your
+  Discord" link to that room's invite. Static per room, rebuilt with each release, noindex, nothing that moves the host page.
+- `/the-spread/<id>/chart/<1-3>`: three PNG charts per edition (store gap by market, US gap by product type, Black Friday),
+  drawn only from the frozen edition file, each with the source, edition and price date on the image. Built once at deploy.
