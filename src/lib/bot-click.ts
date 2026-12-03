@@ -22,3 +22,23 @@ export function suspectClick(headers: Headers): boolean {
   const site = headers.get("sec-fetch-site");
   return !!site && site !== "same-origin" && site !== "same-site";
 }
+
+const EPN_PARAMS = ["mkevt", "mkcid", "mkrid", "campid", "toolid", "customid", "siteid", "ufes_redirect"];
+const AMAZON_PARAMS = ["tag", "ascsubtag", "linkCode", "linkId", "creative", "creativeASIN", "camp", "ref_"];
+
+/**
+ * The merchant's own page with every affiliate parameter taken off: where a bot is sent. A listing URL that eBay's Browse API
+ * returned (itemAffiliateWebUrl) already carries our EPN campaign, so passing it through as it is would still reach the network
+ * and count the bot as our click. Only eBay and Amazon hosts are touched; any other destination is returned as it is.
+ */
+export function stripAffiliateParams(dest: string): string {
+  try {
+    const u = new URL(dest);
+    const host = u.hostname.toLowerCase();
+    const drop = /(?:^|\.)ebay\./.test(host) ? EPN_PARAMS : /(?:^|\.)amazon\./.test(host) ? AMAZON_PARAMS : [];
+    for (const p of drop) u.searchParams.delete(p);
+    return u.toString();
+  } catch {
+    return dest;
+  }
+}

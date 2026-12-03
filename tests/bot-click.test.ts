@@ -56,5 +56,5 @@ test("those requests only stay out of the server-side click log", () => {
 test("/go sends only a declared bot to the shop untagged", async () => {
   const fs = await import("node:fs");
   const src = fs.readFileSync(new URL("../src/app/go/route.ts", import.meta.url), "utf8");
-  assert.match(src, /looksLikeBot\(req\.headers\) \? dest/);
+  assert.match(src, /looksLikeBot\(req\.headers\) \? stripAffiliateParams\(dest\)/);
 });
