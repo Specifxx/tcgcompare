@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { VaultView } from "@/components/vault/VaultView";
 import { VaultSyncBadge } from "@/components/vault/VaultAccount";
+import { WatchesView } from "@/components/premium/WatchesView";
 import { SITE } from "@/site.config";
 
 // MY COLLECTION (competitor scan, 2026-11-08; src/lib/vault.ts). The list lives in the visitor's browser (and, signed in, with
@@ -26,7 +27,18 @@ export default function CollectionPage() {
       <p className="mt-2">
         <VaultSyncBadge />
       </p>
+      <nav aria-label="My cards" className="mt-4 flex gap-2 text-sm font-semibold">
+        <a href="/collection" aria-current="page" className="chip">My collection</a>
+        <a href="#watched" className="chip">My watched cards</a>
+      </nav>
       <VaultView />
+      {/* My watched cards (Discord #feedback, 2026-11-26: "Need the My watched cards section on the app"): the same list as /watches, on the
+          page the phone bar's Collection tab opens, so it is one tap from the app. Browser-only, like the collection. */}
+      <section id="watched" className="mt-10 scroll-mt-20">
+        <h2 className="text-xl font-bold">My watched cards</h2>
+        <p className="mt-1 mb-4 text-sm opacity-75">Every price alert and back-in-stock watch you have set, with the lowest in-stock price now.</p>
+        <WatchesView />
+      </section>
     </div>
   );
 }
