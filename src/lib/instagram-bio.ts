@@ -2,7 +2,7 @@
 // account for every card game, since DexCompare and MTG Compare are the biggest sites). Every link stays on this site
 // (two-sides rule: a page carries at most one link to another site of ours, and that one is the footer's) and carries
 // utm_source=instagram&utm_medium=social&utm_campaign=bio plus its own utm_content, so analytics shows which one people tap.
-import { GIVEAWAY } from "@/lib/giveaway";
+import { currentGiveaway, roundState } from "@/lib/giveaway";
 
 export interface IgItem { slot: string; title: string; what: string; href: string; hot?: boolean }
 
@@ -30,7 +30,8 @@ export function igItems(day: string, now: Date = new Date()): IgItem[] {
   const items: IgItem[] = [dealsLink(day)];
   items.push({ slot: "preorders", title: "Pre-orders", what: "New sets, cheapest store first", href: "/preorders" });
   items.push({ slot: "movers", title: "Price movers", what: "What went up and down this week", href: "/movers" });
-  if (now.getTime() <= Date.parse(GIVEAWAY.closesAt)) items.push({ slot: "giveaway", title: GIVEAWAY.title, what: "Free to enter, worldwide", href: "/giveaway" });
+  const g = currentGiveaway(now);
+  if (roundState(g, now) === "open") items.push({ slot: "giveaway", title: g.title, what: "Free to enter, worldwide", href: "/giveaway" });
   return items;
 }
 
