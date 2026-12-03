@@ -30,16 +30,16 @@ test("homepage, set and sealed hubs list their products as an ItemList", () => {
 test("card pages with no price and no listing are kept out of the index", async () => {
   const { cardIndexable, priceValidUntil } = await import("../src/lib/indexing");
   const card = { kind: "sealed" as const, sealedType: "Booster Box" };
-  const sig = (storeOffers: number, historyPoints = 0, over: Partial<{ anyPrice: boolean; fresh: boolean }> = {}) => ({ storeOffers, historyPoints, anyPrice: storeOffers > 0, fresh: true, ...over });
+  const sig = (storeOffers: number, historyPoints = 0, over: Partial<{ anyPrice: boolean; fresh: boolean; tcgPrice: boolean; searchShown: boolean }> = {}) => ({ storeOffers, historyPoints, anyPrice: storeOffers > 0, tcgPrice: true, fresh: true, ...over });
   const live = { upcoming: false };
   assert.equal(cardIndexable(card, sig(0), live), false);
-  assert.equal(cardIndexable(card, sig(1), live), false); // one store and no track record is thin
-  assert.equal(cardIndexable(card, sig(1, 3), live), false);
-  assert.equal(cardIndexable(card, sig(1, 4), live), true); // one store plus four history days in 30
+  assert.equal(cardIndexable(card, sig(1), live), false); // one store is thin
+  assert.equal(cardIndexable(card, sig(1, 9), live), false); // a price history no longer stands in for a second store (2026-12-03 prune)
   assert.equal(cardIndexable(card, sig(2), live), true);
+  assert.equal(cardIndexable(card, sig(2, 0, { tcgPrice: false }), live), false); // no TCGplayer price
   assert.equal(cardIndexable(card, sig(5, 9, { fresh: false }), live), false); // data older than 14 days
-  assert.equal(cardIndexable(card, sig(0, 0, { anyPrice: true }), { upcoming: true }), true);
-  assert.equal(cardIndexable(card, sig(0), { upcoming: true }), false);
+  assert.equal(cardIndexable(card, sig(0, 0, { anyPrice: true }), { upcoming: true }), false); // an upcoming set earns no exception
+  assert.equal(cardIndexable(card, sig(0, 0, { searchShown: true, tcgPrice: false }), live), true); // Search Console already shows it
   assert.equal(cardIndexable({ kind: "sealed", sealedType: "Insert" }, sig(3), live), false);
   // A game a sister site still ranks for is live and noindex here; a game whose sister lost Google stays indexable.
   for (const line of ["mtg", "pkm", "pkj", "op", "lor", "rb"]) assert.equal(cardIndexable(card, sig(5, 9), { upcoming: false, line }), false, line);

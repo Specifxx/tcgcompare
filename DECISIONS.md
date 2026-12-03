@@ -2613,3 +2613,16 @@ whether eBay earns more, so it is 50/50 by visitor, not a switch (RiftCompare DE
   `ebay_empty`. The last-day Cyber Monday card is never part of it.
 - Measured with `popup_shown {arm, site, market}` and `popup_click {arm, site, kind}` (3 properties each) and the networks' own
   custom id per placement; read on 6 Dec (first) and 10 Dec (earnings per exposed visitor). Keep eBay: `popupArm()` returns `ebay`.
+
+## 2026-12-03: The index gate needs two stores and a TCGplayer price
+
+The Search Console ranking review of 3 Dec (`/mnt/project-files/seo/ranking-review-2026-12-03/report.html`) found
+tcgprices.app's impressions down from 4,116 to 246 a week from 25 Nov. It was a site-wide demotion with no manual action,
+and 84% of sitemap URLs had no impression in 90 days. The prune plan for all five sites was approved under the owner's
+standing rule (take the recommended option).
+
+From now on a product page asks to be indexed (and can go in the sitemap) only when two or more stores have it in stock
+AND it has a TCGplayer market price, or when Search Console already shows it (`data/gsc/restore.json`, the weekly
+script's list). Two paths are gone: one store plus four history days, and an upcoming set with any price. Everything else
+stays live, linked and `noindex, follow`, with no URL change. On today's data this takes indexable sealed pages from
+1,160 to 1,031 of 4,630; set pages follow their products (`setIndexable`). No new page types before the 17 Dec re-read.

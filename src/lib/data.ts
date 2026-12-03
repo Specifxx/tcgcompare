@@ -183,8 +183,9 @@ export function indexSignals(p: Product, now = Date.now()): IndexSignals {
   const since = Math.floor(now / 86_400_000) - INDEX_HISTORY_DAYS;
   const historyPoints = new Set(historyOf(p).filter(([d]) => d >= since).map(([d]) => d)).size;
   // A page Search Console showed demand for before it was noindexed comes back (scripts/gsc-weekly.ts, data/gsc/restore.json).
-  if (restored().has(p.slug) && p.sealedType !== "Insert") return { storeOffers: INDEX_MIN_OFFERS, historyPoints: 0, anyPrice: true, fresh: true };
-  return { storeOffers: stores.size, historyPoints, anyPrice: offers.some((o) => o.cents > 0) || refCents(p.id) != null, fresh };
+  if (restored().has(p.slug) && p.sealedType !== "Insert") return { storeOffers: INDEX_MIN_OFFERS, historyPoints: 0, anyPrice: true, tcgPrice: refCents(p.id) != null, searchShown: true, fresh: true };
+  const ref = refCents(p.id) != null;
+  return { storeOffers: stores.size, historyPoints, anyPrice: offers.some((o) => o.cents > 0) || ref, tcgPrice: ref, fresh };
 }
 
 /** The fewest indexable sealed products a set page needs to be indexed itself (DECISIONS.md 2026-11-30). */

@@ -2,15 +2,17 @@
 //
 // The index gate (Grok growth report, owner, 2026-11-17; Google's scaled-content and soft-404 guidance). A sealed
 // product page asks to be indexed, and goes in the sitemap, only when it has something of its own to say TODAY:
-//   - two or more IN-STOCK, PRICED STORE offers (never eBay, Amazon or the TCGplayer reference row), or
-//   - one such offer plus four or more price-history points in the last 30 days (a page with a track record), and
-//   - the data behind it is under 14 days old (the import's own time, and each offer's store read time).
+//   - two or more IN-STOCK, PRICED STORE offers (never eBay, Amazon or the TCGplayer reference row), AND
+//   - a TCGplayer market price, AND
+//   - the data behind it is under 14 days old (the import's own time, and each offer's store read time),
+//   - OR Search Console already shows it (data/gsc/restore.json, written weekly by scripts/gsc-weekly.ts).
+// Prune of 2026-12-03 (Search Console ranking review: impressions fell from 4,116 to 246 a week from 25 Nov, a site-wide
+// demotion with no manual action, 84% of sitemap URLs had no impression in 90 days; plan approved under the owner's
+// standing rule): the "one store plus a price history" and "upcoming set with any price" paths are gone.
 // Everything else stays reachable (noindex, follow: crawlers still walk its links and nothing 404s), and a page whose
-// data went stale is noindex until the next good read. A product in an upcoming set is kept while it has any priced
-// listing or reference (reveal-week searches), still subject to the freshness rule. Pack inserts never.
+// data went stale is noindex until the next good read. Pack inserts never.
 // Query-string variants never reach the index: robots.txt blocks `/*?` and every page names its clean canonical.
 export const INDEX_MIN_OFFERS = 2;
-export const INDEX_MIN_HISTORY = 4;
 export const INDEX_HISTORY_DAYS = 30;
 export const INDEX_MAX_AGE_DAYS = 14;
 
@@ -19,8 +21,12 @@ export interface IndexSignals {
   storeOffers: number;
   /** Distinct history days in the last INDEX_HISTORY_DAYS. */
   historyPoints: number;
-  /** Any priced listing or reference at all (for an upcoming set). */
+  /** Any priced listing or reference at all. */
   anyPrice: boolean;
+  /** TCGplayer has a market price for it. */
+  tcgPrice?: boolean;
+  /** Search Console already shows it (data/gsc/restore.json): indexable whatever the rest says, while fresh. */
+  searchShown?: boolean;
   /** The catalogue's own import time is under INDEX_MAX_AGE_DAYS old. */
   fresh: boolean;
 }
@@ -34,8 +40,8 @@ export function cardIndexable(p: { kind: "card" | "sealed"; sealedType: string |
   if (set?.line && SISTER_RANKED_LINES.has(set.line)) return false;
   if (p.sealedType === "Insert") return false; // pack inserts, as before (DECISIONS.md, 2026-10-28)
   if (!s.fresh) return false;
-  if (set?.upcoming) return s.anyPrice;
-  return s.storeOffers >= INDEX_MIN_OFFERS || (s.storeOffers >= 1 && s.historyPoints >= INDEX_MIN_HISTORY);
+  if (s.searchShown) return true;
+  return s.storeOffers >= INDEX_MIN_OFFERS && !!s.tcgPrice;
 }
 
 /** Whether an ISO time is under INDEX_MAX_AGE_DAYS old at `now`. A missing time is not fresh. */
