@@ -1691,6 +1691,9 @@ html[data-adlook="b"] [data-leave-nudge]::before {
 .lc-search:focus-within, .lc-sort select:focus-visible { border-color: rgb(var(--brand)); box-shadow: 0 0 0 3px rgb(var(--brand) / 0.18); outline: none; }
 .lc-sort select { padding: 0 2rem 0 0.875rem; font-weight: 500; max-width: 11.5rem; text-overflow: ellipsis; }
 .lc-dot { width: 0.5rem; height: 0.5rem; border-radius: 9999px; background: rgb(var(--ok, 34 160 90)); }
+.lc-views { order: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-top: 0.5rem; }
+.lc-view { display: inline-flex; align-items: center; }
+.lc-lock-hint { order: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; margin-top: 0.75rem; padding: 0.75rem 1rem; border: 1px solid rgb(var(--line)); border-radius: 0.75rem; background: rgb(var(--brand-soft)); font-size: 0.875rem; }
 .lc-clear { font-weight: 600; color: rgb(var(--brand)); text-underline-offset: 3px; }
 .lc-clear:hover { text-decoration: underline; }
 @media (min-width: 640px) {

@@ -11,7 +11,7 @@ import { PREMIUM_PRICE_LINE } from "@/lib/premium-member";
 // TCG Prices Premium (owner, 2026-11-10): a RiftCompare Premium account works here. Static; the browser asks RiftCompare.
 const DESCRIPTION = `Premium for ${SITE_NAME}: up to 200 price alerts and a watch list on every device. ${PREMIUM_PRICE_LINE}. Comparing prices stays free.`;
 export const metadata: Metadata = {
-  title: `${SITE_NAME} Premium: 200 price alerts`,
+  title: `${SITE_NAME} Premium: 200 price alerts and advanced filters`,
   description: DESCRIPTION,
   alternates: { canonical: `${SITE_URL}/premium` },
 };
@@ -36,6 +36,8 @@ export default function PremiumPage() {
         <h2>What you get</h2>
         <ul>
           <li><strong>Up to 200 price alerts</strong> instead of 25.</li>
+          <li><strong>Advanced filters</strong> on every product list: show only products 10% or 20% or more under TCGplayer&apos;s market, and sort by % under market. Free visitors see these controls with a padlock.</li>
+          <li><strong>Saved views</strong>: keep your favourite filter and sort combinations on that list, one tap away (saved in this browser).</li>
           <li><strong>A watch list</strong> at <a href="/watches">My watches</a>: every alert you have set, with the lowest in-stock price now, and a button to stop each.</li>
         </ul>
         <h2>How it works</h2>
