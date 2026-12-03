@@ -2681,3 +2681,17 @@ from the last import that saw 3+ stores, while at least one of THOSE stores stil
 and the sister band). A newcomer alone is never judged against it; a day when 3+ stores put the median at the market
 drops it; it never rises above TCGplayer's market, and the 40% / 50% floors still apply. The first run seeds it once
 from the previous import's own kept rows (3+ in-stock stores); only a run whose sister band ran rewrites it.
+
+## 2026-12-03 — The test kit, and t1 (owner: "more A/B testing on revenue, growth, retention")
+
+The same A/B kit as DexCompare and MTG Compare (`src/lib/xp.ts`, `components/Xp.tsx`, `tests/xp.test.ts`): a test is a line in
+`XP_TESTS`; the coin is tossed in `<head>` before the first paint and writes the CSS that draws the visitor's arm; every arm is in
+the server HTML (`<XpShow>`, the non-control arms `hidden`), so the CDN copy is one page and nothing moves. ONE Vercel event `xp`
+{k: "<test>:<arm>:<stage>"}: `seen` (once a visit), `first` (once per browser), and the goals for every test the visit saw:
+`buy`/`paid`/`tcg`/`ebay` from BuyClickTracker, `signup` from the alert and weekly forms, `back` (a later day within 14 days).
+RiftCompare's earnings refresh reads it with its server token (TCGEmpire `lib/earnings/experiments.ts`) for Empire HQ and the
+Monday report. Verdict rule as ops/ab-daily/RULES.md: none before the end; p < 0.05 on the first goal ships the winner.
+
+This site runs t1 (retention, 5-19 Dec 2026, pooled with Dex and MTG): the weekly price drops email (`KeepUpStrip`, email only,
+placement "card") under the price alert on a product page, against none. r1 and g1 (Dex, MTG) need a best-price card, which this
+site does not have by design (2026-11-14: no row marked the cheapest).

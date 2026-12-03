@@ -12,6 +12,7 @@
 // passes its own button class. The same file is copied into every site.
 import { useState, type CSSProperties, type FormEvent } from "react";
 import { track } from "@vercel/analytics";
+import { xpSignup } from "@/components/Xp";
 
 export const ALERT_SERVICE = "https://riftcompare.com/api/sister-alerts";
 export const ALERT_PRIVACY = "/privacy";
@@ -86,7 +87,10 @@ function PriceDropForm({
         body: JSON.stringify({ site, productId, region, email: String(f.get("email") ?? ""), weekly, targetCents }),
       });
       const j = (await r.json().catch(() => ({}))) as { ok?: boolean; status?: string; error?: string };
-      if (r.ok && j.ok) window.dispatchEvent(new CustomEvent("price-alert", { detail: { kind: "saved", from } }));
+      if (r.ok && j.ok) {
+        window.dispatchEvent(new CustomEvent("price-alert", { detail: { kind: "saved", from } }));
+        xpSignup();
+      }
       setState(r.ok && j.ok ? { status: "done", confirm: j.status !== "active", weekly } : { status: "error", message: j.error || "Couldn't save your alert. Please try again." });
     } catch {
       setState({ status: "error", message: "Couldn't save your alert. Check your connection and try again." });
@@ -183,6 +187,7 @@ function RestockForm({ site, productId, region, className, buttonClassName, defa
       if (r.ok && j.ok) {
         try {
           track("restock_signup", { member: "no", region });
+          xpSignup();
         } catch {
           /* analytics never gets in the way */
         }

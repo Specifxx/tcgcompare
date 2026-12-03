@@ -13,6 +13,7 @@ import { isPaidSource } from "@/lib/affiliate";
 import { cartArmNow } from "@/lib/cart-list";
 import { dockArmNow } from "@/lib/dock-arm";
 import { adLookNow } from "@/lib/ad-look";
+import { xpBuy } from "@/lib/xp";
 
 const NAMES: Record<string, string> = {
   tcgplayer: "TCGplayer",
@@ -49,6 +50,8 @@ export function BuyClickTracker() {
           position: Number(q.get("r")) || 0,
           price_gap_pct: q.has("g") ? Number(q.get("g")) : -1,
         });
+        // The test kit (lib/xp.ts): this click's goals for every test the visit saw.
+        xpBuy(source, isPaidSource(source));
       } catch {}
     };
     // Capture phase + auxclick: middle-clicks and new-tab opens count too.

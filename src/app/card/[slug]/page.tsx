@@ -20,6 +20,8 @@ import { ebayQueryFor, jsonLdOffers } from "@/lib/product-page";
 import { PriceTable } from "@/components/PriceTable";
 import { VaultOwn } from "@/components/vault/VaultOwn";
 import { PriceAlert } from "@/components/PriceAlert";
+import { KeepUpStrip } from "@/components/KeepUpStrip";
+import { XpSeen, XpShow } from "@/components/Xp";
 import { WatchPrice } from "@/components/WatchPrice";
 import { SeenPrice } from "@/components/SinceLastVisit";
 import { lowestByMarket } from "@/lib/alert-feed";
@@ -239,6 +241,15 @@ export default function CardPage({ params }: { params: { slug: string } }) {
           {/* The alert and the promos: after the price history on a phone, under the prices on a desktop. */}
           <div className="order-4 min-w-0 md:order-none">
             {SITE.priceAlerts && <PriceAlert site={SITE.key} productId={p.id} prices={lowestByMarket(e.offers)} />}
+            {/* The test kit's t1 (lib/xp.ts, retention, 5-19 Dec): the weekly price drops email under the alert, for half of the visitors. */}
+            {SITE.priceAlerts && (
+              <>
+                <XpShow id="t1" arm="on">
+                  <KeepUpStrip site={SITE.key} siteName={SITE.name} placement="card" className="mt-4" buttonClassName="btn-primary" />
+                </XpShow>
+                <XpSeen id="t1" />
+              </>
+            )}
             {/* TCGplayer's Cyber Weekend banner (lib/tcgplayer-cyber.ts): under the price table, 22 Nov to 1 Dec, labelled Ad. */}
             <TcgplayerCyberBanner
               href={goHref(
