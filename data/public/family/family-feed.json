@@ -1,7 +1,7 @@
 {
  "v": 1,
  "site": "sealed",
- "generatedAt": "2026-12-02T19:34:36.699Z",
+ "generatedAt": "2026-12-03T13:18:01.922Z",
  "links": {
   "US": {
    "deals": "https://tcgprices.app/black-friday",
@@ -27,20 +27,6 @@
    "kind": "deal",
    "cluster": "cards",
    "region": "US",
-   "title": "Ascended Heroes Elite Trainer Box Case",
-   "url": "https://tcgprices.app/card/ascended-heroes-elite-trainer-box-case",
-   "cents": 108000,
-   "currency": "USD",
-   "store": "Primepull TCG",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/679558_200w.jpg",
-   "refCents": 155737,
-   "refLabel": "TCGplayer market price",
-   "savingPct": 31
-  },
-  {
-   "kind": "deal",
-   "cluster": "cards",
-   "region": "US",
    "title": "Surging Sparks Booster Box Case",
    "url": "https://tcgprices.app/card/surging-sparks-booster-box-case",
    "cents": 134395,
@@ -50,6 +36,34 @@
    "refCents": 194866,
    "refLabel": "TCGplayer market price",
    "savingPct": 31
+  },
+  {
+   "kind": "deal",
+   "cluster": "cards",
+   "region": "US",
+   "title": "Ascended Heroes Elite Trainer Box Case",
+   "url": "https://tcgprices.app/card/ascended-heroes-elite-trainer-box-case",
+   "cents": 108000,
+   "currency": "USD",
+   "store": "Primepull TCG",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/679558_200w.jpg",
+   "refCents": 154969,
+   "refLabel": "TCGplayer market price",
+   "savingPct": 30
+  },
+  {
+   "kind": "deal",
+   "cluster": "cards",
+   "region": "US",
+   "title": "Perfect Order Booster Box Case",
+   "url": "https://tcgprices.app/card/perfect-order-booster-box-case",
+   "cents": 69427,
+   "currency": "USD",
+   "store": "Primepull TCG",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/672395_200w.jpg",
+   "refCents": 97798,
+   "refLabel": "TCGplayer market price",
+   "savingPct": 29
   },
   {
    "kind": "deal",
@@ -75,23 +89,9 @@
    "currency": "USD",
    "store": "Apollo's Vault",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/692964_200w.jpg",
-   "refCents": 421705,
+   "refCents": 414763,
    "refLabel": "TCGplayer market price",
-   "savingPct": 10
-  },
-  {
-   "kind": "deal",
-   "cluster": "cards",
-   "region": "US",
-   "title": "Romance Dawn - Booster Box (Wave 1 - Blue)",
-   "url": "https://tcgprices.app/card/romance-dawn-booster-box-wave-1-blue",
-   "cents": 390775,
-   "currency": "USD",
-   "store": "Common Lands",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/450086_200w.jpg",
-   "refCents": 429893,
-   "refLabel": "TCGplayer market price",
-   "savingPct": 9
+   "savingPct": 8
   },
   {
    "kind": "preorder",
@@ -121,11 +121,23 @@
    "kind": "preorder",
    "cluster": "cards",
    "region": "US",
+   "title": "Forbidden Door Booster Box",
+   "url": "https://tcgprices.app/preorders/forbidden-door",
+   "cents": 4395,
+   "currency": "USD",
+   "store": "tcgguy",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/721526_200w.jpg",
+   "releaseDate": "2026-12-04"
+  },
+  {
+   "kind": "preorder",
+   "cluster": "cards",
+   "region": "US",
    "title": "Glorious Victors Booster Box",
    "url": "https://tcgprices.app/preorders/glorious-victors",
-   "cents": 5999,
+   "cents": 5000,
    "currency": "USD",
-   "store": "Double Box Games",
+   "store": "GuuBuu Hobby",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/713238_200w.jpg",
    "releaseDate": "2026-12-04"
   },
@@ -137,7 +149,7 @@
    "url": "https://tcgprices.app/preorders/gift-of-the-rift-bundle",
    "cents": 9999,
    "currency": "USD",
-   "store": "Double Infinity Gaming",
+   "store": "Keystone Games LLC",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/714486_200w.jpg",
    "releaseDate": "2026-12-04"
   },
@@ -147,17 +159,6 @@
    "region": "US",
    "title": "Beatrice Re:Collection, Master Directive Collection",
    "url": "https://tcgprices.app/preorders/beatrice-re-collection-master-directive",
-   "cents": 4499,
-   "currency": "USD",
-   "store": "Many Realms",
-   "releaseDate": "2026-12-11"
-  },
-  {
-   "kind": "preorder",
-   "cluster": "cards",
-   "region": "US",
-   "title": "Casella Re:Collection, Sky's Cantatrice Collection",
-   "url": "https://tcgprices.app/preorders/casella-re-collection-skys-cantatrice",
    "cents": 4499,
    "currency": "USD",
    "store": "Many Realms",
