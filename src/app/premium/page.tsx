@@ -21,7 +21,7 @@ export default function PremiumPage() {
     <div className="page max-w-3xl py-12">
       <Breadcrumbs items={[{ name: "Premium" }]} />
       <div className="prose-site mt-6">
-        <p className="text-xs font-bold uppercase tracking-wider text-brand-strong">New · 14 days free</p>
+        <p className="text-xs font-bold uppercase tracking-wider text-brand-strong">New</p>
         <h1 className="font-display text-3xl font-black mt-1">
           {SITE_NAME} <span className="bg-gradient-to-r from-amber-400 to-orange-500 bg-clip-text text-transparent">Premium</span>
         </h1>
@@ -41,7 +41,7 @@ export default function PremiumPage() {
         <h2>How it works</h2>
         <ul>
           <li>Sign in with an emailed link, no password.</li>
-          <li>14 days free through Stripe; first charge on day 15.</li>
+          <li>Secure checkout through Stripe; cancel any time.</li>
           <li>Cancel any time from <strong>Manage billing</strong>.</li>
           <li>One account for all our price comparison sites. If it lapses, your free alerts keep working.</li>
         </ul>
