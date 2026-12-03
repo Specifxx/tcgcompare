@@ -67,6 +67,14 @@ export const gameViews = (): GameView[] => LINES.map(gameView).filter((v) => v.s
 // Digimon boxes (owner, 2026-11-09). A hub exists for any type the game has products in; it is indexed, listed in the sitemap and
 // linked from a menu only with GAME_TYPE_MIN products (a thin one is noindex).
 export const GAME_TYPE_MIN = 3;
+
+/** Games whose type hubs stay out of Google: YGO Compare (ygocompare.com) ranks Yu-Gi-Oh! sealed, and /games/yugioh/booster-pack sat at
+ *  position 50.9 with 105 impressions and no clicks (page scorecard 2026-11-30, Job D: "noindex or merge into its hub"). The game hub
+ *  itself stays indexed; the type hubs stay live and linked (follow). */
+export const NOINDEX_TYPE_HUB_LINES: ReadonlySet<string> = new Set(["ygo"]);
+
+/** A type hub is indexed and in the sitemap only with GAME_TYPE_MIN products and not on a game in NOINDEX_TYPE_HUB_LINES. */
+export const typeHubIndexable = (lineId: string, items: number): boolean => items >= GAME_TYPE_MIN && !NOINDEX_TYPE_HUB_LINES.has(lineId);
 export interface GameTypeHub { slug: string; label: string; type: string; items: Product[] }
 
 const typeMemo = new Map<string, GameTypeHub[]>();
