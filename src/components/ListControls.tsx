@@ -4,6 +4,9 @@
 // without scripts. This bar only hides tiles (.lc-x) and sets their CSS `order`; it never fetches, never navigates and never
 // changes the URL's path or query (one CDN copy per URL). The choice lives in the hash, so a filtered list can be shared.
 import { useCallback, useEffect, useRef, useState } from "react";
+import { usePremium } from "@/components/premium/usePremium";
+import { LockedHint, LockGlyph } from "@/components/premium/LockedHint";
+import { pressLocked, readViews, writeViews, type LockedFeature, type SavedView } from "@/lib/feature-lock";
 
 export interface LcGame { id: string; name: string; n: number }
 export interface LcSet { id: string; name: string; n: number }
@@ -23,6 +26,14 @@ export function ListControls({ target, total, games, sets = [], first, noun = "p
   const [set, setSet] = useState("");
   const [year, setYear] = useState("");
   const [band, setBand] = useState<Band>("");
+  // Premium (owner, 2026-12-03): "% under market" as a sort and as a floor, and saved views. Visible and padlocked for everyone else
+  // (lib/feature-lock.ts); the effects below ignore them unless the browser's membership says Premium, whatever a shared link carries.
+  const [minUnder, setMinUnder] = useState(0);
+  const [hint, setHint] = useState<LockedFeature | null>(null);
+  const [views, setViews] = useState<SavedView[]>([]);
+  const pm = usePremium();
+  const adv = pm.status === "member";
+  const lockedUi = pm.status === "out" || pm.status === "free";
   const [limit, setLimit] = useState(first);
   const [count, setCount] = useState(total);
   const rows = useRef<Row[] | null>(null);
@@ -56,6 +67,8 @@ export function ListControls({ target, total, games, sets = [], first, noun = "p
     if (y && /^\d{4}$/.test(y)) setYear(y);
     const b = h.get("price") as Band | null;
     if (b && BANDS.some(([k]) => k === b)) setBand(b);
+    const u = Number(h.get("under"));
+    if (u === 10 || u === 20) setMinUnder(u);
     ready.current = true;
   }, [games, sets]);
   // The release years in the list, newest first (the era filter); read once from the tiles.
@@ -64,8 +77,16 @@ export function ListControls({ target, total, games, sets = [], first, noun = "p
     setYears([...new Set(read().map((r) => r.date.slice(0, 4)).filter((y) => /^\d{4}$/.test(y)))].sort().reverse());
   }, [read]);
 
+  useEffect(() => setViews(readViews(window.location.pathname)), []);
+  const lock = (f: LockedFeature) => {
+    pressLocked(f, pm.status === "free");
+    setHint(f);
+  };
+
   useEffect(() => {
     const all = read();
+    const sortNow: Sort = sort === "under" && !adv ? "pop" : sort;
+    const floor = adv ? minUnder : 0;
     const words = q.toLowerCase().split(/\s+/).filter(Boolean);
     const bandOf = BANDS.find(([k]) => k === band);
     const keep = all.filter(
@@ -75,6 +96,7 @@ export function ListControls({ target, total, games, sets = [], first, noun = "p
         (!year || r.date.startsWith(year)) &&
         (!bandOf || (r.cents > 0 && r.cents >= bandOf[2] && r.cents < bandOf[3])) &&
         (!stock || (r.stores > 0 && !r.pre)) &&
+        (!floor || r.under >= floor) &&
         words.every((w) => r.name.includes(w)),
     );
     const priced = (r: Row) => (r.cents > 0 ? 0 : 1); // a product with no price never leads a price sort
@@ -86,7 +108,7 @@ export function ListControls({ target, total, games, sets = [], first, noun = "p
       under: (a, b) => b.under - a.under || a.i - b.i,
       stores: (a, b) => b.stores - a.stores || a.i - b.i,
     };
-    keep.sort(by[sort]);
+    keep.sort(by[sortNow]);
     const pos = new Map(keep.map((r, n) => [r, n]));
     for (const r of all) {
       const n = pos.get(r);
@@ -96,7 +118,8 @@ export function ListControls({ target, total, games, sets = [], first, noun = "p
     setCount(keep.length);
     if (ready.current) {
       const h = new URLSearchParams();
-      if (sort !== "pop") h.set("sort", sort);
+      if (sortNow !== "pop") h.set("sort", sortNow);
+      if (floor) h.set("under", String(floor));
       if (stock) h.set("stock", "1");
       if (game) h.set("game", game);
       if (set) h.set("set", set);
@@ -106,10 +129,10 @@ export function ListControls({ target, total, games, sets = [], first, noun = "p
       const s = h.toString();
       if (s || window.location.hash) history.replaceState(null, "", s ? `#${s}` : window.location.pathname + window.location.search);
     }
-  }, [q, sort, stock, game, set, year, band, limit, read]);
+  }, [q, sort, stock, game, set, year, band, minUnder, adv, limit, read]);
 
   const change = <T,>(set: (v: T) => void) => (v: T) => { set(v); setLimit(first); };
-  const filtered = !!(q || stock || game || set || year || band);
+  const filtered = !!(q || stock || game || set || year || band || (adv && minUnder));
   const shown = Math.min(limit, count);
   return (
     <div className="lc" data-lc-bar>
@@ -121,8 +144,8 @@ export function ListControls({ target, total, games, sets = [], first, noun = "p
         </label>
         <label className="lc-sort">
           <span className="sr-only">Sort by</span>
-          <select value={sort} onChange={(e) => change(setSort)(e.target.value as Sort)}>
-            {SORTS.map(([k, label]) => <option key={k} value={k}>{label}</option>)}
+          <select value={sort === "under" && !adv ? "pop" : sort} onChange={(e) => (e.target.value === "under" && lockedUi ? lock("under_market") : e.target.value === "under" && !adv ? undefined : change(setSort)(e.target.value as Sort))}>
+            {SORTS.map(([k, label]) => <option key={k} value={k}>{k === "under" && lockedUi ? `${label} · Premium` : label}</option>)}
           </select>
         </label>
       </div>
@@ -133,6 +156,18 @@ export function ListControls({ target, total, games, sets = [], first, noun = "p
         {BANDS.map(([k, label]) => (
           <button key={k} type="button" aria-pressed={band === k} onClick={() => change(setBand)(band === k ? "" : k)} className={`chip min-h-10 whitespace-nowrap ${band === k ? "chip-on" : ""}`}>
             {label}
+          </button>
+        ))}
+        {[10, 20].map((n) => (
+          <button
+            key={`u${n}`}
+            type="button"
+            aria-pressed={adv && minUnder === n}
+            aria-label={`${n}% or more under market${lockedUi ? ", a Premium filter" : ""}`}
+            onClick={() => (lockedUi ? lock("under_market") : adv ? change(setMinUnder)(minUnder === n ? 0 : n) : undefined)}
+            className={`chip min-h-10 whitespace-nowrap ${adv && minUnder === n ? "chip-on" : ""}`}
+          >
+            {lockedUi && <LockGlyph />}{n}%+ under market
           </button>
         ))}
         {sets.length > 1 && (
@@ -159,9 +194,36 @@ export function ListControls({ target, total, games, sets = [], first, noun = "p
           </button>
         ))}
       </div>
+      {/* Saved views (Premium): this device's list of filter hashes for this page; free visitors see the padlocked button. */}
+      <div className="lc-views" role="group" aria-label="Saved views">
+        <button
+          type="button"
+          className="chip min-h-10 whitespace-nowrap"
+          aria-label={`Save this view${lockedUi ? ", a Premium feature" : ""}`}
+          onClick={() => {
+            if (lockedUi) return lock("saved_views");
+            if (!adv) return;
+            const hash = window.location.hash.slice(1);
+            if (!hash || views.some((v) => v.hash === hash)) return;
+            const name = [sort !== "pop" ? SORTS.find(([k]) => k === sort)?.[1] : "", minUnder ? `${minUnder}%+ under` : "", band ? BANDS.find(([k]) => k === band)?.[1] : "", stock ? "In stock" : "", q].filter(Boolean).join(" · ") || "My view";
+            const next = [{ name: name.slice(0, 48), hash }, ...views].slice(0, 8);
+            setViews(next);
+            writeViews(window.location.pathname, next);
+          }}
+        >
+          {lockedUi && <LockGlyph />}Save this view
+        </button>
+        {adv && views.map((v) => (
+          <span key={v.hash} className="lc-view">
+            <button type="button" className="chip min-h-10 whitespace-nowrap" onClick={() => { history.replaceState(null, "", `#${v.hash}`); window.location.reload(); }}>{v.name}</button>
+            <button type="button" className="lc-clear px-1" aria-label={`Remove saved view ${v.name}`} onClick={() => { const next = views.filter((x) => x.hash !== v.hash); setViews(next); writeViews(window.location.pathname, next); }}>✕</button>
+          </span>
+        ))}
+      </div>
+      {hint && lockedUi && <LockedHint feature={hint} signedIn={pm.status === "free"} onClose={() => setHint(null)} />}
       <p className="lc-count" aria-live="polite">
         {count === 0 ? `No ${noun} match.` : `Showing ${shown.toLocaleString()} of ${count.toLocaleString()}${filtered ? ` (${total.toLocaleString()} in all)` : ""}`}
-        {filtered && <button type="button" className="lc-clear" onClick={() => { setQ(""); setStock(false); setGame(""); setSet(""); setYear(""); setBand(""); setLimit(first); }}>Clear filters</button>}
+        {filtered && <button type="button" className="lc-clear" onClick={() => { setQ(""); setStock(false); setGame(""); setSet(""); setYear(""); setBand(""); setMinUnder(0); setLimit(first); }}>Clear filters</button>}
       </p>
       {/* The grid sits between the bar and this foot in the page; `order` in the wrapper (globals.css .lc-wrap) puts it last. */}
       {count > limit && (
