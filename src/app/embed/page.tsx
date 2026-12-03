@@ -7,6 +7,7 @@ import { shortName } from "@/lib/names";
 import { MARKETS } from "@/lib/site-types";
 import { badgeOffer, dailySnippet, embedSnippet, storeBadge } from "@/lib/embed";
 import { attributionHtml, PRICE_API_PATH } from "@/lib/price-api";
+import { DROP_ROOM_KEYS, dropsWidgetSnippet } from "@/lib/drops-embed";
 
 // The free widgets directory (DECISIONS.md, "Free price widgets", 2026-11-02): the page outreach points at instead of
 // asking for a link. Shows code, never live iframes of our own widgets.
@@ -28,6 +29,7 @@ export default function EmbedPage() {
   const snippet = embedSnippet(SITE_URL, SITE.name, slug, name, `${SITE.gameShort} card price`);
   const badge = storeBadge(SITE_URL, SITE.name, SITE.gameShort);
   const daily = dailySnippet(SITE_URL, SITE.name, SITE.gameShort);
+  const drops = dropsWidgetSnippet(SITE_URL, SITE.name, "pokemon");
   return (
     <article className="flex max-w-3xl flex-col gap-8">
       <header className="flex flex-col gap-2">
@@ -59,6 +61,18 @@ export default function EmbedPage() {
           every day at midnight UTC, so your page has something new daily. <Link className="link" href="/embed/daily">See it running →</Link>
         </p>
         <pre className="overflow-x-auto rounded bg-ink-900 p-3 text-xs"><code>{daily}</code></pre>
+      </section>
+
+      <section className="card-surface flex flex-col gap-3 p-4" id="drops">
+        <h2 className="text-lg font-bold">Restocks and price drops for one game</h2>
+        <p className="text-sm text-muted">
+          For game blogs, club pages and creators: the newest sealed restocks and price drops our Sealed Sniper posted for that game, each checked at the
+          store first, with a link to compare every store. One game per widget, so a Pokémon page never shows Magic. <Link className="link" href="/embed/drops/pokemon">See it running →</Link>
+        </p>
+        <pre className="overflow-x-auto rounded bg-ink-900 p-3 text-xs"><code>{drops}</code></pre>
+        <ul className="list-disc pl-5 text-sm text-muted">
+          <li>Change <code>pokemon</code> (in both places) to any of: {DROP_ROOM_KEYS.map((k, i) => <span key={k}>{i ? ", " : ""}<code>{k}</code></span>)}.</li>
+        </ul>
       </section>
 
       <section className="card-surface flex flex-col gap-3 p-4">
