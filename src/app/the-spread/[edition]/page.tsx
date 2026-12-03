@@ -5,7 +5,7 @@ import { JsonLd } from "@/components/JsonLd";
 import { SITE } from "@/site.config";
 import { canon, SITE_URL } from "@/lib/site";
 import { OPEN_LICENCE, OPEN_LICENCE_URL, OPEN_PATHS } from "@/lib/open-data";
-import { signed, SPREAD_MIN, SPREAD_MIN_STORES, SPREAD_PATH, type Change, type Edition, type MarketBlock, type Mover } from "@/lib/spread";
+import { signed, SPREAD_CHARTS, SPREAD_MIN, SPREAD_MIN_STORES, SPREAD_PATH, type Change, type Edition, type MarketBlock, type Mover } from "@/lib/spread";
 import { editionById, editions } from "@/lib/spread-store";
 
 // The Spread (DECISIONS.md "The Spread", 2026-11-20): one frozen monthly edition per URL. The page reads only the
@@ -241,6 +241,22 @@ export default function SpreadEdition({ params }: { params: { edition: string } 
           ))}
         </section>
       )}
+
+      <section className="flex flex-col gap-3" id="charts">
+        <h2 className="text-lg font-bold">Charts to share</h2>
+        <p className="text-sm text-muted">Free to post or print with the source line on each image ({OPEN_LICENCE}). Every figure is from this edition.</p>
+        <div className="grid gap-4 sm:grid-cols-2">
+          {SPREAD_CHARTS.map((c) => (
+            <figure key={c.n} className="flex flex-col gap-1">
+              <a href={`${SPREAD_PATH}/${e.id}/chart/${c.n}`}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={`${SPREAD_PATH}/${e.id}/chart/${c.n}`} alt={`${c.title}, ${e.title}`} width={1200} height={675} loading="lazy" decoding="async" className="h-auto w-full rounded border border-line" />
+              </a>
+              <figcaption className="text-xs text-muted">{c.title}</figcaption>
+            </figure>
+          ))}
+        </div>
+      </section>
 
       <section className="card-surface flex flex-col gap-2 p-4 text-sm" id="method">
         <h2 className="text-lg font-bold">How this is measured</h2>

@@ -247,3 +247,10 @@ export function buildEdition(inp: BuildInput): Edition {
 
 /** "+1.2%" / "−3.4%" / "0.0%". */
 export const signed = (v: number) => `${v > 0 ? "+" : v < 0 ? "−" : ""}${Math.abs(v).toFixed(1)}%`;
+
+/** The share charts every edition ships with (/the-spread/<id>/chart/<n>, drawn only from the edition file). */
+export const SPREAD_CHARTS = [
+  { n: "1", title: "How much more the typical store charges, by market" },
+  { n: "2", title: "The US gap by product type" },
+  { n: "3", title: "Black Friday against the Friday before" },
+] as const;
