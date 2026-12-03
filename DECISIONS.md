@@ -2627,6 +2627,10 @@ script's list). Two paths are gone: one store plus four history days, and an upc
 stays live, linked and `noindex, follow`, with no URL change. On today's data this takes indexable sealed pages from
 1,160 to 1,031 of 4,630; set pages follow their products (`setIndexable`). No new page types before the 17 Dec re-read.
 
+## 2026-12-03: The Premium trial copy is gone (owner)
+
+Owner, 3 Dec: the Premium card trial converted badly and the free week / 3-day pass already give a taste, so it is off network-wide. RiftCompare's checkout (which this site's Premium panel opens) now charges the plan at once (TCGEmpire, `PREMIUM_TRIAL_DAYS` = 0), so every "14 days free", "Start free trial" and "not charged until day 15" line here is replaced by plain Premium copy (US$4.99 a month or US$39.99 a year, cancel any time). Trials already running are unchanged. Merge with the TCGEmpire change so the copy and the checkout agree.
+
 ## 2026-12-03: Drops widget and The Spread's share charts
 
 Top of funnel (owner via the community thread: "attention is all we need"). Two free, linkable assets that pitches and

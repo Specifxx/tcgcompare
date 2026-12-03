@@ -180,7 +180,7 @@ export function BestBasketView() {
             product. The cheapest price of every product stays free on its own page.
           </p>
           <a className="btn btn-primary mt-3" href="/premium?from=best-basket" onClick={() => trackPremium("premium_cta", { surface: "best-basket" })}>
-            Try Premium free for 14 days
+            See Premium
           </a>
         </section>
       )}
