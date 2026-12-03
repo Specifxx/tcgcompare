@@ -2592,3 +2592,10 @@ Owner, 2 Dec (all sites): "eBay and TCGplayer should behave exactly like the oth
 stores" (`marketplacesBelow`) on the card page and in the quick view. The table is again eBay (a tagged search row with our labelled estimate,
 never an eBay price), TCGplayer, Amazon (a live price from its own API only), then every store by delivered total, in the store rows' layout
 with the cart button and stock age; "Best price" stays on the cheapest row, TCGplayer included. Links, tags and rel="sponsored" unchanged.
+
+## 2026-12-03: Yu-Gi-Oh! type hubs leave the index (Job D, page scorecard 2026-11-30)
+
+`/games/yugioh/booster-pack` had 105 impressions at position 50.9 and no clicks; YGO Compare ranks Yu-Gi-Oh! sealed. `typeHubIndexable`
+(`lib/game-hubs.ts`, `NOINDEX_TYPE_HUB_LINES` = ygo) makes every Yu-Gi-Oh! type hub `noindex, follow` and drops it from the sitemap;
+the pages stay live and linked, and `/games/yugioh` stays indexed. Other games keep the GAME_TYPE_MIN rule. Read the hub's rank on 21 Dec.
+`/price-report` and `/sets/promo-cards` were already noindex (#247 and the price-report entry), so nothing to do there.

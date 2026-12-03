@@ -10,7 +10,7 @@ import { preorderPath } from "@/lib/preorders";
 import { SITE_URL } from "@/lib/site";
 import { creatorsOn } from "@/lib/creators";
 import { cardIndexable, rankForSitemap, sitemapProductCap } from "@/lib/indexing";
-import { GAME_TYPE_MIN, gameTypeHubs, gameViews } from "@/lib/game-hubs";
+import { typeHubIndexable, gameTypeHubs, gameViews } from "@/lib/game-hubs";
 import { withoutOffSeasonSales } from "@/lib/sale-seasons";
 import { SITE } from "@/site.config";
 import { storeIndexable, storePath, storeStats } from "@/lib/store-pages";
@@ -33,7 +33,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...fixed.map((p) => ({ url: `${SITE_URL}${p}`, ...(PROSE_PAGES.has(p) ? {} : { lastModified: at }), changeFrequency: "daily" as const, priority: p === "" ? 1 : 0.8 })),
     // Every game with a product today, and each of its product types with enough products to be a page worth finding.
     ...(gameViews().length ? ["/games", ...gameViews().map((v) => `/games/${v.line.slug}`)] : []).map((p) => ({ url: `${SITE_URL}${p}`, lastModified: at, changeFrequency: "daily" as const, priority: 0.9 })),
-    ...gameViews().flatMap((v) => gameTypeHubs(v.line).filter((h) => h.items.length >= GAME_TYPE_MIN).map((h) => ({ url: `${SITE_URL}/games/${v.line.slug}/${h.slug}`, lastModified: at, changeFrequency: "daily" as const, priority: 0.8 }))),
+    ...gameViews().flatMap((v) => gameTypeHubs(v.line).filter((h) => typeHubIndexable(v.line.id, h.items.length)).map((h) => ({ url: `${SITE_URL}/games/${v.line.slug}/${h.slug}`, lastModified: at, changeFrequency: "daily" as const, priority: 0.8 }))),
     ...sealedHubs().map((h) => ({ url: `${SITE_URL}/sealed/${h.slug}`, lastModified: at, changeFrequency: "daily" as const, priority: 0.8 })),
     ...preorderSetList().map((s) => ({ url: `${SITE_URL}${preorderPath(s)}`, lastModified: at, changeFrequency: "daily" as const, priority: 0.8 })),
     ...sealedSets().filter((s) => setIndexable(s.id)).map((s) => ({ url: `${SITE_URL}/sets/${s.slug}`, lastModified: at, priority: 0.7 })),
