@@ -151,6 +151,8 @@ export interface SiteConfig {
   discordInvite?: string;
   /** The card page's game-room box only, so its joins count apart from the footer and emails. */
   discordInviteRoomBox?: string;
+  /** Deal Planet, the family's global deals server (2026-12-03): one small line in the footer's Discord box. */
+  dealPlanetInvite?: string;
   /** Our Instagram account (owner, 2026-11-29: @tcgprices.app, one account for every game). */
   instagram?: string;
   /** Private: where the ops monitor and form notifications go. Never rendered. */
