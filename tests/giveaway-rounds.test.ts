@@ -1,21 +1,13 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { GIVEAWAY, GIVEAWAY_NEXT, closesShort, currentGiveaway, nextGiveaway, roundState, winnerTimeline } from "../src/lib/giveaway";
+import { GIVEAWAY, closesShort, currentGiveaway, nextGiveaway, roundState, winnerTimeline } from "../src/lib/giveaway";
 
-// Giveaway rounds (owner, 2026-12-03): the next round opens the second after this one closes, so there is never a gap.
-test("rounds roll over with no gap", () => {
-  assert.equal(currentGiveaway(new Date("2026-12-10T00:00:00Z")).key, GIVEAWAY.key);
-  assert.equal(nextGiveaway(new Date("2026-12-10T00:00:00Z"))?.key, GIVEAWAY_NEXT.key);
-  const after = new Date("2026-12-15T01:00:00Z");
-  assert.equal(currentGiveaway(after).key, GIVEAWAY_NEXT.key);
+// No next round on this site (owner, 2026-12-03): the December round still draws, claims and shows its winner.
+test("no next round, and the closed round stays current for the winners spotlight", () => {
+  const after = new Date("2026-12-20T00:00:00Z");
+  assert.equal(nextGiveaway(new Date("2026-12-10T00:00:00Z")), null);
+  assert.equal(currentGiveaway(after).key, GIVEAWAY.key);
   assert.equal(roundState(GIVEAWAY, after), "closed");
-  assert.equal(roundState(GIVEAWAY_NEXT, after), "open");
-  assert.equal(nextGiveaway(after), null);
-});
-
-test("the next round starts within a second of the close and gives real dates", () => {
-  const gap = Date.parse(GIVEAWAY_NEXT.opensAt) - Date.parse(GIVEAWAY.closesAt);
-  assert.ok(gap >= 0 && gap <= 2000, `gap ${gap}`);
   assert.equal(closesShort(GIVEAWAY), "14 Dec");
   const t = winnerTimeline(GIVEAWAY);
   assert.ok(t.length >= 6);

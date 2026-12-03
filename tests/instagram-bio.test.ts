@@ -19,8 +19,7 @@ test("every link is tagged for Instagram and stays on this site", () => {
   }
 });
 
-test("the giveaway rolls to the next round, then drops off after the last closes", () => {
+test("the giveaway drops off after it closes", () => {
   assert.ok(igItems("2026-11-29", new Date("2026-12-01T00:00:00Z")).some((i) => i.slot === "giveaway"));
-  assert.ok(igItems("2026-12-20", new Date("2026-12-20T00:00:00Z")).some((i) => i.slot === "giveaway" && /Charizard/.test(i.title)));
-  assert.ok(!igItems("2027-02-20", new Date("2027-02-20T00:00:00Z")).some((i) => i.slot === "giveaway"));
+  assert.ok(!igItems("2026-12-20", new Date("2026-12-20T00:00:00Z")).some((i) => i.slot === "giveaway"));
 });

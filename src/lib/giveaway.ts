@@ -48,25 +48,11 @@ export const GIVEAWAY_CONTACT = "compareempire@gmail.com";
 export const GIVEAWAY_DISCORD = "https://discord.gg/s8YRcSgxRy"; // SITE.discordInvite
 
 // ---- Rounds (owner, 2026-12-03: "the next giveaway should start as soon as possible"). The next round opens the moment this one
-// closes (15 Dec 2026, 00:00 Sydney) and runs two months. It must say the same prize and dates as RiftCompare's GIVEAWAYS entry
+// closes; this site has none (owner, 2026-12-03). Its current round must say the same prize and dates as RiftCompare's GIVEAWAYS entry
 // (Specifxx/TCGEmpire lib/giveaway.ts). The prize is a US$30-ish single the owner buys and posts; its value is TCGplayer's market
 // price on 2 Dec 2026. Rounds after December score check-ins as streaks (RiftCompare's default).
-export const GIVEAWAY_NEXT = {
-  key: "tcgprices-charizard-ex-2027-02",
-  title: "Win a Charizard ex (Obsidian Flames, 215/197)",
-  prizeShort: "a Charizard ex 215/197",
-  prize: "Charizard ex (Obsidian Flames 215/197, Ultra Rare)",
-  prizeDetail: "One English Pokémon TCG single, ungraded, in a sleeve and top loader, posted to anywhere we can legally post it, at our cost.",
-  imageUrl: "https://tcgplayer-cdn.tcgplayer.com/product/509963_200w.jpg",
-  approxValue: "about US$16 (TCGplayer market price, 2 Dec 2026)",
-  opensAt: "2026-12-14T13:00:00Z", // 15 Dec 2026, 00:00 AEDT: the second after the December round closes
-  closesAt: "2027-02-14T12:59:59Z", // 14 Feb 2027, 23:59 AEDT
-  closesText: "14 February 2027 at 11:59 pm Sydney time (AEDT)",
-  drawOn: "15 February 2027",
-  claimDays: 14,
-};
 export type GiveawayRound = typeof GIVEAWAY;
-export const GIVEAWAY_ROUNDS: GiveawayRound[] = [GIVEAWAY, GIVEAWAY_NEXT];
+export const GIVEAWAY_ROUNDS: GiveawayRound[] = [GIVEAWAY]; // no next round here (owner, 2026-12-03: this site runs no next giveaway)
 
 export function roundState(g: Pick<GiveawayRound, "opensAt" | "closesAt">, now: Date = new Date()): GiveawayState {
   if (now.getTime() < Date.parse(g.opensAt)) return "upcoming";
