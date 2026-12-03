@@ -31,7 +31,15 @@ export const GUTTER_TILES = 8;
 const MIN_TILES = 2;
 const SEARCH_MARKETS = ["US", "UK", "AU", "CA"] as const;
 
-export function GutterAds({ ads, search, sides = "both" }: { ads: CardAds; search: { ebayQuery: string; tcgplayerUrl: string }; sides?: "both" | "right" }) {
+/** OFF since 2026-12-03 (owner: "remove any of the other ads that aren't getting clicks"): under the bar of 2 clicks per 100 viewers or A$20 a week outside a sale. DECISIONS.md, 2026-12-03. */
+export const GUTTER_ADS_ON = false;
+
+export function GutterAds(props: { ads: CardAds; search: { ebayQuery: string; tcgplayerUrl: string }; sides?: "both" | "right" }) {
+  if (!GUTTER_ADS_ON) return null;
+  return <GutterAdsOn {...props} />;
+}
+
+function GutterAdsOn({ ads, search, sides = "both" }: { ads: CardAds; search: { ebayQuery: string; tcgplayerUrl: string }; sides?: "both" | "right" }) {
   const [wide, setWide] = useState(false);
   const { market } = useMarket();
   useEffect(() => {

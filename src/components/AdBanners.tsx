@@ -12,7 +12,15 @@ import { useMarket } from "./ClientPrefs";
 const BANNER = "group flex h-14 min-w-[210px] flex-1 flex-col justify-center rounded-lg border border-line bg-surface px-3 transition-colors hover:border-ink/40";
 
 /** `query`: the game's (or set's) eBay words, computed on the server (lib/card-ads.ts adSearch). */
-export function AdBanners({ ebayQuery, tcgplayerUrl, page, className = "" }: { ebayQuery: string; tcgplayerUrl: string; page: string; className?: string }) {
+/** OFF since 2026-12-03 (owner: "remove any of the other ads that aren't getting clicks"): under the bar of 2 clicks per 100 viewers or A$20 a week outside a sale. DECISIONS.md, 2026-12-03. */
+export const AD_BANNERS_ON = false;
+
+export function AdBanners(props: { ebayQuery: string; tcgplayerUrl: string; page: string; className?: string }) {
+  if (!AD_BANNERS_ON) return null;
+  return <AdBannersOn {...props} />;
+}
+
+function AdBannersOn({ ebayQuery, tcgplayerUrl, page, className = "" }: { ebayQuery: string; tcgplayerUrl: string; page: string; className?: string }) {
   const { market } = useMarket();
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);

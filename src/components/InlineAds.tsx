@@ -32,7 +32,15 @@ export interface InlineSearch {
 const TILE = "group flex h-full flex-col rounded-lg border border-line bg-surface p-2 transition-colors hover:border-ink/40";
 const WORD = "block h-4 truncate text-[10px] font-semibold uppercase leading-4 tracking-wide text-muted";
 
-export function InlineAds({ ads, search, kit, page }: { ads?: CardAds; search?: InlineSearch; kit?: KitAdTile[]; page: string }) {
+/** OFF since 2026-12-03 (owner: "remove any of the other ads that aren't getting clicks"): under the bar of 2 clicks per 100 viewers or A$20 a week outside a sale. DECISIONS.md, 2026-12-03. */
+export const INLINE_ADS_ON = false;
+
+export function InlineAds(props: { ads?: CardAds; search?: InlineSearch; kit?: KitAdTile[]; page: string }) {
+  if (!INLINE_ADS_ON) return null;
+  return <InlineAdsOn {...props} />;
+}
+
+function InlineAdsOn({ ads, search, kit, page }: { ads?: CardAds; search?: InlineSearch; kit?: KitAdTile[]; page: string }) {
   useEffect(() => applyAdLook(), []);
   const { market } = useMarket();
   const [mounted, setMounted] = useState(false);
