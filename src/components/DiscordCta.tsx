@@ -27,11 +27,14 @@ export function DiscordCta({
   href,
   className = "",
   game,
+  also,
 }: {
   href: string | undefined | null;
   className?: string;
   /** The product's game ({id, short}); omitted in the footer. */
   game?: { id: string; short: string } | null;
+  /** Deal Planet's invite (footer only, 2026-12-03): one plain text line under the hub's wording, no second button. */
+  also?: string | null;
 }) {
   if (!href) return null;
   const hub = game ? hubRoomOf(game.id) : null;
@@ -56,6 +59,15 @@ export function DiscordCta({
               Sealed restocks and price drops from the stores we track, posted twice a day and checked at the store
               first.{hub ? ` Smaller games share the #${hub.room} room.` : ""}
             </p>
+            {also && (
+              <p className="mt-1 text-xs opacity-80">
+                Deals beyond cards (LEGO, figures, tech, beauty) in seven countries, voted up by shoppers:{" "}
+                <a href={also} target="_blank" rel="noopener noreferrer" className="font-semibold underline">
+                  join Deal Planet
+                </a>
+                .
+              </p>
+            )}
           </>
         )}
       </div>

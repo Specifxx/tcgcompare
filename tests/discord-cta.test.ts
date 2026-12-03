@@ -26,3 +26,8 @@ test("the product page's Discord box names the game's own hub room", async () =>
   assert.match(SITE.discordInviteRoomBox ?? "", /^https:\/\/discord\.gg\/[A-Za-z0-9]+$/);
   assert.notEqual(SITE.discordInviteRoomBox, SITE.discordInvite);
 });
+
+test("Deal Planet is one text line in the footer box only, never on the card page", () => {
+  assert.match(readFileSync("src/components/Footer.tsx", "utf8"), /also=\{SITE\.dealPlanetInvite\}/);
+  assert.doesNotMatch(readFileSync("src/app/card/[slug]/page.tsx", "utf8"), /dealPlanet/);
+});
