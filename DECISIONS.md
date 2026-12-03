@@ -2667,3 +2667,17 @@ Owner: make the advanced filters users asked for Premium on every site so people
 - /premium and its page copy list both features.
 
 Ported by hand to the sister sites with the same bar. Not gated (free users rely on them to find the cheapest price): every basic sort and filter above.
+
+## 2026-12-03: a launch reference 3+ stores set is held for a week
+
+An upcoming product's store prices are judged against the lower of TCGplayer's pre-order market and the median of 3+
+distinct stores (2026-11-20). That made a cliff: the Weiss Schwarz Persona 30th Anniversary Booster Box (release 18 Dec)
+had three US pre-orders on 2 Dec (US$43.99, 44.95, 63.00 against a US$199.69 market); on 3 Dec one of the three left,
+the reference fell back to the market, and the other two, the same listings at the same prices, were refused with it,
+leaving the page with TCGplayer only two weeks before launch. Now a reference 3+ stores set is kept in `meta.json`
+(`launchRefs`, upcoming products only: the reference, when and which stores) and stands for `LAUNCH_REF_HOLD_H` (7 days)
+from the last import that saw 3+ stores, while at least one of THOSE stores still lists the product
+(`heldCentsFor`, `heldLaunchReference`, `nextLaunchRefs` in `lib/import/sanity.ts`; used by the crawl's held listings
+and the sister band). A newcomer alone is never judged against it; a day when 3+ stores put the median at the market
+drops it; it never rises above TCGplayer's market, and the 40% / 50% floors still apply. The first run seeds it once
+from the previous import's own kept rows (3+ in-stock stores); only a run whose sister band ran rewrites it.
