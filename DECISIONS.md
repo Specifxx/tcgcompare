@@ -2643,3 +2643,15 @@ partner asks can offer:
   Discord" link to that room's invite. Static per room, rebuilt with each release, noindex, nothing that moves the host page.
 - `/the-spread/<id>/chart/<1-3>`: three PNG charts per edition (store gap by market, US gap by product type, Black Friday),
   drawn only from the frozen edition file, each with the source, edition and price date on the image. Built once at deploy.
+
+## 2026-12-03: Giveaway rounds, winners spotlight and next giveaway (TCGPrices)
+
+Owner (2026-12-03): winners get a spotlight, the next giveaway starts as soon as this one closes, and the rules say what happens
+if a winner does not reply. RiftCompare holds the entries, the draw, the claim form and the automatic redraws (TCGEmpire PR "Giveaway
+winners spotlight..."); this site keeps a copy of the rounds (`GIVEAWAY`, `GIVEAWAY_NEXT`, `currentGiveaway` in `lib/giveaway.ts`) that must match
+RiftCompare's `GIVEAWAYS` entries. The next round opens 15 Dec 2026 00:00 Sydney, closes 14 Feb 2027 23:59, drawn 15 Feb. `/giveaway` is now
+`force-dynamic` with a six-hour CDN header (`next.config.js`) so it rolls over and shows the winner (read from RiftCompare's
+`/api/giveaway/winners`, chosen name only) without a deploy. Never show an address, email or real name there.
+
+Revision, same day (owner, 2026-12-03): this site runs NO next giveaway (it is not doing well). `GIVEAWAY_ROUNDS` holds only the December round, so
+the page keeps showing its winner and the timeline after the close, and `nextGiveaway()` is null. RiftCompare still draws and runs the claim flow.
