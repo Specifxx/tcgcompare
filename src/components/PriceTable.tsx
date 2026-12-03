@@ -121,6 +121,7 @@ export function PriceTable({ ebayQuery, tcgUrl, offers, fx, productId, page, com
       <td className="px-2 py-2.5 sm:px-3">
         <span className="font-medium text-ink [overflow-wrap:anywhere]">{ebayMarket === "US" ? "eBay" : `eBay ${ebayMarket}`}</span>
         <span className="ad-pill ml-2">Ad</span>
+        <StoreVote url={ebaySearchUrl(ebayQuery, ebayMarket)} name={ebayMarket === "US" ? "eBay" : `eBay ${ebayMarket}`} className="ml-2 hidden text-muted sm:inline-flex" />
         {ebayCart && <span className="block sm:hidden"><CartAddButton {...ebayCart} inline className="text-xs" /></span>}
       </td>
       <td className="hidden px-3 py-2.5 text-xs text-muted sm:table-cell">New and sealed listings, cheapest first</td>
@@ -150,6 +151,7 @@ export function PriceTable({ ebayQuery, tcgUrl, offers, fx, productId, page, com
       <td className="px-2 py-2.5 sm:px-3">
         <span className="font-medium text-ink [overflow-wrap:anywhere]">TCGplayer</span>
         <TcgSaleChip className="ml-2" />
+        <StoreVote url={tcgUrl} name="TCGplayer" className="ml-2 hidden text-muted sm:inline-flex" />
         {tcgCart && <span className="block sm:hidden"><CartAddButton {...tcgCart} inline className="text-xs" /></span>}
       </td>
       <td className="hidden px-3 py-2.5 text-xs text-muted sm:table-cell">Sealed listings on TCGplayer</td>

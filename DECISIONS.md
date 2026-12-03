@@ -2709,6 +2709,12 @@ This site runs t1 (retention, 5-19 Dec 2026, pooled with Dex and MTG): the weekl
 placement "card") under the price alert on a product page, against none. r1 and g1 (Dex, MTG) need a best-price card, which this
 site does not have by design (2026-11-14: no row marked the cheapest).
 
+## 2026-12-04: The "which tool next?" box is removed: no votes
+
+The ToolInterest demand test (2026-11-18) was read on 4 Dec from Vercel Web Analytics, 19 Nov to 2 Dec: no `tool_interest` vote
+on TCG Prices' card pages (252 buy clickers in the same window) and one on MTG Compare's. Nothing clears the go rule of 5 taps per
+1,000 product viewers, so nothing is built from it, and the box is removed.
+
 
 ## 2026-12-03: Ad placements that get no clicks are switched off (owner)
 
