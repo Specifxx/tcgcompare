@@ -19,7 +19,15 @@ export const MIN_WIDTH = 1280;
 export const MAX_TILES = 10;
 const MIN_TILES = 2;
 
-export function DockAds({ ads }: { ads: CardAds }) {
+/** OFF since 2026-12-03 (owner: "remove any of the other ads that aren't getting clicks"): under the bar of 2 clicks per 100 viewers or A$20 a week outside a sale. DECISIONS.md, 2026-12-03. */
+export const DOCK_ADS_ON = false;
+
+export function DockAds(props: { ads: CardAds }) {
+  if (!DOCK_ADS_ON) return null;
+  return <DockAdsOn {...props} />;
+}
+
+function DockAdsOn({ ads }: { ads: CardAds }) {
   const [narrow, setNarrow] = useState(false);
   useEffect(() => {
     const phone = window.matchMedia(`(min-width: ${DOCK_BELOW}px)`);

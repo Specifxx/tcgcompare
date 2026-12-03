@@ -13,7 +13,15 @@ export function hasOwnAds(path: string | null | undefined): boolean {
   return p === "/" || OWN_AD_PREFIXES.some((x) => p === x || p.startsWith(`${x}/`));
 }
 
-export function SiteBanner({ ebayQuery, tcgplayerUrl }: { ebayQuery: string; tcgplayerUrl: string }) {
+/** OFF since 2026-12-03 (owner: "remove any of the other ads that aren't getting clicks"): under the bar of 2 clicks per 100 viewers or A$20 a week outside a sale. DECISIONS.md, 2026-12-03. */
+export const SITE_BANNER_ON = false;
+
+export function SiteBanner(props: { ebayQuery: string; tcgplayerUrl: string }) {
+  if (!SITE_BANNER_ON) return null;
+  return <SiteBannerOn {...props} />;
+}
+
+function SiteBannerOn({ ebayQuery, tcgplayerUrl }: { ebayQuery: string; tcgplayerUrl: string }) {
   if (hasOwnAds(usePathname())) return null;
   return <AdBanners ebayQuery={ebayQuery} tcgplayerUrl={tcgplayerUrl} page="site" className="mt-8" />;
 }
