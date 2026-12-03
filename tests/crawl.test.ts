@@ -631,12 +631,18 @@ test("upcoming product: a title pick refused only by TCGplayer's pre-order marke
   // Never above 250% of the market, whatever the stores say.
   const high = [shop("a.test", "1100.00"), shop("b.test", "1100.00"), shop("c.test", "1100.00")];
   assert.equal(takeCrawl(run(high), c, keyOf).taken, 0);
-  // A reference 3+ stores set in the last week (launch.held) still stands with two of them left; the US$40 shop stays out.
-  const held = { ...c, launch: { ...launch, held: (id: number) => (id === 612345 ? 15599 : null) } };
-  const two = takeCrawl(run([stores[0], stores[1], stores[3]]), held, keyOf);
+  // A reference 3+ stores set in the last week (launch.held) still stands with two of them left: both are taken with it,
+  // neither without it; the US$40 shop stays out.
+  const held = { ...c, launch: { ...launch, held: (id: number, ss: string[]) => (id === 612345 && ss.some((k) => k === "a" || k === "b" || k === "c") ? 15599 : null) } };
+  const two = takeCrawl(run([stores[0], stores[1]]), held, keyOf);
   assert.deepEqual(two.offers.get(612345)!.map((o) => o.source).sort(), ["a", "b"]);
   assert.equal(two.launchTaken, 2);
-  // …but never for a product that is not upcoming, and never above 250% of the market.
+  assert.equal(takeCrawl(run([stores[0], stores[1]]), c, keyOf).taken, 0);
+  assert.deepEqual(takeCrawl(run([stores[0], stores[3]]), held, keyOf).offers.get(612345)!.map((o) => o.source), ["a"]);
+  // …but never for a newcomer alone, a product that is not upcoming, or above 250% of the market.
+  const withE = new Map([...keyOf, ["e.test|US", "e"]]);
+  assert.equal(takeCrawl(run([shop("e.test", "150.00")]), held, withE).taken, 0);
+  assert.equal(takeCrawl(run([shop("e.test", "150.00"), stores[0]]), held, withE).taken, 2); // beside a store that set it
   assert.equal(takeCrawl(run(stores.slice(0, 2)), { ...held, launch: { ...held.launch, upcoming: () => false } }, keyOf).taken, 0);
   assert.equal(takeCrawl(run(high.slice(0, 2)), held, keyOf).taken, 0);
 });

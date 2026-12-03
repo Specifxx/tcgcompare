@@ -36,7 +36,7 @@ import {
   useSetEditions,
   type EbayState,
 } from "@/lib/import/ebay";
-import { heldLaunchReference, LAUNCH_MIN_STORES, LAUNCH_REF_HOLD_H, launchReferenceCents, nextLaunchRefs, storePriceTrusted, tcgplayerOfferCents, type LaunchRef } from "@/lib/import/sanity";
+import { heldCentsFor, heldLaunchReference, LAUNCH_MIN_STORES, launchReferenceCents, nextLaunchRefs, storePriceTrusted, tcgplayerOfferCents, type LaunchRef } from "@/lib/import/sanity";
 import { appendPoint, dayNumber, pctChange, readSetHistory, writeSetHistory } from "@/lib/import/history";
 import { readSetLows, recordLows, storeLowsByMarket, writeSetLows } from "@/lib/import/store-lows";
 import { fetchJson } from "@/lib/import/http";
@@ -129,26 +129,29 @@ async function main() {
   let downStores = new Set<string>();
   let crawlMeta: CrawlMeta | undefined;
   const crawlOffers = new WeakSet<Offer>();
-  // Launch references 3+ stores set in the last week (lib/import/sanity.ts heldLaunchReference): from yesterday's meta,
-  // or, where it has none, from yesterday's own kept rows (3+ distinct stores in stock). Upcoming products only.
+  // Launch references 3+ stores set in the last week (lib/import/sanity.ts heldLaunchReference): from yesterday's meta;
+  // once only, when the meta has never held any, seeded from yesterday's own kept rows (3+ distinct stores in stock).
   const isUpcoming = (id: number) => byId.has(id) && upcomingIds.has(byId.get(id)!.setId);
   const prevLaunch = new Map<number, LaunchRef>();
-  for (const [k, r] of Object.entries(prevMeta?.launchRefs ?? {})) if (isUpcoming(Number(k)) && r && r.cents > 0 && now.getTime() - Date.parse(r.at) <= LAUNCH_REF_HOLD_H * 3_600_000) prevLaunch.set(Number(k), r);
-  for (const [k, entry] of Object.entries(prevPrices.byId)) {
-    const id = Number(k);
-    if (prevLaunch.has(id) || !isUpcoming(id)) continue;
-    const cheapest = new Map<string, number>();
-    for (const o of entry.offers) {
-      if (!o.inStock || o.stale || /^(ebay|tcgplayer|amazon)/.test(o.source)) continue;
-      const usd = o.cents / (fx[o.currency] ?? 1);
-      if (!(cheapest.get(o.source)! <= usd)) cheapest.set(o.source, usd);
+  for (const [k, r] of Object.entries(prevMeta?.launchRefs ?? {})) if (isUpcoming(Number(k)) && r) prevLaunch.set(Number(k), r);
+  if (!prevMeta?.launchRefs)
+    for (const [k, entry] of Object.entries(prevPrices.byId)) {
+      const id = Number(k);
+      if (!isUpcoming(id)) continue;
+      const cheapest = new Map<string, number>();
+      for (const o of entry.offers) {
+        if (!o.inStock || o.stale || /^(ebay|tcgplayer|amazon)/.test(o.source)) continue;
+        const usd = o.cents / (fx[o.currency] ?? 1);
+        if (!(cheapest.get(o.source)! <= usd)) cheapest.set(o.source, usd);
+      }
+      const market = referenceCents(tcg[id]);
+      if (market == null || cheapest.size < LAUNCH_MIN_STORES) continue;
+      const ref = launchReferenceCents(market, [...cheapest.values()]);
+      if (ref != null && ref < market) prevLaunch.set(id, { cents: Math.round(ref), at: prevMeta?.updatedAt ?? now.toISOString(), stores: [...cheapest.keys()].sort() });
     }
-    const market = referenceCents(tcg[id]);
-    if (market == null || cheapest.size < LAUNCH_MIN_STORES) continue;
-    const ref = launchReferenceCents(market, [...cheapest.values()]);
-    if (ref != null && ref < market) prevLaunch.set(id, { cents: Math.round(ref), at: prevMeta?.updatedAt ?? now.toISOString() });
-  }
-  const freshLaunch = new Map<number, number>();
+  // Products 3+ stores priced today: the reference they set (null when it is not under the market).
+  const judgedLaunch = new Map<number, { cents: number; stores: string[] } | null>();
+  let launchJudged = false;
   if (process.env.SISTER_DIR) {
     // Store rows come from our sister sites' published data, by TCGplayer product id (lib/import/sisters.ts).
     const res = loadSisterOffers(process.env.SISTER_DIR, now);
@@ -191,10 +194,10 @@ async function main() {
       // An upcoming set's title or AI pick refused only by that band is judged again against the stores' own median
       // (lib/import/crawl.ts takeCrawl), as the sister rows are below (launchReferenceCents).
       launch: {
-        upcoming: (id) => byId.has(id) && upcomingIds.has(byId.get(id)!.setId),
+        upcoming: isUpcoming,
         marketCents: (id) => (byId.has(id) ? referenceCents(tcg[id]) : null),
         usd: (cents, market) => cents / (fx[CURRENCY[market]] ?? 1),
-        held: (id) => prevLaunch.get(id)?.cents ?? null,
+        held: (id, stores) => heldCentsFor(prevLaunch.get(id), stores, now),
       },
     });
     sisterStores = res.stores;
@@ -223,9 +226,9 @@ async function main() {
           const usd = o.cents / (fx[o.currency] ?? 1);
           if (!(cheapest.get(o.source)! <= usd)) cheapest.set(o.source, usd);
         }
-        ref = heldLaunchReference(market, [...cheapest.values()], prevLaunch.get(id)?.cents);
-        // 3+ stores set it today: held for the next week (nextLaunchRefs).
-        if (market != null && cheapest.size >= LAUNCH_MIN_STORES && ref != null && ref < market) freshLaunch.set(id, ref);
+        ref = heldLaunchReference(market, [...cheapest.values()], heldCentsFor(prevLaunch.get(id), cheapest.keys(), now));
+        // 3+ stores priced it today: their reference is held for the next week, or none is when the market stood (nextLaunchRefs).
+        if (market != null && cheapest.size >= LAUNCH_MIN_STORES) judgedLaunch.set(id, ref != null && ref < market ? { cents: ref, stores: [...cheapest.keys()] } : null);
       }
       for (const o of list) {
         if (out.has(o.source)) continue;
@@ -241,6 +244,7 @@ async function main() {
         st.matched++;
       }
     }
+    launchJudged = true;
     console.log(`[sister] ${[...storeOffers.values()].reduce((a, l) => a + l.length, 0)} offers kept on ${storeOffers.size} products, ${dropped} outside the price band, ${launchKept} kept by the launch reference`);
   } else if (process.env.IMPORT_SKIP_STORES !== "1") {
     // Stores in parallel (each one still paginates politely, one page at a
@@ -518,7 +522,10 @@ async function main() {
     ...(SITE.catalogFocus ? { sealedFocused: true } : {}),
     ...(sisterStatus ? { sisters: sisterStatus } : {}),
     ...(crawlMeta ? { crawl: crawlMeta } : {}),
-    launchRefs: Object.fromEntries([...nextLaunchRefs(prevLaunch, freshLaunch, now, isUpcoming)].map(([id, r]) => [String(id), r])),
+    // Only a run whose sister band judged the stores rewrites the held references; any other run passes them on as read.
+    ...(launchJudged
+      ? { launchRefs: Object.fromEntries([...nextLaunchRefs(prevLaunch, judgedLaunch, now, isUpcoming)].map(([id, r]) => [String(id), r])) }
+      : prevMeta?.launchRefs ? { launchRefs: prevMeta.launchRefs } : {}),
     counts: {
       cards: products.filter((p) => p.kind === "card").length,
       sealed: products.filter((p) => p.kind === "sealed").length,

@@ -62,26 +62,36 @@ export function launchReferenceCents(ref: number | null | undefined, storeUsd: n
  *  prices, were refused with it). One store leaving is not evidence that the other stores' prices became wrong. */
 export const LAUNCH_REF_HOLD_H = 7 * 24;
 
-/** The launch reference as stored in meta.json: the reference (USD cents) and when 3+ stores last set it. */
+/** The launch reference as stored in meta.json: the reference (USD cents), when 3+ stores last set it, and which. */
 export interface LaunchRef {
   cents: number;
   at: string;
+  stores: string[];
 }
 
-/** launchReferenceCents, except that with one or two stores left a reference 3+ stores set within LAUNCH_REF_HOLD_H
- *  (`held`, already filtered by age) still stands. It never rises above TCGplayer's market, and with no store at all
- *  there is nothing to judge, so the market stands. */
+/** The held reference (USD cents) for today's stores, or null: only while it is within LAUNCH_REF_HOLD_H and at least
+ *  one of the stores that set it still lists the product, so a newcomer alone is never judged against it. */
+export function heldCentsFor(r: LaunchRef | undefined, today: Iterable<string>, now: Date): number | null {
+  if (!r || !(r.cents > 0) || !(now.getTime() - Date.parse(r.at) <= LAUNCH_REF_HOLD_H * 3_600_000)) return null;
+  const set = new Set(r.stores ?? []);
+  for (const k of today) if (set.has(k)) return r.cents;
+  return null;
+}
+
+/** launchReferenceCents, except that with one or two stores left a reference 3+ stores set (`held`, from heldCentsFor)
+ *  still stands. It never rises above TCGplayer's market, and with no store at all the market stands. */
 export function heldLaunchReference(ref: number | null | undefined, storeUsd: number[], held: number | null | undefined): number | null {
   if (ref == null) return null;
   if (storeUsd.length >= LAUNCH_MIN_STORES || held == null || !(held > 0) || storeUsd.length === 0) return launchReferenceCents(ref, storeUsd);
   return Math.min(ref, held);
 }
 
-/** Tomorrow's held references: today's 3+-store reference where it is under the market (`at` = now), else yesterday's,
- *  kept until LAUNCH_REF_HOLD_H after it was set; only for products `keep` says are still upcoming. */
-export function nextLaunchRefs(prev: ReadonlyMap<number, LaunchRef>, fresh: ReadonlyMap<number, number>, now: Date, keep: (id: number) => boolean): Map<number, LaunchRef> {
+/** Tomorrow's held references. `judged`: every product 3+ stores priced today, with the reference they set when it is
+ *  under the market (`at` = now) or null when it is not (the market was right: any older hold is dropped). Everything
+ *  else keeps yesterday's entry until LAUNCH_REF_HOLD_H after it was set, while `keep` says it is still upcoming. */
+export function nextLaunchRefs(prev: ReadonlyMap<number, LaunchRef>, judged: ReadonlyMap<number, { cents: number; stores: string[] } | null>, now: Date, keep: (id: number) => boolean): Map<number, LaunchRef> {
   const out = new Map<number, LaunchRef>();
-  for (const [id, r] of prev) if (keep(id) && now.getTime() - Date.parse(r.at) <= LAUNCH_REF_HOLD_H * 3_600_000) out.set(id, r);
-  for (const [id, cents] of fresh) if (keep(id)) out.set(id, { cents: Math.round(cents), at: now.toISOString() });
+  for (const [id, r] of prev) if (keep(id) && !judged.has(id) && now.getTime() - Date.parse(r.at) <= LAUNCH_REF_HOLD_H * 3_600_000) out.set(id, r);
+  for (const [id, f] of judged) if (f && keep(id)) out.set(id, { cents: Math.round(f.cents), at: now.toISOString(), stores: [...f.stores].sort() });
   return out;
 }

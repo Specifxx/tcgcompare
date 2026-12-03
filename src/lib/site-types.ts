@@ -460,8 +460,8 @@ export interface Meta {
   /** Our own crawl of the games no sister covers (lib/import/crawl.ts): the run the import read, and what came of it. */
   crawl?: CrawlMeta;
   /** Upcoming products whose launch reference 3+ stores set (lib/import/sanity.ts heldLaunchReference): product id → the
-   *  reference in USD cents and when 3+ stores last set it. Held a week, so one store leaving does not refuse the rest. */
-  launchRefs?: Record<string, { cents: number; at: string }>;
+   *  reference in USD cents, when 3+ stores last set it and which stores. Held a week, so one store leaving does not refuse the rest. */
+  launchRefs?: Record<string, { cents: number; at: string; stores: string[] }>;
 }
 
 export interface CrawlMeta {

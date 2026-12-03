@@ -2675,9 +2675,9 @@ distinct stores (2026-11-20). That made a cliff: the Weiss Schwarz Persona 30th 
 had three US pre-orders on 2 Dec (US$43.99, 44.95, 63.00 against a US$199.69 market); on 3 Dec one of the three left,
 the reference fell back to the market, and the other two, the same listings at the same prices, were refused with it,
 leaving the page with TCGplayer only two weeks before launch. Now a reference 3+ stores set is kept in `meta.json`
-(`launchRefs`, upcoming products only) and stands for `LAUNCH_REF_HOLD_H` (7 days) from the last import that saw 3+
-stores, as long as one store still lists the product (`heldLaunchReference`, `nextLaunchRefs` in
-`lib/import/sanity.ts`; used by the crawl's held listings and the sister band). It never rises above TCGplayer's market,
-the 40% / 50% floors still apply, and a product without one is seeded once from the previous import's own rows (3+
-in-stock stores). The rule still only refuses less what 3+ stores already confirmed; one or two stores alone still
-cannot move the market.
+(`launchRefs`, upcoming products only: the reference, when and which stores) and stands for `LAUNCH_REF_HOLD_H` (7 days)
+from the last import that saw 3+ stores, while at least one of THOSE stores still lists the product
+(`heldCentsFor`, `heldLaunchReference`, `nextLaunchRefs` in `lib/import/sanity.ts`; used by the crawl's held listings
+and the sister band). A newcomer alone is never judged against it; a day when 3+ stores put the median at the market
+drops it; it never rises above TCGplayer's market, and the 40% / 50% floors still apply. The first run seeds it once
+from the previous import's own kept rows (3+ in-stock stores); only a run whose sister band ran rewrites it.

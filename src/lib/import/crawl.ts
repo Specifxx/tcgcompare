@@ -257,9 +257,9 @@ export interface PickContext {
     marketCents: (id: number) => number | null;
     /** A price in `market`'s currency, in USD cents. */
     usd: (cents: number, market: Market) => number;
-    /** The reference 3+ stores set for this product in the last LAUNCH_REF_HOLD_H (lib/import/sanity.ts), or null. With
-     *  one or two stores today it still stands (heldLaunchReference). Left out, never. */
-    held?: (id: number) => number | null;
+    /** The reference 3+ stores set for this product in the last LAUNCH_REF_HOLD_H, while one of them is among `stores`
+     *  (lib/import/sanity.ts heldCentsFor), or null. With one or two stores today it still stands. Left out, never. */
+    held?: (id: number, stores: string[]) => number | null;
   };
 }
 
@@ -616,7 +616,7 @@ export function takeCrawl(run: CrawlRun, ctx: PickContext, keyOf: ReadonlyMap<st
     };
     for (const o of offers.get(id) ?? []) if (o.inStock) note(o.source, launch!.usd(o.cents, o.market));
     for (const h of hs) note(h.key, launch!.usd(h.l.cents, h.market));
-    const ref = heldLaunchReference(market, [...cheapest.values()], launch!.held?.(id));
+    const ref = heldLaunchReference(market, [...cheapest.values()], launch!.held?.(id, [...cheapest.keys()]));
     for (const h of hs) {
       const usd = launch!.usd(h.l.cents, h.market);
       if (market == null || ref == null || ref >= market || usd < ref * 0.4 || usd > market * 2.5) {
