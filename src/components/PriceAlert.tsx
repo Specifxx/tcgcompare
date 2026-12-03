@@ -12,6 +12,7 @@
 import Link from "./Link";
 import { useState, type CSSProperties, type FormEvent } from "react";
 import { track } from "@vercel/analytics";
+import { xpSignup } from "@/components/Xp";
 import { useMarket } from "./ClientPrefs";
 import { ALERT_SERVICE, PriceAlertForm, parseAmount, suggestTarget } from "./PriceAlertForm";
 import { usePremium } from "./premium/usePremium";
@@ -77,6 +78,7 @@ function OneTapAlert({ site, productId, region, priceCents, from, member }: { si
     const r = await setPriceWatch(site, t, productId, region, cents);
     if (r.ok) {
       track("alert_created", { region, oneTap: true, weekly: false, from });
+      xpSignup();
       window.dispatchEvent(new CustomEvent("price-alert", { detail: { kind: "saved", from } }));
       setS({ t: "done", text: r.active ? `Alert on. We'll email you when a ${region} store has it for ${money(cents, region)} or less.` : "Check your inbox: one click in the email we just sent turns it on." });
     } else {
@@ -92,6 +94,7 @@ function OneTapAlert({ site, productId, region, priceCents, from, member }: { si
     const r = await setRestockWatch(t, productId, region);
     if (r.ok) {
       track("restock_signup", { member: member ? "yes" : "free", region });
+      xpSignup();
       window.dispatchEvent(new CustomEvent("price-alert", { detail: { kind: "saved", from } }));
       setS({ t: "done", text: "Done. We'll email you when it's back in stock." });
     } else {

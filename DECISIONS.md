@@ -2694,3 +2694,17 @@ Empire, Cam, Motor, Wargame, Wax) and BrickCompare's corner promo send no click 
 a pop-up stays only if at least 2 in 100 visitors who see it click, or it earned A$20+ in tagged sales in the last 7 days
 outside a sale. None passed, so the switch (`CORNER_CARD_ON` / `DEALS_POPUP_ON` / `PROMO_POP_ON`) is false. The sale bar,
 in-page offers and price rows stay. The test ends early with no winner. Turn one back on only for a real sale, and measure it.
+
+## 2026-12-03 — The test kit, and t1 (owner: "more A/B testing on revenue, growth, retention")
+
+The same A/B kit as DexCompare and MTG Compare (`src/lib/xp.ts`, `components/Xp.tsx`, `tests/xp.test.ts`): a test is a line in
+`XP_TESTS`; the coin is tossed in `<head>` before the first paint and writes the CSS that draws the visitor's arm; every arm is in
+the server HTML (`<XpShow>`, the non-control arms `hidden`), so the CDN copy is one page and nothing moves. ONE Vercel event `xp`
+{k: "<test>:<arm>:<stage>"}: `seen` (once a visit), `first` (once per browser), and the goals for every test the visit saw:
+`buy`/`paid`/`tcg`/`ebay` from BuyClickTracker, `signup` from the alert and weekly forms, `back` (a later day within 14 days).
+RiftCompare's earnings refresh reads it with its server token (TCGEmpire `lib/earnings/experiments.ts`) for Empire HQ and the
+Monday report. Verdict rule as ops/ab-daily/RULES.md: none before the end; p < 0.05 on the first goal ships the winner.
+
+This site runs t1 (retention, 5-19 Dec 2026, pooled with Dex and MTG): the weekly price drops email (`KeepUpStrip`, email only,
+placement "card") under the price alert on a product page, against none. r1 and g1 (Dex, MTG) need a best-price card, which this
+site does not have by design (2026-11-14: no row marked the cheapest).
