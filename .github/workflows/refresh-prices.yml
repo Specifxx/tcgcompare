@@ -11,6 +11,10 @@ on:
   schedule:
     - cron: "37 21 * * *"
     - cron: "47 9 * * *"
+    # Every six hours since 2026-12-04 (owner: flagship prices a day old are unacceptable; the build gap is gone, and every
+    # price commit builds). 03:37 and 15:47 pick up the sister sites' 6-hourly imports (Dex, MTG) between the two above.
+    - cron: "37 3 * * *"
+    - cron: "47 15 * * *"
   workflow_dispatch:
 
 concurrency:
@@ -46,8 +50,12 @@ jobs:
           EVENT: ${{ github.event_name }}
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
+          # The build gap is 0 since 2026-12-04 (owner: "get rid of the limit"): every price commit builds, so a scheduled run
+          # never waits or stops. Set the repository variable BUILD_GAP_HOURS to 12 to bring the old timing back.
+          GAP_HOURS: ${{ vars.BUILD_GAP_HOURS || '0' }}
         run: |
           set -euo pipefail
+          if [ "$GAP_HOURS" = "0" ]; then echo "No build gap: importing."; echo "run=true" >> "$GITHUB_OUTPUT"; exit 0; fi
           now=$(date -u +%s)
           at=$(node -e 'try{console.log(JSON.parse(require("fs").readFileSync("data/public/meta.json","utf8")).updatedAt||"")}catch{console.log("")}')
           age=$([ -n "$at" ] && echo $(( (now - $(date -u -d "$at" +%s)) / 3600 )) || echo 999)
