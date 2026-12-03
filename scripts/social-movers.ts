@@ -15,6 +15,9 @@ import { money, pct } from "@/lib/format";
 import { shortName } from "@/lib/names";
 import { escapeHtml } from "@/lib/html";
 
+// The slice of Playwright this script uses (it has no type package here).
+interface PW { chromium: { launch(): Promise<{ newPage(o: object): Promise<{ setContent(h: string, o: object): Promise<void>; screenshot(o: { path: string }): Promise<void> }>; close(): Promise<void> }> } }
+
 const MIN_CENTS = 1000;
 const MIN_MOVE = 5;
 const MIN_ROWS = 3;
@@ -69,7 +72,7 @@ async function main() {
   mkdirSync(out, { recursive: true });
   const icon = readFileSync("public/icon.svg", "utf8");
   // Playwright is not a dependency of the site: the cloud image and CI runners carry it globally (require resolves it).
-  const { chromium } = createRequire(import.meta.url)("playwright") as typeof import("playwright");
+  const { chromium } = createRequire(import.meta.url)("playwright") as PW;
   const browser = await chromium.launch();
   const page = await browser.newPage({ viewport: { width: 1080, height: 1350 }, deviceScaleFactor: 1 });
   const captions: string[] = [`# Price movers, week to ${date}`, "", "Source: TCGplayer market price, 7-day change, sealed products US$10+. One image per game with 3+ moves of 5% or more.", ""];
