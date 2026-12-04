@@ -30,6 +30,8 @@ export function footerColumns(history: boolean): { title: string; links: FooterL
         { href: "/about", label: "Who runs this site" },
         { href: "/methodology", label: "How prices work" },
         { href: "/contact", label: "Contact" },
+        // Suggest a store (owner, 2026-12-04: "make sure suggest a store is visible").
+        { href: "/stores#suggest", label: "Suggest a store" },
         { href: "/how-we-pick-stores", label: "How we pick stores" },
         { href: "/extension", label: "Chrome extension" },
         { href: "/privacy", label: "Privacy" },
