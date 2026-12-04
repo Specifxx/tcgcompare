@@ -31,6 +31,9 @@ function table(rows: Product[], withSet: boolean): string {
   return `<table><thead><tr><th>#</th><th>Card</th>${withSet ? "<th>Set</th>" : ""}<th>Rarity</th><th>Market</th><th>7d</th></tr></thead><tbody>${tr}</tbody></table>`;
 }
 
+/** Rows that are not a store: TCGplayer's reference, and the marketplaces this site never prices. */
+const NOT_STORE = new Set(["tcgplayer", "ebay", "amazon"]);
+
 export function renderPost(html: string): string {
   return html
     .replace(/\{\{price:(\d+)\}\}/g, (_, id) => money(refCents(Number(id))))
@@ -62,10 +65,14 @@ export function renderPost(html: string): string {
     .replace(/\{\{sealed:(\d+)\}\}/g, (_, s) => {
       const rows = byValue(productsInSet(Number(s)).filter((p) => p.kind === "sealed"))
         .map((p) => {
-          const best = priceOf(p.id).offers.find((o) => o.inStock && o.source !== "tcgplayer");
+          // A US$ store first, so the row sits beside TCGplayer's US$ market price; another currency only when no US store has it
+          // (2026-12-04: Flowing Fists read "£50.00 at Dice Cup" against a $127 market, because offers sort by cents across currencies).
+          const stores = priceOf(p.id).offers.filter((o) => o.inStock && o.cents > 0 && !NOT_STORE.has(o.source));
+          const us = stores.filter((o) => o.market === "US" && o.currency === "USD").sort((a, b) => a.cents - b.cents);
+          const best = us[0] ?? stores[0];
           return `<tr><td><a href="/card/${p.slug}">${escapeHtml(shortName(p.name))}</a></td><td>${money(refCents(p.id))}</td><td>${best ? `${money(best.cents, best.currency)} at ${escapeHtml(sourceNameServer(best))}` : "—"}</td></tr>`;
         })
         .join("");
-      return `<table><thead><tr><th>Product</th><th>TCGplayer market</th><th>Cheapest store listing</th></tr></thead><tbody>${rows}</tbody></table>`;
+      return `<table><thead><tr><th>Product</th><th>TCGplayer market</th><th>Cheapest store (US first)</th></tr></thead><tbody>${rows}</tbody></table>`;
     });
 }
