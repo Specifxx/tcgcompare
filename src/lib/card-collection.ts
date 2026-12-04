@@ -2,7 +2,8 @@
 // app"; DECISIONS.md "The collection app: single cards, what I paid, import, and an installable app").
 //
 // This site prices sealed product only. A single card in a member's collection is valued from TCG Singles DB's open card API
-// (tcgsinglesdb.com/api/open, read in the browser, CORS-open and CDN-cached a day there): TCGplayer's market price in US cents
+// (/singles/api/open on this host since the singles moved here on 2026-12-03 (DECISIONS.md, "Singles move onto
+// tcgprices.app"), proxied to the singles app; read in the browser, same-origin, CDN-cached a day there): TCGplayer's market price in US cents
 // per printing, every game Singles DB carries. Nothing of it is stored here or rendered on the server, so no page of this site
 // gains a card, a function call or a byte of data/.
 //
@@ -18,7 +19,7 @@
 //
 // Pure: no window, no fetch. The fetching lives in components/vault/useCardPrices.ts.
 
-export const SINGLES_API = (process.env.NEXT_PUBLIC_SINGLES_API || "https://tcgsinglesdb.com/api/open").replace(/\/$/, "");
+export const SINGLES_API = (process.env.NEXT_PUBLIC_SINGLES_API || "/singles/api/open").replace(/\/$/, "");
 export const SINGLES_SITE = "TCG Singles DB";
 export const CARD_PREFIX = "card:";
 /** The open API's history day numbers count from this day (tcgsinglesdb lib/cards.ts HISTORY_EPOCH). */
