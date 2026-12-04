@@ -7,6 +7,7 @@ import { pokemonDeltaReignPrices } from "./pokemon-delta-reign-prices";
 import { magicStarTrekPrices } from "./magic-star-trek-prices";
 import { lorcanaHyperiaCityPrices } from "./lorcana-hyperia-city-prices";
 import { heavyHittersPrice } from "./heavy-hitters-price";
+import { pokemonFlowingFistsPreorderPrices } from "./pokemon-flowing-fists-preorder-prices";
 import { newTcgReleasesDecember2026 } from "./new-tcg-releases-december-2026";
 import { WHICH_PRODUCT_POSTS } from "./which-product-to-buy";
 // From BandaiCompare, merged here on 2026-11-26 (owner): its three evergreen guides keep their URLs' slugs.
@@ -15,4 +16,4 @@ import { post as bandaiCardNumbers } from "./card-numbers";
 import { post as bandaiFakeCards } from "./fake-cards";
 
 // A post here answers one question the day's prices answer, written around real numbers (tokens, lib/game-study.ts).
-export const POSTS: Post[] = [...WHICH_PRODUCT_POSTS, newTcgReleasesDecember2026, heavyHittersPrice, boosterBoxCost, tcgplayerVsStores, swuCarbonitePrice, fabBoosterBoxPrices, pokemonDeltaReignPrices, magicStarTrekPrices, lorcanaHyperiaCityPrices, bandaiFakeCards, unionArenaStars, bandaiCardNumbers];
+export const POSTS: Post[] = [...WHICH_PRODUCT_POSTS, newTcgReleasesDecember2026, heavyHittersPrice, pokemonFlowingFistsPreorderPrices, boosterBoxCost, tcgplayerVsStores, swuCarbonitePrice, fabBoosterBoxPrices, pokemonDeltaReignPrices, magicStarTrekPrices, lorcanaHyperiaCityPrices, bandaiFakeCards, unionArenaStars, bandaiCardNumbers];
