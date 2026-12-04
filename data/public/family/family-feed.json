@@ -1,7 +1,7 @@
 {
  "v": 1,
  "site": "sealed",
- "generatedAt": "2026-12-04T19:41:03.194Z",
+ "generatedAt": "2026-12-04T23:59:14.812Z",
  "links": {
   "US": {
    "deals": "https://tcgprices.app/black-friday",
@@ -27,20 +27,6 @@
    "kind": "deal",
    "cluster": "cards",
    "region": "US",
-   "title": "Surging Sparks Booster Box Case",
-   "url": "https://tcgprices.app/card/surging-sparks-booster-box-case",
-   "cents": 134395,
-   "currency": "USD",
-   "store": "Primepull TCG",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/580708_200w.jpg",
-   "refCents": 194866,
-   "refLabel": "TCGplayer market price",
-   "savingPct": 31
-  },
-  {
-   "kind": "deal",
-   "cluster": "cards",
-   "region": "US",
    "title": "Ascended Heroes Elite Trainer Box Case",
    "url": "https://tcgprices.app/card/ascended-heroes-elite-trainer-box-case",
    "cents": 108000,
@@ -48,6 +34,20 @@
    "store": "Primepull TCG",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/679558_200w.jpg",
    "refCents": 153757,
+   "refLabel": "TCGplayer market price",
+   "savingPct": 30
+  },
+  {
+   "kind": "deal",
+   "cluster": "cards",
+   "region": "US",
+   "title": "Surging Sparks Booster Box Case",
+   "url": "https://tcgprices.app/card/surging-sparks-booster-box-case",
+   "cents": 134395,
+   "currency": "USD",
+   "store": "Primepull TCG",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/580708_200w.jpg",
+   "refCents": 193066,
    "refLabel": "TCGplayer market price",
    "savingPct": 30
   },
@@ -102,6 +102,7 @@
    "cents": 4499,
    "currency": "USD",
    "store": "Many Realms",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/723021_200w.jpg",
    "releaseDate": "2026-12-11"
   },
   {
@@ -113,6 +114,7 @@
    "cents": 4499,
    "currency": "USD",
    "store": "Many Realms",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/723022_200w.jpg",
    "releaseDate": "2026-12-11"
   },
   {

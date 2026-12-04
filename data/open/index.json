@@ -2876,7 +2876,7 @@
   {
    "d": "2026-12-04",
    "all": {
-    "n": 3246,
+    "n": 3247,
     "median": 4995,
     "level": 100
    },
@@ -2942,8 +2942,8 @@
      "level": 100
     },
     "godzilla-card-game": {
-     "n": 5,
-     "median": 4999,
+     "n": 6,
+     "median": 4249,
      "level": 100
     },
     "grand-archive": {
@@ -2963,7 +2963,7 @@
     },
     "magic-the-gathering": {
      "n": 1113,
-     "median": 6299,
+     "median": 6325,
      "level": 100
     },
     "one-piece": {
@@ -2978,7 +2978,7 @@
     },
     "pokemon": {
      "n": 692,
-     "median": 5500,
+     "median": 5499,
      "level": 100
     },
     "pokemon-japan": {
@@ -3028,7 +3028,7 @@
     },
     "yugioh": {
      "n": 159,
-     "median": 1700,
+     "median": 1799,
      "level": 100
     }
    }
