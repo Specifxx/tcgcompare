@@ -3036,14 +3036,14 @@
   {
    "d": "2026-12-05",
    "all": {
-    "n": 3251,
-    "median": 4997,
+    "n": 3250,
+    "median": 4995,
     "level": 100
    },
    "games": {
     "alpha-clash": {
-     "n": 11,
-     "median": 2489,
+     "n": 10,
+     "median": 2307,
      "level": 100
     },
     "battle-spirits-saga": {
@@ -3092,8 +3092,8 @@
      "level": 100
     },
     "final-fantasy-tcg": {
-     "n": 32,
-     "median": 4750,
+     "n": 31,
+     "median": 4500,
      "level": 100
     },
     "flesh-and-blood": {
@@ -3102,8 +3102,8 @@
      "level": 100
     },
     "godzilla-card-game": {
-     "n": 6,
-     "median": 4249,
+     "n": 7,
+     "median": 3499,
      "level": 100
     },
     "grand-archive": {
@@ -3137,7 +3137,7 @@
      "level": 100
     },
     "pokemon": {
-     "n": 695,
+     "n": 696,
      "median": 5500,
      "level": 100
     },
@@ -3187,8 +3187,8 @@
      "level": 100
     },
     "yugioh": {
-     "n": 159,
-     "median": 1799,
+     "n": 158,
+     "median": 1898,
      "level": 100
     }
    }

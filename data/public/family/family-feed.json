@@ -1,7 +1,7 @@
 {
  "v": 1,
  "site": "sealed",
- "generatedAt": "2026-12-05T19:39:03.196Z",
+ "generatedAt": "2026-12-05T23:41:56.847Z",
  "links": {
   "US": {
    "deals": "https://tcgprices.app/black-friday",
@@ -47,7 +47,7 @@
    "currency": "USD",
    "store": "Primepull TCG",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/580708_200w.jpg",
-   "refCents": 193066,
+   "refCents": 191312,
    "refLabel": "TCGplayer market price",
    "savingPct": 30
   },
@@ -83,15 +83,15 @@
    "kind": "deal",
    "cluster": "cards",
    "region": "US",
-   "title": "The Hobbit - Collector Booster Display Case",
-   "url": "https://tcgprices.app/card/the-hobbit-collector-booster-display-case",
-   "cents": 379900,
+   "title": "Pitch Black Booster Box Case",
+   "url": "https://tcgprices.app/card/pitch-black-booster-box-case",
+   "cents": 76795,
    "currency": "USD",
-   "store": "Apollo's Vault",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/692964_200w.jpg",
-   "refCents": 414763,
+   "store": "Primepull TCG",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/692941_200w.jpg",
+   "refCents": 100363,
    "refLabel": "TCGplayer market price",
-   "savingPct": 8
+   "savingPct": 23
   },
   {
    "kind": "preorder",
