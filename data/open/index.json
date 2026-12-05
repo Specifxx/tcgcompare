@@ -3036,7 +3036,7 @@
   {
    "d": "2026-12-05",
    "all": {
-    "n": 3253,
+    "n": 3251,
     "median": 4997,
     "level": 100
    },
@@ -3073,7 +3073,7 @@
     },
     "disney-lorcana": {
      "n": 109,
-     "median": 2874,
+     "median": 2479,
      "level": 100
     },
     "dragon-ball-super-fusion-world": {
@@ -3107,8 +3107,8 @@
      "level": 100
     },
     "grand-archive": {
-     "n": 40,
-     "median": 3000,
+     "n": 39,
+     "median": 2999,
      "level": 100
     },
     "gundam-card-game": {
@@ -3127,8 +3127,8 @@
      "level": 100
     },
     "one-piece": {
-     "n": 108,
-     "median": 3895,
+     "n": 107,
+     "median": 3795,
      "level": 100
     },
     "palworld": {
