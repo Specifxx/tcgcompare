@@ -5,6 +5,7 @@
 import { SITE } from "@/site.config";
 import { deals, historyThrough, meta, priceOf, setById, storeDealsIn, storeLowsOf } from "@/lib/data";
 import { ebaySearchUrl, goHref } from "@/lib/affiliate";
+import { isPaidRow } from "@/lib/best-price";
 import { ebayQueryOf, lineOfSet } from "@/lib/lines";
 import { imageAt } from "@/lib/image";
 import { shortName } from "@/lib/names";
@@ -82,6 +83,7 @@ export function saleDealRows(page: string): SaleDealRow[] {
       priceCents: price,
       storeName: sourceNameServer(offer),
       buyHref: goHref(offer, p.id, `${page}_list`),
+      paid: isPaidRow(offer),
       ebayHref,
       checkedAt: stores[offer.source]?.at ?? updated,
       shipCents: typeof offer.shippingCents === "number" ? offer.shippingCents : null,

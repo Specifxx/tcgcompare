@@ -131,7 +131,7 @@ function Column({ side, brand, sub, cta, ctaHref, tiles, line, price, href }: {
             </li>
           ))}
         </ul>
-        <a href={ctaHref} rel="sponsored nofollow noopener" target="_blank" className="btn-ad mt-2 w-full shrink-0 !px-2 !py-1.5 text-center text-xs">
+        <a href={ctaHref} rel="sponsored nofollow noopener" target="_blank" className="btn-soft mt-2 w-full shrink-0 !px-2 !py-1.5 text-center text-xs">
           {cta} <span aria-hidden="true">→</span><span className="sr-only"> on {brand}</span>
         </a>
       </aside>
