@@ -3036,8 +3036,8 @@
   {
    "d": "2026-12-05",
    "all": {
-    "n": 3249,
-    "median": 4995,
+    "n": 3253,
+    "median": 4997,
     "level": 100
    },
    "games": {
@@ -3063,7 +3063,7 @@
     },
     "cyberpunk-tcg": {
      "n": 11,
-     "median": 2999,
+     "median": 2714,
      "level": 100
     },
     "digimon-card-game": {
@@ -3078,7 +3078,7 @@
     },
     "dragon-ball-super-fusion-world": {
      "n": 27,
-     "median": 9798,
+     "median": 9548,
      "level": 100
     },
     "dragon-ball-super-masters": {
@@ -3137,8 +3137,8 @@
      "level": 100
     },
     "pokemon": {
-     "n": 691,
-     "median": 5499,
+     "n": 695,
+     "median": 5500,
      "level": 100
     },
     "pokemon-japan": {
@@ -3188,7 +3188,7 @@
     },
     "yugioh": {
      "n": 159,
-     "median": 1700,
+     "median": 1799,
      "level": 100
     }
    }
