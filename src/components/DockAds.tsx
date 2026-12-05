@@ -83,7 +83,7 @@ function PhoneDock({ ads }: { ads: CardAds }) {
   if (sides.length === 0) return null;
   return (
     <DockGate minWidth={DOCK_BELOW}>
-      <AdDock label={`Sponsored: ${SITE.gameShort} on eBay and TCGplayer`} sides={sides} placement="dock" minWidth={DOCK_BELOW} yieldTo=".promo-box, [data-ad]" />
+      <AdDock label={`Ad: ${SITE.gameShort} on eBay and TCGplayer`} sides={sides} placement="dock" minWidth={DOCK_BELOW} yieldTo=".promo-box, [data-ad]" />
     </DockGate>
   );
 }

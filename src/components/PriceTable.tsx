@@ -159,7 +159,7 @@ export function PriceTable({ ebayQuery, tcgUrl, offers, fx, productId, page, com
       <td className="px-2 py-2.5 sm:px-3 text-right">
         <span className="inline-flex items-center justify-end gap-2">
           {tcgCart && <CartAddButton {...tcgCart} className="hidden text-muted sm:inline-flex" />}
-          <a href={goHref({ url: tcgUrl, source: "tcgplayer", market }, productId, `${page}_pinned_search`, { pos: ebaySearchRow ? 2 : 1 })} rel="sponsored nofollow noopener" target="_blank" className="btn-tcg min-h-11 whitespace-nowrap px-2.5 py-1.5 sm:px-3">
+          <a href={goHref({ url: tcgUrl, source: "tcgplayer", market }, productId, `${page}_pinned_search`, { pos: ebaySearchRow ? 2 : 1 })} rel="sponsored nofollow noopener" target="_blank" className="btn-soft min-h-11 whitespace-nowrap px-2.5 py-1.5 sm:px-3">
             Check TCGplayer <span aria-hidden="true" className="hidden sm:inline">↗</span>
           </a>
         </span>
@@ -270,7 +270,7 @@ export function PriceTable({ ebayQuery, tcgUrl, offers, fx, productId, page, com
                     {o.inStock && (
                       <CartAddButton href={tagged(o.url, subId(o.market, `${page}_cart`, productId), { checkout: true })} productUrl={o.url} storeName={sourceName(o)} title={product ?? cartTitle ?? o.title} detail={o.printing && o.printing !== "Normal" ? o.printing : null} priceCents={o.cents} currency={o.currency} image={image} className="hidden text-muted sm:inline-flex" />
                     )}
-                    <a href={goHref(o, productId, pinned.includes(o) ? `${page}_pinned` : page, { pos, gapPct: gapOf(o) })} rel="sponsored nofollow noopener" target="_blank" className={`min-h-11 whitespace-nowrap ${o.source === "tcgplayer" && o.inStock ? "btn-tcg px-2.5 py-1.5 sm:px-3" : pinned.includes(o) && o.inStock ? "btn-primary px-2.5 py-1.5 sm:px-3" : o.inStock ? (below ? "btn-primary px-2.5 py-1.5 sm:px-3" : "btn-soft px-2.5 py-1.5 sm:px-3") : "btn-ghost px-2.5 py-1.5 sm:px-3 opacity-80"}`}>
+                    <a href={goHref(o, productId, pinned.includes(o) ? `${page}_pinned` : page, { pos, gapPct: gapOf(o) })} rel="sponsored nofollow noopener" target="_blank" className={`min-h-11 whitespace-nowrap ${o.inStock ? (below ? "btn-primary px-2.5 py-1.5 sm:px-3" : "btn-soft px-2.5 py-1.5 sm:px-3") : "btn-ghost px-2.5 py-1.5 sm:px-3 opacity-80"}`}>
                       {o.inStock ? "View deal" : "View"} <span aria-hidden="true" className="hidden sm:inline">↗</span>
                     </a>
                     </span>

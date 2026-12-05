@@ -111,7 +111,7 @@ function Column({ side, brand, sub, cta, ctaHref, tiles, line, price, href }: {
 }) {
   return (
     <div className={`gutter-ads gutter-ads-${side}`}>
-      <aside data-ad="gutter" aria-label={`Sponsored: ${brand}`} className="gutter-card card">
+      <aside data-ad="gutter" aria-label={`Ad: ${brand}`} className="gutter-card card">
         <p className="flex shrink-0 items-center gap-1.5">
           <span className="ad-pill">Ad</span>
           <span className="truncate font-display text-sm font-bold tracking-tight">{brand}</span>

@@ -34,7 +34,7 @@ function AdBannersOn({ ebayQuery, tcgplayerUrl, page, className = "" }: { ebayQu
     ...(amazon ? [{ key: "amazon", href: goHref({ url: amazon, source: "amazon", market }, undefined, `${page}-banner-amazon`), title: "Find it on Amazon", sub: "Sealed boxes and bundles" }] : []),
   ];
   return (
-    <aside data-ad="banners" data-ad-page={page} aria-label="Sponsored links to eBay, TCGplayer and Amazon" className={`flex h-14 items-center gap-3 ${className}`}>
+    <aside data-ad="banners" data-ad-page={page} aria-label="Ad: links to eBay, TCGplayer and Amazon" className={`flex h-14 items-center gap-3 ${className}`}>
       <span className="ad-pill shrink-0">Ad</span>
       <div className="scroller h-14 min-w-0 flex-1 gap-3">
         {items.map((b) => (
