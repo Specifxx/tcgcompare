@@ -122,8 +122,8 @@ export function LeaveNudge() {
       </div>
       <p className="mt-0.5 text-xs text-muted">See this product&apos;s listings on eBay and TCGplayer too.</p>
       <div className="mt-2 flex flex-wrap gap-2">
-        {view.e && <a href={view.e} target="_blank" rel="sponsored nofollow noopener" onClick={() => open("ebay")} className="btn-primary min-h-10 px-3 py-1.5">eBay <span aria-hidden="true">↗</span></a>}
-        {view.g && <a href={view.g} target="_blank" rel="sponsored nofollow noopener" onClick={() => open("tcgplayer")} className="btn-tcg min-h-10 px-3 py-1.5">TCGplayer <span aria-hidden="true">↗</span></a>}
+        {view.e && <a href={view.e} target="_blank" rel="sponsored nofollow noopener" onClick={() => open("ebay")} className="btn-soft min-h-10 px-3 py-1.5">eBay <span aria-hidden="true">↗</span></a>}
+        {view.g && <a href={view.g} target="_blank" rel="sponsored nofollow noopener" onClick={() => open("tcgplayer")} className="btn-soft min-h-10 px-3 py-1.5">TCGplayer <span aria-hidden="true">↗</span></a>}
       </div>
     </div>
   );

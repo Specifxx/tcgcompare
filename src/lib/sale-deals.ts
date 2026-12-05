@@ -22,6 +22,8 @@ export interface SaleDealRow {
   priceCents: number;
   storeName: string;
   buyHref: string;
+  /** A paid row (eBay, TCGplayer, Amazon or an affiliate store): its button is an ordinary store button. */
+  paid?: boolean;
   ebayHref: string | null;
   /** When we last read this store (ISO), or null. */
   checkedAt: string | null;

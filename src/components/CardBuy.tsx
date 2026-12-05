@@ -14,7 +14,6 @@ import { useEffect, useState } from "react";
 import { ebaySearchUrl, goHref } from "@/lib/affiliate";
 import { ago, money } from "@/lib/format";
 import { deliveredTotalOf, priceRows } from "@/lib/price-rows";
-import { isPaidRow } from "@/lib/best-price";
 import { MARKET_LABEL, type Offer } from "@/lib/site-types";
 import { useMarket } from "./ClientPrefs";
 import { PRICE_TABLE_ID, sourceName } from "./PriceTable";
@@ -26,11 +25,9 @@ function postage(o: Offer) {
   return o.shippingCents === 0 ? " · free postage" : ` · + ${money(o.shippingCents, o.currency)} postage`;
 }
 
-function buyClass(o: Offer) {
-  // 44px tap targets (mobile fixes 2026-12-02, DexCompare BUG-07).
-  if (o.source === "ebay") return "btn min-h-11 bg-[#0064d2] px-4 py-2 text-white hover:bg-[#0053ad]";
-  // A cheapest store that pays nothing gets the plain button, not the loud green (lib/best-price.ts, owner 2026-11-18).
-  return isPaidRow(o) ? "btn-buy min-h-11 px-4 py-2" : "btn-soft min-h-11 px-4 py-2";
+function buyClass(_o: Offer) {
+  // 44px tap targets (mobile fixes 2026-12-02, DexCompare BUG-07). Owner, 2026-12-05: a paid row's button is an ordinary store button.
+  return "btn-soft min-h-11 px-4 py-2";
 }
 
 export function CardTopBuy({ offers, productId, ebayQuery }: { offers: Offer[]; productId: number; ebayQuery?: string }) {
