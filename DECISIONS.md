@@ -2750,3 +2750,9 @@ store, in the market's currency, never eBay, TCGplayer, Amazon, pre-orders or co
 cent under it. It needs one in-stock store, not two. The median rule of 2026-11-29 is gone. The label is unchanged: "Estimate · not
 eBay's price". Amazon rows still never carry an estimate (Associates policy 2(b)). `tests/estimate.test.ts`.
 
+
+## 2026-12-05: Paid rows blend in as ordinary price rows
+
+2026-12-05, owner (Bill): paid rows blend in as ordinary price rows at the top; only the Best price tag and a small Ad tag remain; no coloured or larger pinned rows.
+
+The eBay, TCGplayer and Amazon rows keep their place above the stores and wear the store rows' button classes. The TCGplayer rows no longer carry the blue button. The "Sponsored" labels on the strips near the table, the quick view and the banners are now "Ad".

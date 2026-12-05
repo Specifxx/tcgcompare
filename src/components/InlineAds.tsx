@@ -61,14 +61,14 @@ function InlineAdsOn({ ads, search, kit, page }: { ads?: CardAds; search?: Inlin
   return (
     <Frame
       page={page}
-      label={`Sponsored listings on ${hasEbay && hasTcg ? "eBay and TCGplayer" : hasEbay ? "eBay" : "TCGplayer"}`}
+      label={`Ad: listings on ${hasEbay && hasTcg ? "eBay and TCGplayer" : hasEbay ? "eBay" : "TCGplayer"}`}
       links={
         <>
           {hasEbay && <AllLink href={ebayAll}>All on eBay →</AllLink>}
           {hasTcg && <AllLink href={tcgAll}>All on TCGplayer →</AllLink>}
         </>
       }
-      note={`Sponsored: ${SITE.name} may earn a commission from ${hasEbay && hasTcg ? "eBay and TCGplayer" : hasEbay ? "eBay" : "TCGplayer"} purchases, at no cost to you.${hasEbay && ebayMarket !== market ? " eBay tiles from eBay US." : ""}${hasTcg && !us ? " TCGplayer prices in US$." : ""}`}
+      note={`Ad: ${SITE.name} may earn a commission from ${hasEbay && hasTcg ? "eBay and TCGplayer" : hasEbay ? "eBay" : "TCGplayer"} purchases, at no cost to you.${hasEbay && ebayMarket !== market ? " eBay tiles from eBay US." : ""}${hasTcg && !us ? " TCGplayer prices in US$." : ""}`}
     >
       {tiles.map(({ source, tile: t }) => {
         const ebay = source === "ebay";
@@ -102,9 +102,9 @@ function KitBlock({ tiles, page, market }: { tiles: KitAdTile[]; page: string; m
   return (
     <Frame
       page={page}
-      label="Sponsored: these kits on eBay"
+      label="Ad: these kits on eBay"
       links={<AllLink href={href("", undefined, `${page}-inline-ebay-all`)}>All on eBay →</AllLink>}
-      note={`Sponsored: ${SITE.name} may earn a commission from eBay purchases, at no cost to you.`}
+      note={`Ad: ${SITE.name} may earn a commission from eBay purchases, at no cost to you.`}
     >
       {tiles.slice(0, 6).map((t) => (
         <li key={t.jan} className="w-[172px]">
@@ -137,7 +137,6 @@ function Frame({ page, label, links, note, children }: { page: string; label: st
       <div className="flex h-8 items-center justify-between gap-3">
         <p className="flex min-w-0 items-center gap-2 text-xs text-muted">
           <span className="ad-pill">Ad</span>
-          <span className="truncate">Sponsored listings</span>
         </p>
         <span className="flex shrink-0 gap-4 text-xs">{links}</span>
       </div>

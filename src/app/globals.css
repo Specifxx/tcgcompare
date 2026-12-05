@@ -1531,15 +1531,15 @@ html[data-adlook="b"] {
   --al-tcg: #1f6fe5;
   --al-tcg-stripe: linear-gradient(90deg, #0b2c6b, #1f6fe5 55%, #5fa0ff);
 }
-html[data-adlook="b"] aside[aria-label^="Sponsored"] {
+html[data-adlook="b"] aside[aria-label^="Ad:"] {
   position: relative;
   border-color: color-mix(in srgb, var(--al-c, var(--al-ebay)) 50%, transparent);
   background-image: linear-gradient(180deg, color-mix(in srgb, var(--al-c, var(--al-ebay)) 16%, transparent), transparent 75%);
   box-shadow: 0 10px 28px -14px color-mix(in srgb, var(--al-c, var(--al-ebay)) 55%, transparent);
 }
-html[data-adlook="b"] aside[aria-label^="Sponsored"][aria-label*="eBay"] { --al-c: var(--al-ebay); --al-s: var(--al-ebay-stripe); }
-html[data-adlook="b"] aside[aria-label^="Sponsored"][aria-label*="TCGplayer"] { --al-c: var(--al-tcg); --al-s: var(--al-tcg-stripe); }
-html[data-adlook="b"] aside[aria-label^="Sponsored"]::before {
+html[data-adlook="b"] aside[aria-label^="Ad:"][aria-label*="eBay"] { --al-c: var(--al-ebay); --al-s: var(--al-ebay-stripe); }
+html[data-adlook="b"] aside[aria-label^="Ad:"][aria-label*="TCGplayer"] { --al-c: var(--al-tcg); --al-s: var(--al-tcg-stripe); }
+html[data-adlook="b"] aside[aria-label^="Ad:"]::before {
   content: "";
   position: absolute;
   inset: 0 0 auto 0;
@@ -1548,7 +1548,7 @@ html[data-adlook="b"] aside[aria-label^="Sponsored"]::before {
   pointer-events: none;
 }
 /* The head's button: filled in the brand colour, white words, a soft glow and a shine that crosses it every few seconds. */
-html[data-adlook="b"] aside[aria-label^="Sponsored"] > div:first-child > a:is(.btn-ad, .rounded-full) {
+html[data-adlook="b"] aside[aria-label^="Ad:"] > div:first-child > a:is(.btn-ad, .rounded-full) {
   position: relative;
   overflow: hidden;
   border-color: transparent;
@@ -1558,10 +1558,10 @@ html[data-adlook="b"] aside[aria-label^="Sponsored"] > div:first-child > a:is(.b
   font-weight: 800;
   box-shadow: 0 6px 16px -6px color-mix(in srgb, var(--al-c, var(--al-ebay)) 80%, transparent);
 }
-html[data-adlook="b"] aside[aria-label^="Sponsored"] > div:first-child > a:is(.btn-ad, .rounded-full):hover {
+html[data-adlook="b"] aside[aria-label^="Ad:"] > div:first-child > a:is(.btn-ad, .rounded-full):hover {
   background: color-mix(in srgb, var(--al-c, var(--al-ebay)) 85%, #000);
 }
-html[data-adlook="b"] aside[aria-label^="Sponsored"] > div:first-child > a:is(.btn-ad, .rounded-full)::after,
+html[data-adlook="b"] aside[aria-label^="Ad:"] > div:first-child > a:is(.btn-ad, .rounded-full)::after,
 html[data-adlook="b"] [data-dock="shown"] .dock-cta::after {
   content: "";
   position: absolute;
@@ -1576,19 +1576,19 @@ html[data-adlook="b"] [data-dock="shown"] .dock-cta::after {
   100% { transform: translateX(120%); }
 }
 /* The tiles: a lift and a brand ring on hover, the price in the brand colour. */
-html[data-adlook="b"] aside[aria-label^="Sponsored"] li > a {
+html[data-adlook="b"] aside[aria-label^="Ad:"] li > a {
   border-radius: 10px;
   transition: transform 0.15s ease-out, box-shadow 0.15s ease-out;
 }
-html[data-adlook="b"] aside[aria-label^="Sponsored"] li > a:hover {
+html[data-adlook="b"] aside[aria-label^="Ad:"] li > a:hover {
   transform: translateY(-2px);
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--al-c, var(--al-ebay)) 45%, transparent), 0 8px 18px -10px rgb(0 0 0 / 0.35);
 }
-html[data-adlook="b"] aside[aria-label^="Sponsored"] li :is(.tabular, .num) {
+html[data-adlook="b"] aside[aria-label^="Ad:"] li :is(.tabular, .num) {
   color: color-mix(in srgb, var(--al-c, var(--al-ebay)) 65%, currentColor);
 }
 /* A head that links in words (no button): the words in the brand colour, bold. */
-html[data-adlook="b"] aside[aria-label^="Sponsored"] > div:first-child > a:not(.btn-ad, .rounded-full) {
+html[data-adlook="b"] aside[aria-label^="Ad:"] > div:first-child > a:not(.btn-ad, .rounded-full) {
   color: color-mix(in srgb, var(--al-c, var(--al-ebay)) 75%, currentColor);
   font-weight: 800;
 }
@@ -1628,10 +1628,10 @@ html[data-adlook="b"] [data-leave-nudge]::before {
   pointer-events: none;
 }
 @media (prefers-reduced-motion: reduce) {
-  html[data-adlook="b"] aside[aria-label^="Sponsored"] > div:first-child > a:is(.btn-ad, .rounded-full)::after,
+  html[data-adlook="b"] aside[aria-label^="Ad:"] > div:first-child > a:is(.btn-ad, .rounded-full)::after,
   html[data-adlook="b"] [data-dock="shown"] .dock-cta::after { animation: none; display: none; }
-  html[data-adlook="b"] aside[aria-label^="Sponsored"] li > a { transition: none; }
-  html[data-adlook="b"] aside[aria-label^="Sponsored"] li > a:hover { transform: none; }
+  html[data-adlook="b"] aside[aria-label^="Ad:"] li > a { transition: none; }
+  html[data-adlook="b"] aside[aria-label^="Ad:"] li > a:hover { transform: none; }
 }
 
 /* The home shelf on a phone (2026-11-19, owner: "way too much going on in the mobile version of the home page"): each tab's
