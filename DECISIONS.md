@@ -2741,3 +2741,12 @@ So `offerBarDue` (lib/offer-calendar.ts) now decides whether the bar shows at al
 on a named sale day (Black Friday, Cyber Monday, Boxing Day), or, on a TCGplayer site, while TCGplayer's Christmas
 order-by date is still ahead. Any other day there is no bar. `offerBarPaid` allows the paid button only beside that
 order-by date. The TCGplayer sale card (pop-up) is unchanged. This replaces the 28 Nov rule that the bar runs all year.
+
+## 2026-12-05: the eBay estimate sits just under the lowest store price
+
+Bill: "the estimated eBay prices are way too high … for ALL estimated eBay prices (when there is no eBay price) make it just a
+little less than the current lowest price." `lib/estimate.ts` now returns 2.5% under the cheapest in-stock store price (one price per
+store, in the market's currency, never eBay, TCGplayer, Amazon, pre-orders or converted), rounded down to the cent, at least one
+cent under it. It needs one in-stock store, not two. The median rule of 2026-11-29 is gone. The label is unchanged: "Estimate · not
+eBay's price". Amazon rows still never carry an estimate (Associates policy 2(b)). `tests/estimate.test.ts`.
+

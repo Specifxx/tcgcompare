@@ -21,7 +21,7 @@ import { StoreVote } from "./StoreVote";
 import { LiveAgo } from "./LiveAgo";
 import { ago } from "@/lib/format";
 import { TcgSaleChip } from "@/components/TcgSaleChip";
-import { typicalStorePrice } from "@/lib/estimate";
+import { estimateBelowLowest } from "@/lib/estimate";
 
 const NAMES: Record<string, string> = {
   tcgplayer: "TCGplayer",
@@ -114,8 +114,8 @@ export function PriceTable({ ebayQuery, tcgUrl, offers, fx, productId, page, com
   const searchCart = (url: string, storeName: string) => ({ href: tagged(url, subId(market, `${page}_cart`, productId)), productUrl: url, storeName, title: product ?? cartTitle ?? "", detail: "Search results", priceCents: 0, currency: cur, image });
   const ebayCart = ebayQuery ? searchCart(ebaySearchUrl(ebayQuery, ebayMarket), ebayMarket === "US" ? "eBay" : `eBay ${ebayMarket}`) : null;
   const tcgCart = tcgUrl ? searchCart(tcgUrl, "TCGplayer") : null;
-  // Our labelled typical-price estimate (lib/estimate.ts), only on the eBay search row, never eBay's own price.
-  const est = typicalStorePrice(inStock, cur);
+  // Our labelled estimate (lib/estimate.ts), only on the eBay search row, never eBay's own price.
+  const est = estimateBelowLowest(inStock, cur);
   const ebaySearchRow = ebayQuery && !pinned.some((o) => o.source === "ebay") ? (
     <tr data-ebay-search-row className="border-t border-line">
       <td className="px-2 py-2.5 sm:px-3">
@@ -126,7 +126,7 @@ export function PriceTable({ ebayQuery, tcgUrl, offers, fx, productId, page, com
       </td>
       <td className="hidden px-3 py-2.5 text-xs text-muted sm:table-cell">New and sealed listings, cheapest first</td>
       {est ? (
-        <td className="px-2 py-2.5 sm:px-3 text-right text-muted" data-estimate title={`Our estimate: the middle of ${est.n} in-stock store prices here today. Not eBay's price; check theirs before you buy.`}>
+        <td className="px-2 py-2.5 sm:px-3 text-right text-muted" data-estimate title={`Our estimate: 2.5% under the lowest of ${est.n} in-stock store price${est.n === 1 ? "" : "s"} here today. Not eBay's price; check theirs before you buy.`}>
           <span className="font-mono italic">≈ {money(est.cents, cur)}</span>
           <span className="block text-xs leading-tight">Estimate · not eBay&apos;s price</span>
         </td>

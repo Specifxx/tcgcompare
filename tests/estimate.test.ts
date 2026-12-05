@@ -1,18 +1,27 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { typicalStorePrice } from "../src/lib/estimate";
+import { estimateBelowLowest } from "../src/lib/estimate";
 
 const o = (source: string, cents: number, extra: Record<string, unknown> = {}) => ({ source, market: "US", currency: "USD", cents, inStock: true, url: "", title: "", ...extra }) as never;
 
-test("the estimate is the median of in-stock store prices in the market's currency, rounded, inside the stores' range", () => {
-  assert.deepEqual(typicalStorePrice([o("a", 10049), o("b", 10049), o("c", 13000)], "USD"), { cents: 10049, n: 3 });
-  assert.deepEqual(typicalStorePrice([o("a", 9000), o("b", 11000)], "USD"), { cents: 10000, n: 2 });
+test("the estimate is 2.5% under the cheapest in-stock store price, rounded down to the cent", () => {
+  assert.deepEqual(estimateBelowLowest([o("a", 10000), o("b", 13000)], "USD"), { cents: 9750, n: 2 });
+  assert.deepEqual(estimateBelowLowest([o("a", 4100)], "USD"), { cents: 3997, n: 1 });
 });
 
-test("eBay, TCGplayer, Amazon, out of stock, pre-orders and other currencies never count; fewer than two stores is no estimate", () => {
-  const rows = [o("a", 9000), o("ebay", 100), o("tcgplayer", 100), o("amazon", 100), o("b", 100, { inStock: false }), o("c", 100, { preorder: true }), o("d", 100, { currency: "AUD" })];
-  assert.equal(typicalStorePrice(rows, "USD"), null);
+test("the estimate is always strictly below the lowest store price, and never above it", () => {
+  for (const cents of [1, 2, 39, 40, 401, 9999, 10049, 123456]) {
+    const e = estimateBelowLowest([o("a", cents), o("b", cents + 500)], "USD");
+    if (e) assert.ok(e.cents < cents && e.cents > 0, `cents ${cents} -> ${e.cents}`);
+  }
+  assert.equal(estimateBelowLowest([o("a", 1)], "USD"), null);
+});
+
+test("eBay, TCGplayer, Amazon, out of stock, pre-orders and other currencies never count; no store in stock is no estimate", () => {
+  const rows = [o("ebay", 100), o("tcgplayer", 100), o("amazon", 100), o("b", 100, { inStock: false }), o("c", 100, { preorder: true }), o("d", 100, { currency: "AUD" })];
+  assert.equal(estimateBelowLowest(rows, "USD"), null);
+  assert.deepEqual(estimateBelowLowest([...rows, o("a", 9000)], "USD"), { cents: 8775, n: 1 });
 });
 
 test("the estimate sits on the eBay search row only, labelled, never on the Amazon row", () => {
@@ -22,8 +31,6 @@ test("the estimate sits on the eBay search row only, labelled, never on the Amaz
   assert.equal((src.match(/data-estimate/g) ?? []).length, 1);
 });
 
-test("one store's two listings count once, and cheap items never round above every store", () => {
-  assert.equal(typicalStorePrice([o("a", 9000), o("a", 9500)], "USD"), null);
-  assert.deepEqual(typicalStorePrice([o("a", 401), o("b", 402)], "USD"), { cents: 401, n: 2 });
-  assert.deepEqual(typicalStorePrice([o("a", 9000), o("b", 9600), o("c", 9900)], "USD"), { cents: 9600, n: 3 });
+test("one store's two listings count once", () => {
+  assert.deepEqual(estimateBelowLowest([o("a", 9000), o("a", 9500)], "USD"), { cents: 8775, n: 1 });
 });
