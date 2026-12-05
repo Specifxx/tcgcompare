@@ -1,0 +1,83 @@
+{
+ "v": 1,
+ "site": "tcgprices.app",
+ "at": "2026-12-05T18:23:36.984Z",
+ "overall": "warn",
+ "checks": [
+  {
+   "name": "Live site",
+   "status": "warn",
+   "detail": "SITE_URL repository variable not set — live checks skipped"
+  },
+  {
+   "name": "The sealed hub",
+   "status": "warn",
+   "detail": "SITE_URL repository variable not set — live checks skipped"
+  },
+  {
+   "name": "Retired card URLs redirect",
+   "status": "warn",
+   "detail": "SITE_URL repository variable not set — live checks skipped"
+  },
+  {
+   "name": "Best Basket shipping",
+   "status": "ok",
+   "detail": "983 of 1365 stores measured, 4h old"
+  },
+  {
+   "name": "Daily price import",
+   "status": "ok",
+   "detail": "4.4h old"
+  },
+  {
+   "name": "Restock tracker",
+   "status": "ok",
+   "detail": "800 restocks kept, 4.4h old"
+  },
+  {
+   "name": "Sealed Sniper",
+   "status": "ok",
+   "detail": "8 posted of 36 new candidates, 4.4h ago"
+  },
+  {
+   "name": "Store imports",
+   "status": "ok",
+   "detail": "1365 stores"
+  },
+  {
+   "name": "No eBay prices",
+   "status": "ok",
+   "detail": "no eBay price in the published data"
+  },
+  {
+   "name": "Own store crawl",
+   "status": "ok",
+   "detail": "1018 of 1034 stores read, 7839/12000 requests, 12225 of 264647 listings taken, 11985 offers, 67 carried, stopped {\"blocked\":4,\"robots-unreachable\":2,\"currency-mismatch\":6,\"currency-unknown\":4}, 4.4h old"
+  },
+  {
+   "name": "Feed shops",
+   "status": "ok",
+   "detail": "1 feed shops read within 54h"
+  },
+  {
+   "name": "Search Console weekly",
+   "status": "ok",
+   "detail": "last week recorded 2026-11-30, 5413 impressions in 28 days"
+  },
+  {
+   "name": "Index gate",
+   "status": "ok",
+   "detail": "1041 of 4683 sealed product pages qualify for the index and sitemap"
+  },
+  {
+   "name": "Family feed",
+   "status": "ok",
+   "detail": "12 items, 4.4h old; 8 sister feeds (rift, op, dex, mtg, gundam, lorcana, ygo, cyberpunk)"
+  },
+  {
+   "name": "Amazon ASIN finder",
+   "status": "ok",
+   "detail": "AU: off, 4h ago; CA: off, 4h ago; EU: off, 4h ago; UK: off, 4h ago; US: off, 4h ago"
+  }
+ ]
+}
