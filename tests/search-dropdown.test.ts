@@ -22,3 +22,8 @@ test("header search field keeps room on desktop", () => {
 test("phone header steps aside while the search is focused", () => {
   assert.match(read("src/app/globals.css"), /\.page:has\(\.hdr-search input:focus\) > :not\(\.hdr-search\)/);
 });
+
+test("Singles sits in the top navigation next to Sealed, on desktop and phone", () => {
+  assert.match(read("src/components/Header.tsx"), /href: "\/singles", label: "Singles"/);
+  assert.match(read("src/lib/nav.ts"), /href: "\/singles", label: "Singles"/);
+});
