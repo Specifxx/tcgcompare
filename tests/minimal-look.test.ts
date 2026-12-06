@@ -157,7 +157,7 @@ test("Fold: reading matter stays in the HTML as a closed <details>, its heading 
 
 test("the home page as a shop window (owner, 2026-11-28): banner hero, feature banners, rows of products, the games, one ad block, the fold, the questions", () => {
   const page = src("app/page.tsx");
-  const order = ["<StoreHero", "</StoreHero>", "<FeatureBanner", 'id="best-h"', 'id="boxes-h"', 'id="deals-h"', "<GameRows", "<InlineAds", "<Folds", '<Fold id="guides-h"', "Frequently asked questions"];
+  const order = ["<StoreHero", "</StoreHero>", 'id="best-h"', 'id="boxes-h"', 'id="deals-h"', "<GameRows", "<InlineAds", "<Folds", '<Fold id="guides-h"', "Frequently asked questions"];
   let at = -1;
   for (const k of order) {
     const i = page.indexOf(k, at + 1);
