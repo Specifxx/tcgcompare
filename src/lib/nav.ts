@@ -45,6 +45,7 @@ export function navGroups(o: NavOptions = {}): NavGroup[] {
     ...(SITE.lines ?? []).slice(0, NAV_GAMES).map((l) => ({ href: `/games/${l.slug}`, label: l.short })),
     ...((SITE.lines ?? []).length > NAV_GAMES ? [{ href: "/games", label: "All games" }] : []),
     { href: "/sealed", label: "Sealed products" },
+    { href: "/singles", label: "Singles" },
     { href: "/sealed/booster-box", label: "Booster boxes" },
     { href: "/sets", label: "Sets" },
     ...(SITE.kits ? [{ href: "/kits", label: `${SITE.kits.label} kits` }] : []),
@@ -68,11 +69,14 @@ export function navGroups(o: NavOptions = {}): NavGroup[] {
     // The games are their own group, and the first (2026-11-23): on a site of 31 games the game is how a visitor finds
     // their way, and they were filed under "Deals & stock" between the sale and the pre-orders.
     const games = prices.filter((l) => l.href === "/games" || l.href.startsWith("/games/"));
-    const covered = new Set(["/sealed", "/sealed/booster-box", "/sets", ...games.map((l) => l.href)]);
+    // Singles are one of the two products (6 Dec 2026): their own group beside the games, so the Deals menu keeps its five.
+    const singles = prices.filter((l) => l.href === "/singles");
+    const covered = new Set(["/sealed", "/sealed/booster-box", "/sets", "/singles", ...games.map((l) => l.href)]);
     const rest = prices.filter((l) => !covered.has(l.href));
     return [
       ...(games.length ? [{ title: "Games", links: games }] : []),
       ...o.shop,
+      ...(singles.length ? [{ title: "Products", links: singles }] : []),
       { title: "Deals & stock", links: rest.filter(ready) },
       { title: "Free tools", links: tools.filter(ready) },
       { title: "Guides & news", links: guides.filter(ready) },
