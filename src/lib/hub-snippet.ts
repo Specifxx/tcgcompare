@@ -86,10 +86,10 @@ export function typeHubDescription(i: { short: string; label: string; items: Hub
 // /sealed, the all-games sealed index (page scorecard 2026-11-23: 50 impressions at position 9.4, no clicks; its title was
 // "TCG booster box prices — cheapest sealed product", the words of a one-game site). It now names the kinds people search
 // ("booster case preorder" was its top query) and how many games, and its description leads with real counts.
-export function sealedIndexTitleLadder(games: number, types: (string | null)[]): string[] {
-  const hasCase = types.some((t) => t === "Case");
-  const kinds = hasCase ? "Booster Box, Case & Pre-order Prices" : "Booster Box & Pre-order Prices";
-  return [...new Set([`${kinds}: ${games} Card Games`, `Sealed TCG Prices: ${games} Card Games`, "Sealed TCG Prices"])];
+// Keyword audit (6 Dec 2026): the home page owns "TCG Booster Box Prices", so this index leads with "Sealed TCG Prices"
+// and its pre-order angle, never the booster-box head term (two pages were competing for it).
+export function sealedIndexTitleLadder(games: number, _types: (string | null)[]): string[] {
+  return [...new Set([`Sealed TCG Prices & Pre-orders: ${games} Card Games`, `Sealed TCG Prices: ${games} Card Games`, "Sealed TCG Prices & Pre-orders", "Sealed TCG Prices"])];
 }
 
 export function sealedIndexDescription(i: { items: HubItem[]; games: number; stores: number; today: string; storeName: (o: Offer) => string }): string {

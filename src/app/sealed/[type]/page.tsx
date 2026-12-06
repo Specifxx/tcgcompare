@@ -20,7 +20,7 @@ export function generateMetadata({ params }: { params: { type: string } }): Meta
   const h = hub(params.type);
   if (!h) return {};
   return {
-    title: `${SITE.gameShort} ${h.label.toLowerCase()} — prices for every set`,
+    title: `${h.label} by set: ${SITE.gameShort} prices for every set`,
     description: `Compare prices for all ${h.items.length} ${SITE.game} ${h.label.toLowerCase()} across TCGplayer, eBay and ${SITE.stores.length} stores, most popular first.`,
     ...canon(`/sealed/${h.slug}`),
   };

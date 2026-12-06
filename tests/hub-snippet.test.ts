@@ -52,8 +52,10 @@ test("a type hub says how many it compares and the newest one in stock", () => {
 });
 
 test("/sealed names its kinds and games, and leads with the newest box a US store has", () => {
-  assert.equal(fitTitle(sealedIndexTitleLadder(31, ["Booster Box", "Case"])).absolute, "Booster Box, Case & Pre-order Prices: 31 Card Games");
-  assert.equal(fitTitle(sealedIndexTitleLadder(31, ["Booster Box"])).absolute, "Booster Box & Pre-order Prices: 31 Card Games | TCG Prices");
+  // 6 Dec 2026: the sealed index never targets the booster-box head term (the home page owns it).
+  assert.equal(fitTitle(sealedIndexTitleLadder(31, ["Booster Box", "Case"])).absolute, "Sealed TCG Prices & Pre-orders: 31 Card Games | TCG Prices");
+  assert.equal(fitTitle(sealedIndexTitleLadder(31, ["Booster Box"])).absolute, "Sealed TCG Prices & Pre-orders: 31 Card Games | TCG Prices");
+  assert.ok(!sealedIndexTitleLadder(31, ["Booster Box"]).some((t) => /booster box/i.test(t)));
   const d = sealedIndexDescription({ items: [item("Old Box", "2025-01-01", [o("a", 8000)]), item("New Box", "2026-11-01", [o("b", 8500)]), item("New Pack", "2026-11-20", [o("a", 499)], { sealedType: "Booster Pack" })], games: 31, stores: 1350, today, storeName });
   assert.equal(d, "Newest box in stock in the US: New Box from $85.00 at Shop B (TCGplayer market $90.00). Compare 3 sealed products from 31 card games across 1,350 stores and TCGplayer: booster boxes, cases, ETBs, decks and pre-orders.");
   assert.ok(d.length <= 230, String(d.length));
