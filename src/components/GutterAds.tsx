@@ -84,7 +84,7 @@ function Rail({ side, tiles, us }: { side: "left" | "right"; tiles: AdTile[]; us
             >
               <span className="relative block aspect-[3/4] w-full overflow-hidden rounded-md">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={t.image!} alt="" width={160} height={213} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-contain opacity-90 transition-opacity group-hover:opacity-100" />
+                <img src={t.image!} alt={t.name} width={160} height={213} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-contain opacity-90 transition-opacity group-hover:opacity-100" />
               </span>
               <span className="mt-1 line-clamp-1 block text-[11px] leading-4 opacity-70">{t.name}</span>
               <span className="block text-xs font-semibold tabular-nums opacity-80">{us ? money(t.cents, t.currency) : `US${money(t.cents, t.currency)}`}</span>
