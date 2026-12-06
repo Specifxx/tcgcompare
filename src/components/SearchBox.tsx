@@ -86,7 +86,9 @@ export function SearchBox({ big = false, size, placeholder }: { big?: boolean; s
         // 16px text on every size (mobile fixes 2026-12-02, DexCompare BUG-03): 14px inputs make iOS Safari zoom on focus and clip the entered text.
       />
       {listed && (
-        <ul id={`${id}-list`} role="listbox" className="absolute left-0 right-0 z-50 mt-2 max-h-96 overflow-auto rounded-2xl border border-line bg-surface p-1 text-left shadow-lift">
+        // The header's box is only as wide as the squeezed header row (it was 87px on a phone and 141px on a laptop, so names were
+        // cut to nothing). The header's panel is therefore not sized by the field: a sheet under the header on phones, a 28rem panel on lg.
+        <ul id={`${id}-list`} role="listbox" className={size === "sm" ? "fixed inset-x-3 top-[calc(var(--hdr)+4px)] z-50 max-h-[70vh] overflow-auto rounded-2xl border border-line bg-surface p-1 text-left shadow-lift lg:absolute lg:inset-x-auto lg:right-0 lg:top-auto lg:mt-2 lg:max-h-96 lg:w-[28rem]" : "absolute left-0 right-0 z-50 mt-2 max-h-96 overflow-auto rounded-2xl border border-line bg-surface p-1 text-left shadow-lift"}>
           {corrected != null && (
             <li role="presentation" className="px-3 pb-1 pt-2 text-xs text-muted">
               {corrected ? <>Showing results for <b className="text-ink">{corrected}</b></> : <>No match for “{q.trim()}”. Popular right now:</>}

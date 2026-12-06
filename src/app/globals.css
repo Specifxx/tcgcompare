@@ -314,6 +314,13 @@ h1, h2, h3 { letter-spacing: -0.01em; }
     font-size: 16px;
   }
 }
+/* Below lg the header row is crowded (logo, market, sign in, menu): while the search is typed in, the other items step aside so
+   the whole field and its results are readable (owner's bug report, 6 Dec 2026: the search was 87px wide on a phone). */
+@media (max-width: 1023.98px) {
+  .page:has(.hdr-search input:focus) > :not(.hdr-search) {
+    display: none;
+  }
+}
 @media (min-width: 1024px) {
   .hdr-search form[role="search"] {
     min-height: 2.5rem;

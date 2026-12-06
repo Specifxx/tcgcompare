@@ -69,7 +69,7 @@ export function Header() {
           <HeaderNavItems items={items} />
         </nav>
         {/* The search has the row's spare room (it was a 224px box beside six nav entries): finding a product is the header's main job. */}
-        <div className="hdr-search min-w-0 flex-1 lg:ml-auto lg:max-w-sm">
+        <div className="hdr-search min-w-0 flex-1 lg:ml-auto lg:min-w-[14rem] lg:max-w-md">
           <SearchBox size="sm" />
         </div>
         <ThemeToggle className="hidden sm:inline-flex" />
