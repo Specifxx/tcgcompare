@@ -92,6 +92,7 @@ export function phoneNav(o: NavOptions = {}): NavLink[] {
     ...(SITE.lines ?? []).slice(0, 5).map((l) => ({ href: `/games/${l.slug}`, label: l.short })),
     ...((SITE.lines ?? []).length > 5 ? [{ href: "/games", label: "All games" }] : []),
     { href: "/sealed", label: "Sealed" },
+    { href: "/singles", label: "Singles" },
     { href: "/sets", label: "Sets" },
     ...(SITE.kits ? [{ href: "/kits", label: SITE.kits.label }] : []),
     { href: "/tools/deal-finder", label: "Deals" },
