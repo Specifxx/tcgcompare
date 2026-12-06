@@ -45,9 +45,9 @@ function AdLabel() {
  * a line above, so the cards get the row's whole width. Every height is fixed (CLS 0).
  */
 function MiniRow({ brand, tiles, href, accent, tileHref, sub, noPrice }: { brand: React.ReactNode; tiles: AdTile[]; href: string; accent: string; tileHref: (t: AdTile) => string; sub?: string; noPrice?: boolean }) {
+  // Rift Compare's format (owner, 2026-12-06: "everything like Rift Compare, individual boxes, just as big"): each product is its
+  // own bordered box in a grid, four across from sm up and two across on a phone. No side-scrolling strip, no scrollbar.
   return (
-    // min-w-0: the row is a grid item, whose min-width is auto, so without it the row grew to the rail's content width (688px on
-    // a 390px phone), the rail never scrolled and the card page laid out 713px wide (2026-11-03 phone audit).
     <div className="min-w-0">
       <div className="mb-1.5 flex items-center justify-between gap-2 px-0.5">
         <span className="flex items-baseline gap-2">
@@ -58,7 +58,7 @@ function MiniRow({ brand, tiles, href, accent, tileHref, sub, noPrice }: { brand
           See all →
         </a>
       </div>
-      <div className="flex min-w-0 snap-x gap-2.5 overflow-x-auto overscroll-x-contain pb-1.5">
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         {tiles.map((t) => (
           <a
             key={t.id}
@@ -67,19 +67,14 @@ function MiniRow({ brand, tiles, href, accent, tileHref, sub, noPrice }: { brand
             target="_blank"
             title={`${t.name}${noPrice ? "" : ` · ${money(t.cents, t.currency)}`}${sub ? ` · ${sub}` : ""}`}
             aria-label={`${t.name}${noPrice ? "" : `, ${money(t.cents, t.currency)}`}${sub ? `, ${sub}` : ""}`}
-            className="group flex h-[204px] w-[136px] shrink-0 snap-start flex-col overflow-hidden rounded-xl border border-line bg-surface shadow-sm transition hover:border-[var(--ad-accent)] hover:shadow-md sm:w-[148px]"
+            className="group flex min-w-0 flex-col overflow-hidden rounded-lg border border-line bg-surface p-1.5 transition hover:border-[var(--ad-accent)] hover:shadow-md"
             style={{ ["--ad-accent" as string]: accent }}
           >
-            <span className="relative block h-[112px] shrink-0 overflow-hidden bg-white">
-              {t.image && <img src={t.image} alt={t.name} loading="lazy" decoding="async" className="h-full w-full object-contain p-1.5" />}
+            <span className="block aspect-[3/4] w-full overflow-hidden rounded bg-white">
+              {t.image && <img src={t.image} alt={t.name} loading="lazy" decoding="async" className="h-full w-full object-contain" />}
             </span>
-            <span className="mt-1.5 line-clamp-2 h-8 shrink-0 px-2 text-xs font-medium leading-4 text-muted group-hover:text-ink">{t.name}</span>
-            <span className="mt-auto flex items-center justify-between gap-1 px-2 pb-2">
-              <span className="truncate text-[15px] font-black tabular-nums leading-6 text-ink">{noPrice ? "View" : money(t.cents, t.currency)}</span>
-              <span aria-hidden="true" className="grid h-5 w-5 shrink-0 place-items-center rounded-full text-xs font-bold text-white" style={{ background: accent }}>
-                →
-              </span>
-            </span>
+            <span className="mt-1.5 line-clamp-2 min-h-[2rem] text-[11px] font-medium leading-4 text-muted group-hover:text-ink">{t.name}</span>
+            <span className="mt-auto pt-1 text-sm font-black tabular-nums text-ink">{noPrice ? "View" : money(t.cents, t.currency)}</span>
           </a>
         ))}
       </div>
@@ -93,7 +88,7 @@ function MiniRow({ brand, tiles, href, accent, tileHref, sub, noPrice }: { brand
  * sealed page's own price and Buy button, and in the quick view. /go tags keep
  * `-mini` in the page name, as before, so earlier reports still line up.
  */
-export function CompactCardAds({ ads, page, ebayQuery, tcgplayerUrl, limit = 10 }: { ads: CardAds; page: string; ebayQuery: string; tcgplayerUrl: string; limit?: number; /** kept for callers: every pair is the big one since 2026-12-03 */ large?: boolean }) {
+export function CompactCardAds({ ads, page, ebayQuery, tcgplayerUrl, limit = 4 }: { ads: CardAds; page: string; ebayQuery: string; tcgplayerUrl: string; limit?: number; /** kept for callers: every pair is the big one since 2026-12-03 */ large?: boolean }) {
   const { market } = useMarket();
   const own = ads.ebay[market] ?? [];
   const useOwn = own.length >= MIN_TILES;
