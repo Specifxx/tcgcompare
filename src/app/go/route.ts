@@ -7,7 +7,7 @@ import { NextResponse } from "next/server";
 import { SITE } from "@/site.config";
 import { isPaidSource, subId, tagged } from "@/lib/affiliate";
 import { track } from "@vercel/analytics/server";
-import { looksLikeBot, stripAffiliateParams, suspectClick } from "@/lib/bot-click";
+import { logClickVerdict, stripAffiliateParams, untagReason, untaggedDest, suspectClick } from "@/lib/bot-click";
 
 export const dynamic = "force-dynamic";
 
@@ -30,8 +30,10 @@ export async function GET(req: Request) {
   const page = (u.searchParams.get("from") ?? "").slice(0, 40) || null;
   const market = (u.searchParams.get("m") ?? "").slice(0, 4) || null;
   // c=1: an in-stock Shopify store row, sent straight to its checkout (lib/checkout-link.ts).
-  // A bot still reaches the shop, untagged, so the affiliate network never counts it as our click (lib/bot-click.ts).
-  const target = looksLikeBot(req.headers) ? stripAffiliateParams(dest) : tagged(dest, subId(market, page, pid), { checkout: u.searchParams.get("c") === "1" });
+  // A bot (HEAD, no User-Agent, a crawler UA, no Accept-Language) still reaches the shop, untagged, so the affiliate network never counts it as our click (lib/bot-click.ts).
+  const why = untagReason(req);
+  logClickVerdict("go", why, host);
+  const target = why ? stripAffiliateParams(untaggedDest(dest)) : tagged(dest, subId(market, page, pid), { checkout: u.searchParams.get("c") === "1" });
   // The click log's server half (DECISIONS.md, 2026-11-17): the visitor's country, which the browser does not know. No database:
   // a Vercel Analytics event and one runtime-log line (scripts/paid-click-share.ts reads either). Bots are not logged.
   // Only the server-side log skips a suspect click; its link stays tagged (owner, 2026-11-22: never untag a real person).
@@ -61,10 +63,7 @@ export async function GET(req: Request) {
   return res;
 }
 
-// A HEAD probe (a link checker or crawler: no browser follows a link with HEAD) is answered with the same redirect but never
-// tagged, so it cannot reach an affiliate network as our click.
-export function HEAD(req: Request) {
-  const headers = new Headers(req.headers);
-  headers.set("user-agent", "HEAD-probe bot");
-  return GET(new Request(req.url, { method: "GET", headers }));
+// A HEAD probe is answered like a GET but always untagged (untagReason), so a link checker never reaches a network.
+export async function HEAD(req: Request) {
+  return GET(req);
 }

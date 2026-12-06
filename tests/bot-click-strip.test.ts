@@ -17,6 +17,6 @@ test("a bot's redirect drops our Amazon tag, and leaves any other store untouche
 
 test("/go sends a bot on with the tag stripped, and answers HEAD untagged", () => {
   const src = readFileSync(new URL("../src/app/go/route.ts", import.meta.url), "utf8");
-  assert.match(src, /looksLikeBot\(req\.headers\) \? stripAffiliateParams\(dest\)/);
-  assert.match(src, /export function HEAD\(req: Request\)/);
+  assert.match(src, /why \? stripAffiliateParams\(untaggedDest\(dest\)\)/);
+  assert.match(src, /export async function HEAD\(req: Request\)/);
 });
