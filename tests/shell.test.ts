@@ -72,7 +72,8 @@ test("every navigation link points at a page of the site, and prices come first"
       ok = true;
     } catch {
       // A hub under a dynamic segment ("/games/<slug>") is pinned by its own test.
-      ok = /^\/games\//.test(h) || /^\/sealed\/[a-z-]+$/.test(h);
+      // "/singles" is served by the singles app through next.config.js rewrites (the proxy), not a page here.
+      ok = /^\/games\//.test(h) || /^\/sealed\/[a-z-]+$/.test(h) || h === "/singles";
     }
     assert.ok(ok, `${h} has no page`);
   }

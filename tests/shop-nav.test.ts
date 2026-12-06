@@ -35,10 +35,11 @@ test("the search finds a product by its set code", () => {
 
 // Owner, 2026-11-09: every dropdown is one shared mega menu (components/NavMenu.tsx), and Deals & stock has its own.
 // The minimal look (2026-11-13): five sections at most, no seasonal entry and no eBay link in the row (the sale leads the Deals menu).
-test("header: Deals opens a dropdown of real links, five sections at most, and NavMenu has hover intent, Escape, arrows and aria", async () => {
+test("header: Deals opens a dropdown of real links, six sections at most, and NavMenu has hover intent, Escape, arrows and aria", async () => {
   const { headerNavItems } = await import("@/components/Header");
   const items = headerNavItems(navGroups({ shop: [] }), shopNav().menus);
-  assert.ok(items.length <= 5, items.map((i) => i.label).join());
+  // Six since 6 Dec 2026: Singles sits beside Sealed (owner's request); the rest of the row is unchanged.
+  assert.ok(items.length <= 6, items.map((i) => i.label).join());
   assert.deepEqual(items.map((i) => i.label).filter((l) => /friday|monday|ebay/i.test(l)), [], "no sale and no ad in the row");
   const deals = items.find((i) => i.label === "Deals");
   assert.ok(deals?.menu?.[0]?.links.length, "Deals has a dropdown");
