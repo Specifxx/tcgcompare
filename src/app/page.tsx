@@ -2,7 +2,7 @@ import Link from "@/components/Link";
 import { SITE } from "@/site.config";
 import { SearchBox } from "@/components/SearchBox";
 import { MarketChooser } from "@/components/ClientPrefs";
-import { DealGrid, TileGrid } from "@/components/ProductTile";
+import { DealGrid } from "@/components/ProductTile";
 import { deals, latestReleasedSet, meta, products, refCents, setById, worthFeaturing } from "@/lib/data";
 import { ago, money } from "@/lib/format";
 import { LiveAgo } from "@/components/LiveAgo";
@@ -19,7 +19,7 @@ import { imageAt } from "@/lib/image";
 import { heroItem, sealedHero } from "@/lib/sealed-hero";
 import { SealedShelf } from "@/components/home/SealedShelf";
 import { HeroPill, riseAt, WaysIn, type Way, type WayShape } from "@/components/home/Hero";
-import { FeatureBanner, Row, StoreHero } from "@/components/home/Store";
+import { Row, StoreHero } from "@/components/home/Store";
 import { Showcase } from "@/components/home/Showcase";
 import { GameBar } from "@/components/GameBar";
 import { Fold, Folds } from "@/components/Fold";
@@ -135,19 +135,8 @@ export default function Home() {
   const latestSets = [...releasedSets.slice(0, 1), ...upcomingSets, ...releasedSets.slice(1)];
 
   const boxes = hubs.some((h) => h.slug === "booster-box");
-  const onShelf = new Set([...popular, ...hero.featured].map((i) => i.id));
   // The hero's product window: the three most-opened products with a photo.
   const showcase = popular.filter((i) => i.image).slice(0, 3);
-  // The feature banners: the release on pre-order and today's deals, each only when it has products to show. Real data only.
-  const pre = hero.preorders[0];
-  const banners: Parameters<typeof FeatureBanner>[0][] = [
-    ...(pre && pre.items.length
-      ? [{ href: pre.href, kicker: "Pre-order now", title: `${pre.name}`, line: `Out ${pre.releasesOn ? longDate(pre.releasesOn) : "soon"}. Every store's pre-order price, cheapest first.`, cta: "Compare pre-orders", images: pre.items.filter((i) => i.image).map((i) => ({ src: i.image!, alt: i.name })), tone: "ink" as const }]
-      : []),
-    ...(topDeals.length
-      ? [{ href: "/tools/deal-finder", kicker: "Today's deals", title: "Sealed under TCGplayer market", line: "In-stock sealed product below TCGplayer's market price, checked twice a day.", cta: "See today's deals", images: topDeals.flatMap((d) => (d.p.image ? [{ src: imageAt(d.p.image, "200w") ?? d.p.image, alt: d.p.name }] : [])), tone: "brand" as const }]
-      : []),
-  ];
 
   return (
     <div className="home-tidy">
@@ -210,13 +199,6 @@ export default function Home() {
         </div>
       )}
 
-      {banners.length > 0 && (
-        <div className={`feature-grid${banners.length === 1 ? " feature-grid-1" : ""}`}>
-          {banners.map((b) => (
-            <FeatureBanner key={b.href} {...b} />
-          ))}
-        </div>
-      )}
 
       {popular.length > 0 && (
         <Row id="best-h" kicker="Best sellers" title="What shoppers are buying" href="/sealed" linkLabel="All sealed products">
@@ -243,11 +225,6 @@ export default function Home() {
         </Row>
       )}
 
-      {latest && chase.some((p) => !onShelf.has(p.id)) && (
-        <Row id="newest-h" kicker="Newest set" title={`${latest.name} booster boxes and sealed`} href={`/sets/${latest.slug}`} linkLabel="Every product in the set">
-          <TileGrid items={chase.slice(0, 8)} roomy />
-        </Row>
-      )}
 
       {games.length > 0 && (
         <div className="mt-16 sm:mt-20">

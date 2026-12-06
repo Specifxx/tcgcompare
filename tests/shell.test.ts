@@ -95,7 +95,7 @@ test("every navigation link points at a page of the site, and prices come first"
 // sets, the one ad block, then the guides folded and the questions. tests/minimal-look.test.ts reads the rendered page.
 test("the homepage, in order: the banner hero, the feature banners, the rows, the one ad block, the guides folded, the FAQ (owner, 2026-11-28)", () => {
   const src = readFileSync("src/app/page.tsx", "utf8");
-  const order = ["<StoreHero", "</StoreHero>", "<FeatureBanner", 'kicker="Best sellers"', "Today's top deals", 'title="Latest sets"', "<InlineAds ", "<Folds ", 'title="Guides"', "Frequently asked questions"];
+  const order = ["<StoreHero", "</StoreHero>", 'kicker="Best sellers"', "Today's top deals", 'title="Latest sets"', "<InlineAds ", "<Folds ", 'title="Guides"', "Frequently asked questions"];
   let at = -1;
   for (const o of order) {
     const i = src.indexOf(o, at + 1);
