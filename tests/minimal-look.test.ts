@@ -59,7 +59,8 @@ test("one navigation: no sidebar, five sections at most, no ad in it, and every 
   assert.match(header, /const groups = navGroups\(\{ history, sale, preorder, shop: shop\.groups \}\);/);
   assert.match(header, /<MobileMenu groups=\{groups\} className="lg:hidden" \/>/);
   const items = headerNavItems(navGroups({ shop: [] }), shopNav().menus);
-  assert.ok(items.length >= 4 && items.length <= 5, `${items.length} sections`);
+  // Six since 6 Dec 2026: Singles is one of the two products and sits in the row beside Sealed (owner's request).
+  assert.ok(items.length >= 4 && items.length <= 6, `${items.length} sections`);
   for (const i of items) assert.doesNotMatch(i.label, /ebay|friday|monday/i, `${i.label} is a section, not an ad or a sale`);
   // Everything that is not a product type or a set (deals, stores, tools, guides…) is one click away in a header menu.
   const inMenus = new Set(items.flatMap((i) => [i.href, ...hrefsIn(i.menu)]));

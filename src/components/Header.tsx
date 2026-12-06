@@ -29,10 +29,12 @@ export function headerNavItems(all: NavGroup[], shop: ShopMenus): HeaderNavItem[
   const deals = all.filter((g) => g.title === "Deals & stock");
   // The games lead the row (2026-11-23): 31 games on one site, and the game is the first thing a visitor picks.
   const games = all.filter((g) => g.title === "Games");
-  const more = all.filter((g) => g.title !== "Deals & stock" && g.title !== "Games");
+  const more = all.filter((g) => g.title !== "Deals & stock" && g.title !== "Games" && g.title !== "Products");
   return [
     ...(games.length ? [{ href: "/games", label: "Games", menu: games }] : []),
     { href: "/sealed", label: "Sealed", also: ["/card"], menu: shop.sealed.length ? shop.sealed : undefined },
+    // Singles are one of the two products (owner, 6 Dec 2026: "sealed and singles"): the singles app is served under /singles.
+    { href: "/singles", label: "Singles" },
     { href: "/sets", label: "Sets", menu: shop.sets },
     ...(SITE.kits ? [{ href: "/kits", label: SITE.kits.label, also: ["/kit"] }] : []),
     { href: "/tools/deal-finder", label: "Deals", also: ["/black-friday", "/cyber-monday", "/boxing-day", "/january-sales", "/lunar-new-year", "/movers", "/preorders", "/stores"], menu: deals.length ? deals : undefined },

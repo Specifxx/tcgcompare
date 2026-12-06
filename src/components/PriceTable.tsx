@@ -241,7 +241,8 @@ export function PriceTable({ ebayQuery, tcgUrl, offers, fx, productId, page, com
                     {o.inStock && (
                       <span className="block sm:hidden"><CartAddButton href={tagged(o.url, subId(o.market, `${page}_cart`, productId), { checkout: true })} productUrl={o.url} storeName={sourceName(o)} title={product ?? cartTitle ?? o.title} detail={o.printing && o.printing !== "Normal" ? o.printing : null} priceCents={o.cents} currency={o.currency} image={image} inline className="text-xs" /></span>
                     )}
-                    {o.source === "ebay" && <span className="ad-pill ml-2">Ad</span>}
+                    {/* eBay and TCGplayer rows are affiliate links: the small Ad tag, as the rules say (6 Dec 2026). */}
+                    {(o.source === "ebay" || o.source === "tcgplayer") && <span className="ad-pill ml-2">Ad</span>}
                   </td>
                   <td className="hidden px-3 py-2.5 text-xs text-muted sm:table-cell">
                     {o.printing && o.printing !== "Normal" && <span className="tag mr-1">{o.printing}</span>}
