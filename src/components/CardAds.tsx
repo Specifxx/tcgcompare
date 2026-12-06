@@ -45,20 +45,18 @@ function AdLabel() {
  * a line above, so the cards get the row's whole width. Every height is fixed (CLS 0).
  */
 function MiniRow({ brand, tiles, href, accent, tileHref, sub, noPrice }: { brand: React.ReactNode; tiles: AdTile[]; href: string; accent: string; tileHref: (t: AdTile) => string; sub?: string; noPrice?: boolean }) {
+  // Rift Compare's exact ad look (owner, 2026-12-06: "copy RiftCompare's code for this exactly"): TCGEmpire's EbayAdCarouselLive,
+  // the compact tiles (w-24, a 3:4 photo, the price under it) in one row under a header line with the wordmark and "Ad · sub".
   return (
-    // min-w-0: the row is a grid item, whose min-width is auto, so without it the row grew to the rail's content width (688px on
-    // a 390px phone), the rail never scrolled and the card page laid out 713px wide (2026-11-03 phone audit).
     <div className="min-w-0">
-      <div className="mb-1.5 flex items-center justify-between gap-2 px-0.5">
-        <span className="flex items-baseline gap-2">
-          {brand}
-          {sub && <span className="text-xs font-semibold text-muted">{sub}</span>}
-        </span>
-        <a href={href} rel="sponsored nofollow noopener" target="_blank" className="text-sm font-bold underline-offset-2 hover:underline" style={{ color: accent }}>
+      <div className="mb-1.5 flex items-center gap-2">
+        {brand}
+        {sub && <span className="text-[11px] font-semibold uppercase tracking-wide text-muted">{sub}</span>}
+        <a href={href} rel="sponsored nofollow noopener" target="_blank" className="ml-auto text-xs font-semibold text-muted underline-offset-2 hover:text-ink hover:underline">
           See all →
         </a>
       </div>
-      <div className="flex min-w-0 snap-x gap-2.5 overflow-x-auto overscroll-x-contain pb-1.5">
+      <div className="flex gap-2 overflow-x-auto pb-1">
         {tiles.map((t) => (
           <a
             key={t.id}
@@ -67,19 +65,13 @@ function MiniRow({ brand, tiles, href, accent, tileHref, sub, noPrice }: { brand
             target="_blank"
             title={`${t.name}${noPrice ? "" : ` · ${money(t.cents, t.currency)}`}${sub ? ` · ${sub}` : ""}`}
             aria-label={`${t.name}${noPrice ? "" : `, ${money(t.cents, t.currency)}`}${sub ? `, ${sub}` : ""}`}
-            className="group flex h-[204px] w-[136px] shrink-0 snap-start flex-col overflow-hidden rounded-xl border border-line bg-surface shadow-sm transition hover:border-[var(--ad-accent)] hover:shadow-md sm:w-[148px]"
+            className="flex w-24 shrink-0 flex-col rounded-lg border border-line bg-surface p-2 transition-colors hover:border-[#0064d2]/60 hover:bg-raised"
             style={{ ["--ad-accent" as string]: accent }}
           >
-            <span className="relative block h-[112px] shrink-0 overflow-hidden bg-white">
-              {t.image && <img src={t.image} alt={t.name} loading="lazy" decoding="async" className="h-full w-full object-contain p-1.5" />}
+            <span className="block aspect-[3/4] w-full overflow-hidden rounded bg-raised">
+              {t.image && <img src={t.image} alt={t.name} loading="lazy" decoding="async" className="h-full w-full object-cover" />}
             </span>
-            <span className="mt-1.5 line-clamp-2 h-8 shrink-0 px-2 text-xs font-medium leading-4 text-muted group-hover:text-ink">{t.name}</span>
-            <span className="mt-auto flex items-center justify-between gap-1 px-2 pb-2">
-              <span className="truncate text-[15px] font-black tabular-nums leading-6 text-ink">{noPrice ? "View" : money(t.cents, t.currency)}</span>
-              <span aria-hidden="true" className="grid h-5 w-5 shrink-0 place-items-center rounded-full text-xs font-bold text-white" style={{ background: accent }}>
-                →
-              </span>
-            </span>
+            <span className="mt-1 text-sm font-extrabold tabular-nums text-ink">{noPrice ? "View" : money(t.cents, t.currency)}</span>
           </a>
         ))}
       </div>
@@ -112,22 +104,22 @@ export function CompactCardAds({ ads, page, ebayQuery, tcgplayerUrl, limit = 10 
     <aside data-ad aria-label={showAmazon ? "Ad: listings on eBay, TCGplayer and Amazon" : "Ad: listings on eBay and TCGplayer"} className="promo-box grid gap-3 p-3">
       {showEbay && (
         <MiniRow
-          brand={<EbayWord className="text-lg" />}
+          brand={<span className="flex items-center gap-2"><EbayWord className="text-sm" /><span className="text-[11px] font-semibold uppercase tracking-wide text-muted">Ad · live listings on eBay</span></span>}
           tiles={ebayTiles}
           accent="#0064d2"
           href={goHref({ url: ebaySearchUrl(ebayQuery, searchMarket), source: "ebay", market: searchMarket }, undefined, `${tag}-ebay-strip-all`)}
           tileHref={(t) => goHref({ url: t.url, source: "ebay", market: ebayMarket }, t.id, `${tag}-ebay-strip`)}
-          sub="Buy It Now"
+          sub=""
         />
       )}
       {showTcg && (
         <MiniRow
-          brand={<TcgWord className="text-base" />}
+          brand={<span className="flex items-center gap-2"><TcgWord className="text-sm" /><span className="text-[11px] font-semibold uppercase tracking-wide text-muted">Ad · market price</span></span>}
           tiles={tcgTiles}
           accent="#1f6fe5"
           href={goHref({ url: tcgplayerUrl, source: "tcgplayer", market: "US" }, undefined, `${tag}-tcg-strip-all`)}
           tileHref={(t) => goHref({ url: t.url, source: "tcgplayer", market: "US" }, t.id, `${tag}-tcg-strip`)}
-          sub="Market price"
+          sub=""
         />
       )}
       {showAmazon && (
