@@ -45,20 +45,18 @@ function AdLabel() {
  * a line above, so the cards get the row's whole width. Every height is fixed (CLS 0).
  */
 function MiniRow({ brand, tiles, href, accent, tileHref, sub, noPrice }: { brand: React.ReactNode; tiles: AdTile[]; href: string; accent: string; tileHref: (t: AdTile) => string; sub?: string; noPrice?: boolean }) {
-  // Rift Compare's format (owner, 2026-12-06: "everything like Rift Compare, individual boxes, just as big"): each product is its
-  // own bordered box in a grid, four across from sm up and two across on a phone. No side-scrolling strip, no scrollbar.
+  // Rift Compare's exact ad look (owner, 2026-12-06: "copy RiftCompare's code for this exactly"): TCGEmpire's EbayAdCarouselLive,
+  // the compact tiles (w-24, a 3:4 photo, the price under it) in one row under a header line with the wordmark and "Ad · sub".
   return (
     <div className="min-w-0">
-      <div className="mb-1.5 flex items-center justify-between gap-2 px-0.5">
-        <span className="flex items-baseline gap-2">
-          {brand}
-          {sub && <span className="text-xs font-semibold text-muted">{sub}</span>}
-        </span>
-        <a href={href} rel="sponsored nofollow noopener" target="_blank" className="text-sm font-bold underline-offset-2 hover:underline" style={{ color: accent }}>
+      <div className="mb-1.5 flex items-center gap-2">
+        {brand}
+        {sub && <span className="text-[11px] font-semibold uppercase tracking-wide text-muted">{sub}</span>}
+        <a href={href} rel="sponsored nofollow noopener" target="_blank" className="ml-auto text-xs font-semibold text-muted underline-offset-2 hover:text-ink hover:underline">
           See all →
         </a>
       </div>
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+      <div className="flex gap-2 overflow-x-auto pb-1">
         {tiles.map((t) => (
           <a
             key={t.id}
@@ -67,14 +65,13 @@ function MiniRow({ brand, tiles, href, accent, tileHref, sub, noPrice }: { brand
             target="_blank"
             title={`${t.name}${noPrice ? "" : ` · ${money(t.cents, t.currency)}`}${sub ? ` · ${sub}` : ""}`}
             aria-label={`${t.name}${noPrice ? "" : `, ${money(t.cents, t.currency)}`}${sub ? `, ${sub}` : ""}`}
-            className="group flex min-w-0 flex-col overflow-hidden rounded-lg border border-line bg-surface p-1.5 transition hover:border-[var(--ad-accent)] hover:shadow-md"
+            className="flex w-24 shrink-0 flex-col rounded-lg border border-line bg-surface p-2 transition-colors hover:border-[#0064d2]/60 hover:bg-raised"
             style={{ ["--ad-accent" as string]: accent }}
           >
-            <span className="block aspect-[3/4] w-full overflow-hidden rounded bg-white">
-              {t.image && <img src={t.image} alt={t.name} loading="lazy" decoding="async" className="h-full w-full object-contain" />}
+            <span className="block aspect-[3/4] w-full overflow-hidden rounded bg-raised">
+              {t.image && <img src={t.image} alt={t.name} loading="lazy" decoding="async" className="h-full w-full object-cover" />}
             </span>
-            <span className="mt-1.5 line-clamp-2 min-h-[2rem] text-[11px] font-medium leading-4 text-muted group-hover:text-ink">{t.name}</span>
-            <span className="mt-auto pt-1 text-sm font-black tabular-nums text-ink">{noPrice ? "View" : money(t.cents, t.currency)}</span>
+            <span className="mt-1 text-sm font-extrabold tabular-nums text-ink">{noPrice ? "View" : money(t.cents, t.currency)}</span>
           </a>
         ))}
       </div>
@@ -88,7 +85,7 @@ function MiniRow({ brand, tiles, href, accent, tileHref, sub, noPrice }: { brand
  * sealed page's own price and Buy button, and in the quick view. /go tags keep
  * `-mini` in the page name, as before, so earlier reports still line up.
  */
-export function CompactCardAds({ ads, page, ebayQuery, tcgplayerUrl, limit = 4 }: { ads: CardAds; page: string; ebayQuery: string; tcgplayerUrl: string; limit?: number; /** kept for callers: every pair is the big one since 2026-12-03 */ large?: boolean }) {
+export function CompactCardAds({ ads, page, ebayQuery, tcgplayerUrl, limit = 10 }: { ads: CardAds; page: string; ebayQuery: string; tcgplayerUrl: string; limit?: number; /** kept for callers: every pair is the big one since 2026-12-03 */ large?: boolean }) {
   const { market } = useMarket();
   const own = ads.ebay[market] ?? [];
   const useOwn = own.length >= MIN_TILES;
@@ -107,22 +104,22 @@ export function CompactCardAds({ ads, page, ebayQuery, tcgplayerUrl, limit = 4 }
     <aside data-ad aria-label={showAmazon ? "Ad: listings on eBay, TCGplayer and Amazon" : "Ad: listings on eBay and TCGplayer"} className="promo-box grid gap-3 p-3">
       {showEbay && (
         <MiniRow
-          brand={<EbayWord className="text-lg" />}
+          brand={<span className="flex items-center gap-2"><EbayWord className="text-sm" /><span className="text-[11px] font-semibold uppercase tracking-wide text-muted">Ad · live listings on eBay</span></span>}
           tiles={ebayTiles}
           accent="#0064d2"
           href={goHref({ url: ebaySearchUrl(ebayQuery, searchMarket), source: "ebay", market: searchMarket }, undefined, `${tag}-ebay-strip-all`)}
           tileHref={(t) => goHref({ url: t.url, source: "ebay", market: ebayMarket }, t.id, `${tag}-ebay-strip`)}
-          sub="Buy It Now"
+          sub=""
         />
       )}
       {showTcg && (
         <MiniRow
-          brand={<TcgWord className="text-base" />}
+          brand={<span className="flex items-center gap-2"><TcgWord className="text-sm" /><span className="text-[11px] font-semibold uppercase tracking-wide text-muted">Ad · market price</span></span>}
           tiles={tcgTiles}
           accent="#1f6fe5"
           href={goHref({ url: tcgplayerUrl, source: "tcgplayer", market: "US" }, undefined, `${tag}-tcg-strip-all`)}
           tileHref={(t) => goHref({ url: t.url, source: "tcgplayer", market: "US" }, t.id, `${tag}-tcg-strip`)}
-          sub="Market price"
+          sub=""
         />
       )}
       {showAmazon && (
