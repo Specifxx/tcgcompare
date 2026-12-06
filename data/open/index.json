@@ -3196,8 +3196,8 @@
   {
    "d": "2026-12-06",
    "all": {
-    "n": 3241,
-    "median": 4997,
+    "n": 3245,
+    "median": 4995,
     "level": 100
    },
    "games": {
@@ -3213,7 +3213,7 @@
     },
     "cardfight-vanguard": {
      "n": 87,
-     "median": 4499,
+     "median": 4000,
      "level": 100
     },
     "cookierun-braverse": {
@@ -3287,8 +3287,8 @@
      "level": 100
     },
     "one-piece": {
-     "n": 104,
-     "median": 3895,
+     "n": 106,
+     "median": 3997,
      "level": 100
     },
     "palworld": {
@@ -3337,8 +3337,8 @@
      "level": 100
     },
     "weiss-schwarz": {
-     "n": 147,
-     "median": 2199,
+     "n": 149,
+     "median": 1997,
      "level": 100
     },
     "wixoss": {
