@@ -20,9 +20,9 @@ const BANNER_MAX = 3;
 /** The narrowest window with room for a rail either side of the page's 1152px content (about 144px each): 1440px laptops up. */
 export const GUTTER_MIN = 1440;
 /** Up to this many tiles across both rails. */
-export const GUTTER_TILES = 8;
+export const GUTTER_TILES = 10;
 /** Tiles per side. */
-export const PER_SIDE = 3;
+export const PER_SIDE = 5;
 
 /** ON since 2026-12-06 (owner: side rails on the empty wide-screen sides, two TCGplayer cards each side). */
 export const GUTTER_ADS_ON = true;
