@@ -3196,14 +3196,14 @@
   {
    "d": "2026-12-06",
    "all": {
-    "n": 3245,
+    "n": 3241,
     "median": 4995,
     "level": 100
    },
    "games": {
     "alpha-clash": {
-     "n": 10,
-     "median": 2307,
+     "n": 9,
+     "median": 2124,
      "level": 100
     },
     "battle-spirits-saga": {
@@ -3282,8 +3282,8 @@
      "level": 100
     },
     "magic-the-gathering": {
-     "n": 1113,
-     "median": 6382,
+     "n": 1111,
+     "median": 6300,
      "level": 100
     },
     "one-piece": {
@@ -3297,7 +3297,7 @@
      "level": 100
     },
     "pokemon": {
-     "n": 693,
+     "n": 692,
      "median": 5500,
      "level": 100
     },
