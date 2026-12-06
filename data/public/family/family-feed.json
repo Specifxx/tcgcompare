@@ -1,7 +1,7 @@
 {
  "v": 1,
  "site": "sealed",
- "generatedAt": "2026-12-06T03:54:10.691Z",
+ "generatedAt": "2026-12-06T19:35:19.587Z",
  "links": {
   "US": {
    "deals": "https://tcgprices.app/black-friday",
@@ -134,9 +134,9 @@
    "region": "US",
    "title": "Ignition of X Booster Box",
    "url": "https://tcgprices.app/preorders/ignition-of-x",
-   "cents": 8200,
+   "cents": 6995,
    "currency": "USD",
-   "store": "Realgoodeal",
+   "store": "Geekery Games",
    "releaseDate": "2026-12-11"
   },
   {
