@@ -127,8 +127,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           {SITE.priceAlerts && <SinceLastVisit wrap="page" />}
           <main id="main" className="relative min-w-0 flex-1">
             <div className="page py-6">{children}<SiteBanner {...adSearch()} /></div>
-            {/* The gutter ads (owner, 2026-11-25): a labelled TCGplayer column in the empty right side of a wide window, from 1440px. */}
-            <GutterAds ads={cardAds({ limit: 14 })} search={adSearch()} sides="right" />
+            {/* The side rails (owner, 2026-12-06): two labelled TCGplayer tiles on each side of a wide window, from 1440px. */}
+            <GutterAds ads={cardAds({ limit: 14 })} search={adSearch()} sides="both" />
           </main>
           <Footer />
           <QuickView />
