@@ -9,12 +9,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "@/components/Link";
 import type { Market, Offer } from "@/lib/site-types";
-import dynamic from "next/dynamic";
 import { PriceTable } from "./PriceTable";
 import type { Series } from "@/lib/series";
-
-// Loaded only when a panel has a series to draw: the chart's code is not in the page's first load.
-const PriceHistory = dynamic(() => import("./PriceHistory").then((m) => m.PriceHistory), { ssr: false });
 import { CompactCardAds } from "./CardAds";
 import type { CardAds } from "@/lib/card-ads";
 import { ShareButton } from "./ShareButton";
@@ -164,9 +160,6 @@ export function QuickView() {
       <button type="button" aria-label="Close" tabIndex={-1} className="qv-backdrop absolute inset-0 bg-black/50 backdrop-blur-[2px]" onClick={close} />
       <div className="qv-panel relative flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-t-2xl border border-line bg-surface shadow-lift sm:rounded-2xl">
         <div className="flex items-start gap-4 border-b border-line p-4 sm:p-5">
-          <div className="grid h-32 w-24 shrink-0 place-items-center plate overflow-hidden rounded-lg">
-            {img ? <img src={img} alt="" className="h-full w-full object-contain p-1" /> : <span className="p-2 text-center text-[11px] text-muted">No image yet</span>}
-          </div>
           <div className="min-w-0 flex-1">
             <h2 className="text-xl font-bold leading-snug text-fg">{name || <span className="qv-shimmer inline-block h-5 w-48 rounded" />}</h2>
             {sub && <p className="mt-0.5 text-sm text-muted">{sub}</p>}
@@ -178,24 +171,24 @@ export function QuickView() {
             </svg>
           </button>
         </div>
-        <div className="flex-1 overflow-y-auto p-4 sm:p-5">
-          <h3 className="mb-3 text-base font-semibold text-fg">Compare prices</h3>
+        {/* Owner, 2026-12-06 (RiftCompare's quick view): the big picture on the left, the price rows and ads beside it. The
+            market switcher and the 365-day chart are on the full page only, so the panel shows one list. */}
+        <div className="flex-1 overflow-y-auto sm:grid sm:grid-cols-[220px_minmax(0,1fr)]">
+          <div className="self-start bg-raised p-4 sm:p-5">
+            {img ? <img src={img} alt="" className="mx-auto block aspect-square w-full max-w-[200px] object-contain sm:max-w-[220px]" /> : <span className="p-2 text-center text-[11px] text-muted">No image yet</span>}
+          </div>
+          <div className="min-w-0 p-4 sm:p-5">
           {data === "loading" ? (
             <Skeleton />
           ) : data ? (
             <>
-              <PriceTable ebayQuery={data.ebayQuery ?? undefined} tcgUrl={data.tcgUrl ?? undefined} offers={data.offers} fx={data.fx} productId={data.id} page="quickview" maxRows={10} amazon={data.amazon} tableId={null} image={data.img} cartTitle={data.name} />
+              <PriceTable switchMarket={false} ebayQuery={data.ebayQuery ?? undefined} tcgUrl={data.tcgUrl ?? undefined} offers={data.offers} fx={data.fx} productId={data.id} page="quickview" maxRows={10} amazon={data.amazon} tableId={null} image={data.img} cartTitle={data.name} />
               {/* The small eBay + TCGplayer pair, as on the card page (owner, 2026-11-03). Never Amazon here. Bigger tiles in the quick view (mobile fixes 2026-12-02). */}
               {data.ads && data.adSearch && <div className="mt-4"><CompactCardAds ads={data.ads} page="quickview" limit={4} {...data.adSearch} /></div>}            </>
           ) : (
             <p className="rounded-xl border border-line p-4 text-sm text-muted">Prices did not load. The full page has every price.</p>
           )}
-          {/* The price history sits below the rows (owner, 2026-11-17: moved from the top); the rows and ads above it are untouched. */}
-          {got && ((got.history?.length ?? 0) >= 2 || Object.keys(got.lows ?? {}).length > 0) && (
-            <div className="mt-4 shrink-0 rounded-xl border border-ink-700 p-3 [min-height:6rem]">
-              <PriceHistory tcg={got.history} lows={got.lows} fx={got.fx} through={got.through ?? Math.floor(Date.now() / 86_400_000)} days={365} compact />
-            </div>
-          )}
+          </div>
         </div>
         <div className="border-t border-line p-4 sm:px-5">
           <Link href={href} onClick={hide} data-qv-full-page className="btn-primary flex min-h-14 w-full justify-center px-5 py-3.5 text-base">
