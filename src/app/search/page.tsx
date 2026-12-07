@@ -9,7 +9,7 @@ export const dynamic = "force-static";
 
 export const metadata: Metadata = {
   title: "Search",
-  description: "Search every sealed product we compare: booster boxes, cases, packs, tins and decks.",
+  description: "Search every sealed product we compare (booster boxes, cases, packs, tins and decks) and single cards.",
   robots: { index: false, follow: true },
   alternates: { canonical: "/search" },
 };
