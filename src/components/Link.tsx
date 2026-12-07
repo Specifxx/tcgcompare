@@ -7,6 +7,18 @@ import type { ComponentProps } from "react";
 // opened since the release renders and writes to the ISR cache on the prefetch
 // alone. A set page shows hundreds of card tiles. A click still navigates
 // client-side. Pass prefetch explicitly to opt one link back in.
+//
+// /singles is ANOTHER Next.js app (tcgsinglesdb, basePath /singles, proxied by next.config.js). A client-side navigation
+// there asks this app's router for an RSC payload it cannot render, and the browser ended on /singles/singles.rsc showing
+// the raw payload (owner, 2026-12-07: "when I click the singles tab I get this"). Links into another zone must be a plain
+// <a>, a full page load (isOtherZone; tests/link-zones.test.ts).
+export const isOtherZone = (href: unknown) => typeof href === "string" && /^\/singles(?:[/?#]|$)/.test(href);
+
 export default function Link({ prefetch = false, ...props }: ComponentProps<typeof NextLink>) {
+  if (isOtherZone(props.href)) {
+    const { href, replace, scroll, shallow, passHref, legacyBehavior, locale, ...rest } = props as ComponentProps<typeof NextLink> & { href: string };
+    // eslint-disable-next-line @next/next/no-html-link-for-pages
+    return <a href={href} {...(rest as ComponentProps<"a">)} />;
+  }
   return <NextLink prefetch={prefetch} {...props} />;
 }
