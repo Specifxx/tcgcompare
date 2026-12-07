@@ -83,7 +83,7 @@ test("the Creators API client stays script-side; only the card page reads live A
     assert.ok(!/AMAZON_CREATORS/.test(s) || f === "src/lib/amazon-creators.ts", `${f} names the credentials`);
   }
   assert.match(readFileSync(".gitignore", "utf8"), /^data\/amazon-live\/$/m);
-  assert.match(JSON.parse(readFileSync("package.json", "utf8")).scripts.build, /^\(tsx scripts\/fetch-amazon-prices\.ts \|\| true\) && (\(tsx scripts\/fetch-awin\.ts \|\| true\) && )?next build/);
+  assert.match(JSON.parse(readFileSync("package.json", "utf8")).scripts.build, /^\(tsx scripts\/fetch-amazon-prices\.ts \|\| true\) && (\(tsx scripts\/fetch-awin\.ts \|\| true\) && )?(bash scripts\/fetch-singles\.sh && )?next build/);
   assert.match(readFileSync("next.config.js", "utf8"), /data\/amazon-live\/\*\.json/);
   assert.match(readFileSync(".github/workflows/refresh-prices.yml", "utf8"), /scripts\/amazon-asins\.ts/);
 });

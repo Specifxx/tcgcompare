@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "(tsx scripts/fetch-amazon-prices.ts || true) && (tsx scripts/fetch-awin.ts || true) && next build",
+    "build": "(tsx scripts/fetch-amazon-prices.ts || true) && (tsx scripts/fetch-awin.ts || true) && bash scripts/fetch-singles.sh && next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "lint": "next lint",

@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "@/components/Link";
+import Link, { isOtherZone } from "@/components/Link";
 import { usePathname } from "next/navigation";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
@@ -295,8 +295,8 @@ export function BottomNav({ mode }: { mode: BottomNavMode }) {
           const active = t.href ? isActivePath(pathname, t.href, t.also) && (t.href !== "/" || pathname === "/") : false;
           return (
             <li key={t.key} className="bn-cell">
-              {t.href?.startsWith("/singles") ? (
-                // The singles are another app behind a proxy (next.config.js): a full page load, never this app's client router.
+              {isOtherZone(t.href) ? (
+                // The scanner is still another app behind a proxy (next.config.js): a full page load, never this app's client router.
                 <a href={t.href} aria-current={active ? "page" : undefined} data-bn={t.key} className="bn-tab">
                   <span className="bn-ico">{t.icon}</span>
                   <span className="bn-label">{t.label}</span>
