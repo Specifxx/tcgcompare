@@ -28,6 +28,7 @@ export function footerColumns(history: boolean): { title: string; links: FooterL
       title: SITE.name,
       links: [
         { href: "/about", label: "Who runs this site" },
+        { href: "/advertise", label: "Advertise" },
         { href: "/methodology", label: "How prices work" },
         { href: "/contact", label: "Contact" },
         // Suggest a store (owner, 2026-12-04: "make sure suggest a store is visible").

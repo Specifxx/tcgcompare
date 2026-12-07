@@ -24,11 +24,11 @@ export const revalidate = 86400;
 // lib/card-redirects.ts).
 // Pages whose words do not change with the day's prices carry no lastmod: dating them "today" on every build is the
 // re-dating to look fresh that Google's guidance calls search-engine-first (search-engine-first audit, 2026-11-19).
-const PROSE_PAGES = new Set(["/about", "/methodology", "/list-your-store", "/how-we-pick-stores", "/creators", "/embed", "/tools/selling-fees"]);
+const PROSE_PAGES = new Set(["/about", "/methodology", "/list-your-store", "/advertise", "/how-we-pick-stores", "/creators", "/embed", "/tools/selling-fees"]);
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const at = meta()?.updatedAt ? new Date(meta()!.updatedAt) : new Date();
-  const fixed = ["", "/sealed", "/compare-trading-card-game-prices", "/sets", "/preorders", "/tools/deal-finder", ...(boardRows().length ? ["/drops"] : []), "/tools/is-this-a-good-price", "/tools", "/tools/selling-fees", "/movers", "/black-friday", "/cyber-monday", ...withoutOffSeasonSales(["/boxing-day", "/january-sales"], new Date().toISOString().slice(0, 10)), "/daily", ...(posts().length ? ["/blog"] : []), "/stores", "/about", "/methodology", "/data", ...(editions().length ? [SPREAD_PATH, ...editions().map((e) => `${SPREAD_PATH}/${e.id}`)] : []), "/list-your-store", ...(creatorsOn() ? ["/creators"] : [])];
+  const fixed = ["", "/sealed", "/compare-trading-card-game-prices", "/sets", "/preorders", "/tools/deal-finder", ...(boardRows().length ? ["/drops"] : []), "/tools/is-this-a-good-price", "/tools", "/tools/selling-fees", "/movers", "/black-friday", "/cyber-monday", ...withoutOffSeasonSales(["/boxing-day", "/january-sales"], new Date().toISOString().slice(0, 10)), "/daily", ...(posts().length ? ["/blog"] : []), "/stores", "/about", "/methodology", "/data", ...(editions().length ? [SPREAD_PATH, ...editions().map((e) => `${SPREAD_PATH}/${e.id}`)] : []), "/list-your-store", "/advertise", ...(creatorsOn() ? ["/creators"] : [])];
   return [
     ...fixed.map((p) => ({ url: `${SITE_URL}${p}`, ...(PROSE_PAGES.has(p) ? {} : { lastModified: at }), changeFrequency: "daily" as const, priority: p === "" ? 1 : 0.8 })),
     // Every game with a product today, and each of its product types with enough products to be a page worth finding.
