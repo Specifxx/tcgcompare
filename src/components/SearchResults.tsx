@@ -4,6 +4,7 @@ import { useSearchParams } from "next/navigation";
 import { track } from "@vercel/analytics";
 import { SearchBox } from "./SearchBox";
 import { FamilySearch } from "./FamilySearch";
+import { SinglesHits } from "./SinglesHits";
 
 interface Hit { slug: string; href?: string; name: string; set: string; image: string | null; price: string }
 
@@ -71,9 +72,10 @@ export function SearchResults() {
           ))}
         </ul>
       )}
+      {q && q.length >= 2 && <SinglesHits q={q} />}
       {hits && hits.length === 0 && q && q.length >= 2 && (
         <div className="flex flex-col gap-3">
-          <p className="text-muted">Nothing matched “{q}”. Try fewer words or a set code, or <a className="link" href="/sealed">browse every sealed product</a>.</p>
+          <p className="text-muted">No sealed product matched “{q}”. Try fewer words or a set code, or <a className="link" href="/sealed">browse every sealed product</a>.</p>
           {popular.length > 0 && (
             <>
               <h2 className="text-lg font-bold">Popular right now</h2>
