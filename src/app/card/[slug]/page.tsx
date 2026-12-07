@@ -28,6 +28,7 @@ import { lowestByMarket } from "@/lib/alert-feed";
 import { CheckedAgo } from "@/components/CardBuy";
 import { PriceHistory } from "@/components/PriceHistory";
 import { TileGrid } from "@/components/ProductTile";
+import { ChaseCards } from "@/components/ChaseCards";
 import { JsonLd } from "@/components/JsonLd";
 import { AdSlot } from "@/components/AdSlot";
 import { InlineAds } from "@/components/InlineAds";
@@ -280,6 +281,8 @@ export default function CardPage({ params }: { params: { slug: string } }) {
           </section>
         </div>
       </div>
+      {/* The cards worth pulling (lib/chase-cards.ts, 2026-12-07): the set's most valuable singles, by TCGplayer group id. */}
+      {p.kind === "sealed" && set && !set.upcoming && <ChaseCards groupId={set.id} setName={set.name} page="card" />}
       {related.length > 0 && (
         <section>
           <h2 className="mb-3 text-lg font-bold">More from {set?.name}</h2>

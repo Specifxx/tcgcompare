@@ -14,6 +14,7 @@ import { isPreorder, preorderPath } from "@/lib/preorders";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { shortName } from "@/lib/names";
 import { TileGrid } from "@/components/ProductTile";
+import { ChaseCards } from "@/components/ChaseCards";
 import { JsonLd } from "@/components/JsonLd";
 import { abs } from "@/lib/site";
 import { fitTitle } from "@/lib/seo-title";
@@ -143,6 +144,7 @@ export default function SetPage({ params }: { params: { slug: string } }) {
         <h2 className="mb-6 font-display text-2xl font-bold tracking-tight sm:text-3xl">Every {s.name} sealed product</h2>
         <TileGrid items={sealed} />
       </section>
+      {!s.upcoming && <ChaseCards groupId={s.id} setName={s.name} page="set" />}
       <InlineAds ads={cardAds({ setId: s.id, fill: true, limit: 10 })} search={adSearch(s.name, s)} page="set" />
       {glance.length > 0 && (
         <section className="prose-site max-w-none text-sm">

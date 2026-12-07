@@ -54,7 +54,7 @@ export const newTcgReleasesDecember2026: Post = {
 <li><b>A price far under every other store is a warning,</b> not a bargain, for a set that is not out yet. Pre-order from a store you trust.</li>
 <li><b>Market prices start thin.</b> A TCGplayer market price for a set that has just released rests on few sales and moves quickly in its first weeks.</li>
 </ol>
-<p>Every upcoming release, in every game we cover, is on the <a href="/preorders">pre-orders page</a>. For what a box usually costs in each game, see <a href="/blog/how-much-does-a-booster-box-cost">How much does a booster box cost?</a></p>
+<p>What comes next is in <a href="/blog/new-tcg-releases-january-2027">New TCG releases, January and February 2027</a>. Every upcoming release, in every game we cover, is on the <a href="/preorders">pre-orders page</a>. For what a box usually costs in each game, see <a href="/blog/how-much-does-a-booster-box-cost">How much does a booster box cost?</a></p>
 `,
   faq: [
     { q: "What TCG sets release in December 2026?", a: "Among others: Digimon's Starter Decks 25 and 26 on 4 December; Digimon's Ignition of X, Union Arena's My Hero Academia Special Booster and Grand Archive's .asphodel/cantabile on 11 December; and Fusion World's Reach the God and Weiss Schwarz's Persona 30th Anniversary on 18 December, by TCGplayer's listed dates (Reach the God's English date is Bandai's 18 December, as reported by Shonen TCG)." },
