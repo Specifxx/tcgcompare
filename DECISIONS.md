@@ -2821,3 +2821,21 @@ connected with Stripe". He approved the prices the same day.
 - One advertisers' box above the footer (`SponsorAds`), drawn in the browser from that feed, nothing while there are no
   ads: Bronze on browse pages, Silver also on the home page, Gold also on product pages and first. Always labelled Ad,
   never in a price table, never a best price or a deal, never changing store order.
+
+## 2026-12-07: Singles pages are this site's own, not a proxy
+
+Owner, 7 Dec: "I wanted the singles to be all in tcgprices.app using its own design - like a full import from tcgsinglesdb, and not
+literally just a link wrapper. Like everything uses tcgprices.app quickview etc." The singles home, search, game, set and card pages
+are now `src/app/singles/`, drawn with this site's header, tiles, price table, price chart and quick view. URLs are unchanged
+(`/singles/<game>/<set>/<card>`), as are titles, canonicals and which pages are noindex (a game marked `index: false`, an
+unreleased card, a set's page 2 onward, search results).
+
+- Data: `scripts/fetch-singles.sh` copies tcgsinglesdb's catalogue, store rows and totals into the git-ignored `singles-data/` at
+  every build (sparse clone, about 10 s and 110 MB). Card history and details are read from raw GitHub at the commit the build copied,
+  cached by the CDN with the page. The folder sits outside `data/` on purpose: every route that reads `data/` traces the whole folder,
+  so under `data/` sixty functions carried 100 MB of cards; outside it only the six singles routes and the quick view carry it.
+- Store rows become ordinary offers (each store's own Near Mint US$ price, unpaid, below eBay and TCGplayer), so the price table and
+  quick view need nothing new. A card's quick view key is `s~<game>~<set>~<card>` on `/api/quick/`.
+- Still proxied to tcgsinglesdb (`SINGLES_PROXIED` in `next.config.js`): the scanner, the sell desk, its card API, its paid-link
+  redirect, the singles sitemaps and their assets. They move next; then the old app retires. `Link` sends those paths as plain
+  links, since they belong to another app.

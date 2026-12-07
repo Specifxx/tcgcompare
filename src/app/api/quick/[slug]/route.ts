@@ -14,6 +14,7 @@ import { ebayQueryFor } from "@/lib/product-page";
 import { ebayQueryOf } from "@/lib/lines";
 import { amazonCarries, amazonCells } from "@/lib/amazon-live";
 import { SITE } from "@/site.config";
+import { singleQuick } from "@/lib/singles/quick";
 
 /** The card page's Amazon links (the item's own page where the ASIN is known, else the tagged search), without a price. */
 function amazonLinks(id: number, name: string): Record<string, string> | null {
@@ -23,7 +24,12 @@ function amazonLinks(id: number, name: string): Record<string, string> | null {
 
 export const dynamic = "force-dynamic";
 
-export function GET(_req: Request, { params }: { params: { slug: string } }) {
+export async function GET(_req: Request, { params }: { params: { slug: string } }) {
+  // A single card's quick view (lib/singles/quick.ts; owner, 2026-12-07: "everything uses tcgprices.app quickview").
+  if (params.slug.startsWith("s~")) {
+    const d = await singleQuick(params.slug);
+    return NextResponse.json(d ?? { error: "not found" }, { status: d ? 200 : 404, headers: { "Cache-Control": "public, s-maxage=21600, stale-while-revalidate=86400" } });
+  }
   const p = productBySlug(params.slug);
   if (!p) return NextResponse.json({ error: "not found" }, { status: 404, headers: { "Cache-Control": "public, s-maxage=21600" } });
   return NextResponse.json(

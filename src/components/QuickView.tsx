@@ -49,16 +49,24 @@ interface Data {
 // the product's own. Links in the quick view, and on the product's own page,
 // navigate as usual.
 const PRODUCT_PATH = /^\/card\/([^/?#]+)\/?$/;
+// A single card's page (/singles/<game>/<set>/<card>) opens the same panel; its key is "s~<game>~<set>~<card>" (lib/singles/model.ts).
+const SINGLE_PATH = /^\/singles\/([a-z0-9-]+)\/([a-z0-9-]+)\/([a-z0-9-]+)\/?$/;
+/** The full page a quick view key stands for. */
+export const qvHref = (slug: string) => {
+  const m = /^s~([a-z0-9-]+)~([a-z0-9-]+)~([a-z0-9-]+)$/.exec(slug);
+  return m ? `/singles/${m[1]}/${m[2]}/${m[3]}` : `/card/${slug}`;
+};
 function headOf(e: Event): Head | null {
   const a = (e.target as Element | null)?.closest?.("a[href]") as HTMLAnchorElement | null;
   if (!a || (a.target && a.target !== "_self") || a.hasAttribute("download") || a.closest("[role=dialog]")) return null;
   if (a.dataset.qv) return { slug: a.dataset.qv, name: a.dataset.qvName || "", sub: a.dataset.qvSub || "", img: a.dataset.qvImg || null };
   const href = a.getAttribute("href")!;
   const m = PRODUCT_PATH.exec(href);
-  if (!m || window.location.pathname.replace(/\/$/, "") === href.replace(/\/$/, "")) return null;
+  const sm = m ? null : SINGLE_PATH.exec(href);
+  if ((!m && !sm) || window.location.pathname.replace(/\/$/, "") === href.replace(/\/$/, "")) return null;
   const img = a.querySelector("img");
   const text = (a.textContent || "").replace(/\s+/g, " ").trim();
-  return { slug: decodeURIComponent(m[1]), name: img?.alt || (text.length <= 140 ? text : ""), sub: "", img: img?.currentSrc || img?.src || null };
+  return { slug: sm ? `s~${sm[1]}~${sm[2]}~${sm[3]}` : decodeURIComponent(m![1]), name: img?.alt || (text.length <= 140 ? text : ""), sub: "", img: img?.currentSrc || img?.src || null };
 }
 
 const cache = new Map<string, Promise<Data | null>>();
@@ -112,7 +120,7 @@ export function QuickView() {
       e.preventDefault();
       show(h);
       // The product's own link in the address bar while it is open (owner, 2026-11-03), so it can be copied, shared or bookmarked.
-      openQuickViewUrl(`/card/${h.slug}`, h);
+      openQuickViewUrl(qvHref(h.slug), h);
     }
     function show(h: Head | null) {
       setHead(h);
@@ -150,7 +158,7 @@ export function QuickView() {
   }, [head, close]);
 
   if (!head) return null;
-  const href = `/card/${head.slug}`;
+  const href = qvHref(head.slug);
   const got = data && data !== "loading" ? data : null;
   const name = got?.name || head.name;
   const sub = got?.sub || head.sub;

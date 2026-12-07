@@ -1,0 +1,263 @@
+import type { Metadata } from "next";
+import { notFound, permanentRedirect } from "next/navigation";
+import Link from "@/components/Link";
+import { Breadcrumbs } from "@/components/Breadcrumbs";
+import { JsonLd } from "@/components/JsonLd";
+import { PriceTable } from "@/components/PriceTable";
+import { PriceHistory } from "@/components/PriceHistory";
+import { ShareButton } from "@/components/ShareButton";
+import { CheckedAgo } from "@/components/CardBuy";
+import { SingleGrid } from "@/components/singles/SingleTile";
+import { cardIndexable, cardLinkRel, cardStats, cardTitle, cardValue, dayIndex, dayOfIndex, reprintsOf, setRank, type CardRow, type CardSet } from "@/lib/singles/cards";
+import { cardInsights } from "@/lib/singles/insights";
+import { readDetails, readHistory, readSearch, readSet, readSets, readStoreHistory, setBySlug, shownGame } from "@/lib/singles/store";
+import { cardEbayQuery, cardOffers, EPOCH_OFFSET, printingsOf, tileOf, toSeries } from "@/lib/singles/model";
+import { cardImage, cardPath, gamePath, setPath, shortDate, usd } from "@/lib/singles/format";
+import type { Game } from "@/lib/singles/games";
+import { money, pct } from "@/lib/format";
+import { canon } from "@/lib/site";
+
+// One card's price page in TCG Prices' own design (owner, 2026-12-07): the same price table as a sealed product (eBay and
+// TCGplayer pinned, then every US store that lists it Near Mint), the same price history chart (TCGplayer's market price against
+// the cheapest store), then the card's facts. The price is TCGplayer's market price only (recent sales, US$), never a seller's
+// ask. Indexable once the singles import has released the card to Google; every other card is live and noindex. A card that
+// left TCGplayer's list redirects to its set. URLs are frozen (/singles/<game>/<set>/<card>).
+export const dynamic = "force-dynamic";
+
+type Loaded = { g: Game; set: CardSet; c: CardRow; cards: CardRow[] };
+function load(params: { game: string; set: string; card: string }): Loaded | "set" | null {
+  const g = shownGame(params.game);
+  const set = g && setBySlug(g.slug, params.set);
+  if (!g || !set) return null;
+  const cards = readSet(g.slug, set.slug);
+  const c = cards.find((x) => x.s === params.card);
+  return c ? { g, set, c, cards } : "set";
+}
+
+function describe(g: Game, set: CardSet, c: CardRow): string {
+  const parts = printingsOf(c).slice(0, 3).map(([k, v]) => `${usd(v)} ${k.toLowerCase()}`);
+  const where = `${g.name} ${set.name}${c.no ? ` #${c.no}` : ""}`;
+  const d = parts.length ? `${c.n} (${where}) price: ${parts.join(", ")} at TCGplayer's market price, updated daily, with price history.` : `${c.n} (${where}): no recent TCGplayer sales. Check eBay and TCGplayer listings for this card.`;
+  return d.length <= 160 ? d : d.slice(0, 157).replace(/\s+\S*$/, "") + "…";
+}
+
+export function generateMetadata({ params }: { params: { game: string; set: string; card: string } }): Metadata {
+  const x = load(params);
+  if (!x || x === "set") return {};
+  const { g, set, c } = x;
+  const title = cardTitle(c, set, "TCG Prices").replace(/ \| TCG Prices$/, "");
+  return {
+    title,
+    description: describe(g, set, c),
+    ...canon(cardPath(g.slug, set.slug, c.s), { url: cardImage(c.id, 1000), alt: c.n }),
+    robots: !cardIndexable(c) || g.index === false ? { index: false, follow: true } : undefined,
+  };
+}
+
+export default async function SinglesCard({ params }: { params: { game: string; set: string; card: string } }) {
+  const x = load(params);
+  if (x === "set") permanentRedirect(setPath(params.game, params.set));
+  if (!x) notFound();
+  const { g, set, c, cards } = x;
+  const { generatedAt } = readSets(g.slug);
+  const day = generatedAt.slice(0, 10);
+  const value = cardValue(c.p);
+  const rows = printingsOf(c);
+  const [pts, lows, details] = await Promise.all([readHistory(g.slug, set.slug, c.id), readStoreHistory(g.slug, set.slug, c.id), readDetails(g.slug, set.slug, c.id)]);
+  const through = day ? dayIndex(day) : 0;
+  const offers = cardOffers(g, set, c);
+  const storeRows = offers.filter((o) => o.source !== "tcgplayer");
+  const stats = cardStats(pts, value, through);
+  const rank = setRank(cards, c.id);
+  const setNames = new Map(readSets(g.slug).sets.map((s) => [s.slug, s.name]));
+  const reprints = reprintsOf(readSearch(g.slug), c.n, c.id).filter((r) => r[0] !== set.slug || r[3] !== c.no);
+  const rpv = reprints.map((r) => r[4]).filter((v) => v > 0);
+  const insights = cardInsights({
+    name: c.n,
+    setName: set.name,
+    value,
+    printings: rows,
+    stats,
+    rank,
+    reprints: { count: reprints.length, cheapest: rpv.length ? Math.min(...rpv) : null, dearest: rpv.length ? Math.max(...rpv) : null },
+    storeLow: storeRows.length ? Math.min(...storeRows.filter((o) => o.inStock).map((o) => o.cents)) : null,
+    buyTop: null,
+  });
+  const name = `${c.n}${c.no ? ` ${c.no}` : ""}`;
+  const path = cardPath(g.slug, set.slug, c.s);
+  const others = cards
+    .filter((o) => o.id !== c.id && (cardValue(o.p) ?? 0) > 0)
+    .sort((a, b) => (cardValue(b.p) ?? 0) - (cardValue(a.p) ?? 0) || a.id - b.id)
+    .slice(0, 10);
+  const i = cards.indexOf(c);
+  const prev = i > 0 ? cards[i - 1] : null;
+  const next = i < cards.length - 1 ? cards[i + 1] : null;
+  const detailRows: [string, string][] = [
+    ["Game", g.name],
+    ["Set", `${set.name}${set.abbr ? ` (${set.abbr})` : ""}`],
+    ...(c.no ? [["Number", c.no] as [string, string]] : []),
+    ...(c.r ? [["Rarity", c.r] as [string, string]] : []),
+    ...(set.released ? [["Set released", shortDate(set.released)] as [string, string]] : []),
+    ...(rows.length ? [["Printings", rows.map(([k]) => k).join(", ")] as [string, string]] : []),
+    ["TCGplayer ID", String(c.id)],
+    ...details,
+  ];
+  const facts: [string, string, string?][] = [
+    ...(stats.high && stats.low && stats.high.v !== stats.low.v ? [["Tracked high", usd(stats.high.v), shortDate(dayOfIndex(stats.high.d))] as [string, string, string], ["Tracked low", usd(stats.low.v), shortDate(dayOfIndex(stats.low.d))] as [string, string, string]] : []),
+    ...(rank ? [["Rank in set", `#${rank.rank}`, `of ${rank.of} priced`] as [string, string, string], ["Share of set value", `${rank.share}%`, `set total ${usd(rank.total)}`] as [string, string, string]] : []),
+  ];
+  return (
+    <article className="flex flex-col gap-8">
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "Product",
+          name: `${c.n}${c.no ? ` #${c.no}` : ""} (${g.name}, ${set.name})`,
+          image: cardImage(c.id, 1000),
+          url: `https://tcgprices.app${path}`,
+          category: `${g.name} trading card`,
+          sku: String(c.id),
+          additionalProperty: [
+            ...rows.map(([k, v]) => ({ "@type": "PropertyValue", name: `TCGplayer market price (${k})`, value: (v / 100).toFixed(2), unitCode: "USD", ...(day ? { dateModified: day } : {}) })),
+            ...(c.r ? [{ "@type": "PropertyValue", name: "Rarity", value: c.r }] : []),
+            ...(c.no ? [{ "@type": "PropertyValue", name: "Collector number", value: c.no }] : []),
+          ],
+        }}
+      />
+      <Breadcrumbs items={[{ name: "Singles", href: "/singles" }, { name: g.name, href: gamePath(g.slug) }, { name: set.name, href: setPath(g.slug, set.slug) }, { name: c.n }]} />
+      <div className="grid gap-6 md:grid-cols-[minmax(0,320px)_1fr] md:gap-8">
+        <div className="contents md:order-1 md:flex md:flex-col md:gap-4">
+          <img src={cardImage(c.id, 1000)} alt={`${c.n}, ${set.name}${c.no ? ` #${c.no}` : ""}`} className="hidden w-full rounded-xl md:block" width={400} height={558} fetchPriority="high" />
+          {pts.length > 1 && (
+            <section id="history" className="card-surface order-3 scroll-mt-28 p-4 md:order-none">
+              <h2 className="mb-2 text-lg font-bold">Price history</h2>
+              <PriceHistory tcg={toSeries(pts)} lows={lows.length ? { US: toSeries(lows) } : undefined} through={through + EPOCH_OFFSET} days={365} />
+              {stats.since != null && <p className="mt-2 text-xs text-muted">TCGplayer&apos;s market price as we have read it each day since {shortDate(dayOfIndex(stats.since))}; we do not backfill older prices.</p>}
+            </section>
+          )}
+          <dl className="card-surface order-5 grid grid-cols-2 gap-x-3 gap-y-1.5 p-4 text-sm md:order-none">
+            {detailRows.map(([k, v]) => (
+              <div key={k} className="contents">
+                <dt className="text-muted">{k}</dt>
+                <dd className="min-w-0 break-words">{k === "Set" ? <Link className="link" href={setPath(g.slug, set.slug)}>{v}</Link> : v}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+        <div className="contents md:order-2 md:flex md:min-w-0 md:flex-col md:gap-6">
+          <header className="order-1 min-w-0 md:order-none">
+            <div className="flex flex-wrap items-start gap-x-3 gap-y-2">
+              <img src={cardImage(c.id, 200)} alt={c.n} className="w-20 shrink-0 rounded-md md:hidden" width={80} height={112} />
+              <h1 className="min-w-[11rem] flex-1 font-display text-2xl font-bold tracking-tight md:text-3xl">
+                {c.n} {c.no && <span className="text-muted">{c.no}</span>} price
+              </h1>
+              <ShareButton path={path} name={name} medium="card" offers={offers} image={cardImage(c.id, 400)} refUsd={value} compact className="mt-1" />
+            </div>
+            <p className="mt-1 text-sm text-muted">
+              {g.name} · {set.name}
+              {c.r ? ` · ${c.r}` : ""}
+            </p>
+            <div className="mt-3 flex flex-wrap items-baseline gap-x-6 gap-y-2">
+              <p>
+                <span className="tabular font-display text-3xl font-bold text-ink">{value != null ? money(value) : "No sales"}</span> <span className="text-sm text-muted">TCGplayer market{rows.length > 1 ? ` (${rows[0][0].toLowerCase()})` : ""}</span>
+              </p>
+              {(stats.ch7 != null || stats.ch30 != null) && (
+                <p className="text-sm">
+                  7d <span className={(stats.ch7 ?? 0) >= 0 ? "text-up" : "text-down"}>{pct(stats.ch7)}</span> · 30d <span className={(stats.ch30 ?? 0) >= 0 ? "text-up" : "text-down"}>{pct(stats.ch30)}</span>
+                </p>
+              )}
+            </div>
+            {rows.length > 1 && (
+              <p className="mt-2 flex flex-wrap gap-2 text-xs">
+                {rows.map(([k, v]) => (
+                  <span key={k} className="chip">
+                    {k} <b className="tabular">{money(v)}</b>
+                  </span>
+                ))}
+              </p>
+            )}
+          </header>
+          <section id="prices" className="order-2 min-w-0 scroll-mt-28 md:order-none">
+            <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-4">
+              <h2 className="text-lg font-bold">{storeRows.length ? `Where to buy it now: ${storeRows.length} store${storeRows.length === 1 ? "" : "s"}` : "Where to buy it"}</h2>
+              <CheckedAgo at={generatedAt || undefined} />
+            </div>
+            <PriceTable ebayQuery={cardEbayQuery(g, set, c)} tcgUrl={`https://www.tcgplayer.com/product/${c.id}`} offers={offers} fx={{ USD: 1 }} productId={c.id} page="single" image={cardImage(c.id, 200)} product={name} />
+            <p className="mt-2 text-xs text-muted">Store prices are each store&apos;s own Near Mint price in US$, as last read; check the store for the current price and shipping. Every store we read is listed, whether it pays us or not.</p>
+          </section>
+          {(insights.length > 0 || facts.length > 0) && (
+            <section id="facts" className="order-4 scroll-mt-28 md:order-none">
+              <h2 className="mb-2 text-lg font-bold">{c.n} at a glance</h2>
+              {facts.length > 0 && (
+                <dl className="mb-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
+                  {facts.map(([k, v, sub]) => (
+                    <div key={k} className="card-surface p-3">
+                      <dt className="text-xs text-muted">{k}</dt>
+                      <dd className="tabular text-lg font-bold text-ink">{v}</dd>
+                      {sub && <dd className="text-xs text-muted">{sub}</dd>}
+                    </div>
+                  ))}
+                </dl>
+              )}
+              {insights.length > 0 && (
+                <ul className="list-disc space-y-1 pl-5 text-sm">
+                  {insights.map((t) => (
+                    <li key={t}>{t}</li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          )}
+          {reprints.length > 0 && (
+            <section className="order-6 md:order-none">
+              <h2 className="mb-2 text-lg font-bold">Other printings of {c.n}</h2>
+              <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line text-sm">
+                {reprints.map((r) => (
+                  <li key={r[6]} className="flex items-baseline justify-between gap-3 px-4 py-2.5">
+                    <span className="min-w-0">
+                      <Link className="link" href={cardPath(g.slug, r[0], r[1])} rel={r[5] ? undefined : "nofollow"}>
+                        {setNames.get(r[0]) ?? r[0]}
+                      </Link>
+                      {r[3] ? <span className="text-muted"> #{r[3]}</span> : null}
+                    </span>
+                    <span className="tabular shrink-0 font-semibold">{r[4] > 0 ? money(r[4]) : <span className="text-muted">no recent sales</span>}</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+          {(prev || next) && (
+            <nav aria-label="Next and previous card" className="order-7 flex flex-wrap justify-between gap-3 text-sm md:order-none">
+              {prev ? (
+                <Link className="link" href={cardPath(g.slug, set.slug, prev.s)} rel={cardLinkRel(prev)}>
+                  ← {prev.no ? `#${prev.no} ` : ""}
+                  {prev.n}
+                </Link>
+              ) : (
+                <span />
+              )}
+              {next && (
+                <Link className="link" href={cardPath(g.slug, set.slug, next.s)} rel={cardLinkRel(next)}>
+                  {next.no ? `#${next.no} ` : ""}
+                  {next.n} →
+                </Link>
+              )}
+            </nav>
+          )}
+        </div>
+      </div>
+      {others.length > 0 && (
+        <section>
+          <h2 className="mb-3 text-lg font-bold">
+            More <Link className="link" href={setPath(g.slug, set.slug)}>{set.name}</Link> card prices
+          </h2>
+          <SingleGrid items={others.map((o) => tileOf(g.slug, set.slug, set.name, o, cardLinkRel(o)))} />
+        </section>
+      )}
+      <p className="text-xs text-muted">
+        {c.n} is {c.no ? `card #${c.no} in ` : "a card from "}the {g.name} set {set.name}
+        {c.r ? `, rarity ${c.r}` : ""}. {value != null ? `Its TCGplayer market price is ${usd(value)}${day ? ` as of ${shortDate(day)}` : ""}: what copies have recently sold for on TCGplayer, in US dollars.` : "It has no recent sales on TCGplayer."} We may earn a commission when you buy through eBay or TCGplayer; it never changes a price shown here.
+      </p>
+    </article>
+  );
+}
