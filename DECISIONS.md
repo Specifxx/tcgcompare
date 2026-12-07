@@ -2788,3 +2788,10 @@ tapped, then it takes the whole row as before (`.hdr-search:not(:focus-within)` 
 cart test's icon fits a 360px phone. The product page's title row wraps, so Share drops under the name. No URL, title, h1 or copy changed.
 `tests/search-dropdown.test.ts` and `tests/minimal-look.test.ts` pin the breakpoints. Measure the row at 360 to 1920px before adding anything
 to it.
+
+
+## 2026-12-07: The test kit lost its exposures on load; t1 restarts 8 Dec
+
+`seen` was sent on mount before `@vercel/analytics` had made `window.va`, so it was dropped on every page load. The boot script now
+makes the same queue (`window.va` → `window.vaq`) first, so no event sent on load is lost (tests/xp.test.ts). t1 runs again 8 to 22
+Dec with the same coins (DexCompare and MTG Compare DECISIONS.md, same date).

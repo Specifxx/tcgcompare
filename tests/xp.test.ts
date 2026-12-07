@@ -98,13 +98,13 @@ test("stages are sent once a visit, only for tests the visit saw, and a return o
   xpSeen(r1.id, now);
   xpSeen(r1.id, now);
   assert.deepEqual(JSON.parse(session.get("xp-v") ?? "{}").seen, [r1.id]);
-  assert.equal(JSON.parse(local.get("xp-x") ?? "{}")[r1.id], "2026-12-05");
+  assert.equal(JSON.parse(local.get("xp-x") ?? "{}")[r1.id], "2026-12-08");
   xpBuy("TCGplayer", false, now);
   xpBuy("TCGplayer", false, now);
   assert.deepEqual(JSON.parse(session.get("xp-v") ?? "{}").sent.sort(), ["buy", "paid", "seen", "tcg"].map((x) => `${r1.id}:${x}`));
   session.clear();
   xpReturn(now + 864e5);
-  assert.equal(JSON.parse(local.get("xp-x") ?? "{}")[r1.id], "2026-12-05|1");
+  assert.equal(JSON.parse(local.get("xp-x") ?? "{}")[r1.id], "2026-12-08|1");
 });
 
 test("the root layout runs the boot script in <head> and mounts XpRoot; the card page draws t1's arm", () => {
@@ -116,4 +116,14 @@ test("the root layout runs the boot script in <head> and mounts XpRoot; the card
   assert.match(page, /<XpSeen id="t1" \/>/);
   const tracker = readFileSync(new URL("../src/components/BuyClickTracker.tsx", import.meta.url), "utf8");
   assert.match(tracker, /xpBuy\(source, isPaidSource\(source\)\)/);
+});
+
+test("the boot script makes Vercel's event queue before anything else runs, so an exposure sent on load is never dropped", async () => {
+  // 5-7 Dec: `seen` fired in a page component's effect before the analytics component had made window.va, so the event was dropped
+  // (and marked sent): 9 exposures against 83 buy clicks. The queue is the one @vercel/analytics makes itself (initQueue).
+  const { XP_BOOT_SCRIPT } = await import("../src/lib/xp");
+  const win: Record<string, unknown> = {};
+  runInNewContext(XP_BOOT_SCRIPT, { window: win, Date: { now: () => 0 }, Math, localStorage: { getItem: () => null, setItem() {} }, document: { createElement: () => ({ setAttribute() {} }), head: { appendChild() {} } } });
+  (win.va as (...a: unknown[]) => void)("event", { name: "xp" });
+  assert.equal(JSON.stringify(win.vaq), JSON.stringify([["event", { name: "xp" }]]));
 });
