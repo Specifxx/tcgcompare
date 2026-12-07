@@ -2795,3 +2795,12 @@ to it.
 `seen` was sent on mount before `@vercel/analytics` had made `window.va`, so it was dropped on every page load. The boot script now
 makes the same queue (`window.va` → `window.vaq`) first, so no event sent on load is lost (tests/xp.test.ts). t1 runs again 8 to 22
 Dec with the same coins (DexCompare and MTG Compare DECISIONS.md, same date).
+
+## 2026-12-07: Three posts from this week's demand (January calendar, Chromatic Ascension, Homeworlds)
+
+Owner, 7 Dec: publish posts on what is hot now and get them indexed. From `data/demand.json`: the Chromatic Ascension booster box and
+the Homeworlds booster display are the second most-clicked products of the week and had no page of their own, so each gets a
+single-set price post framed on the choice (box or case; standard or Carbonite). `/blog/new-tcg-releases-january-2027` follows the
+December calendar for games no sister covers. Sets whose table would be all dashes for a US reader (Fusion World starter decks 13 and
+14, the Umamusume starter display) are left out until stores list them. Dates are TCGplayer's listed dates only; no contents, pack
+counts or MSRPs.
