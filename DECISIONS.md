@@ -2774,3 +2774,17 @@ Never a 403: a person this misjudges still reaches the shop and costs us only th
 owner chose it). Still tagged, on purpose: a missing Sec-Fetch-* (iOS before 16.4, in-app browsers) and a Sec-Fetch-Site of `none` or `cross-site`
 (a pasted link, Discord, an email). Not done here: eBay, Amazon and Awin links that sit directly in a page's HTML on sites without a redirect for them
 (see the pull request).
+
+## 2026-12-07: The header fits every window; a phone's search is a button until tapped
+
+Owner (7 Dec): review the non-flagship sites' design and usability and ship the major fixes. Measured on this site: between 1024 and
+1366px the header row (logo, six sections, search, theme, Premium, market, Sign in, cart) was 36 to 228px wider than the window, so every page
+scrolled sideways on a laptop; on a phone the search field was 39px wide and read "Sea"; and on a product page the "Share · get a deal"
+button sat on top of the product's name.
+
+Changed: the section row shows from `xl` (1280px), where the whole row fits; below it the menu button carries the sections, as on a phone.
+Premium steps aside between 1280 and 1440px (it is first in the menu there). Under 640px the search is a round 44px button until it is
+tapped, then it takes the whole row as before (`.hdr-search:not(:focus-within)` in `globals.css`); the row's gaps tighten under 380px so the
+cart test's icon fits a 360px phone. The product page's title row wraps, so Share drops under the name. No URL, title, h1 or copy changed.
+`tests/search-dropdown.test.ts` and `tests/minimal-look.test.ts` pin the breakpoints. Measure the row at 360 to 1920px before adding anything
+to it.

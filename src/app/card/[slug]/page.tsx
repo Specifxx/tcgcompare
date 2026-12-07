@@ -194,9 +194,10 @@ export default function CardPage({ params }: { params: { slug: string } }) {
         </div>
         <div className="contents md:order-2 md:flex md:min-w-0 md:flex-col md:gap-6">
           <header className="order-1 min-w-0 md:order-none">
-            <div className="flex items-start gap-3">
+            {/* The Share button wraps under the name on a narrow phone rather than sitting on top of it (2026-12-07). */}
+            <div className="flex flex-wrap items-start gap-x-3 gap-y-2">
               {p.image && <img src={imageAt(p.image, "200w")!} alt={name} className="w-20 shrink-0 rounded-md md:hidden" width={80} height={112} />}
-              <h1 className="min-w-0 flex-1 font-display text-2xl font-bold tracking-tight md:text-3xl">{name} {p.number && <span className="text-muted">{p.number}</span>} price</h1>
+              <h1 className="min-w-[11rem] flex-1 font-display text-2xl font-bold tracking-tight md:text-3xl">{name} {p.number && <span className="text-muted">{p.number}</span>} price</h1>
               <ShareButton path={`/card/${p.slug}`} name={`${name}${p.number ? ` ${p.number}` : ""}`} medium={p.kind === "sealed" ? "sealed" : "card"} offers={e.offers} image={imageAt(p.image, "400w")} refUsd={ref} compact className="mt-1" />
             </div>
             <div className="mt-3 flex flex-wrap items-baseline gap-x-6 gap-y-2">

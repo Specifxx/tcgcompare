@@ -63,26 +63,28 @@ export function Header() {
   const items = headerNavItems(navGroups({ history, sale, preorder, shop: [] }), shop.menus);
   return (
     <header className="hdr sticky top-0 z-40 h-[var(--hdr)] border-b border-line bg-bg/80 backdrop-blur-xl">
-      <div className="page flex h-full items-center gap-2 sm:gap-3 xl:gap-4">
+      <div className="page flex h-full items-center gap-2 max-[379px]:gap-1 sm:gap-3 xl:gap-4">
         <Link href="/" className="flex h-11 shrink-0 items-center rounded-lg" aria-label={`${SITE.name} home`}>
           <Logo wordmark="hidden sm:inline" />
         </Link>
-        <nav className="hidden items-center gap-0.5 lg:flex" aria-label="Main">
+        <nav className="hidden items-center gap-0.5 xl:flex" aria-label="Main">
           <HeaderNavItems items={items} />
         </nav>
         {/* The search has the row's spare room (it was a 224px box beside six nav entries): finding a product is the header's main job. */}
-        <div className="hdr-search min-w-0 flex-1 lg:ml-auto lg:min-w-[14rem] lg:max-w-md">
+        <div className="hdr-search min-w-0 flex-1 xl:ml-auto xl:min-w-[12rem] xl:max-w-md">
           <SearchBox size="sm" />
         </div>
         <ThemeToggle className="hidden sm:inline-flex" />
         {/* Premium (owner, 2026-11-19: "premium should also be visible"): the gold pill from md; phones have it atop the menu. */}
-        <PremiumHeaderLink className="hidden md:inline-flex" />
+        {/* It steps aside between 1280 and 1440px, where the sections, the search and Sign in fill the row (2026-12-07: the row was
+            up to 228px wider than a laptop's window and the whole page scrolled sideways). */}
+        <PremiumHeaderLink className="hidden md:inline-flex xl:hidden min-[1440px]:inline-flex" />
         <MarketPicker />
         {/* The cart list (components/cart, owner 2026-11-06): every width, with its count. */}
         {/* Sign in / account (owner, 2026-11-19: "the login/signup button should be visible for all sites"): every width. */}
         <AccountHeaderLink />
         <CartHeaderLink />
-        <MobileMenu groups={groups} className="lg:hidden" />
+        <MobileMenu groups={groups} className="xl:hidden" />
       </div>
     </header>
   );

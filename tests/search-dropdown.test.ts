@@ -16,7 +16,10 @@ test("header search panel is sized by the viewport, not the field", () => {
 });
 
 test("header search field keeps room on desktop", () => {
-  assert.match(read("src/components/Header.tsx"), /hdr-search min-w-0 flex-1 lg:ml-auto lg:min-w-\[14rem\]/);
+  assert.match(read("src/components/Header.tsx"), /hdr-search min-w-0 flex-1 xl:ml-auto xl:min-w-\[12rem\]/);
+  // 2026-12-07: the section row shows from xl, where the whole row fits; on phones the search is a round button until tapped.
+  assert.match(read("src/components/Header.tsx"), /<nav className="hidden items-center gap-0.5 xl:flex"/);
+  assert.match(read("src/app/globals.css"), /\.hdr-search:not\(:focus-within\) \{\s+flex: 0 1 2\.75rem/);
 });
 
 test("phone header steps aside while the search is focused", () => {

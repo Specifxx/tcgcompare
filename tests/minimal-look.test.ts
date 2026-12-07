@@ -57,7 +57,7 @@ test("one navigation: no sidebar, five sections at most, no ad in it, and every 
   assert.doesNotMatch(code(src("components/MobileMenu.tsx")), /ebay|goHref/i, "no ad in the phone menu");
   // The phone menu is a <dialog> in the server HTML at every width, and it is handed every group the sidebar listed.
   assert.match(header, /const groups = navGroups\(\{ history, sale, preorder, shop: shop\.groups \}\);/);
-  assert.match(header, /<MobileMenu groups=\{groups\} className="lg:hidden" \/>/);
+  assert.match(header, /<MobileMenu groups=\{groups\} className="xl:hidden" \/>/);
   const items = headerNavItems(navGroups({ shop: [] }), shopNav().menus);
   // Six since 6 Dec 2026: Singles is one of the two products and sits in the row beside Sealed (owner's request).
   assert.ok(items.length >= 4 && items.length <= 6, `${items.length} sections`);

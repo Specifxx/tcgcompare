@@ -326,6 +326,22 @@ h1, h2, h3 { letter-spacing: -0.01em; }
     min-height: 2.5rem;
   }
 }
+/* A phone's row has no room for a search field at rest (it was 39px wide at 390px, showing "Sea"): until it is tapped it is a
+   round 44px search button at the right of the logo's spare room; tapped, it takes the row (the rule above). 2026-12-07. */
+@media (max-width: 639.98px) {
+  .hdr-search:not(:focus-within) {
+    flex: 0 1 2.75rem;
+    min-width: 2.25rem;
+    margin-left: auto;
+  }
+  .hdr-search:not(:focus-within) input {
+    padding-right: 0;
+    color: transparent;
+  }
+  .hdr-search:not(:focus-within) input::placeholder {
+    color: transparent;
+  }
+}
 
 /* The phone menu: a native modal <dialog> drawn as a sheet from the top. */
 .menu-sheet[open] {
