@@ -2906,3 +2906,13 @@ is costing us money." The tcgsinglesdb Vercel project was the top line of the bi
 - The service worker's card API is this host's own (`ce-app-v2`); the old address is still cached the same way.
 - The tcgsinglesdb project is paused, not deleted; the domain stays registered. Its repository keeps running the singles import,
   and `scripts/fetch-singles.sh` still copies its data at every build here.
+
+## 2026-12-08: TCGplayer side rails show sealed products, most popular first
+
+Owner, 8 Dec: "for the TCGplayer banner ads can we have it all be sealed products instead of cards? And make it most popular first
+at the top for both sides." The live TCGplayer ad is the pair of side rails (`GutterAds.tsx`; the banners and the dock are off). The
+layout now passes `sealedRailAds(14)` (`lib/card-ads.ts`): sealed products only (no inserts) with TCGplayer's in-stock row, market
+price and a photo, ordered by `rankItems` over `productFacts` (lib/home-demand.ts: page views and buy clicks from data/demand.json
+times what a click can earn) with exploration off. The rails deal the ranked tiles alternately (`splitSides`): first top left, second
+top right, five a side; no tile is held back for the switched-off banners (`pastBanner` is gone). Links (`/go`, `gutter-tcg`), the
+tiny Ad label and the width gate are unchanged; the on-page card strips (`cardAds`) are untouched.

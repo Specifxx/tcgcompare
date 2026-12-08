@@ -36,7 +36,7 @@ import { GutterAds } from "@/components/GutterAds";
 import { BottomNav } from "@/components/BottomNav";
 import { NavBoost } from "@/components/NavBoost";
 import { AskSheet } from "@/components/AskSheet";
-import { adSearch, cardAds } from "@/lib/card-ads";
+import { adSearch, cardAds, sealedRailAds } from "@/lib/card-ads";
 import { ReturnBeacon } from "@/components/ReturnBeacon";
 import { XpRoot } from "@/components/Xp";
 import { XP_BOOT_SCRIPT } from "@/lib/xp";
@@ -129,7 +129,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <main id="main" className="relative min-w-0 flex-1">
             <div className="page py-6">{children}<SiteBanner {...adSearch()} /></div>
             {/* The side rails (owner, 2026-12-06): two labelled TCGplayer tiles on each side of a wide window, from 1440px. */}
-            <GutterAds ads={cardAds({ limit: 14 })} search={adSearch()} sides="both" />
+            <GutterAds ads={sealedRailAds(14)} search={adSearch()} sides="both" />
           </main>
           {/* Advertisers' box (owner, 2026-12-07): approved company ads, drawn in the browser; nothing while there are none. */}
           <SiteSponsorAds />

@@ -17,6 +17,8 @@ import type { Market, Offer, Product, SetInfo } from "./site-types";
 import { products, refCents, sets, summaryOf } from "./data";
 import { imageAt } from "./image";
 import { shortName } from "./names";
+import { HOME_DEMAND, productFacts } from "./home-demand";
+import { rankItems } from "./home-rank";
 
 export interface AdTile {
   id: number;
@@ -166,6 +168,23 @@ export function cardAds(scope: AdScope = {}): CardAds {
   if (scope.fill && scope.setId != null) ads = topUp(ads, selectCardAds(rows(), { kind: scope.kind, exclude: scope.exclude, limit: scope.limit, setIds: scope.setIds, amazon: scope.amazon }), scope.limit ?? 10);
   memo.set(key, ads);
   return ads;
+}
+
+/**
+ * The TCGplayer side rails (owner, 2026-12-08: "for the TCGplayer banner ads … all be sealed products instead of cards, and most
+ * popular first at the top for both sides"): sealed products only (no inserts), each with TCGplayer's own in-stock row and market
+ * price and a photo, ordered by lib/home-rank.ts (its page's views and buy clicks from data/demand.json, times what a click can earn)
+ * with exploration off, so the order is plain popularity. Same tiles and links as the strips; memoised for the server instance.
+ */
+let railMemo: AdTile[] | null = null;
+export function sealedRailAds(limit = 10): CardAds {
+  railMemo ??= rankItems(
+    rows().filter((r) => r.p.kind === "sealed" && r.p.image && r.p.sealedType !== "Insert" && r.tcgplayer && (r.ref ?? 0) >= 100),
+    (r) => productFacts(r.p),
+    HOME_DEMAND,
+    { explore: false },
+  ).map((r) => tile(r.p, { ...r.tcgplayer!, cents: r.ref ?? r.tcgplayer!.cents }, r.ref));
+  return { ebay: {}, tcgplayer: railMemo.slice(0, limit) };
 }
 
 /** "See all" destinations: the game (or one set) on eBay and on TCGplayer.
