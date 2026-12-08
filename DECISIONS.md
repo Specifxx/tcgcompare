@@ -2856,3 +2856,9 @@ extension ad line on every drop for 16 days, and a US-dollar market price beside
 
 The bar every bot post is held to is in project memory (`discord-quality-bar-2026-12-08`): a real saving or a real restock at or
 under market, checked live, one clear currency, no ad riding on it, no ping.
+
+## 2026-12-08: The footer no longer links Deal Planet
+
+Owner, 8 Dec, on a decision card: fold Deal Planet into the hub (6 members, no votes, every bot post a card deal the hub
+already has). `SITE.dealPlanetInvite` is unset, so the footer's Discord box shows the hub's line alone; the `also` line in
+`DiscordCta` stays as an unused option. TCGEmpire DECISIONS.md, same date, has the rest.
