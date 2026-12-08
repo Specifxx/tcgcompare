@@ -3517,7 +3517,7 @@
    "d": "2026-12-08",
    "all": {
     "n": 3232,
-    "median": 4996,
+    "median": 4995,
     "level": 100
    },
    "games": {
@@ -3602,13 +3602,13 @@
      "level": 100
     },
     "magic-the-gathering": {
-     "n": 1108,
-     "median": 6397,
+     "n": 1107,
+     "median": 6395,
      "level": 100
     },
     "one-piece": {
      "n": 106,
-     "median": 3997,
+     "median": 4000,
      "level": 100
     },
     "palworld": {
@@ -3617,7 +3617,7 @@
      "level": 100
     },
     "pokemon": {
-     "n": 689,
+     "n": 691,
      "median": 5500,
      "level": 100
     },
@@ -3647,8 +3647,8 @@
      "level": 95.59
     },
     "union-arena": {
-     "n": 59,
-     "median": 1099,
+     "n": 58,
+     "median": 1050,
      "level": 100
     },
     "universus": {
