@@ -20,6 +20,7 @@ import { ebaySearchUrl, goHref } from "@/lib/affiliate";
 import { money } from "@/lib/format";
 import { INLINE_H, inlineReady, pickInline } from "@/lib/inline-ads";
 import { useMarket } from "./ClientPrefs";
+import { PhoneTcgAds } from "./PhoneTcgAds";
 
 const SEARCH_MARKETS = ["US", "UK", "AU", "CA"] as const;
 
@@ -36,7 +37,8 @@ const WORD = "block h-4 truncate text-[10px] font-semibold uppercase leading-4 t
 export const INLINE_ADS_ON = false;
 
 export function InlineAds(props: { ads?: CardAds; search?: InlineSearch; kit?: KitAdTile[]; page: string }) {
-  if (!INLINE_ADS_ON) return null;
+  // Off on every width since 2026-12-03; under the rails' width the phone TCGplayer strip takes its place (owner, 2026-12-08).
+  if (!INLINE_ADS_ON) return props.kit ? null : <PhoneTcgAds page={props.page} allUrl={props.search?.tcgplayerUrl} />;
   return <InlineAdsOn {...props} />;
 }
 
