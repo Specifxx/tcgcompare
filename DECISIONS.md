@@ -2878,6 +2878,16 @@ for a game this site does not list, so a launch was found by luck.
 - It only reports. A game still goes on the site as a line in `SITE.lines`, under the US$1M-a-year rule; no page, sitemap
   entry or price changes because of this file, and its commit never carries a deploy marker.
 
+## 2026-12-08: answer-engine signals (AEO plan, NOW list)
+
+`/llms.txt`'s summary said prices were compared "across TCGplayer, eBay, Amazon" and "updated daily": this site shows no eBay
+price (links only) and no Amazon price yet (no credentials), and its other lines say about twice a day. An engine quotes that
+sentence as is, so it now names only the stores and TCGplayer's market price, "about twice a day", and the citing section links
+the free `/prices.json`. The Organization's `sameAs` (home page, and the new `AboutPage` JSON-LD on `/about`) comes from one list,
+`SAME_AS` in `lib/site.ts`: the Instagram, this site's Discord invite and the Trustpilot profile the site already links
+(`SITE.trustpilot`). `/about`'s Organization names the founders exactly as its text does (Bill and George). The AI-referral
+classifier counts Microsoft 365 Copilot (`copilot.cloud.microsoft`, `m365.cloud.microsoft`). No URL, title, H1, canonical or
+robots change; `robots.ts` untouched.
 ## 2026-12-08 — TCG Singles DB shut down: its last routes move here, tcgsinglesdb.com points at this project
 
 **Owner:** "can we kill tcgsinglesdb entirely - like pause the project and give the domain to tcgprices? Do it immediately as it

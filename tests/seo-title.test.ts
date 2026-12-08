@@ -36,6 +36,11 @@ test("llms.txt lists the main sections and every guide", async () => {
   assert.match(body, new RegExp(`^# ${SITE.name}`));
   assert.match(body, /\/sets\)/);
   assert.match(body, /## Guides/);
+  // AEO (2026-12-08): the summary answer engines quote names no eBay or Amazon price, and the free price file is linked.
+  const summary = body.split("\n").find((l) => l.startsWith("> ")) ?? "";
+  assert.doesNotMatch(summary, /eBay|Amazon/);
+  assert.match(summary, /twice a day/);
+  assert.match(body, /\/prices\.json\)/);
 });
 
 test("an unreleased set keeps the sealed title: its pre-order page owns the pre-order search", () => {

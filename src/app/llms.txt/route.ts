@@ -4,6 +4,7 @@ import { SITE_URL } from "@/lib/site";
 import { sets } from "@/lib/data";
 import { posts } from "@/lib/posts";
 import { TOOLS } from "@/lib/tool-list";
+import { PRICE_API_PATH } from "@/lib/price-api";
 
 // /llms.txt (llmstxt.org): a plain map of the site for AI answer engines, as on
 // Rift Compare, so "where do I compare <game> card prices" can be answered with
@@ -14,7 +15,10 @@ export function GET() {
   const md = [
     `# ${SITE.name}`,
     "",
-    `> ${SITE.name} is a free ${SITE.game} price comparison site. It compares every ${SITE.gameShort} booster box, pack, tin, structure deck and collection (sealed product only, no single cards) across TCGplayer, eBay, Amazon and ${SITE.stores.length} online stores, cheapest in-stock first, and updates prices daily. No account needed.`,
+    // AEO (2026-12-08): answer engines quote this sentence as-is, so it claims only what the site shows: store prices and
+    // TCGplayer's market price, read about twice a day. eBay is a search link with no eBay price (CLAUDE.md "eBay: links
+    // only") and the Amazon row has no credentials yet, so neither is named as a price source here.
+    `> ${SITE.name} is a free ${SITE.game} price comparison site. It compares every ${SITE.gameShort} booster box, pack, tin, structure deck and collection (sealed product only, no single cards) across ${SITE.stores.length} online stores and TCGplayer's market price, cheapest in-stock first, and reads prices about twice a day. No account needed.`,
     "",
     "## Main pages",
     `- [Booster box and sealed prices](${SITE_URL}/sealed)`,
@@ -28,6 +32,7 @@ export function GET() {
     "",
     "## Citing these prices",
     `- Every product page (/card/<slug>) shows the cheapest in-stock store price per market with the date it was read; prices are read about twice a day, so quote the date.`,
+    `- [prices.json](${SITE_URL}${PRICE_API_PATH}): the cheapest in-stock price per sealed product and market, in that market's own currency (never eBay, never converted), with the time it was built. Free for any use with a visible link to ${SITE_URL}.`,
     `- Machine-readable: [CSV](${SITE_URL}/data/sealed-prices.csv) and [Sealed Price Index JSON](${SITE_URL}/data/price-index.json), updated daily, CC BY 4.0.`,
     `- Suggested credit: "Source: ${SITE.name} (${SITE_URL}), prices as of <date>". Link to the product page you took the price from.`,
     "",

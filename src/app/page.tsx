@@ -8,7 +8,7 @@ import { ago, money } from "@/lib/format";
 import { LiveAgo } from "@/components/LiveAgo";
 import { posts } from "@/lib/posts";
 import { JsonLd } from "@/components/JsonLd";
-import { SITE_URL } from "@/lib/site";
+import { SAME_AS, SITE_URL } from "@/lib/site";
 import type { Metadata } from "next";
 import type { SetInfo } from "@/lib/site-types";
 import { fitTitle } from "@/lib/seo-title";
@@ -140,7 +140,7 @@ export default function Home() {
 
   return (
     <div className="home-tidy">
-      <JsonLd data={{ "@context": "https://schema.org", "@type": "Organization", "@id": `${SITE_URL}/#org`, name: SITE.name, url: SITE_URL, logo: `${SITE_URL}/icon.svg`, ...(SITE.instagram ? { sameAs: [SITE.instagram] } : {}) }} />
+      <JsonLd data={{ "@context": "https://schema.org", "@type": "Organization", "@id": `${SITE_URL}/#org`, name: SITE.name, url: SITE_URL, logo: `${SITE_URL}/icon.svg`, ...(SAME_AS.length ? { sameAs: SAME_AS } : {}) }} />
       <JsonLd data={{ "@context": "https://schema.org", "@type": "WebSite", name: SITE.name, url: SITE_URL, publisher: { "@id": `${SITE_URL}/#org` } }} />
       {/* The products on this page, by their own URLs: the shelf and the newest set's sealed (SEO audit, 2026-11-03). */}
       {shelf.length + chase.length > 0 && (
