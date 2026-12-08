@@ -1,7 +1,7 @@
 {
  "v": 1,
  "site": "sealed",
- "generatedAt": "2026-12-07T15:36:24.123Z",
+ "generatedAt": "2026-12-08T00:35:37.003Z",
  "links": {
   "US": {
    "deals": "https://tcgprices.app/black-friday",
@@ -33,7 +33,7 @@
    "currency": "USD",
    "store": "Primepull TCG",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/679558_200w.jpg",
-   "refCents": 152586,
+   "refCents": 151446,
    "refLabel": "TCGplayer market price",
    "savingPct": 29
   },
@@ -61,7 +61,7 @@
    "currency": "USD",
    "store": "Primepull TCG",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/672395_200w.jpg",
-   "refCents": 97056,
+   "refCents": 96875,
    "refLabel": "TCGplayer market price",
    "savingPct": 28
   },
@@ -99,9 +99,9 @@
    "region": "US",
    "title": "Beatrice Re:Collection, Master Directive Collection",
    "url": "https://tcgprices.app/preorders/beatrice-re-collection-master-directive",
-   "cents": 4499,
+   "cents": 4399,
    "currency": "USD",
-   "store": "Many Realms",
+   "store": "Double Infinity Gaming",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/723021_200w.jpg",
    "releaseDate": "2026-12-11"
   },
@@ -111,9 +111,9 @@
    "region": "US",
    "title": "Casella Re:Collection, Sky's Cantatrice Collection",
    "url": "https://tcgprices.app/preorders/casella-re-collection-skys-cantatrice",
-   "cents": 4499,
+   "cents": 4399,
    "currency": "USD",
-   "store": "Many Realms",
+   "store": "Double Infinity Gaming",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/723022_200w.jpg",
    "releaseDate": "2026-12-11"
   },
@@ -145,9 +145,9 @@
    "region": "US",
    "title": ".asphodel/cantabile Booster Box",
    "url": "https://tcgprices.app/preorders/asphodel-cantabile",
-   "cents": 8699,
+   "cents": 7499,
    "currency": "USD",
-   "store": "The Arcanum Sanctorum",
+   "store": "Double Infinity Gaming",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/723027_200w.jpg",
    "releaseDate": "2026-12-11"
   },
