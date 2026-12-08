@@ -1,6 +1,7 @@
 // The quick view's answer for a single card (/api/quick/s~<game>~<set>~<card>), in the same shape as a sealed product's, so the
 // one QuickView panel draws both (owner, 2026-12-07: "everything uses tcgprices.app quickview"). Server only.
 import { cardValue, dayIndex } from "./cards";
+import { meta } from "@/lib/data";
 import { readHistory, readSet, readSets, readStoreHistory, setBySlug, shownGame } from "./store";
 import { cardEbayQuery, cardOffers, EPOCH_OFFSET, parseSingleQv, toSeries } from "./model";
 import { cardImage } from "./format";
@@ -16,7 +17,7 @@ export async function singleQuick(slug: string) {
   return {
     id: c.id,
     offers: cardOffers(g, set, c),
-    fx: { USD: 1 },
+    fx: meta()?.fx ?? { USD: 1 }, // the day's rates, so a non-US market's US reference converts truly
     history: toSeries(pts),
     lows: lows.length ? { US: toSeries(lows) } : {},
     through: (day ? dayIndex(day) : 0) + EPOCH_OFFSET,
