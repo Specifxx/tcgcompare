@@ -3516,7 +3516,7 @@
   {
    "d": "2026-12-08",
    "all": {
-    "n": 3230,
+    "n": 3228,
     "median": 4995,
     "level": 100
    },
@@ -3552,8 +3552,8 @@
      "level": 100
     },
     "disney-lorcana": {
-     "n": 108,
-     "median": 2972,
+     "n": 109,
+     "median": 2995,
      "level": 100
     },
     "dragon-ball-super-fusion-world": {
@@ -3562,8 +3562,8 @@
      "level": 100
     },
     "dragon-ball-super-masters": {
-     "n": 11,
-     "median": 10095,
+     "n": 12,
+     "median": 12795,
      "level": 100
     },
     "elestrals": {
@@ -3602,8 +3602,8 @@
      "level": 100
     },
     "magic-the-gathering": {
-     "n": 1107,
-     "median": 6395,
+     "n": 1105,
+     "median": 6399,
      "level": 100
     },
     "one-piece": {
@@ -3627,8 +3627,8 @@
      "level": 100
     },
     "riftbound": {
-     "n": 41,
-     "median": 2999,
+     "n": 40,
+     "median": 2984,
      "level": 94.52
     },
     "shadowverse-evolve": {
@@ -3667,8 +3667,8 @@
      "level": 100
     },
     "yugioh": {
-     "n": 158,
-     "median": 1800,
+     "n": 157,
+     "median": 1990,
      "level": 100
     }
    }
