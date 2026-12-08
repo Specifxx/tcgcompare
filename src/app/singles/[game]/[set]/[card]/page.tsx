@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { meta } from "@/lib/data";
 import { notFound, permanentRedirect } from "next/navigation";
 import Link from "@/components/Link";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
@@ -182,7 +183,7 @@ export default async function SinglesCard({ params }: { params: { game: string; 
               <h2 className="text-lg font-bold">{storeRows.length ? `Where to buy it now: ${storeRows.length} store${storeRows.length === 1 ? "" : "s"}` : "Where to buy it"}</h2>
               <CheckedAgo at={generatedAt || undefined} />
             </div>
-            <PriceTable ebayQuery={cardEbayQuery(g, set, c)} tcgUrl={`https://www.tcgplayer.com/product/${c.id}`} offers={offers} fx={{ USD: 1 }} productId={c.id} page="single" image={cardImage(c.id, 200)} product={name} />
+            <PriceTable ebayQuery={cardEbayQuery(g, set, c)} tcgUrl={`https://www.tcgplayer.com/product/${c.id}`} offers={offers} fx={meta()?.fx ?? { USD: 1 }} productId={c.id} page="single" image={cardImage(c.id, 200)} product={name} />
             <p className="mt-2 text-xs text-muted">Store prices are each store&apos;s own Near Mint price in US$, as last read; check the store for the current price and shipping. Every store we read is listed, whether it pays us or not.</p>
           </section>
           {(insights.length > 0 || facts.length > 0) && (
