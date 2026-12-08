@@ -1,7 +1,7 @@
 {
  "v": 1,
  "site": "sealed",
- "generatedAt": "2026-12-08T08:27:19.630Z",
+ "generatedAt": "2026-12-08T16:37:53.731Z",
  "links": {
   "US": {
    "deals": "https://tcgprices.app/black-friday",
@@ -155,11 +155,12 @@
    "kind": "preorder",
    "cluster": "cards",
    "region": "US",
-   "title": "Reach the God Booster Box",
-   "url": "https://tcgprices.app/preorders/reach-the-god",
-   "cents": 11976,
+   "title": "UE25BT: My Hero Academia Special Booster Booster Box",
+   "url": "https://tcgprices.app/preorders/ue25bt-my-hero-academia-special-booster",
+   "cents": 9999,
    "currency": "USD",
-   "store": "Gamers Guild AZ",
+   "store": "The Collection Realm",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/714370_200w.jpg",
    "releaseDate": "2026-12-11"
   }
  ]
