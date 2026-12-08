@@ -27,7 +27,8 @@ test("the product page's Discord box names the game's own hub room", async () =>
   assert.notEqual(SITE.discordInviteRoomBox, SITE.discordInvite);
 });
 
-test("Deal Planet is one text line in the footer box only, never on the card page", () => {
+test("Deal Planet is folded into the hub (2026-12-08): no site links it, and its line could only ever be the footer's", () => {
+  assert.equal(SITE.dealPlanetInvite, undefined);
   assert.match(readFileSync("src/components/Footer.tsx", "utf8"), /also=\{SITE\.dealPlanetInvite\}/);
   assert.doesNotMatch(readFileSync("src/app/card/[slug]/page.tsx", "utf8"), /dealPlanet/);
 });

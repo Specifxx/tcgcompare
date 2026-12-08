@@ -230,8 +230,7 @@ export const SITE: SiteConfig = {
   discordInvite: "https://discord.gg/s8YRcSgxRy",
   // The card page's game-room box alone (2026-12-01): s8YRcSgxRy is shared with the footer and the emails.
   discordInviteRoomBox: "https://discord.gg/4Yk724J47T",
-  // Deal Planet, the global deals server (owner, 2026-12-03): a text line in the footer box only, never the card page.
-  dealPlanetInvite: "https://discord.gg/aaJ2rNhd2N",
+  // No dealPlanetInvite: Deal Planet is folded into the hub (owner, 2026-12-08), so the footer box shows the hub alone.
   instagram: "https://www.instagram.com/tcgprices.app/",
   ownerEmail: "compareempire@gmail.com",
 
