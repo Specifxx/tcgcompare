@@ -2862,3 +2862,18 @@ under market, checked live, one clear currency, no ad riding on it, no ping.
 Owner, 8 Dec, on a decision card: fold Deal Planet into the hub (6 members, no votes, every bot post a card deal the hub
 already has). `SITE.dealPlanetInvite` is unset, so the footer's Discord box shows the hub's line alone; the `also` line in
 `DiscordCta` stays as an unused option. TCGEmpire DECISIONS.md, same date, has the rest.
+
+## 2026-12-08: A weekly watch for new games on TCGplayer
+
+Owner, 8 Dec ("build all of these", the earnings review's upgrade 7). The two sites that earn most per visitor, RiftCompare
+and Cyberpunk Compare, were each the first price site for a new game. Nothing told us when TCGplayer opened a product line
+for a game this site does not list, so a launch was found by luck.
+
+- `scripts/new-games.ts` (`new-games.yml`, Mondays 05:40 UTC) reads TCGCSV's category list (one request, one more per new
+  category for its set count) and keeps `data/state/tcg-categories.json`. The first run is the baseline and reports nothing:
+  TCGplayer has many lines that are not card games.
+- A category id never seen before, not in `SITE.lines` and not in `src/content/new-games-ignored.ts`, waits in the file's
+  `candidates` until somebody decides. The ops monitor's "New games on TCGplayer" check is amber while one waits (so it is in
+  the Monday report) and red if the read is three weeks old (`lib/new-games.ts`, `tests/new-games.test.ts`).
+- It only reports. A game still goes on the site as a line in `SITE.lines`, under the US$1M-a-year rule; no page, sitemap
+  entry or price changes because of this file, and its commit never carries a deploy marker.

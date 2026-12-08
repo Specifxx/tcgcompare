@@ -1,0 +1,47 @@
+name: New games
+
+# Once a week: has TCGplayer opened a product line for a game this site does not list (scripts/new-games.ts,
+# lib/new-games.ts)? One request to TCGCSV's category list. It commits data/state/tcg-categories.json to main with
+# no deploy marker: the file changes nothing on the site. A game that is waiting shows as a heads-up in the ops
+# monitor ("New games on TCGplayer") and so in the Monday report.
+
+on:
+  schedule:
+    - cron: "40 5 * * 1"
+  workflow_dispatch:
+
+concurrency:
+  group: new-games
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - name: Read TCGplayer's categories
+        run: npx tsx scripts/new-games.ts
+      - name: Commit the list (no deploy)
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/state/tcg-categories.json
+          git diff --cached --quiet && { echo "No changes."; exit 0; }
+          git commit -m "data: TCGplayer categories $(date -u +%F)" -m "Written by new-games.yml. Not a release: nothing on the site reads it."
+          for i in 1 2 3 4; do
+            git push origin HEAD:main && exit 0
+            sleep $((2 ** i)); git pull --rebase origin main
+          done
+          exit 1

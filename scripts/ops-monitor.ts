@@ -68,6 +68,12 @@ async function main() {
         return { status: "warn", detail: "data/shipping/borrowed.json missing — Best Basket has no store shipping" };
       }
     }),
+    // New games on TCGplayer (new-games.yml, weekly; lib/new-games.ts): amber while a game waits for a decision, red when the read stops.
+    check("New games on TCGplayer", async () => {
+      const { newGamesVerdict } = await import("@/lib/new-games");
+      const f = path.join(process.cwd(), "data/state/tcg-categories.json");
+      return newGamesVerdict(fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, "utf8")) : null, new Date());
+    }),
     check("Daily price import", async () =>
       ageH < 14 ? { status: "ok", detail: `${ageH.toFixed(1)}h old` } : { status: ageH < 20 ? "warn" : "fail", detail: `data is ${ageH.toFixed(0)}h old — check the Price freshness and Refresh prices workflows` },
     ),

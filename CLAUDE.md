@@ -16,6 +16,8 @@ Game facts live in `src/site.config.ts`; engine code never names a game.
   are thin pages.
 - A game needs a market of roughly US$1M a year or more (owner). Add one as a line in `SITE.lines` with its TCGplayer
   category id; a game with no product today has no page, menu entry or sitemap URL.
+- New games: `new-games.yml` reads TCGplayer's category list weekly and the ops check "New games on TCGplayer" is amber while a
+  category we do not list waits (`lib/new-games.ts`). Decide it: a line in `SITE.lines`, or `src/content/new-games-ignored.ts` with why.
 - A product the focus drops after it had a page goes to `data/public/culled.json` and must 301 to its set or game
   hub, never 404.
 
