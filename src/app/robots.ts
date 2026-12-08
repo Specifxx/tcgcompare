@@ -25,7 +25,7 @@ export default function robots(): MetadataRoute.Robots {
       { userAgent: "*", allow: ["/", ...QUERY_ALLOWS], disallow: ["/api/", "/go", "/*?", "/singles/api/", "/singles/out/", "/singles/search"] },
       { userAgent: BLOCKED_BOTS, disallow: "/" },
     ],
-    // The singles (tcgprices.app/singles, a proxied app with its own sitemap index; owner, 2026-12-01).
+    // The singles (tcgprices.app/singles, owner 2026-12-01) keep their own sitemap index, served here since 2026-12-08.
     sitemap: [`${SITE_URL}/sitemap.xml`, `${SITE_URL}/sitemap-index.xml`, `${SITE_URL}/singles/sitemap.xml`],
     host: SITE_URL,
   };

@@ -3,24 +3,44 @@ import assert from "node:assert/strict";
 import path from "node:path";
 import robots from "@/app/robots";
 
-// The singles live on tcgprices.app/singles (owner, 2026-12-01), and since 2026-12-07 their pages are this app's own
-// (src/app/singles); the scanner, sell desk, open API and assets are still proxied to the singles app's basePath /singles.
+// The singles live on tcgprices.app/singles (owner, 2026-12-01). Since 2026-12-08 (owner: "kill tcgsinglesdb entirely ... give the
+// domain to tcgprices") nothing is proxied to the old singles app: every /singles route is this app's own, and the old
+// tcgsinglesdb.com domain, attached to this project, 301s to the same path here (its open card API still answers there).
 const cfg = require(path.join(process.cwd(), "next.config.js"));
+const fs = require("node:fs");
 
-test("only the parts of /singles not yet moved are proxied to the singles app; the pages are this app's", async () => {
+test("nothing under /singles is proxied to the old singles app; every route it served is this app's", async () => {
   const rw = await cfg.rewrites();
   const list = Array.isArray(rw) ? rw : [...(rw.beforeFiles ?? []), ...(rw.afterFiles ?? []), ...(rw.fallback ?? [])];
-  const singles = list.filter((r: { source: string }) => r.source.startsWith("/singles"));
-  assert.equal(singles.length, 2);
-  for (const r of singles) {
-    assert.match(r.source, /^\/singles\/:part\(/);
-    assert.match(r.destination, /^https:\/\/tcgsinglesdb\.com\/singles\/:part/);
-    for (const part of ["scan", "sell", "api", "out", "_next"]) assert.ok(r.source.includes(part), part);
-    for (const page of ["search", "pokemon"]) assert.ok(!new RegExp(`[(|]${page}[|)]`).test(r.source), page);
-  }
-  for (const f of ["src/app/singles/page.tsx", "src/app/singles/search/page.tsx", "src/app/singles/[game]/page.tsx", "src/app/singles/[game]/[set]/page.tsx", "src/app/singles/[game]/[set]/[card]/page.tsx"]) {
-    assert.ok(require("node:fs").existsSync(path.join(process.cwd(), f)), f);
-  }
+  for (const r of list) assert.ok(!/tcgsinglesdb/.test(r.destination), r.destination);
+  for (const f of [
+    "src/app/singles/page.tsx", "src/app/singles/search/page.tsx", "src/app/singles/[game]/page.tsx", "src/app/singles/[game]/[set]/page.tsx", "src/app/singles/[game]/[set]/[card]/page.tsx",
+    "src/app/singles/scan/page.tsx", "src/app/singles/sell/page.tsx", "src/app/singles/sell/list/page.tsx", "src/app/singles/out/tcgplayer/route.ts",
+    "src/app/singles/api/open/search/route.ts", "src/app/singles/api/open/set/[game]/[set]/route.ts", "src/app/singles/api/open/sets/[game]/route.ts",
+    "src/app/singles/api/open/history/[game]/[set]/route.ts", "src/app/singles/api/open/group/[id]/route.ts", "src/app/singles/api/scan/match/route.ts",
+    "src/app/singles/api/sell/price/route.ts", "src/app/singles/sitemap.xml/route.ts", "src/app/singles/sitemaps/[file]/route.ts",
+  ]) assert.ok(fs.existsSync(path.join(process.cwd(), f)), f);
+  assert.doesNotMatch(fs.readFileSync("public/sw.js", "utf8"), /const CARD_API = "https:\/\/tcgsinglesdb/);
+});
+
+test("the old tcgsinglesdb.com host 301s every URL to tcgprices.app/singles, and keeps its open card API answering", async () => {
+  const red = (await cfg.redirects()).filter((r: { has?: { value: string }[] }) => r.has?.some((h) => /tcgsinglesdb/.test(h.value)));
+  const to = (p: string) => {
+    for (const r of red) {
+      const src = r.source === "/" ? /^\/$/ : r.source === "/singles/:path*" ? /^\/singles(?:\/(.*))?$/ : /^\/((?!singles(?:\/|$)|api\/open(?:\/|$)).*)$/;
+      const m = src.exec(p);
+      if (m) return { status: r.statusCode, dest: r.destination.replace(/:path\*?/, m[1] ?? "").replace(/\/$/, "") };
+    }
+    return null;
+  };
+  assert.deepEqual(to("/"), { status: 301, dest: "https://tcgprices.app/singles" });
+  assert.deepEqual(to("/pokemon/base-set/charizard-4-102"), { status: 301, dest: "https://tcgprices.app/singles/pokemon/base-set/charizard-4-102" });
+  assert.deepEqual(to("/singles/magic/alpha"), { status: 301, dest: "https://tcgprices.app/singles/magic/alpha" });
+  assert.equal(to("/api/open/search"), null);
+  const rw = await cfg.rewrites();
+  assert.ok(rw.beforeFiles.some((r: { source: string; destination: string; has?: unknown[] }) => r.source === "/api/open/:path*" && r.destination === "/singles/api/open/:path*" && r.has));
+  // The old app's small pages go to this site's own.
+  for (const p of ["/singles/about", "/singles/privacy", "/singles/terms"]) assert.ok((await cfg.redirects()).some((r: { source: string; statusCode?: number }) => r.source === p && r.statusCode === 301), p);
 });
 
 test("robots lists the singles sitemap and keeps their API, out-links and search uncrawled", () => {
