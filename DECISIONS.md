@@ -2922,3 +2922,19 @@ tiny Ad label and the width gate are unchanged; the on-page card strips (`cardAd
 Follow-up to the entry above (owner: "most popular first"): the rails' order is now page views + buy clicks × CLICK_WEIGHT from
 data/demand.json, highest first. The home-rank value (price, stock, newness) only breaks ties and orders products nobody has viewed
 yet, so a dear or new product no longer jumps a more viewed one.
+
+## 2026-12-08 — A phone TCGplayer strip where the side rails don't fit
+
+Owner, 2026-12-08: "TCGplayer earnings have dropped and I think it's because the ads aren't showing on mobile phone. We need to find
+a way to show more TCGplayer ads on mobile and deploy immediately." He was right that phones saw none: the side rails (GutterAds) draw
+only from 1440px, and the in-page banners and the dock have been off on every width since 2026-12-03. (The 8 Dec Impact read puts most
+of the drop on the end of TCGplayer's Black Friday sale; this closes the phone gap either way.)
+
+- Below 1440px the InlineAds mount points (already placed below each page's content: never under a hero, above a price table or beside
+  a buy button) draw ONE block, `PhoneTcgAds`: sealed products on TCGplayer, most popular first, up to 8, scrolling sideways. The
+  tiles are the rails' own list: the layout computes `sealedRailAds(14)` once and hands it to GutterAds and to `PhoneTcgProvider`,
+  so both orders are identical. No new page placement, no eBay, no Amazon, no pop-up, nothing fixed.
+- Small "Ad" label, rel sponsored through /go under `<page>-phone-tcg` (`-phone-tcg-all` for Browse), so its clicks read alone.
+  The server sends an empty box of its height, hidden from 1440px up by CSS (CLS 0, nothing for crawlers). Kit pages get none.
+- READ 22 Dec: phone-tcg clicks per 1,000 narrow visitors against the 3 Dec bar (2 clicks per 100 viewers or A$20 a week). If it
+  is under the bar, `PHONE_TCG_ON = false` turns it off. `tests/phone-tcg-ads.test.ts` pins it.

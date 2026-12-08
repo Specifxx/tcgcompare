@@ -33,6 +33,7 @@ import { ShareArrival } from "@/components/ShareArrival";
 import { EmbedArrival } from "@/components/EmbedArrival";
 import { DockAds } from "@/components/DockAds";
 import { GutterAds } from "@/components/GutterAds";
+import { PhoneTcgProvider } from "@/components/PhoneTcgAds";
 import { BottomNav } from "@/components/BottomNav";
 import { NavBoost } from "@/components/NavBoost";
 import { AskSheet } from "@/components/AskSheet";
@@ -95,6 +96,8 @@ export const viewport: Viewport = { themeColor: "#0f1013", colorScheme: "dark li
 const ADSENSE = process.env.NEXT_PUBLIC_ADSENSE_CLIENT_ID;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
+  // The side rails' sealed tiles, most popular first: the rails and the phone TCGplayer strip (PhoneTcgAds) read the same list.
+  const railTiles = sealedRailAds(14);
   return (
     // The boot scripts stamp data-theme and data-season on this element before React hydrates; React must not report that.
     <html lang="en" className={`${display.variable} ${sans.variable} ${mono.variable}`} data-festive={CHRISTMAS_FESTIVE_LAYER ? "on" : undefined} suppressHydrationWarning>
@@ -127,9 +130,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           {/* Retention lever 2 (2026-11-18): a returning visitor's first page of a day, only when something they looked at is cheaper. */}
           {SITE.priceAlerts && <SinceLastVisit wrap="page" />}
           <main id="main" className="relative min-w-0 flex-1">
-            <div className="page py-6">{children}<SiteBanner {...adSearch()} /></div>
+            <PhoneTcgProvider tiles={railTiles.tcgplayer}>
+              <div className="page py-6">{children}<SiteBanner {...adSearch()} /></div>
+            </PhoneTcgProvider>
             {/* The side rails (owner, 2026-12-06): two labelled TCGplayer tiles on each side of a wide window, from 1440px. */}
-            <GutterAds ads={sealedRailAds(14)} search={adSearch()} sides="both" />
+            <GutterAds ads={railTiles} search={adSearch()} sides="both" />
           </main>
           {/* Advertisers' box (owner, 2026-12-07): approved company ads, drawn in the browser; nothing while there are none. */}
           <SiteSponsorAds />
