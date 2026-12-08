@@ -3516,8 +3516,8 @@
   {
    "d": "2026-12-08",
    "all": {
-    "n": 3233,
-    "median": 4997,
+    "n": 3232,
+    "median": 4996,
     "level": 100
    },
    "games": {
@@ -3602,8 +3602,8 @@
      "level": 100
     },
     "magic-the-gathering": {
-     "n": 1109,
-     "median": 6395,
+     "n": 1108,
+     "median": 6397,
      "level": 100
     },
     "one-piece": {
