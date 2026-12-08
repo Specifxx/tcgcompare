@@ -7,6 +7,7 @@ import fs from "node:fs";
 import path from "node:path";
 import type { CardRow, CardSet, DetailsFile, HistoryFile, Point, SearchRow, SetFile, SetsFile, TopFile } from "./cards";
 import { gameBySlug, LIVE_GAMES, type Game } from "./games";
+import type { BuylistFile, BuyRow } from "./zone/buylist";
 
 export const singlesRoot = () => process.env.SINGLES_DATA_DIR || path.join(process.cwd(), "singles-data");
 const memo = new Map<string, unknown>();
@@ -101,3 +102,11 @@ export const resetSinglesStore = () => {
   rawMemo.clear();
   sha = null;
 };
+
+// The sell desk's cash buy prices (data/buylist in Specifxx/tcgsinglesdb, copied by scripts/fetch-singles.sh; moved here 2026-12-08).
+export function readBuylist(game: string, slug: string): BuylistFile {
+  if (!gameBySlug(game) || !SAFE.test(slug)) return {};
+  return read<BuylistFile>(`buylist/${game}/${slug}.json`, {});
+}
+export const readBuylistTop = () => read<{ set: string; setName: string; slug: string; n: string; no?: string; id: number; row: BuyRow; market: number }[]>("buylist/top.json", []);
+export const readBuylistMeta = () => read<{ at: string; buyers: Record<string, { readAt: string; matched: number }> }>("buylist/meta.json", { at: "", buyers: {} });

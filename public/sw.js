@@ -1,9 +1,11 @@
 // TCG Prices app service worker (DECISIONS.md, 2026-11-26 "The collection app"). It does ONE thing: My collection opens with no
 // signal (on a train, in a card shop's basement) from the last copy this phone saw. It touches nothing else: every other request
 // goes straight to the network as if this file did not exist. No push, no background sync, no tracking.
-const CACHE = "ce-app-v1";
+const CACHE = "ce-app-v2";
 const SHELL = "/collection";
-const CARD_API = "https://tcgsinglesdb.com/api/open/";
+// The open card API, on this host since TCG Singles DB shut down (2026-12-08); the old tcgsinglesdb.com address still answers.
+const CARD_API = `${self.location.origin}/singles/api/open/`;
+const OLD_CARD_API = "https://tcgsinglesdb.com/api/open/";
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.add(new Request(SHELL, { credentials: "same-origin" }))).catch(() => undefined).then(() => self.skipWaiting()));
@@ -60,5 +62,5 @@ self.addEventListener("fetch", (e) => {
     if (url.pathname.startsWith("/_next/static/") && fromCollection(req)) return e.respondWith(cacheFirst(req));
     return;
   }
-  if (url.href.startsWith(`${CARD_API}set/`)) return e.respondWith(networkFirst(req));
+  if (url.href.startsWith(`${CARD_API}set/`) || url.href.startsWith(`${OLD_CARD_API}set/`)) return e.respondWith(networkFirst(req));
 });

@@ -2877,3 +2877,22 @@ for a game this site does not list, so a launch was found by luck.
   the Monday report) and red if the read is three weeks old (`lib/new-games.ts`, `tests/new-games.test.ts`).
 - It only reports. A game still goes on the site as a line in `SITE.lines`, under the US$1M-a-year rule; no page, sitemap
   entry or price changes because of this file, and its commit never carries a deploy marker.
+
+## 2026-12-08 — TCG Singles DB shut down: its last routes move here, tcgsinglesdb.com points at this project
+
+**Owner:** "can we kill tcgsinglesdb entirely - like pause the project and give the domain to tcgprices? Do it immediately as it
+is costing us money." The tcgsinglesdb Vercel project was the top line of the bill on 5-6 Dec (US$2.92 and US$3.37 a day).
+
+- Nothing under /singles is proxied any more. The scanner (`/singles/scan` + `/singles/api/scan/match`), the sell desk
+  (`/singles/sell`, `/singles/sell/list`, `/singles/api/sell/price`), the CORS-open card API (`/singles/api/open/*`, which My
+  collection and the service worker read), the TCGplayer redirect (`/singles/out/tcgplayer`) and the singles sitemaps
+  (`/singles/sitemap.xml`, `/singles/sitemaps/*`) are this app's own routes, copied from Specifxx/tcgsinglesdb with their
+  imports pointed at `lib/singles/` (`lib/singles/zone/` holds the moved libraries). Their styles are TCG Singles DB's own, scoped
+  under `.sdb` (`components/singles-zone/zone.css`) so they touch nothing else. The old app's about, privacy and terms 301 to ours.
+- The tcgsinglesdb.com domain is attached to this project. On that host every URL 301s to the same path under
+  tcgprices.app/singles (`/` to `/singles`, `/singles/x` to `/singles/x`, `/x` to `/singles/x`), except `/api/open/*`, which is
+  rewritten to `/singles/api/open/*` so older collection pages that fetch it cross-origin keep working (a fetch fails on a
+  redirect without CORS headers). `tests/singles-proxy.test.ts` pins it.
+- The service worker's card API is this host's own (`ce-app-v2`); the old address is still cached the same way.
+- The tcgsinglesdb project is paused, not deleted; the domain stays registered. Its repository keeps running the singles import,
+  and `scripts/fetch-singles.sh` still copies its data at every build here.

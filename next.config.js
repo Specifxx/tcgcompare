@@ -1,7 +1,20 @@
-/** Where the singles app runs (tests/singles-proxy.test.ts). */
-const SINGLES_ORIGIN = "https://tcgsinglesdb.com";
-/** The first path segments under /singles still served by the singles app (everything else is src/app/singles). */
-const SINGLES_PROXIED = ["scan", "sell", "api", "out", "_next", "about", "privacy", "terms", "sitemaps", "sitemap\\.xml", "robots\\.txt", "llms\\.txt", "icon\\.svg", "apple-icon\\.png", "logo\\.svg", "indexnow-key\\.txt", "fonts"];
+// TCG Singles DB's own Vercel project was paused on 2026-12-08 (owner: "kill tcgsinglesdb entirely ... give the domain to
+// tcgprices"; DECISIONS.md "TCG Singles DB shut down"). Its last parts (the scanner, the sell desk, the open card API, the
+// TCGplayer redirect, the singles sitemaps) are this app's own routes under src/app/singles, and the tcgsinglesdb.com domain is
+// attached to THIS project: every old URL there 301s to the same path under tcgprices.app/singles, except the open card API,
+// which still answers there (the collection app's older copies fetch it cross-origin, and a fetch fails on a redirect).
+const OLD_SINGLES_HOST = [{ type: "host", value: "(?:www\\.)?tcgsinglesdb\\.com" }];
+/** Small pages of the old singles app that have a twin on this site: a 301 to it. */
+const SINGLES_RETIRED = [
+  ["/singles/about", "/about"],
+  ["/singles/privacy", "/privacy"],
+  ["/singles/terms", "/terms"],
+  ["/singles/llms.txt", "/llms.txt"],
+  ["/singles/robots.txt", "/robots.txt"],
+  ["/singles/icon.svg", "/icon.svg"],
+  ["/singles/logo.svg", "/icon.svg"],
+  ["/singles/apple-icon.png", "/apple-icon.png"],
+];
 
 /** @type {import('next').NextConfig} */
 // Cost notes (mirrors Rift Compare, DECISIONS.md "Cached pages refresh every 6
@@ -13,7 +26,7 @@ const SINGLES_PROXIED = ["scan", "sell", "api", "out", "_next", "about", "privac
 // render refreshes it. No ISR write, no data-cache entry per page, nothing prerendered at build. The header never covers
 // /go (a redirect per click) or /api.
 const CDN_CACHE = "public, s-maxage=86400, stale-while-revalidate=86400";
-const CDN_PAGES = ["/singles", "/singles/:game", "/singles/:game/:set", "/singles/:game/:set/:card", "/card/:slug", "/sets/:slug", "/sealed/:type", "/games/:slug", "/games/:slug/:type", "/preorders/:slug", "/stores/:key", "/drops/:id"];
+const CDN_PAGES = ["/singles", "/singles/scan", "/singles/sell", "/singles/sell/list", "/singles/sitemap.xml", "/singles/sitemaps/:file", "/singles/:game", "/singles/:game/:set", "/singles/:game/:set/:card", "/card/:slug", "/sets/:slug", "/sealed/:type", "/games/:slug", "/games/:slug/:type", "/preorders/:slug", "/stores/:key", "/drops/:id"];
 
 // Sealed only (owner, 2026-11-06): the card hubs and card tools are gone; each old URL is a 301 to the nearest sealed
 // page, so links and search results keep working. A single card's own URL (/card/<slug>) is redirected by its page
@@ -38,25 +51,27 @@ module.exports = {
     },
   },
   async redirects() {
-    return [{ source: "/deals", destination: "/tools/deal-finder", permanent: true }, ...RETIRED.map((r) => ({ ...r, statusCode: 301 }))];
+    return [
+      { source: "/deals", destination: "/tools/deal-finder", permanent: true },
+      ...RETIRED.map((r) => ({ ...r, statusCode: 301 })),
+      // The old singles host (above): its home, its /singles paths and every other path but the open card API.
+      { source: "/", has: OLD_SINGLES_HOST, destination: "https://tcgprices.app/singles", statusCode: 301 },
+      { source: "/singles/:path*", has: OLD_SINGLES_HOST, destination: "https://tcgprices.app/singles/:path*", statusCode: 301 },
+      { source: "/:path((?!singles(?:/|$)|api/open(?:/|$)).*)", has: OLD_SINGLES_HOST, destination: "https://tcgprices.app/singles/:path", statusCode: 301 },
+      ...SINGLES_RETIRED.map(([source, destination]) => ({ source, destination, statusCode: 301 })),
+    ];
   },
   // The shared account and alert service, on THIS site's own address (owner, 2026-11-19: sign-in never sends a visitor to another
   // site). Vercel proxies these three paths to the service; the browser's address bar never leaves this site. Only these paths.
   async rewrites() {
-    return [
-      // Single cards (owner, 2026-12-01: "we pretty much want the entire TCG Singles DB site to get put onto tcgprices.app";
-      // DECISIONS.md "Singles move onto tcgprices.app"). The singles app (Specifxx/tcgsinglesdb) answers under its basePath
-      // /singles; Vercel proxies every /singles path to it, pages, assets and its API alike, so the address bar stays here. Its
-      // own data, import and cache stay in that repository: nothing of it is bundled into this site's functions.
-      // Since 2026-12-07 (owner: singles "all in tcgprices.app using its own design") the singles home, search, game, set and card
-      // pages are THIS app's (src/app/singles, data copied at build by scripts/fetch-singles.sh); only the parts not yet moved
-      // (the scanner, the sell desk, the open card API, the paid-link redirect, the singles sitemaps, and their assets) are proxied.
-      { source: `/singles/:part(${SINGLES_PROXIED.join("|")})`, destination: `${SINGLES_ORIGIN}/singles/:part` },
-      { source: `/singles/:part(${SINGLES_PROXIED.join("|")})/:path*`, destination: `${SINGLES_ORIGIN}/singles/:part/:path*` },
+    // The open card API at its old address, tcgsinglesdb.com/api/open/..., served by this app's /singles/api/open routes.
+    const beforeFiles = [{ source: `/api/open/:path*`, has: OLD_SINGLES_HOST, destination: "/singles/api/open/:path*" }];
+    const afterFiles = [
       { source: "/account-service/alerts/:path(confirm|manage|unsubscribe)", destination: "https://riftcompare.com/api/sister-alerts/:path" },
       { source: "/account-service/oauth/:provider(google|discord)", destination: "https://riftcompare.com/api/sister-premium/oauth/:provider" },
       { source: "/account-service/oauth/:provider(google|discord)/callback", destination: "https://riftcompare.com/api/auth/oauth/:provider/callback" },
     ];
+    return { beforeFiles, afterFiles, fallback: [] };
   },
   async headers() {
     return [

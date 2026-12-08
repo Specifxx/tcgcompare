@@ -8,11 +8,11 @@ import type { ComponentProps } from "react";
 // alone. A set page shows hundreds of card tiles. A click still navigates
 // client-side. Pass prefetch explicitly to opt one link back in.
 //
-// Parts of /singles are still ANOTHER Next.js app (tcgsinglesdb, basePath /singles, proxied by next.config.js): the scanner,
-// the sell desk and their small pages. A client-side navigation there asks this app's router for an RSC payload it cannot render
-// (the browser ended on /singles/singles.rsc; owner, 2026-12-07). Links into them are a plain <a>, a full page load. The singles
-// home, search, games, sets and cards are this app's own pages since 2026-12-07 and navigate as usual. tests/link-zones.test.ts.
-export const isOtherZone = (href: unknown) => typeof href === "string" && /^\/singles\/(scan|sell|about|privacy|terms|api|out)(?:[/?#]|$)/.test(href);
+// A few /singles paths are not pages: the open card API and the TCGplayer redirect (route handlers), and the old singles app's
+// about, privacy and terms, which 301 to this site's own (next.config.js). A client-side navigation there would ask the router for
+// an RSC payload; links to them are a plain <a>, a full page load. The scanner and the sell desk were the old app's until
+// 2026-12-08 and are this app's own pages now. tests/link-zones.test.ts.
+export const isOtherZone = (href: unknown) => typeof href === "string" && /^\/singles\/(about|privacy|terms|api|out|sitemap\.xml|sitemaps)(?:[/?#]|$)/.test(href);
 
 export default function Link({ prefetch = false, ...props }: ComponentProps<typeof NextLink>) {
   if (isOtherZone(props.href)) {
