@@ -24,3 +24,9 @@ test("both rails start with the most popular: dealt alternately, five a side", a
   assert.deepEqual(splitSides([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]), { left: [1, 3, 5, 7, 9], right: [2, 4, 6, 8, 10] });
   assert.deepEqual(splitSides([1, 2, 3]), { left: [1, 3], right: [2] });
 });
+
+test("strict popularity: views and buy clicks only, the value order breaks ties (owner, 2026-12-08)", () => {
+  const s = readFileSync("src/lib/card-ads.ts", "utf8");
+  assert.match(s, /views \+ clicks \* CLICK_WEIGHT/);
+  assert.match(s, /\.sort\(\(a, b\) => b\.p - a\.p\)/);
+});

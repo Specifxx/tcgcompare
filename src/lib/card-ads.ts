@@ -18,7 +18,7 @@ import { products, refCents, sets, summaryOf } from "./data";
 import { imageAt } from "./image";
 import { shortName } from "./names";
 import { HOME_DEMAND, productFacts } from "./home-demand";
-import { rankItems } from "./home-rank";
+import { CLICK_WEIGHT, demandOf, rankItems } from "./home-rank";
 
 export interface AdTile {
   id: number;
@@ -178,12 +178,21 @@ export function cardAds(scope: AdScope = {}): CardAds {
  */
 let railMemo: AdTile[] | null = null;
 export function sealedRailAds(limit = 10): CardAds {
+  // Strict popularity (owner, 2026-12-08: "most popular first"): page views + buy clicks × CLICK_WEIGHT, highest first; the value
+  // order (price, stock, newness) only breaks ties and orders products nobody has viewed yet. A stable sort keeps it.
+  const pop = (r: AdRow) => {
+    const [views, clicks] = demandOf(productFacts(r.p), HOME_DEMAND);
+    return views + clicks * CLICK_WEIGHT;
+  };
   railMemo ??= rankItems(
     rows().filter((r) => r.p.kind === "sealed" && r.p.image && r.p.sealedType !== "Insert" && r.tcgplayer && (r.ref ?? 0) >= 100),
     (r) => productFacts(r.p),
     HOME_DEMAND,
     { explore: false },
-  ).map((r) => tile(r.p, { ...r.tcgplayer!, cents: r.ref ?? r.tcgplayer!.cents }, r.ref));
+  )
+    .map((r) => ({ r, p: pop(r) }))
+    .sort((a, b) => b.p - a.p)
+    .map(({ r }) => tile(r.p, { ...r.tcgplayer!, cents: r.ref ?? r.tcgplayer!.cents }, r.ref));
   return { ebay: {}, tcgplayer: railMemo.slice(0, limit) };
 }
 
