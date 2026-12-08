@@ -15,8 +15,6 @@ import { goHref } from "@/lib/affiliate";
 import { money } from "@/lib/format";
 import { useMarket } from "./ClientPrefs";
 
-/** The banner pair shows the first BANNER_MAX tiles; the rails start after them when enough are left, so a page never shows the same product twice. */
-const BANNER_MAX = 3;
 /** The narrowest window with room for a rail either side of the page's 1152px content (about 144px each): 1440px laptops up. */
 export const GUTTER_MIN = 1440;
 /** Up to this many tiles across both rails. */
@@ -46,7 +44,7 @@ function GutterAdsOn({ ads, sides = "both" }: { ads: CardAds; sides?: "both" | "
   }, []);
   if (!wide) return null;
 
-  const tiles = pastBanner(ads.tcgplayer.filter((t) => t.image));
+  const tiles = ads.tcgplayer.filter((t) => t.image).slice(0, GUTTER_TILES);
   const { left, right } = splitSides(tiles);
   const us = market === "US";
   return (
@@ -57,16 +55,20 @@ function GutterAdsOn({ ads, sides = "both" }: { ads: CardAds; sides?: "both" | "
   );
 }
 
-/** The tiles after the banner's first BANNER_MAX, so a page never shows the same card twice; all of them when too few are left. Pure. */
-export function pastBanner<T>(tiles: T[]): T[] {
-  const rest = tiles.slice(BANNER_MAX);
-  return (rest.length >= PER_SIDE * 2 ? rest : tiles).slice(0, GUTTER_TILES);
-}
 
-/** Left then right, sharing the tiles evenly (the left takes the extra one) up to PER_SIDE each, so a short pool never leaves one side empty. Pure. */
+/**
+ * Most popular first at the top of BOTH rails (owner, 2026-12-08): the tiles come ranked (lib/card-ads.ts `sealedRailAds`) and are
+ * dealt alternately, the best top left, the second top right, the third second left, and so on, up to PER_SIDE each. The banners are
+ * off, so no tile is held back for them. Pure, for the tests.
+ */
 export function splitSides<T>(tiles: T[]): { left: T[]; right: T[] } {
-  const left = Math.min(PER_SIDE, Math.ceil(tiles.length / 2));
-  return { left: tiles.slice(0, left), right: tiles.slice(left, left + PER_SIDE) };
+  const left: T[] = [];
+  const right: T[] = [];
+  tiles.forEach((t, i) => {
+    const side = i % 2 === 0 ? left : right;
+    if (side.length < PER_SIDE) side.push(t);
+  });
+  return { left, right };
 }
 
 function Rail({ side, tiles, us }: { side: "left" | "right"; tiles: AdTile[]; us: boolean }) {
