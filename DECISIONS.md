@@ -2923,7 +2923,7 @@ Follow-up to the entry above (owner: "most popular first"): the rails' order is 
 data/demand.json, highest first. The home-rank value (price, stock, newness) only breaks ties and orders products nobody has viewed
 yet, so a dear or new product no longer jumps a more viewed one.
 
-## 2026-12-08 — A phone TCGplayer strip where the side rails don't fit
+## 2026-12-08: A phone TCGplayer strip where the side rails don't fit
 
 Owner, 2026-12-08: "TCGplayer earnings have dropped and I think it's because the ads aren't showing on mobile phone. We need to find
 a way to show more TCGplayer ads on mobile and deploy immediately." He was right that phones saw none: the side rails (GutterAds) draw
