@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { SITE } from "@/site.config";
-import { canon } from "@/lib/site";
+import { canon, SAME_AS, SITE_URL } from "@/lib/site";
+import { JsonLd } from "@/components/JsonLd";
 import { StaticPage } from "@/components/StaticPage";
 
 export const revalidate = 86400;
@@ -10,9 +11,33 @@ export const metadata: Metadata = {
   ...canon("/about"),
 };
 
+// AEO (2026-12-08): an AboutPage whose Organization names the founders the text below names (Bill and George, first
+// names only, as on the page), so answer engines can say who runs the site. The Organization shares the home page's @id.
+const aboutLd = {
+  "@context": "https://schema.org",
+  "@type": "AboutPage",
+  "@id": `${SITE_URL}/about#page`,
+  url: `${SITE_URL}/about`,
+  name: `About ${SITE.name}`,
+  mainEntity: {
+    "@type": "Organization",
+    "@id": `${SITE_URL}/#org`,
+    name: SITE.name,
+    url: SITE_URL,
+    logo: `${SITE_URL}/icon.svg`,
+    email: SITE.supportEmail,
+    founder: [
+      { "@type": "Person", name: "Bill" },
+      { "@type": "Person", name: "George" },
+    ],
+    ...(SAME_AS.length ? { sameAs: SAME_AS } : {}),
+  },
+};
+
 export default function About() {
   return (
     <StaticPage title={`About ${SITE.name}: who runs it and how`}>
+      <JsonLd data={aboutLd} />
       <p>{SITE.name} is a free price comparison site for {SITE.game}. Every day it collects the price of sealed booster boxes, packs, decks and collections for every trading card game with a real market from TCGplayer, eBay, Amazon and {SITE.stores.length} online game stores in the US, UK, Canada and Australia, and puts them side by side, cheapest first.</p>
       <h2>The people</h2>
       <p>{SITE.name} is the work of Bill and George, the two co-founders, and nobody else owns a part of it. We also run a handful of single-game price sites, and {SITE.name} is where all of those games, and the ones no other site of ours covers, meet on one page.</p>

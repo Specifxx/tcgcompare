@@ -155,6 +155,9 @@ export interface SiteConfig {
   dealPlanetInvite?: string;
   /** Our Instagram account (owner, 2026-11-29: @tcgprices.app, one account for every game). */
   instagram?: string;
+  /** Our Trustpilot business profile (owner verified the domain 2026-11-26). Linked on /about and /methodology, and listed
+   *  in the Organization's sameAs so answer engines can tie reviews to this site. */
+  trustpilot?: string;
   /** Private: where the ops monitor and form notifications go. Never rendered. */
   ownerEmail: string;
   /** Impact (affiliate network) site-verification id, rendered in every page's <head>. */

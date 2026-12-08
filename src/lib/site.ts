@@ -2,6 +2,10 @@ import { SITE } from "@/site.config";
 
 export const SITE_HOST = SITE.apexHost ? SITE.domain : `www.${SITE.domain}`;
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || `https://${SITE_HOST}`).replace(/\/$/, "");
+/** The Organization's sameAs (AEO, 2026-12-08): only profiles this site really has and links, from site.config. Answer
+ *  engines use sameAs to tie the brand to its Instagram, the Discord it posts in and its Trustpilot reviews. */
+export const SAME_AS: string[] = [SITE.instagram, SITE.discordInvite, SITE.trustpilot].filter((u): u is string => !!u);
+
 export const abs = (p: string) => `${SITE_URL}${p.startsWith("/") ? p : `/${p}`}`;
 
 /** The site's share image (src/app/opengraph-image.jpg). A page that sets

@@ -232,6 +232,7 @@ export const SITE: SiteConfig = {
   discordInviteRoomBox: "https://discord.gg/4Yk724J47T",
   // No dealPlanetInvite: Deal Planet is folded into the hub (owner, 2026-12-08), so the footer box shows the hub alone.
   instagram: "https://www.instagram.com/tcgprices.app/",
+  trustpilot: "https://www.trustpilot.com/review/tcgprices.app",
   ownerEmail: "compareempire@gmail.com",
 
   // Registered with RiftCompare's shared alert service (TCGEmpire sites.ts, key tcgprices), 2026-11-16.
