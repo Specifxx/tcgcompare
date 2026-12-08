@@ -30,15 +30,20 @@ export const GAME_LABEL: Record<string, string> = {
 /** Headline sealed types only: no loose packs, blisters or prerelease kits. */
 export const SNIPER_TYPES = new Set(["Booster Box", "Elite Trainer Box", "Bundle", "Case", "Collection", "Illumineer's Trove", "Commander Deck"]);
 export const MIN_MARKET_USD_CENTS = 2500;
-/** A restock's price, as a share of TCGplayer's market. */
-export const RESTOCK_BAND = [0.6, 1.25] as const;
+/** A restock's price, as a share of TCGplayer's market. At or under market only (owner, 2026-12-08: "quality over
+ * quantity"): until then a restock up to 25% OVER market was posted as a deal (a C$329.95 box against a US$186.55 market,
+ * 27 Nov). A restock above market is a listing, not a find. */
+export const RESTOCK_BAND = [0.6, 1.0] as const;
+/** A first pre-order keeps the wider band: an unreleased product's market price is thin and moves late. */
+export const PREORDER_BAND = [0.6, 1.25] as const;
 /** A drop's new price, as a share of TCGplayer's market. */
 export const DROP_BAND = [0.6, 1.05] as const;
 export const DROP_MIN_PCT = 10;
 export const DROP_MIN_CENTS = 500;
-export const MAX_POSTS = 8;
+/** Five a run (8 until 2026-12-08): the best five read; sixteen embeds a day were scrolled past. */
+export const MAX_POSTS = 5;
 /** Restocks a run when there are drops to post too. */
-export const MAX_RESTOCKS = 5;
+export const MAX_RESTOCKS = 3;
 export const RESTOCK_COOLDOWN_DAYS = 3;
 export const DROP_COOLDOWN_DAYS = 7;
 export const DROP_REPOST_PCT = 5;
@@ -197,7 +202,7 @@ export function preorderEvents(o: {
       if (!cur || t[1] < cur.t[1]) best.set(store.market, { t, store });
     }
     for (const [market, b] of best) {
-      if (!inBand(b.t[1], market, product, RESTOCK_BAND, o.fx)) continue;
+      if (!inBand(b.t[1], market, product, PREORDER_BAND, o.fx)) continue;
       out.push({ kind: "preorder", product, store: b.store, cents: b.t[1], ref: plainRef(String(b.t[3])) });
     }
   }
@@ -384,12 +389,18 @@ export function riftCompareUrl(now: number, drop?: string): string {
   return `https://riftcompare.com${path}?utm_source=discord&utm_medium=social&utm_campaign=brand${drop ? `&utm_content=${drop}` : ""}`;
 }
 
+/** The drop's one-line head. Never "deals": a restock or a first pre-order is a find, not a discount. The stock caveat is
+ * said once here, not in every post (2026-12-08). */
+export const dropHead = (n: number): string =>
+  `**Sealed Sniper:** ${n} ${n === 1 ? "find" : "finds"}, each checked live at the store minutes before posting. Stock moves fast; the store's page has the final word.`;
+
 /** One run is one drop: ONE Discord message holding every checked post (owner's cap: at most 3 drops a day across the
  * hub; this feed runs twice a day). The id tags each link (utm_content) so clicks can be read per drop. */
 export const dropId = (ms: number): string => `sniper-${new Date(ms).toISOString().slice(0, 13).replace(/[-T]/g, "")}`;
 /** The Chrome extension's launch line (owner's ask via the extension thread, 2026-11-22): under every drop for 7 days,
  * then gone by itself. Tagged per channel so clicks are read apart. */
-export const EXTENSION_PROMO_UNTIL = Date.UTC(2026, 11, 21, 12, 0);
+// Ended 2026-12-08 (owner: quality over quantity): after 16 days on every drop it was an ad riding on the deals.
+export const EXTENSION_PROMO_UNTIL = Date.UTC(2026, 11, 8, 0, 0);
 export function extensionPromo(source: "discord" | "telegram", now: number): string | null {
   if (now >= EXTENSION_PROMO_UNTIL) return null;
   return `🧩 See what you'd save on TCGplayer and other shops: free Chrome extension https://chromewebstore.google.com/detail/fdhpgledimoadpaokiipficepklogmha?utm_source=${source}&utm_medium=social&utm_campaign=extension`;
@@ -400,7 +411,7 @@ export function dropMessage(embeds: DiscordEmbed[], now = Date.now(), hook: stri
   const promo = extensionPromo("discord", now);
   return {
     username: "Sealed Sniper",
-    content: `${hook ? `${hook}\n` : ""}**Sealed Sniper drop:** ${n} ${n === 1 ? "deal" : "deals"}, each checked at the store just before posting.${promo ? `\n${promo.replace(/(https:\S+)/, "<$1>")}` : ""}`,
+    content: `${hook ? `${hook}\n` : ""}${dropHead(n)}${promo ? `\n${promo.replace(/(https:\S+)/, "<$1>")}` : ""}`,
     embeds: embeds.slice(0, 10),
     allowed_mentions: { parse: [] },
   };
@@ -424,7 +435,7 @@ export function telegramText(embeds: DiscordEmbed[], now = Date.now(), hook: str
   const parts: string[] = [];
   const promo = extensionPromo("telegram", now);
   const lead = hook ? `${plain(hook).replace(/<(https:\S+)>/, "$1")}\n` : "";
-  const head = (n: number) => `${lead}Sealed Sniper drop: ${n} ${n === 1 ? "deal" : "deals"}, each checked at the store just before posting.${promo ? `\n${promo}` : ""}`;
+  const head = (n: number) => `${lead}${dropHead(n).replace(/\*\*/g, "")}${promo ? `\n${promo}` : ""}`;
   for (const e of embeds.slice(0, 10)) {
     const part = `${plain(e.title)}\n${plain(e.description)}`;
     if ([head(parts.length + 1), ...parts, part].join("\n\n").length > 4096) break;
@@ -459,8 +470,9 @@ export function embedFor(e: SniperEvent, liveCents: number, checkedAt: number, s
     e.kind === "preorder"
       ? `The first ${MARKET_NAME[e.store.market]} store we track to take pre-orders for it.`
       : e.kind === "restock" ? "Sold out at our previous check, in stock now." : `Cheapest ${e.store.market} store price was ${money(e.was, cur)} at our previous check (${e.pct}% lower now).`,
-    e.product.marketCents ? `TCGplayer market: ${money(e.product.marketCents, "USD")}` : null,
-    `${e.kind === "preorder" ? "Open for pre-order" : "In stock"} at the store when checked <t:${ts}:R>. Stock can sell out fast; the store's page has the final word.`,
+    // the market price is always US dollars: say so beside a price in another currency (a C$259.99 box read as dearer than "$174.71")
+    e.product.marketCents ? (e.store.market === "US" ? `TCGplayer market: ${money(e.product.marketCents, "USD")}` : `TCGplayer market (US): US${money(e.product.marketCents, "USD")}`) : null,
+    `${e.kind === "preorder" ? "Open for pre-order" : "In stock"} at the store when checked <t:${ts}:R>.`,
     [`[Compare every store](${productUrl(siteUrl, e.product.slug, drop, checkedAt)})`, links.ebay ? `[eBay](${links.ebay})` : null, links.tcgplayer ? `[TCGplayer](${links.tcgplayer})` : null]
       .filter(Boolean)
       .join(" · ") + (links.ebay || links.tcgplayer ? " *(eBay and TCGplayer are affiliate links)*" : ""),

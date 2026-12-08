@@ -2839,3 +2839,20 @@ unreleased card, a set's page 2 onward, search results).
 - Still proxied to tcgsinglesdb (`SINGLES_PROXIED` in `next.config.js`): the scanner, the sell desk, its card API, its paid-link
   redirect, the singles sitemaps and their assets. They move next; then the old app retires. `Link` sends those paths as plain
   links, since they belong to another app.
+
+## 2026-12-08: Sealed Sniper posts fewer, better finds
+
+Owner, 8 Dec, on the Discord hub: "How do we ensure quality over quantity and that its super high quality". The audit of the
+hub's rooms found the Sniper posting restocks that were dearer than TCGplayer's market as "deals" (27 Nov: a One Piece box at
+C$329.95 against a US$186.55 market; 30 Nov: a case at US$1,190 against US$1,102), up to 8 posts twice a day, a Chrome
+extension ad line on every drop for 16 days, and a US-dollar market price beside C$, A$, £ and € prices with no label.
+
+- `RESTOCK_BAND` is 60-100% of market (was 60-125%): a restock above market is a listing, not a find. A first pre-order keeps
+  the old band as `PREORDER_BAND`, because an unreleased product's market price is thin.
+- `MAX_POSTS` 5 (was 8), `MAX_RESTOCKS` 3 (was 5). The ranking is unchanged, so the five are the best five.
+- The head says "finds", never "deals" (`dropHead`), and carries the stock caveat once; each post only says when it was checked.
+- Outside the US the market line reads "TCGplayer market (US): US$…". Nothing is converted for display, as before.
+- The extension line ended on 8 Dec (`EXTENSION_PROMO_UNTIL`); a drop carries the finds and nothing else.
+
+The bar every bot post is held to is in project memory (`discord-quality-bar-2026-12-08`): a real saving or a real restock at or
+under market, checked live, one clear currency, no ad riding on it, no ping.

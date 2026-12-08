@@ -49,7 +49,8 @@ test("only the covered games' headline sealed products with a real market price 
 test("a restock is this run's event, inside the price band, with its variant ref", () => {
   const ev = restockEvents({
     events: [
-      { p: 1, s: "shopus", c: 11000, r: "box", t: at },
+      { p: 1, s: "shopus", c: 9900, r: "box", t: at },
+      { p: 1, s: "shopus", c: 11000, r: "box-dear", t: at }, // 10% over market: a listing, not a find (2026-12-08)
       { p: 1, s: "shopau", c: 30000, r: "box", t: at }, // A$300 = US$200, twice market: a wrong match or a scalper
       { p: 1, s: "shopus", c: 9000, r: "box", t: "2026-11-18T21:37:00.000Z" }, // an older run
       { p: 2, s: "shopus", c: 500, r: "pack", t: at },
@@ -58,7 +59,7 @@ test("a restock is this run's event, inside the price band, with its variant ref
     products,
     stores,
     fx,
-    offers: () => [["shopus", 11000, 1, "box?variant=7"]] as Tuple[],
+    offers: () => [["shopus", 9900, 1, "box?variant=7"]] as Tuple[],
   });
   assert.equal(ev.length, 1);
   assert.equal(ev[0].ref, "box?variant=7");
@@ -77,7 +78,7 @@ test("a drop is the market's cheapest in-stock store price falling 10%+, never a
 });
 
 test("dedupe: a store's restock once per cooldown; a drop again only a further 5% lower or after its cooldown", () => {
-  const [r] = restockEvents({ events: [{ p: 1, s: "shopus", c: 11000, r: "box", t: at }], at, products, stores, fx, offers: () => [] });
+  const [r] = restockEvents({ events: [{ p: 1, s: "shopus", c: 9900, r: "box", t: at }], at, products, stores, fx, offers: () => [] });
   const s1 = recordPosted(emptySniperState(), [r], NOW);
   assert.equal(rankEvents([r], s1, NOW + 86_400_000).length, 0);
   assert.equal(rankEvents([r], s1, NOW + 4 * 86_400_000).length, 1);
@@ -141,7 +142,9 @@ test("one run is one drop: one message with every post, each link tagged with th
   assert.match(em.url, /&utm_content=sniper-2026112021$/);
   const m = dropMessage([em, em]);
   assert.equal(m.embeds.length, 2);
-  assert.match(m.content, /2 deals/);
+  assert.match(m.content, /2 finds/);
+  assert.doesNotMatch(m.content, /deal/i, "a restock is a find, not a deal");
+  assert.ok(MAX_POSTS <= 5, "five a drop: quality over quantity (owner, 2026-12-08)");
   assert.deepEqual(m.allowed_mentions, { parse: [] });
   assert.ok(MAX_POSTS <= 10, "Discord takes at most 10 embeds in one message");
   const src = fs.readFileSync("scripts/sniper.ts", "utf8");
@@ -152,7 +155,7 @@ test("Telegram gets the same drop as one plain message: no Discord markup, links
   const r = { kind: "restock" as const, product: box, store: au, cents: 15000, ref: "a" };
   const em = embedFor(r, 14999, NOW, "https://tcgprices.app", "sniper-2026112021");
   const t = telegramText([em, em]);
-  assert.match(t, /^Sealed Sniper drop: 2 deals/);
+  assert.match(t, /^Sealed Sniper: 2 finds/);
   assert.doesNotMatch(t, /\*\*|<t:|\]\(/);
   assert.match(t, /at 09:47 UTC/);
   assert.match(t, /utm_source=telegram&.*utm_content=sniper-2026112021/);
@@ -164,7 +167,7 @@ test("Telegram gets the same drop as one plain message: no Discord markup, links
   assert.match(wf, /TELEGRAM_BOT_TOKEN: \$\{\{ secrets\.TELEGRAM_BOT_TOKEN \}\}/);
 });
 
-test("the Chrome extension line rides every drop until 21 Dec, tagged per channel, then disappears by itself", () => {
+test("the Chrome extension line rode every drop until 8 Dec, tagged per channel, then disappears by itself", () => {
   const r = { kind: "restock" as const, product: box, store: au, cents: 15000, ref: "a" };
   const em = embedFor(r, 14999, NOW, "https://tcgprices.app", "sniper-2026112221");
   const during = Date.UTC(2026, 10, 23, 9, 47);
@@ -174,7 +177,7 @@ test("the Chrome extension line rides every drop until 21 Dec, tagged per channe
   assert.equal(extensionPromo("discord", EXTENSION_PROMO_UNTIL), null);
   assert.doesNotMatch(dropMessage([em], EXTENSION_PROMO_UNTIL).content, /Chrome/);
   assert.doesNotMatch(telegramText([em], EXTENSION_PROMO_UNTIL), /Chrome/);
-  assert.ok(EXTENSION_PROMO_UNTIL <= Date.UTC(2026, 11, 21, 12, 0));
+  assert.ok(EXTENSION_PROMO_UNTIL <= Date.UTC(2026, 11, 8, 0, 0), "ended 8 Dec: no ad line on the drops");
 });
 
 test("a first pre-order in a market is posted once, before restocks, and only where that market was read before", () => {
