@@ -2916,3 +2916,9 @@ price and a photo, ordered by `rankItems` over `productFacts` (lib/home-demand.t
 times what a click can earn) with exploration off. The rails deal the ranked tiles alternately (`splitSides`): first top left, second
 top right, five a side; no tile is held back for the switched-off banners (`pastBanner` is gone). Links (`/go`, `gutter-tcg`), the
 tiny Ad label and the width gate are unchanged; the on-page card strips (`cardAds`) are untouched.
+
+## 2026-12-08: TCGplayer side rails rank by strict popularity
+
+Follow-up to the entry above (owner: "most popular first"): the rails' order is now page views + buy clicks × CLICK_WEIGHT from
+data/demand.json, highest first. The home-rank value (price, stock, newness) only breaks ties and orders products nobody has viewed
+yet, so a dear or new product no longer jumps a more viewed one.
