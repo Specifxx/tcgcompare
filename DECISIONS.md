@@ -2990,3 +2990,16 @@ the only other user, once a week (Mondays, up to 2,500 down to eBay's remaining 
   could challenge them. Two gaps closed: nothing watched the endpoint, and nothing said the route must never move. So the ops monitor has a red check "eBay account-deletion endpoint" (the challenge answers with a hash, a notice gets
   200), and CLAUDE.md and the route say why it must stay.
 - The endpoint reads and stores nothing. It serves the whole keyset: this site's own pass (the entry above) and WargameCompare's.
+
+## 2026-12-09: Long price lists: the cheapest ten, then the tools (ported from DexCompare)
+
+Owner, 9 Dec: "some items have 100+ price rows … optimise and allow users to filter whilst keeping our eBay, Amazon and TCGplayer ones
+visible". DexCompare measured it (88% of its buy clicks on products with 50+ store rows); here 1,859 products have 13+ offers across
+markets and one has 403. Same rules as DexCompare's entry (`lib/row-filter.ts`, `components/RowFilter.tsx`), drawn in `PriceTable`:
+
+- On the full page only (not the quick view's 10-row cap, not compact lists), a table with 13+ store rows (`FOLD_FROM`) shows the
+  pinned eBay, TCGplayer and Amazon rows untouched, then a tools bar (Find a store, In stock on by default, Free shipping where a
+  store's shipping is known to be free, and "N in stock · low to high"), then the cheapest ten in-stock stores and "Show all N".
+- The In stock chip replaces the "Show N out-of-stock listings" fold on those tables; sold-out stores are "+ N stores sold out or not
+  checked". Paid rows and stale TCGplayer rows are never filtered. Row order, Best price and Ad tags are unchanged.
+- One `rows_tool` Vercel event a visit per tool (a = all | find | stock | free | closed).
