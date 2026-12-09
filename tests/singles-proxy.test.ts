@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import path from "node:path";
 import robots from "@/app/robots";
+const NEXT_CONFIG_PATH = "../next.config.js";
 
 // The singles live on tcgprices.app/singles (owner, 2026-12-01). Since 2026-12-08 (owner: "kill tcgsinglesdb entirely ... give the
 // domain to tcgprices") nothing is proxied to the old singles app: every /singles route is this app's own, and the old
@@ -51,7 +52,7 @@ test("robots lists the singles sitemap and keeps their API, out-links and search
 });
 
 test("old /singles/out TCGplayer product links are answered at the edge, untagged, and that route carries no card data", async () => {
-  const cfg = (await import("../next.config.js")).default as { redirects: () => Promise<{ source: string; destination: string; has?: { value?: string }[] }[]>; experimental: { outputFileTracingExcludes: Record<string, string[]> } };
+  const cfg = (await import(NEXT_CONFIG_PATH)).default as { redirects: () => Promise<{ source: string; destination: string; has?: { value?: string }[] }[]>; experimental: { outputFileTracingExcludes: Record<string, string[]> } };
   const r = (await cfg.redirects()).find((x) => x.source === "/singles/out/tcgplayer");
   assert.ok(r, "edge redirect");
   assert.equal(r!.destination, "https://www.tcgplayer.com/product/:tcgid");
