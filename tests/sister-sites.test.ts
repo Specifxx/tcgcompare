@@ -9,7 +9,7 @@ import { SITE } from "@/site.config";
 // with a descriptive anchor (the words a searcher types) rather than the brand.
 test("sister sites: the eleven or more others, once each, with descriptive anchors", () => {
   const hosts = SITE.sisterSites.map((s) => new URL(s.url).host);
-  assert.ok(SITE.sisterSites.length >= 9);
+  assert.ok(SITE.sisterSites.length >= 8); // YGO Compare merged here 2026-12-09
   // Owner, 2026-11-17 (Grok growth report, item 9): no link to a site on the other side of the network (perfume, K-beauty,
   // car parts, cameras, figures, sports cards, tech); card sites and WargameCompare only.
   assert.ok(!hosts.some((h) => /figurecompare|camcompare|compareempire|sportscardcompare|scentcompare|kaeyoung|motorcompare/.test(h)), "no non-TCG site");
@@ -44,12 +44,12 @@ test("footer carries the TCGplayer data notice (TCGplayer API terms, 2026-11-17)
   assert.ok(fs.readFileSync("src/components/Footer.tsx", "utf8").includes("This product uses TCGplayer data but is not endorsed or certified by TCGplayer."));
 });
 
-// BandaiCompare merged into TCG Prices (owner, 2026-11-26): its games are our game hubs, so it is never listed,
+// BandaiCompare (owner, 2026-11-26) and YGO Compare (owner, 2026-12-09) merged into TCG Prices: its games are our game hubs, so it is never listed,
 // searched or tiled here as a sister, and the family sync never copies its feed.
-test("BandaiCompare is merged here, not a sister", async () => {
+test("BandaiCompare and YGO Compare are merged here, not sisters", async () => {
   const { SITE } = await import("@/site.config");
-  assert.deepEqual(SITE.family.merged, ["bandai"]);
-  assert.ok(!SITE.sisterSites.some((s) => /bandai/i.test(s.url)));
+  assert.deepEqual(SITE.family.merged, ["bandai", "ygo"]);
+  assert.ok(!SITE.sisterSites.some((s) => /bandai|ygocompare/i.test(s.url)));
   const sync = fs.readFileSync(path.join(process.cwd(), "scripts/family-sync.ts"), "utf8");
   assert.match(sync, /clusterIds\(SITE\.family\.id\)\.filter\(\(id\) => !SITE\.family\.merged\?\.includes\(id\)\)/);
 });

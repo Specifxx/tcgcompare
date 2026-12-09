@@ -301,14 +301,14 @@ export const SITE: SiteConfig = {
     { name: "DexCompare", url: "https://dexcompare.io", game: "Pokémon", anchor: "Pokémon sealed prices", search: "https://dexcompare.io/us/sealed?q={q}" },
     { name: "MTG Compare", url: "https://mtgcompare.app", game: "Magic", anchor: "Magic: The Gathering sealed prices", search: "https://mtgcompare.app/us/sealed?q={q}" },
     { name: "OP Compare", url: "https://opcompare.app", game: "One Piece", anchor: "One Piece card prices", search: "https://opcompare.app/browse?q={q}" },
-    { name: "YGO Compare", url: "https://ygocompare.com", game: "Yu-Gi-Oh!", anchor: "Yu-Gi-Oh! sealed prices", search: "https://ygocompare.com/sealed?q={q}" },
     { name: "Rift Compare", url: "https://riftcompare.com", game: "Riftbound", anchor: "Riftbound card prices", search: "https://riftcompare.com/browse?q={q}" },
     { name: "Lorcana Compare", url: "https://lorcanacompare.com", game: "Disney Lorcana", anchor: "Disney Lorcana card prices", search: "https://lorcanacompare.com/cards?q={q}" },
     { name: "Gundam Compare", url: "https://gundamcompare.com", game: "Gundam", anchor: "Gundam Card Game prices", search: "https://gundamcompare.com/cards?q={q}" },
     { name: "Cyberpunk Compare", url: "https://cyberpunkcompare.com", game: "Cyberpunk TCG", anchor: "Cyberpunk TCG prices", search: "https://cyberpunkcompare.com/cards?q={q}" },
     { name: "WargameCompare", url: "https://wargamecompare.com", game: "Wargames", anchor: "Miniature wargame prices" },
   ],
-  // BandaiCompare merged here (owner, 2026-11-26; DECISIONS.md): its three games are TCG Prices game hubs.
-  family: { id: "sealed", merged: ["bandai"] },
+  // BandaiCompare merged here (owner, 2026-11-26; DECISIONS.md): its three games are TCG Prices game hubs. YGO Compare
+  // too (owner, 2026-12-09): its products are Yu-Gi-Oh!'s here, its old sets' in-stock products included.
+  family: { id: "sealed", merged: ["bandai", "ygo"] },
   social: {},
 };

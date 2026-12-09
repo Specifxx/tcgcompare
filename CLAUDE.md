@@ -24,7 +24,9 @@ Game facts live in `src/site.config.ts`; engine code never names a game.
 ## Store prices come from the sister sites, by TCGplayer product id only
 
 BandaiCompare is merged here (owner, 2026-11-26; DECISIONS.md): bandaicompare.com 301s every page to its twin here
-(`SITE.family.merged`), and its import stays only as the price feed for Union Arena, Fusion World and Digimon.
+(`SITE.family.merged`), and its import stays only as the price feed for Union Arena, Fusion World and Digimon. YGO Compare
+merged here the same way (owner, 2026-12-09): ygocompare.com 301s to its twins, its import is the Yu-Gi-Oh! feed, and every
+group it has in stock is read here whatever its age (`mergedSisterGroups`).
 
 
 `lib/import/sisters.ts` reads each sister's published data from a sparse checkout (`SISTER_DIR`); no store is visited
