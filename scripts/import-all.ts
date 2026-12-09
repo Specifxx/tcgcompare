@@ -18,7 +18,7 @@ import { loadTcgcsv, referenceCents } from "@/lib/import/tcgcsv";
 import { fetchStore, storeCurrency } from "@/lib/import/shopify";
 import { readDemandSlugs } from "@/lib/import/demand";
 import { focusCatalog, marketCents } from "@/lib/import/focus";
-import { loadSisterOffers, MAX_AGE_H as SISTER_MAX_AGE_H } from "@/lib/import/sisters";
+import { loadSisterOffers, mergedSisterGroups, MAX_AGE_H as SISTER_MAX_AGE_H } from "@/lib/import/sisters";
 import { carryDownSisters, groupsToKeep, heldForDownSisters, updateCulled, type CulledMap, type SisterMemo } from "@/lib/import/continuity";
 import { OFFER_FLOOR, vetStores, type Refusal } from "@/lib/import/vet";
 import { addCrawlOffers, carryCrawl, crawlIndex, crawlStoreKeys, storeIdentity, takeCrawl, type CrawlRun, type CrawlStore, type PickContext } from "@/lib/import/crawl";
@@ -95,7 +95,10 @@ async function main() {
   console.log(`[tcgcsv] category ${SITE.tcgcsvCategoryId}`);
   const prevCatalog = readJson<Catalog | null>(path.join(PUBLIC, "catalog.json"), null);
   // A group the last catalogue still has a page in is read whatever its age (lib/import/continuity.ts).
-  const loaded = await loadTcgcsv(now, groupsToKeep(prevCatalog, SITE.catalogFocus?.evergreenGroups));
+  // So is a group where a merged sister (its site now 301s here) lists a product in stock (lib/import/sisters.ts).
+  const keepGroups = groupsToKeep(prevCatalog, SITE.catalogFocus?.evergreenGroups);
+  for (const g of mergedSisterGroups(process.env.SISTER_DIR, SITE.family.merged ?? [])) keepGroups.add(g);
+  const loaded = await loadTcgcsv(now, keepGroups);
   // A game or a set TCGCSV could not serve today would drop its products (and 301 their pages) for a day: keep
   // yesterday's data instead and let the next run try again.
   if (loaded.failedLines.length || loaded.failedSets) throw new Error(`TCGCSV: ${loaded.failedLines.length} games and ${loaded.failedSets} sets could not be read; keeping yesterday's data`);

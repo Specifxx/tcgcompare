@@ -2938,3 +2938,16 @@ of the drop on the end of TCGplayer's Black Friday sale; this closes the phone g
   The server sends an empty box of its height, hidden from 1440px up by CSS (CLS 0, nothing for crawlers). Kit pages get none.
 - READ 22 Dec: phone-tcg clicks per 1,000 narrow visitors against the 3 Dec bar (2 clicks per 100 viewers or A$20 a week). If it
   is under the bar, `PHONE_TCG_ON = false` turns it off. `tests/phone-tcg-ads.test.ts` pins it.
+
+## 2026-12-09: YGO Compare merged here, as BandaiCompare was
+
+- Owner (decision card, 9 Dec; "for the ygocompare go with the recommendation"): ygocompare.com 301s every page to its twin
+  here, and its daily import stays as the Yu-Gi-Oh! price feed (`SITE.family.merged` now `["bandai", "ygo"]`). Why: Google
+  impressions fell to about zero on 10 Nov (the November core update, not the sealed-only switch) and stayed there to 8 Dec,
+  while this site already carries the same products and prices on a stronger domain.
+- Before the map is built, every TCGplayer group YGO Compare has a store in stock for is read here whatever its age
+  (`mergedSisterGroups` in `lib/import/sisters.ts`, added to `keepGroups` in `scripts/import-all.ts`): 251 in-stock YGO
+  products sat in sets older than `groupMaxAgeMonths`, and their pages would otherwise 301 to a set or hub, not a twin.
+  The focus still decides what gets a page (one store in stock). `tests/merged-sister-groups.test.ts`.
+- YGO Compare leaves `sisterSites`, the advertise packages and the hold on Yu-Gi-Oh! type hubs (`NOINDEX_TYPE_HUB_LINES`
+  is empty: those hubs were held out only because YGO Compare ranked for them).

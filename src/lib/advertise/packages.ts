@@ -82,7 +82,6 @@ export const AD_SITES: AdSite[] = [
   { key: "rift", name: "RiftCompare", url: "https://riftcompare.com", game: "Riftbound singles and sealed", accent: "#16a34a", visits: 12_299, pageViews: 38_608, buyClicks: 4_881 },
   { key: "op", name: "OP Compare", url: "https://opcompare.app", game: "One Piece Card Game", accent: "#dc2626", visits: 9_769, pageViews: 22_800, buyClicks: 2_722 },
   { key: "tcgprices", name: "TCG Prices", url: "https://tcgprices.app", game: "Sealed product for 31 card games", accent: "#2457e0", visits: 6_485, pageViews: 10_388, buyClicks: 745 },
-  { key: "ygo", name: "YGO Compare", url: "https://ygocompare.com", game: "Yu-Gi-Oh! sealed", accent: "#b45309", visits: 4_132, pageViews: 5_410, buyClicks: 401 },
   { key: "lorcana", name: "Lorcana Compare", url: "https://lorcanacompare.com", game: "Disney Lorcana", accent: "#6d28d9", visits: 3_975, pageViews: 8_900, buyClicks: 651 },
   { key: "gundam", name: "Gundam Compare", url: "https://gundamcompare.com", game: "Gundam Card Game and Gunpla", accent: "#1d4ed8", visits: 2_776, pageViews: 4_717, buyClicks: 209 },
   { key: "cyberpunk", name: "Cyberpunk Compare", url: "https://cyberpunkcompare.com", game: "Cyberpunk TCG", accent: "#0891b2", visits: 2_649, pageViews: 9_082, buyClicks: 510 },

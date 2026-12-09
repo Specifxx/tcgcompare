@@ -68,10 +68,10 @@ export const gameViews = (): GameView[] => LINES.map(gameView).filter((v) => v.s
 // linked from a menu only with GAME_TYPE_MIN products (a thin one is noindex).
 export const GAME_TYPE_MIN = 3;
 
-/** Games whose type hubs stay out of Google: YGO Compare (ygocompare.com) ranks Yu-Gi-Oh! sealed, and /games/yugioh/booster-pack sat at
- *  position 50.9 with 105 impressions and no clicks (page scorecard 2026-11-30, Job D: "noindex or merge into its hub"). The game hub
- *  itself stays indexed; the type hubs stay live and linked (follow). */
-export const NOINDEX_TYPE_HUB_LINES: ReadonlySet<string> = new Set(["ygo"]);
+/** Games whose type hubs stay out of Google. Yu-Gi-Oh!'s were (page scorecard 2026-11-30: YGO Compare ranked Yu-Gi-Oh! sealed,
+ *  /games/yugioh/booster-pack sat at position 50.9); since YGO Compare merged here (owner, 2026-12-09) this site is Yu-Gi-Oh!'s,
+ *  so none is held out. Kept as the switch for the next game a sister ranks for. */
+export const NOINDEX_TYPE_HUB_LINES: ReadonlySet<string> = new Set<string>();
 
 /** A type hub is indexed and in the sitemap only with GAME_TYPE_MIN products and not on a game in NOINDEX_TYPE_HUB_LINES. */
 export const typeHubIndexable = (lineId: string, items: number): boolean => items >= GAME_TYPE_MIN && !NOINDEX_TYPE_HUB_LINES.has(lineId);

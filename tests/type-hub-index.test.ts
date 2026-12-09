@@ -7,6 +7,7 @@ test("a thin type hub is not indexable", () => {
   assert.equal(typeHubIndexable("fw", GAME_TYPE_MIN), true);
 });
 
-test("Yu-Gi-Oh! type hubs are out of the index (page scorecard 2026-11-30)", () => {
-  assert.equal(typeHubIndexable("ygo", 40), false);
+// Held out 2026-11-30 while YGO Compare served them; back in since YGO Compare merged here (owner, 2026-12-09).
+test("Yu-Gi-Oh! type hubs are indexable again once YGO Compare merged here", () => {
+  assert.equal(typeHubIndexable("ygo", 40), true);
 });

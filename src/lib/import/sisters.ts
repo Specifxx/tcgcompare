@@ -55,6 +55,36 @@ export const SISTERS: SisterSource[] = [
 export const MAX_AGE_H = 72;
 const NOT_STORES = new Set(["ebay", "tcgplayer", "amazon"]);
 
+/**
+ * The TCGplayer groups (sets) where a MERGED sister (SITE.family.merged: its site now 301s here) lists a sealed product
+ * in stock at one of its stores today. The import reads these groups whatever their age (lib/import/continuity.ts
+ * groupIsRead), so an old set's box that shops still stock keeps a page here after the sister's own page is gone
+ * (YGO Compare merged, owner 2026-12-09: 251 of its in-stock products sit in sets older than groupMaxAgeMonths).
+ * Engine sisters only: their price shards are named by the group id. Reads files, never throws: a missing sister is
+ * an empty set (its groups are then read only if recent, as before).
+ */
+export function mergedSisterGroups(root: string | undefined, merged: readonly string[]): Set<number> {
+  const out = new Set<number>();
+  if (!root) return out;
+  for (const src of SISTERS) {
+    if (src.kind !== "engine" || !merged.includes(src.id)) continue;
+    const dir = path.join(root, src.dir, src.data, "prices");
+    let files: string[];
+    try { files = fs.readdirSync(dir); } catch { continue; }
+    for (const f of files) {
+      const group = Number(f.replace(/\.json$/, ""));
+      if (!f.endsWith(".json") || !Number.isInteger(group) || group <= 0) continue;
+      try {
+        const shard = JSON.parse(fs.readFileSync(path.join(dir, f), "utf8")) as Record<string, { o?: [string, number, number, ...unknown[]][] }>;
+        const stocked = Object.values(shard).some((e) => (e.o ?? []).some(([source, cents, flags, , printing]) => !NOT_STORES.has(source) && !printing && cents > 0 && (flags & 1) === 1));
+        if (stocked) out.add(group);
+      } catch { /* an unreadable shard adds nothing */ }
+    }
+  }
+  return out;
+}
+
+
 /** Hours since `at` (an ISO time), Infinity when it is missing or unreadable. */
 const ageHours = (at: string | null | undefined, now: Date): number => {
   const t = at ? Date.parse(at) : NaN;
