@@ -17,6 +17,17 @@ import { WHICH_PRODUCT_POSTS } from "./which-product-to-buy";
 import { post as unionArenaStars } from "./union-arena-stars";
 import { post as bandaiCardNumbers } from "./card-numbers";
 import { post as bandaiFakeCards } from "./fake-cards";
+// From YGO Compare, merged here on 2026-12-09 (owner): its guides keep their slugs (ygocompare.com 301s each to its twin).
+import { post as ygoWhereToBuy } from "./ygo/where-to-buy";
+import { post as ygoCardValue } from "./ygo/card-value";
+import { post as ygoEditions } from "./ygo/editions";
+import { post as ygoRarities } from "./ygo/rarities";
+import { post as ygoFakeCards } from "./ygo/fake-cards";
+import { post as ygoGiftGuide } from "./ygo/gift-guide";
+import { post as ygoGloriousVictors } from "./ygo/glorious-victors";
+import { post as ygoMaestros } from "./ygo/magnificent-maestros";
+import { post as ygoRarityCollection5 } from "./ygo/rarity-collection-5";
+import { post as ygoReleaseSchedule } from "./ygo/release-schedule";
 
 // A post here answers one question the day's prices answer, written around real numbers (tokens, lib/game-study.ts).
-export const POSTS: Post[] = [...WHICH_PRODUCT_POSTS, newTcgReleasesJanuary2027, chromaticAscensionBoxPrice, swuHomeworldsPrices, newTcgReleasesDecember2026, heavyHittersPrice, pokemonFlowingFistsPreorderPrices, boosterBoxCost, tcgplayerVsStores, swuCarbonitePrice, fabBoosterBoxPrices, pokemonDeltaReignPrices, magicStarTrekPrices, lorcanaHyperiaCityPrices, bandaiFakeCards, unionArenaStars, bandaiCardNumbers];
+export const POSTS: Post[] = [...WHICH_PRODUCT_POSTS, newTcgReleasesJanuary2027, chromaticAscensionBoxPrice, swuHomeworldsPrices, newTcgReleasesDecember2026, heavyHittersPrice, pokemonFlowingFistsPreorderPrices, boosterBoxCost, tcgplayerVsStores, swuCarbonitePrice, fabBoosterBoxPrices, pokemonDeltaReignPrices, magicStarTrekPrices, lorcanaHyperiaCityPrices, bandaiFakeCards, unionArenaStars, bandaiCardNumbers, ygoWhereToBuy, ygoCardValue, ygoEditions, ygoRarities, ygoFakeCards, ygoGiftGuide, ygoGloriousVictors, ygoMaestros, ygoRarityCollection5, ygoReleaseSchedule];

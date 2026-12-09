@@ -2951,3 +2951,11 @@ of the drop on the end of TCGplayer's Black Friday sale; this closes the phone g
   The focus still decides what gets a page (one store in stock). `tests/merged-sister-groups.test.ts`.
 - YGO Compare leaves `sisterSites`, the advertise packages and the hold on Yu-Gi-Oh! type hubs (`NOINDEX_TYPE_HUB_LINES`
   is empty: those hubs were held out only because YGO Compare ranked for them).
+
+## 2026-12-09: YGO Compare's guides moved here
+
+Ten of YGO Compare's eleven guides now live here under their own slugs (`src/content/blog/ygo/`), so ygocompare.com can 301
+each one to the same guide (the Bandai pattern of 2026-11-26). Copy edits only where this site differs: no eBay price is claimed
+(eBay is a search link here), single-card checks point at `/singles/yugioh`, sealed links at `/games/yugioh/<type>`, and each
+guide links another guide and a tool (`tests/guides-data.test.ts`). The Black Friday 2026 guide was not moved: it 301s to
+`/black-friday`.
