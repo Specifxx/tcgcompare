@@ -3003,3 +3003,14 @@ markets and one has 403. Same rules as DexCompare's entry (`lib/row-filter.ts`, 
 - The In stock chip replaces the "Show N out-of-stock listings" fold on those tables; sold-out stores are "+ N stores sold out or not
   checked". Paid rows and stale TCGplayer rows are never filtered. Row order, Best price and Ad tags are unchanged.
 - One `rows_tool` Vercel event a visit per tool (a = all | find | stock | free | closed).
+
+## 2026-12-09: Old singles TCGplayer links answered at the edge
+
+The owner's Vercel check (9 Dec) found 26K requests in 12 hours to `/singles/out/tcgplayer`, the retired singles app's redirect.
+No page of ours has linked it since 8 Dec, and robots.txt already disallows it, so these are crawlers that ignore robots.txt
+following old copies. A link to a TCGplayer product (`u=https://www.tcgplayer.com/product/<id>…`) is now a `next.config.js`
+redirect: Vercel's router answers it with no function, straight to TCGplayer's own page, untagged. A bot never counts as an
+Impact click, and a person still reaches the product. Other links still go through the route, which no longer carries the
+110 MB of card data (`outputFileTracingExcludes`). Card pages already have a one-day CDN header. They miss the cache because
+every production release clears it (about five a day) and crawlers walk more than 100,000 card URLs once each. Fewer releases
+would raise the hit rate, but that conflicts with the price-freshness rule, so it is the owner's call.
