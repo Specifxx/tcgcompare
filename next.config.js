@@ -42,6 +42,8 @@ module.exports = {
     unoptimized: true,
   },
   experimental: {
+    // The TCGplayer redirect reads no card data; without this it carried 110 MB of it on every cold start.
+    outputFileTracingExcludes: { "/singles/out/**": ["./singles-data/**/*"] },
     outputFileTracingIncludes: {
       // data/amazon: ASINs from the daily refresh; data/amazon-live: the prices this build fetched (lib/amazon-live.ts).
       // The singles pages and the quick view read singles-data (scripts/fetch-singles.sh); no other function carries it. It sits outside data/ on purpose: every route that reads data/ traces the whole folder, and 100 MB of cards in sixty functions is waste.
@@ -59,6 +61,16 @@ module.exports = {
       { source: "/singles/:path*", has: OLD_SINGLES_HOST, destination: "https://tcgprices.app/singles/:path*", statusCode: 301 },
       { source: "/:path((?!singles(?:/|$)|api/open(?:/|$)).*)", has: OLD_SINGLES_HOST, destination: "https://tcgprices.app/singles/:path", statusCode: 301 },
       ...SINGLES_RETIRED.map(([source, destination]) => ({ source, destination, statusCode: 301 })),
+      // Old TCGplayer links of the retired singles app (owner's Vercel check, 9 Dec: 26K hits in 12 hours, crawlers that ignore
+      // robots.txt following cached pages; no page of ours links here since 8 Dec). A product link is answered by Vercel's router
+      // with no function: straight to TCGplayer's own page, untagged, so a bot never counts as our Impact click. A person still
+      // lands on the product. Any other link still goes through the route.
+      {
+        source: "/singles/out/tcgplayer",
+        has: [{ type: "query", key: "u", value: "https://(?:www\\.)?tcgplayer\\.com/product/(?<tcgid>\\d+)(?:[/?#].*)?" }],
+        destination: "https://www.tcgplayer.com/product/:tcgid",
+        permanent: false,
+      },
     ];
   },
   // The shared account and alert service, on THIS site's own address (owner, 2026-11-19: sign-in never sends a visitor to another

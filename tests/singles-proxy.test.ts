@@ -49,3 +49,15 @@ test("robots lists the singles sitemap and keeps their API, out-links and search
   const star = (Array.isArray(r.rules) ? r.rules : [r.rules]).find((x) => x.userAgent === "*")!;
   for (const p of ["/singles/api/", "/singles/out/", "/singles/search"]) assert.ok((star.disallow as string[]).includes(p), p);
 });
+
+test("old /singles/out TCGplayer product links are answered at the edge, untagged, and that route carries no card data", async () => {
+  const cfg = (await import("../next.config.js")).default as { redirects: () => Promise<{ source: string; destination: string; has?: { value?: string }[] }[]>; experimental: { outputFileTracingExcludes: Record<string, string[]> } };
+  const r = (await cfg.redirects()).find((x) => x.source === "/singles/out/tcgplayer");
+  assert.ok(r, "edge redirect");
+  assert.equal(r!.destination, "https://www.tcgplayer.com/product/:tcgid");
+  assert.doesNotMatch(r!.destination, /pxf|impact|sharedid/i);
+  const re = new RegExp(`^${r!.has![0].value}$`);
+  assert.match("https://www.tcgplayer.com/product/84186?Language=English", re);
+  assert.doesNotMatch("https://evil.com/product/1", re);
+  assert.deepEqual(cfg.experimental.outputFileTracingExcludes["/singles/out/**"], ["./singles-data/**/*"]);
+});
