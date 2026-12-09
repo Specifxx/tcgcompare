@@ -17,6 +17,8 @@ import { CURRENCY } from "@/lib/site-types";
 import { loadTcgcsv, referenceCents } from "@/lib/import/tcgcsv";
 import { fetchStore, storeCurrency } from "@/lib/import/shopify";
 import { readDemandSlugs } from "@/lib/import/demand";
+import { dailyCapFromEnv, pacificDay, runBudget, wargameDue } from "@/lib/import/ebay-budget";
+import { demandScores, readWargameDays, type DemandFile } from "@/lib/import/ebay-demand";
 import { focusCatalog, marketCents } from "@/lib/import/focus";
 import { loadSisterOffers, mergedSisterGroups, MAX_AGE_H as SISTER_MAX_AGE_H } from "@/lib/import/sisters";
 import { carryDownSisters, groupsToKeep, heldForDownSisters, updateCulled, type CulledMap, type SisterMemo } from "@/lib/import/continuity";
@@ -36,7 +38,7 @@ import {
   useSetEditions,
   type EbayState,
 } from "@/lib/import/ebay";
-import { heldCentsFor, heldLaunchReference, LAUNCH_MIN_STORES, launchReferenceCents, nextLaunchRefs, storePriceTrusted, tcgplayerOfferCents, type LaunchRef } from "@/lib/import/sanity";
+import { ebayReferenceUsd, ebayTrusted, heldCentsFor, heldLaunchReference, LAUNCH_MIN_STORES, launchReferenceCents, nextLaunchRefs, storePriceTrusted, tcgplayerOfferCents, type LaunchRef } from "@/lib/import/sanity";
 import { appendPoint, dayNumber, pctChange, readSetHistory, writeSetHistory } from "@/lib/import/history";
 import { readSetLows, recordLows, storeLowsByMarket, writeSetLows } from "@/lib/import/store-lows";
 import { fetchJson } from "@/lib/import/http";
@@ -45,6 +47,7 @@ import { readAllPrices, writePrices } from "@/lib/price-store";
 const PUBLIC = path.join(process.cwd(), "data", "public");
 const STATE = path.join(process.cwd(), "data", "state");
 const STORE_CARRY_H = 72; // a failed store's previous offers are kept this long
+const EBAY_MAX_AGE_H = 26; // an eBay result older than this is left out (DexCompare's listing bound)
 
 function readJson<T>(file: string, fallback: T): T {
   try {
@@ -371,16 +374,18 @@ async function main() {
   const refUsd = new Map(products.map((p) => [p.id, referenceCents(tcg[p.id])]));
   const ebayState = readJson<EbayState>(path.join(STATE, "ebay.json"), {});
   const usage = readJson<{ day: string; calls: number }>(path.join(STATE, "ebay-usage.json"), { day: "", calls: 0 });
-  const dayKey = now.toISOString().slice(0, 10);
+  // eBay's quota day is Pacific (lib/import/ebay-budget.ts); the owner's script sets TCGPRICES_EBAY_DAILY_CAP with the keys.
+  const dayKey = pacificDay(now);
   if (usage.day !== dayKey) Object.assign(usage, { day: dayKey, calls: 0 });
+  const dailyCap = dailyCapFromEnv(process.env.TCGPRICES_EBAY_DAILY_CAP);
   let ebayMeta: Meta["ebay"] = prevMeta?.ebay ?? null;
-  if (ebayCredentials() && process.env.EBAY_REFRESH !== "false") {
+  if (dailyCap > 0 && ebayCredentials() && process.env.EBAY_REFRESH !== "false") {
     try {
       const token = await ebayToken();
       const remaining = await ebayRemaining(token);
-      const reserve = Number(process.env.EBAY_RESERVE ?? 100);
-      const ownLeft = SITE.ebay.dailyBudget - usage.calls;
-      const budget = Math.max(0, Math.min(ownLeft, remaining == null ? ownLeft : remaining - reserve));
+      const wgDays = await readWargameDays();
+      const due = wargameDue(now, wgDays);
+      const budget = runBudget({ dailyCap, usedToday: usage.calls, remaining, wargameDue: due });
       const recentSets = new Set(
         sets
           .filter((s) => s.upcoming || (s.releasedOn && now.getTime() - new Date(s.releasedOn).getTime() < 45 * 86_400_000))
@@ -389,16 +394,16 @@ async function main() {
       const plan = planEbayRefresh({
         products,
         refUsdCents: refUsd,
-        // No database: demand comes from value, rarity, sealed type and set
-        // age only. (The click log that fed it is archived.)
-        clicks30d: new Map(),
+        // Buy clicks and product-page views from data/demand.json (most earning first; owner, 2026-12-09).
+        clicks30d: demandScores(readJson<DemandFile>(path.join(process.cwd(), "data", "demand.json"), {}), products),
         newSetIds: recentSets,
         state: ebayState,
         budget,
         now,
       });
+      if (due) console.log("[ebay] WargameCompare's weekly run is still due: holding its share of the keyset");
       console.log(
-        `[ebay] app remaining ${remaining ?? "unknown"}, own ${usage.calls}/${SITE.ebay.dailyBudget} used today → budget ${budget}; ${plan.eligible} products ≥ $${SITE.ebay.minPriceUsd}; ${plan.calls.length} planned`,
+        `[ebay] app remaining ${remaining ?? "unknown"}, own ${usage.calls}/${dailyCap} used today (Pacific ${dayKey}) → budget ${budget}; ${plan.eligible} products ≥ $${SITE.ebay.minPriceUsd}; ${plan.calls.length} planned`,
       );
       let refreshed = 0;
       let stop = false;
@@ -419,7 +424,7 @@ async function main() {
         }
       };
       await Promise.all(Array.from({ length: 4 }, worker));
-      ebayMeta = { day: dayKey, calls: usage.calls, budget: SITE.ebay.dailyBudget, eligible: plan.eligible, refreshed, at: now.toISOString() };
+      ebayMeta = { day: dayKey, calls: usage.calls, budget: dailyCap, eligible: plan.eligible, refreshed, at: now.toISOString() };
       console.log(`[ebay] refreshed ${refreshed}`);
     } catch (e) {
       console.warn(`[ebay] skipped: ${(e as Error).message}`);
@@ -452,8 +457,16 @@ async function main() {
     const t = tcg[p.id] ?? {};
     const offers: Offer[] = [...(storeOffers.get(p.id) ?? [])];
     const ref = refUsd.get(p.id);
-    // No eBay price is ever an offer here (owner, 2026-11-14): eBay is the pinned tagged search row only, never a
-    // price, a "Best price" or a "Cheapest in" box. Neither our own eBay state nor a sister's eBay listing is used.
+    // eBay prices from this site's OWN pass only (owner, 2026-12-09: Figure's spare calls on the second account's keyset; before
+    // that, 2026-11-14, eBay was a tagged search only). A sister's eBay listing is still never used. A result older than
+    // EBAY_MAX_AGE_H is left out (the eBay row falls back to its tagged search), and one outside the sanity band vs the reference
+    // or the store prices is dropped (lib/import/sanity.ts ebayTrusted).
+    for (const [market, e] of Object.entries(ebayState[p.id] ?? {}) as [Market, { at: string; offer: Offer | null }][]) {
+      if (!e?.offer || now.getTime() - new Date(e.at).getTime() > EBAY_MAX_AGE_H * 3_600_000) continue;
+      const ebayRef = ebayReferenceUsd(ref, offers.filter((o) => o.inStock).map((o) => o.cents / (fx[o.currency] ?? 1)));
+      if (!ebayTrusted(e.offer.cents / (fx[e.offer.currency] ?? 1), ebayRef)) continue;
+      offers.push({ ...e.offer, market, checkedAt: e.at });
+    }
     const tcgLow = Object.values(t).map((x) => x.low).filter((x): x is number => x != null);
     const tcgCents = tcgplayerOfferCents(tcgLow, ref);
     if (tcgCents != null) {

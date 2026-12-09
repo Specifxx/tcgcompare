@@ -6,8 +6,8 @@
 // the same value in Vercel and on eBay's developer page).
 //
 // IN USE since 2026-12-09 (owner): this is the registered endpoint of the API4 keyset (the owner's second eBay
-// account: WargameCompare's eBay import, and FigureCompare's until it was paused), moved here from figurecompare.com.
-// This site still has no keyset of its own, but never delete this route, rename its path or drop the token while
+// account: this site's eBay pass and WargameCompare's import), moved here from figurecompare.com when it was paused.
+// Never delete this route, rename its path or drop the token while
 // that keyset exists: eBay disables a keyset whose endpoint stops answering. The portal holds this exact URL
 // (apex host, no trailing slash), which is what the challenge hashes. Ops check "eBay account-deletion endpoint".
 //

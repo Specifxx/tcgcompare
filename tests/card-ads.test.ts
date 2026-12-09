@@ -38,9 +38,9 @@ test("a thin set is topped up without repeating a product", () => {
   assert.deepEqual(topUp(a, b, 10).ebay.US!.map((t) => t.id), [1, 9]);
 });
 
-test("the summary keeps no eBay listing at all: TCG Prices shows no eBay price (owner, 2026-11-14)", () => {
+test("the summary keeps each market's cheapest live eBay listing apart from the stores (owner, 2026-12-09: our own eBay pass)", () => {
   const s = summarize({ tcg: {}, change7d: null, change30d: null, offers: [ebay("US", 900), ebay("US", 700), ebay("UK", 500, { inStock: false }), ebay("AU", 300, { preorder: true })] });
-  assert.equal(s.e, undefined);
+  assert.deepEqual(s.e?.map((t) => [t[1], t[6]]), [[700, "US"]], "in stock, not a pre-order, the cheapest per market");
   assert.deepEqual(s.b, []);
 });
 
