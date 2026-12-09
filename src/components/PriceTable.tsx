@@ -22,6 +22,8 @@ import { LiveAgo } from "./LiveAgo";
 import { ago } from "@/lib/format";
 import { TcgSaleChip } from "@/components/TcgSaleChip";
 import { estimateBelowLowest } from "@/lib/estimate";
+import { applyFilter, folds, openRange } from "@/lib/row-filter";
+import { RowFold, RowTools, useAnchor, useRowFilter } from "./RowFilter";
 
 const NAMES: Record<string, string> = {
   tcgplayer: "TCGplayer",
@@ -29,6 +31,14 @@ const NAMES: Record<string, string> = {
   ...Object.fromEntries(SITE.stores.map((s) => [s.key, s.name])),
   ...Object.fromEntries((SITE.kits?.stores ?? []).map((s) => [s.key, s.name])),
 };
+
+function hostOf(url: string): string {
+  try {
+    return new URL(url).hostname.replace(/^www\./, "");
+  } catch {
+    return "";
+  }
+}
 
 export function sourceName(o: Offer) {
   if (o.source === "ebay") return o.market === "US" ? "eBay" : `eBay ${o.market}`;
@@ -66,6 +76,8 @@ export function StaleAge({ at }: { at: string | null | undefined }) {
 export function PriceTable({ ebayQuery, tcgUrl, offers, fx, productId, page, compact = false, switchMarket = true, maxRows, amazon = null, tableId = PRICE_TABLE_ID, product, image = null, cartTitle, checked }: { /** store key → when its price was last read (lib/store-checked.ts), shown on its row (P0 2) */ checked?: Record<string, string>; /** this site's eBay row when the data holds no eBay listing: a tagged search for exactly this product (owner, 2026-11-14: no eBay API here, "but we obviously want to make eBay money") */ ebayQuery?: string; /** TCGplayer's own page for this product: a pinned "Check TCGplayer" row when the data holds no TCGplayer price (owner, 2026-11-14) */ tcgUrl?: string; /** the product's picture, for the cart list (components/cart) */ image?: string | null; offers: Offer[]; fx: Record<string, number>; productId: number; page: string; compact?: boolean; /** false hides the market switcher (the quick view shows the visitor's market only, owner 2026-12-06) */ switchMarket?: boolean;/** the quick view lists at most this many rows (owner, 2026-11-17: 10 stores), pinned paid rows first, then the cheapest; the full page lists all */ maxRows?: number; amazon?: Partial<Record<Market, string | AmazonCell>> | null; /** null in the quick view: the page's own table keeps the id the buy bar watches */ tableId?: string | null; /** the product's name: shows "Report a wrong price" under the table */ product?: string; /** the cart's line title where `product` is left out (the quick view) */ cartTitle?: string }) {
   const { market, setMarket } = useMarket();
   const [showOut, setShowOut] = useState(false);
+  const { filter, setFilter, expanded, setExpanded } = useRowFilter();
+  const anchor = useAnchor();
   // eBay and TCGplayer lead the table, on the product page and in the quick view (owner, 2026-12-02: "always shown on top"; no
   // "Marketplaces" block below the stores). (lib/price-rows.ts `display`); the
   // cheapest row by delivered total, TCGplayer included (this site carries no
@@ -180,10 +192,22 @@ export function PriceTable({ ebayQuery, tcgUrl, offers, fx, productId, page, com
   const unfold = showOut || live.length === 0;
   // Owner, 2026-11-17 (final): eBay first, then TCGplayer, then Amazon (priced), all above the stores; the pinned rows keep that order.
   const byPrice = (list: Offer[]) => list;
-  const uncapped = byPrice(compact ? rows.slice(0, 6) : unfold ? rows : rows.filter((o) => live.includes(o)));
+  // Long price lists (owner, 2026-12-09; lib/row-filter.ts): on the full page, a table with FOLD_FROM or more store rows shows the
+  // pinned paid rows untouched, then the tools bar and the cheapest TOP_STORES stores, then "Show all N". The tools' In stock chip
+  // replaces the out-of-stock fold there. The quick view (maxRows) and the compact lists keep their own caps.
+  const isStore = (o: Offer) => !pinned.includes(o) && !isPaidSource(o.source) && !o.stale;
+  const storeRows = rows.filter(isStore);
+  const tools = !compact && !maxRows && folds(storeRows.length);
+  const filterable = storeRows.map((o) => ({ o, name: sourceName(o), host: hostOf(o.url), open: o.inStock, ship: o.shippingCents != null ? { max: o.shippingCents } : null }));
+  const view = tools ? applyFilter(filterable, filter, expanded) : null;
+  const keep = view ? new Set(view.shown.map((r) => r.o)) : null;
+  const uncapped = byPrice(keep ? rows.filter((o) => !isStore(o) ? live.includes(o) : keep.has(o)) : compact ? rows.slice(0, 6) : unfold ? rows : rows.filter((o) => live.includes(o)));
   const shown = maxRows ? uncapped.slice(0, maxRows) : uncapped;
   const moreRows = maxRows ? uncapped.length - shown.length + (compact || unfold ? 0 : outOfStock.length) : 0;
-  const folded = compact || maxRows ? 0 : unfold ? 0 : outOfStock.length;
+  const folded = compact || maxRows || tools ? 0 : unfold ? 0 : outOfStock.length;
+  // The tools bar sits under the last pinned row (and Amazon's, which follows it).
+  const headCount = shown.reduce((n, o, i) => (i === n && !isStore(o) ? n + 1 : n), 0);
+  const range = view ? openRange(inStock.filter((o) => o.source !== "ebay" && o.source !== "amazon" && o.cents > 0).map((o) => ({ open: true, cents: o.cents, price: money(o.cents, o.currency) }))) : null;
   // A string is the tagged search; a cell (lib/amazon-live.ts) is the item's own page, with this build's price while under 24 hours old.
   const amazonCell = amazon?.[market];
   const amazonUrl = typeof amazonCell === "string" ? amazonCell : amazonCell?.url;
@@ -299,10 +323,19 @@ export function PriceTable({ ebayQuery, tcgUrl, offers, fx, productId, page, com
               {/* TCGplayer's link row sits right under eBay; a priced TCGplayer row is already the second pinned row. */}
               {pinned.some((o) => o.source === "ebay") ? null : tcgSearchRow}
               {amazonAfter < 0 && amazonRow}
-              {shown.map((o, i) => renderRow(o, i, i + 1 + rowsAbove + (amazonAfter >= 0 && i > amazonAfter && amazonRow ? 1 : 0), false))}
+              {shown.slice(0, view ? headCount : shown.length).map((o, i) => renderRow(o, i, i + 1 + rowsAbove + (amazonAfter >= 0 && i > amazonAfter && amazonRow ? 1 : 0), false))}
+              {view && (
+                <tr>
+                  <td colSpan={4} className="p-0" ref={anchor}>
+                    <RowTools filter={filter} setFilter={setFilter} view={view} total={storeRows.length} preorder={false} range={range} />
+                  </td>
+                </tr>
+              )}
+              {view && shown.slice(headCount).map((o, j) => renderRow(o, headCount + j, headCount + j + 1 + rowsAbove + (amazonAfter >= 0 && headCount + j > amazonAfter && amazonRow ? 1 : 0), false))}
             </>
         </tbody>
       </table>
+      {view && <div className="border-t border-line"><RowFold view={view} filter={filter} setFilter={setFilter} expanded={expanded} setExpanded={setExpanded} preorder={false} anchor={anchor} /></div>}
       {amazonLive && <p className="border-t border-ink-800 px-3 py-2 text-xs text-muted">* Amazon price: {AMAZON_PRICE_DISCLAIMER}</p>}
       {moreRows > 0 && <p className="border-t border-line px-3 py-2 text-xs text-muted">{moreRows} more listing{moreRows === 1 ? "" : "s"} on the full page</p>}
       {folded > 0 && (

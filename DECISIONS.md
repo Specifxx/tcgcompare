@@ -2959,3 +2959,16 @@ each one to the same guide (the Bandai pattern of 2026-11-26). Copy edits only w
 (eBay is a search link here), single-card checks point at `/singles/yugioh`, sealed links at `/games/yugioh/<type>`, and each
 guide links another guide and a tool (`tests/guides-data.test.ts`). The Black Friday 2026 guide was not moved: it 301s to
 `/black-friday`.
+
+## 2026-12-09: Long price lists: the cheapest ten, then the tools (ported from DexCompare)
+
+Owner, 9 Dec: "some items have 100+ price rows … optimise and allow users to filter whilst keeping our eBay, Amazon and TCGplayer ones
+visible". DexCompare measured it (88% of its buy clicks on products with 50+ store rows); here 1,859 products have 13+ offers across
+markets and one has 403. Same rules as DexCompare's entry (`lib/row-filter.ts`, `components/RowFilter.tsx`), drawn in `PriceTable`:
+
+- On the full page only (not the quick view's 10-row cap, not compact lists), a table with 13+ store rows (`FOLD_FROM`) shows the
+  pinned eBay, TCGplayer and Amazon rows untouched, then a tools bar (Find a store, In stock on by default, Free shipping where a
+  store's shipping is known to be free, and "N in stock · low to high"), then the cheapest ten in-stock stores and "Show all N".
+- The In stock chip replaces the "Show N out-of-stock listings" fold on those tables; sold-out stores are "+ N stores sold out or not
+  checked". Paid rows and stale TCGplayer rows are never filtered. Row order, Best price and Ad tags are unchanged.
+- One `rows_tool` Vercel event a visit per tool (a = all | find | stock | free | closed).
