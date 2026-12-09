@@ -3676,8 +3676,8 @@
   {
    "d": "2026-12-09",
    "all": {
-    "n": 3360,
-    "median": 4856,
+    "n": 3359,
+    "median": 4850,
     "level": 100
    },
    "games": {
@@ -3703,7 +3703,7 @@
     },
     "cyberpunk-tcg": {
      "n": 11,
-     "median": 2971,
+     "median": 2999,
      "level": 100
     },
     "digimon-card-game": {
@@ -3723,7 +3723,7 @@
     },
     "dragon-ball-super-masters": {
      "n": 12,
-     "median": 12795,
+     "median": 12962,
      "level": 100
     },
     "elestrals": {
@@ -3777,7 +3777,7 @@
      "level": 100
     },
     "pokemon": {
-     "n": 693,
+     "n": 692,
      "median": 5500,
      "level": 100
     },
