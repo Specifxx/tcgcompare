@@ -45,7 +45,8 @@ export interface PriceGap {
  * Never converted, never a reference row from another market.
  */
 export function priceGap(offers: readonly Offer[], market: Market): PriceGap | null {
-  const local = offers.filter((o) => o.market === market && o.inStock && o.cents > 0);
+  // Never an eBay or Amazon price (2026-12-09: our own eBay pass puts eBay rows in the offers; Fable review): an Ad row is not a seller here.
+  const local = offers.filter((o) => o.market === market && o.inStock && o.cents > 0 && o.source !== "ebay" && o.source !== "amazon");
   if (!local.length) return null;
   const currency = local.slice().sort((a, b) => a.cents - b.cents)[0].currency;
   const same = local.filter((o) => o.currency === currency).sort((a, b) => a.cents - b.cents);

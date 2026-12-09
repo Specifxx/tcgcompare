@@ -126,7 +126,8 @@ export function priceBasket(lines: { qty: number; id: number | null; query: stri
       out.push({ qty: l.qty, query: l.query, product: null, cheapest: null });
       continue;
     }
-    const offers = priceOf(p.id).offers.filter((o) => o.inStock);
+    // Stores and TCGplayer only: an eBay listing (our own pass, 2026-12-09) or Amazon is never a basket's cheapest or a store plan.
+    const offers = priceOf(p.id).offers.filter((o) => o.inStock && o.source !== "ebay" && o.source !== "amazon");
     const local = offers.filter((o) => o.market === market);
     const pool = local.length ? local : offers.filter((o) => o.market === "US");
     const cheapest = pool.slice().sort((a, b) => toUsd(a, fx) - toUsd(b, fx))[0] ?? null;

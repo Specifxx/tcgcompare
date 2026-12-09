@@ -3,7 +3,7 @@
 // about which row is "cheapest" (RiftCompare's computeMarket, same rule).
 //
 //   1. the market's own in-stock offers, cheapest DELIVERED TOTAL first
-//   2. outside the US, TCGplayer and eBay US as the reference ("≈" converted)
+//   2. outside the US, TCGplayer US as the reference ("≈" converted)
 //   3. the market's out-of-stock offers, cheapest total first (the table folds them)
 //
 // Delivered total, not item price (mobile fixes, 2026-12-02; DexCompare
@@ -77,7 +77,10 @@ export function priceRows(offers: Offer[], market: Market): PriceRows {
   // TCGplayer only: an eBay result past its 26-hour bound is left out by the import (lib/ebay-prices.ts).
   const stale = local.filter((o) => o.stale && o.source === "tcgplayer").sort(byTotal);
   const outOfStock = local.filter((o) => !o.inStock && !o.stale).sort(byTotal);
-  const refs = market === "US" ? [] : offers.filter((o) => o.market === "US" && (o.source === "tcgplayer" || o.source === "ebay")).sort(byPrice);
+  // TCGplayer only as the US reference: our eBay pass searches US sellers who deliver to the US (lib/import/ebay.ts searchFilter),
+  // so a US eBay listing is not something a visitor elsewhere can buy (Fable review, 2026-12-09). That market's own eBay row, or
+  // its tagged search, stands instead.
+  const refs = market === "US" ? [] : offers.filter((o) => o.market === "US" && o.source === "tcgplayer").sort(byPrice);
   const cheapest = inStock.find((o) => o.source !== "amazon" && o.source !== "ebay") ?? null;
   let paidAlternative: PriceRows["paidAlternative"] = null;
   if (cheapest && !isPaidSource(cheapest)) {
