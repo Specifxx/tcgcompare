@@ -2959,3 +2959,23 @@ each one to the same guide (the Bandai pattern of 2026-11-26). Copy edits only w
 (eBay is a search link here), single-card checks point at `/singles/yugioh`, sealed links at `/games/yugioh/<type>`, and each
 guide links another guide and a tool (`tests/guides-data.test.ts`). The Black Friday 2026 guide was not moved: it 301s to
 `/black-friday`.
+
+## 2026-12-09: TCG Prices gets its own eBay pass on FigureCompare's spare calls
+
+Owner, 9 Dec: "also lets give tcgprices the spare quota from figurecompare after we update it - make tcgprices hold the account
+deletion thing". This reverses 2026-11-14 ("eBay: links only"; no keyset on this site), by the owner's own ask. FigureCompare was
+paused on 9 Dec and the second account's keyset ("API4") moved its Marketplace Account Deletion endpoint here; WargameCompare is
+the only other user, once a week (Mondays, up to 2,500 down to eBay's remaining minus 300).
+
+- The import's dormant eBay pass (inherited from YGO Compare's engine) is switched on by secrets + `TCGPRICES_EBAY_DAILY_CAP` (the
+  owner's PowerShell script). Budget in `lib/import/ebay-budget.ts`: a Pacific-day count (was UTC), at most 4,600; eBay's live
+  remaining never below 300; on a Pacific Monday or Tuesday, until Wargame's `data/ebay.json` shows a day this week, 2,800 more held
+  for it (a hold day spends at most 1,900, so Wargame's 2,500 + reserve always fit); at most 35% of the day per run (four runs).
+- Order: `planSealedCoverage` (US first, every market's due pairs by value × demand × overdue) now with real demand: buy clicks
+  (28 d + 2 × 7 d) and a tenth per product-page view from `data/demand.json`.
+- Shown: the eBay offer from our own state only, at most 26 hours old (DexCompare's listing bound), within `ebayTrusted`, with
+  postage. Pinned first as an Ad row; never the cheapest (the methodology promises no affiliate row is), never a store, a
+  "Cheapest in" box, an alert, the feed or JSON-LD. The summary's `e` field (each market's cheapest live eBay listing) now feeds
+  the eBay ad tiles. No fresh listing: the old tagged search with our labelled estimate.
+- `lib/no-ebay-prices.ts` became `lib/ebay-prices.ts`: the ops check "eBay prices" is red for an eBay row with no pass of ours,
+  no postage or past 26 hours, or a pass over its cap.

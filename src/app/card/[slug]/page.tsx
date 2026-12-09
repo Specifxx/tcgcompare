@@ -125,7 +125,7 @@ export default function CardPage({ params }: { params: { slug: string } }) {
     siblings: p.kind === "sealed" ? productsInSet(p.setId).filter((x) => x.id !== p.id && x.kind === "sealed").map((x) => ({ name: shortName(x.name), sealedType: x.sealedType, refCents: refCents(x.id) })) : [],
     money,
     marketOrder: MARKETS,
-    ebayPrices: false, // no eBay price on this site, ever (src/lib/no-ebay-prices.ts)
+    ebayPrices: true, // eBay prices from this site's own pass (owner, 2026-12-09; src/lib/ebay-prices.ts)
     marketName: (mk) => (mk === "US" || mk === "UK" ? `the ${MARKET_LABEL[mk as Market]}` : MARKET_LABEL[mk as Market] ?? String(mk)),
   });
   // Sealed only: the markets' tagged searches, upgraded to the item's own page and this build's price where the API found them.
