@@ -64,7 +64,7 @@ function load() {
     catalog,
     summary: readSummary(),
     meta: read<Meta | null>("public/meta.json", null),
-    // No eBay prices on TCG Prices (owner, 2026-11-14): the old picks file is never read.
+    // The eBay picks banner is not used on TCG Prices: eBay prices show only on each product's pinned eBay row (2026-12-09).
     picks: [] as EbayPick[],
     bySlug: new Map(catalog.products.map((p) => [p.slug, p])),
     byId: new Map(catalog.products.map((p) => [p.id, p])),
@@ -127,7 +127,7 @@ export function summaryOf(id: number): Summary {
   if (hit) return hit;
   const e = load().summary[id];
   if (!e) return EMPTY_SUMMARY;
-  const s: Summary = { tcg: e.t, change7d: e.c7, change30d: e.c30, inStockSources: e.n, listedSources: e.l ?? e.n, best: e.b.map(decodeOffer).filter((o): o is Offer => !!o && !isEbayOffer(o) && o.source !== "amazon"), ebay: [] };
+  const s: Summary = { tcg: e.t, change7d: e.c7, change30d: e.c30, inStockSources: e.n, listedSources: e.l ?? e.n, best: e.b.map(decodeOffer).filter((o): o is Offer => !!o && !isEbayOffer(o) && o.source !== "amazon"), ebay: (e.e ?? []).map(decodeOffer).filter((o): o is Offer => !!o && isEbayOffer(o)) };
   decoded.set(id, s);
   return s;
 }

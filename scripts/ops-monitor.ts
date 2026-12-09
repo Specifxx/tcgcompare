@@ -14,7 +14,7 @@ import { SITE_HOST } from "@/lib/site";
 import { readKitFile } from "@/lib/kit-store";
 import { crawlVerdict } from "@/lib/import/crawl";
 import { feedVerdict, type FeedStore } from "@/lib/import/feed";
-import { ebayPriceVerdict } from "@/lib/no-ebay-prices";
+import { ebayPriceVerdict } from "@/lib/ebay-prices";
 
 type Result = { name: string; status: "ok" | "warn" | "fail"; detail: string };
 const site = (process.env.NEXT_PUBLIC_SITE_URL || `https://${SITE_HOST}`).replace(/\/$/, "");
@@ -105,9 +105,9 @@ async function main() {
       const bad = Object.entries(meta.stores).filter(([, s]) => !s.ok || s.matched === 0);
       return bad.length ? { status: bad.length > SITE.stores.length / 3 ? "fail" : "warn", detail: bad.map(([k, s]) => `${k}: ${s.error ?? "0 matched"}`).join("; ") } : { status: "ok", detail: `${SITE.stores.length} stores` };
     }),
-    // TCG Prices has no eBay prices (owner, 2026-11-14): eBay is the pinned tagged search only, never a price row,
-    // "Best price" or "Cheapest in". An eBay offer in the published data is red.
-    check("No eBay prices", async () => ({ ...ebayPriceVerdict(path.join(process.cwd(), "data/public")) })),
+    // eBay prices only from this site's own pass (owner, 2026-12-09; lib/ebay-prices.ts): red for an eBay row with no pass of ours,
+    // without postage or past 26 hours, or a pass over its daily cap.
+    check("eBay prices", async () => ({ ...ebayPriceVerdict(path.join(process.cwd(), "data/public"), meta) })),
     // Our own crawl of the games no sister covers (scripts/crawl-uncovered.ts, before every import; lib/import/crawl.ts).
     check("Own store crawl", async () => {
       let listed: unknown[] = [];

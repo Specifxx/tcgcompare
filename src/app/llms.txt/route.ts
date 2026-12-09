@@ -16,8 +16,7 @@ export function GET() {
     `# ${SITE.name}`,
     "",
     // AEO (2026-12-08): answer engines quote this sentence as-is, so it claims only what the site shows: store prices and
-    // TCGplayer's market price, read about twice a day. eBay is a search link with no eBay price (CLAUDE.md "eBay: links
-    // only") and the Amazon row has no credentials yet, so neither is named as a price source here.
+    // TCGplayer's market price, read about twice a day. eBay is the cheapest matching listing our own eBay search found in the last day, else a search link with no eBay price (CLAUDE.md "eBay: our own pass") and the Amazon row has no credentials yet, so neither is named as a price source here.
     `> ${SITE.name} is a free ${SITE.game} price comparison site. It compares every ${SITE.gameShort} booster box, pack, tin, structure deck and collection (sealed product only, no single cards) across ${SITE.stores.length} online stores and TCGplayer's market price, cheapest in-stock first, and reads prices about twice a day. No account needed.`,
     "",
     "## Main pages",

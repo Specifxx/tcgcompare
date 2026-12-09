@@ -5,7 +5,8 @@ name: Refresh prices
 # The data commit's SUBJECT carries [deploy]; the build gate allows one production build every 12 hours
 # (scripts/vercel-ignore-build.sh), so the import runs TWICE a day, 12 h 10 min apart (owner, 2026-11-14: no eBay
 # quota to wait for, so prices refresh as often as the build cap allows). 21:37 UTC follows TCGCSV's ~20:00 UTC
-# refresh; 09:47 UTC picks up the sister sites' imports that ran since. No eBay API on this site.
+# refresh; 09:47 UTC picks up the sister sites' imports that ran since. Since 2026-12-09 the import also runs this site's own
+# eBay pass (lib/import/ebay-budget.ts), off until the owner sets the keys.
 
 on:
   schedule:
@@ -213,6 +214,12 @@ jobs:
       - name: Import
         env:
           SISTER_DIR: sisters
+          # Our own eBay pass (owner, 2026-12-09: FigureCompare's spare calls on the second account's keyset, shared with
+          # WargameCompare's Monday run; lib/import/ebay-budget.ts). Off until the owner's set-tcgprices-ebay-keys.ps1 sets the
+          # keys and TCGPRICES_EBAY_DAILY_CAP (4,600 at most). The keys exist only in this step.
+          EBAY_CLIENT_ID: ${{ secrets.EBAY_CLIENT_ID }}
+          EBAY_CLIENT_SECRET: ${{ secrets.EBAY_CLIENT_SECRET }}
+          TCGPRICES_EBAY_DAILY_CAP: ${{ vars.TCGPRICES_EBAY_DAILY_CAP || '0' }}
           AI_SHADOW_LIVE: ${{ vars.AI_SHADOW_LIVE || '1' }}
         run: |
           if [ -f ai-shadow/cache.json ]; then cp ai-shadow/cache.json data/crawl/ai-shadow-cache.json; fi

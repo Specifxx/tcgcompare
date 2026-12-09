@@ -33,12 +33,13 @@ export interface SummaryEntry {
   e?: OfferTuple[];
 }
 
-/** TCG Prices has no eBay prices (owner, 2026-11-14): eBay is a tagged search link only, so an eBay offer in a data file is dropped. */
+/** An eBay listing price from this site's own eBay pass (owner, 2026-12-09; a tagged search link only from 2026-11-14 to then). It
+ *  is a price row, never a store: never counted among the stores or in a "Cheapest in" box, tile or the alert feed. */
 export const isEbayOffer = (o: Pick<Offer, "source">) => o.source === "ebay";
 
 export const decodeEntry = (e: StoredEntry): PriceEntry => ({
   tcg: e.t,
-  offers: e.o.map(decodeOffer).filter((x): x is Offer => !!x && !isEbayOffer(x)),
+  offers: e.o.map(decodeOffer).filter((x): x is Offer => !!x),
   change7d: e.c7,
   change30d: e.c30,
 });
@@ -47,11 +48,11 @@ export function summarize(e: PriceEntry): SummaryEntry {
   const best = new Map<string, Offer>();
   const ebay = new Map<string, Offer>();
   for (const o of e.offers) {
+    if (o.source === "ebay" && o.inStock && !o.preorder && (!ebay.has(o.market) || o.cents < ebay.get(o.market)!.cents)) ebay.set(o.market, o);
     if (!o.inStock || isEbayOffer(o) || o.source === "amazon") continue;
     const k = o.source === "tcgplayer" ? "tcg" : o.market;
     const cur = best.get(k);
     if (!cur || o.cents < cur.cents) best.set(k, o);
-    if (o.source === "ebay" && !o.preorder && (!ebay.has(o.market) || o.cents < ebay.get(o.market)!.cents)) ebay.set(o.market, o);
   }
   const e8 = [...ebay.values()].map(encodeOffer).filter((x): x is OfferTuple => !!x);
   return {
@@ -73,7 +74,7 @@ export function writePrices(byId: Record<string, PriceEntry>, products: Product[
   for (const p of products) {
     const raw = byId[p.id];
     if (!raw) continue;
-    const e: PriceEntry = { ...raw, offers: raw.offers.filter((o) => !isEbayOffer(o)) };
+    const e: PriceEntry = raw;
     if (!bySet.has(p.setId)) bySet.set(p.setId, {});
     bySet.get(p.setId)![p.id] = {
       t: e.tcg,

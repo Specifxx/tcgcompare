@@ -37,7 +37,7 @@ from `data/public/sealed-listings.json` on its `main`: a group's TCGplayer id is
 url, one id per group and one group per id, or nothing. Never match a sister's offer by title. A sister whose data is
 over 72 hours old is skipped and reported in `meta.json`, and so is every store the sister's own import has not read
 for 72 hours (its `meta.json` `seen` time). eBay, TCGplayer, Amazon and Cardmarket rows of a sister are left behind, the sister's own eBay listing too
-(2026-11-14: no eBay price on this site).
+(eBay prices here come only from this site's own pass, below).
 
 ## Our own crawl (games no sister covers)
 
@@ -94,12 +94,28 @@ market across five or more in-stock products). A single in-stock price under hal
 only refuse; never loosen one to keep a store. A refused store is simply absent: never call a named store a scam on a
 page. `data/public/store-vetting.json` lists who was refused and why. `tests/vet.test.ts`.
 
-## eBay: links only (owner, 2026-11-14)
+## eBay: our own pass on the second account's keyset (owner, 2026-12-09)
 
-This site has NO eBay keyset and must never be given one or pointed at a sister's. eBay is the first pinned row of
-every product (`PriceTable` `ebayQuery`): a tagged search of the visitor's own eBay, labelled Ad, with no eBay price
-claimed (at most our labelled estimate, below). Campaign 5339155912, customid prefix `tcgprices`. Pinned paid rows are eBay then TCGplayer only, both always shown (a "Check" search row without a price); no row is ever highlighted as the cheapest; `AdBanners` (Ad-labelled eBay, TCGplayer, Amazon text banners) never sit under a hero or above a price table (2026-11-19: only at the foot of a game page); every store
-is an ordinary row; Amazon only with a real Amazon price. The eBay search row may show OUR estimate (`lib/estimate.ts`, owner 2026-12-05: 2.5% under the cheapest in-stock store's price in the market's currency, one per store, rounded down to the cent, labelled "Estimate · not eBay's price"; never an Amazon row, sort, best price, deal, alert, feed or data). No eBay price ever reaches an offer, the data or a page, and eBay or Amazon is never "the cheapest" (`src/lib/no-ebay-prices.ts`, ops check "No eBay prices", `tests/no-ebay-prices.test.ts`).
+From 2026-11-14 this site had no eBay keyset. On 2026-12-09 the owner gave it FigureCompare's spare calls ("give tcgprices the
+spare quota from figurecompare ... make tcgprices hold the account deletion thing"): the second account's keyset ("API4"), shared
+ONLY with WargameCompare's weekly Monday run. Never point this site at any other keyset, and never use a sister's eBay listing
+(`lib/import/sisters.ts` still leaves them behind).
+
+- The pass is `scripts/import-all.ts` step 3 (`lib/import/ebay.ts` `planSealedCoverage`, the US first), run by `refresh-prices.yml`.
+  It is off until the secrets `EBAY_CLIENT_ID` / `EBAY_CLIENT_SECRET` and the variable `TCGPRICES_EBAY_DAILY_CAP` exist (the owner's
+  `set-tcgprices-ebay-keys.ps1`). Budget (`lib/import/ebay-budget.ts`, `tests/ebay-budget.test.ts`): a PACIFIC day count in
+  `data/state/ebay-usage.json`, at most 4,600; eBay's live remaining never below 300; on a Pacific Monday or Tuesday, until
+  WargameCompare's `data/ebay.json` shows a day this week, 2,800 more are left for it; at most 35% of the day per run. Never raise
+  the ceiling without the owner. What gets a call first: buy clicks and page views from `data/demand.json` (`lib/import/ebay-demand.ts`).
+- A search carries the game's own eBay words (`queryFor`); a listing is kept only by `listingMatches` (type and name), Buy It Now, a seller in the visitor's country with
+  stated postage, within 60-300% of TCGplayer's market and the `ebayTrusted` band; it is shown for 26 hours after the search, then
+  the row falls back to the tagged search with our labelled estimate (`lib/estimate.ts`).
+- The eBay row is pinned first, labelled Ad, campaign 5339155912, customid prefix `tcgprices`. It is never "the cheapest", never a
+  store, never in a "Cheapest in" box, an alert, the feed or JSON-LD (`price-rows.ts`, `product-page.ts` `jsonLdOffers`,
+  `alert-feed.ts`). The ops check "eBay prices" (`lib/ebay-prices.ts`, `tests/ebay-prices.test.ts`) is red for an eBay row with no
+  pass of ours, without postage or past 26 hours, or a pass over its cap.
+- eBay's Marketplace Account Deletion endpoint for this keyset is this site's `/api/ebay/account-deletion` (moved from
+  FigureCompare 2026-12-09): it must stay deployed while the keyset exists.
 
 ## Amazon's price on the Amazon row (not live yet: no credentials)
 
