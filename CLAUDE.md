@@ -115,7 +115,9 @@ ONLY with WargameCompare's weekly Monday run. Never point this site at any other
   `alert-feed.ts`). The ops check "eBay prices" (`lib/ebay-prices.ts`, `tests/ebay-prices.test.ts`) is red for an eBay row with no
   pass of ours, without postage or past 26 hours, or a pass over its cap.
 - eBay's Marketplace Account Deletion endpoint for this keyset is this site's `/api/ebay/account-deletion` (moved from
-  FigureCompare 2026-12-09): it must stay deployed while the keyset exists.
+  FigureCompare 2026-12-09): it must stay deployed while the keyset exists. Never change its path or host or remove
+  `EBAY_VERIFICATION_TOKEN` from Vercel Production: eBay disables a keyset whose endpoint stops answering (WargameCompare's
+  import too). Ops check "eBay account-deletion endpoint" is red when it does.
 
 ## Amazon's price on the Amazon row (not live yet: no credentials)
 

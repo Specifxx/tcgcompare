@@ -2979,3 +2979,14 @@ the only other user, once a week (Mondays, up to 2,500 down to eBay's remaining 
   the eBay ad tiles. No fresh listing: the old tagged search with our labelled estimate.
 - `lib/no-ebay-prices.ts` became `lib/ebay-prices.ts`: the ops check "eBay prices" is red for an eBay row with no pass of ours,
   no postage or past 26 hours, or a pass over its cap.
+
+## 2026-12-09: the API4 keyset's eBay account-deletion endpoint lives here
+
+- Owner, 9 Dec: FigureCompare is paused, so the Marketplace Account Deletion endpoint of its eBay keyset (API4, the second
+  eBay account, shared with WargameCompare) moved from figurecompare.com to `https://tcgprices.app/api/ebay/account-deletion`.
+  The route was already here (the engine's); `EBAY_VERIFICATION_TOKEN` was added to Vercel Production by the owner's script and
+  went live with an urgent release. eBay's portal holds that exact URL; its test notification passed.
+- Review (Fable, same day): eBay's real notices, about one a minute, get 200 here; the project has no firewall rule that
+  could challenge them. Two gaps closed: nothing watched the endpoint, and nothing said the route must never move. So the ops monitor has a red check "eBay account-deletion endpoint" (the challenge answers with a hash, a notice gets
+  200), and CLAUDE.md and the route say why it must stay.
+- The endpoint reads and stores nothing. It serves the whole keyset: this site's own pass (the entry above) and WargameCompare's.
