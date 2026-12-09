@@ -252,9 +252,9 @@ export const SITE: SiteConfig = {
     singlesCategoryId: "183454",
     sealedCategoryId: "183456",
     minPriceUsd: 10,
-    // No eBay API on this site (owner, 2026-11-14: the keysets are nearly used up). eBay is a tagged search link on
-    // every product; the import's eBay pass is a no-op without EBAY_CLIENT_ID. Never give this site a keyset
-    // without the owner.
+    // The owner gave this site FigureCompare's spare calls on the second account's keyset (2026-12-09; before that, from
+    // 2026-11-14, no eBay API here). The daily cap is the repository variable TCGPRICES_EBAY_DAILY_CAP, set with the keys by the
+    // owner's script (lib/import/ebay-budget.ts: 4,600 at most, WargameCompare's Monday run held for); this field is unused.
     dailyBudget: 0,
     runHourUtc: 16,
   },

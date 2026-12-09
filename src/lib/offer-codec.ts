@@ -8,7 +8,7 @@
 //   ref:   store offers → "handle?variant=id" (after <base>/products/);
 //          eBay / TCGplayer → the full URL
 //   market: only for eBay and TCGplayer (stores take theirs from config)
-//   checkedAt: only for TCGplayer (the last-checked time of a stale row; this site carries no eBay prices)
+//   checkedAt: only for TCGplayer (a stale row's last check) and eBay (when our own eBay pass found the listing)
 import { SITE } from "@/site.config";
 import { CURRENCY, type Market, type Offer } from "./site-types";
 

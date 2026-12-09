@@ -3,7 +3,7 @@
 // about which row is "cheapest" (RiftCompare's computeMarket, same rule).
 //
 //   1. the market's own in-stock offers, cheapest DELIVERED TOTAL first
-//   2. outside the US, TCGplayer and eBay US as the reference ("≈" converted)
+//   2. outside the US, TCGplayer US as the reference ("≈" converted)
 //   3. the market's out-of-stock offers, cheapest total first (the table folds them)
 //
 // Delivered total, not item price (mobile fixes, 2026-12-02; DexCompare
@@ -13,22 +13,21 @@
 // price and the item price under it, so the order on screen is the order of
 // the numbers the visitor actually pays.
 //
-// eBay and TCGplayer CAN be the cheapest (owner rule of 2026-11-14 reversed
-// 2026-12-02, Bill: if eBay or TCGplayer have the best price they get the big
-// BEST PRICE badge and the header names them). TCGplayer is eligible here;
-// eBay stays excluded because this site carries no eBay prices at all (lib/
-// no-ebay-prices.ts: eBay offers are dropped when a stored entry is read, so
-// an eBay row can never be a real price). Amazon stays excluded: its table
-// row is a pinned estimate, not a live offer.
+// eBay and TCGplayer CAN be the cheapest on the sister sites (owner rule of
+// 2026-11-14 reversed 2026-12-02). Here TCGplayer is eligible; eBay stays
+// excluded: its prices come from this site's own pass since 2026-12-09 (lib/
+// ebay-prices.ts), pinned on top as a labelled Ad row, and /methodology
+// promises no affiliate row is ever called the cheapest. Amazon stays
+// excluded: its table row is a pinned estimate, not a live offer.
 import type { Market, Offer } from "./site-types";
 
 export interface PriceRows {
   inStock: Offer[];
   refs: Offer[];
   outOfStock: Offer[];
-  /** Stale TCGplayer rows (past the age bound): the last price with its last-checked time, never the best price (owner, 2026-12-02). This site carries no eBay prices, so no stale eBay row can exist here. */
+  /** Stale TCGplayer rows (past the age bound): the last price with its last-checked time, never the best price (owner, 2026-12-02). An eBay result past its bound is left out, so no stale eBay row exists here. */
   stale: Offer[];
-  /** The market's cheapest in-stock offer by delivered total, or null. Never a reference row, never Amazon, never eBay (this site carries no eBay prices). */
+  /** The market's cheapest in-stock offer by delivered total, or null. Never a reference row, never Amazon, never eBay (an Ad row, lib/ebay-prices.ts). */
   cheapest: Offer | null;
   /**
    * When `cheapest` is a store (whose link pays nothing), the market's cheapest
@@ -75,10 +74,13 @@ export function priceRows(offers: Offer[], market: Market): PriceRows {
   const local = offers.filter((o) => o.market === market);
   const inStock = local.filter((o) => o.inStock).sort(byTotal);
   // Stale marketplace rows are neither live nor out of stock: they keep showing with their last price and last-checked time.
-  // TCGplayer only: this site carries no eBay prices (lib/no-ebay-prices.ts).
+  // TCGplayer only: an eBay result past its 26-hour bound is left out by the import (lib/ebay-prices.ts).
   const stale = local.filter((o) => o.stale && o.source === "tcgplayer").sort(byTotal);
   const outOfStock = local.filter((o) => !o.inStock && !o.stale).sort(byTotal);
-  const refs = market === "US" ? [] : offers.filter((o) => o.market === "US" && (o.source === "tcgplayer" || o.source === "ebay")).sort(byPrice);
+  // TCGplayer only as the US reference: our eBay pass searches US sellers who deliver to the US (lib/import/ebay.ts searchFilter),
+  // so a US eBay listing is not something a visitor elsewhere can buy (Fable review, 2026-12-09). That market's own eBay row, or
+  // its tagged search, stands instead.
+  const refs = market === "US" ? [] : offers.filter((o) => o.market === "US" && o.source === "tcgplayer").sort(byPrice);
   const cheapest = inStock.find((o) => o.source !== "amazon" && o.source !== "ebay") ?? null;
   let paidAlternative: PriceRows["paidAlternative"] = null;
   if (cheapest && !isPaidSource(cheapest)) {

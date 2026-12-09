@@ -14,7 +14,7 @@ import { SITE_HOST } from "@/lib/site";
 import { readKitFile } from "@/lib/kit-store";
 import { crawlVerdict } from "@/lib/import/crawl";
 import { feedVerdict, type FeedStore } from "@/lib/import/feed";
-import { ebayPriceVerdict } from "@/lib/no-ebay-prices";
+import { ebayPriceVerdict } from "@/lib/ebay-prices";
 
 type Result = { name: string; status: "ok" | "warn" | "fail"; detail: string };
 const site = (process.env.NEXT_PUBLIC_SITE_URL || `https://${SITE_HOST}`).replace(/\/$/, "");
@@ -54,6 +54,21 @@ async function main() {
       return (r.status === 301 || r.status === 308) && /\/(sets\/|sealed)/.test(to)
         ? { status: "ok", detail: `${r.status} → ${to.replace(site, "")}` }
         : { status: "fail", detail: `/card/${slugs[0]} answered HTTP ${r.status}${to ? ` → ${to}` : ""}, not a permanent redirect to its set` };
+    }),
+    // eBay's Marketplace Account Deletion notices for the API4 keyset (WargameCompare's; FigureCompare's until it was paused)
+    // come HERE since 2026-12-09 (owner). eBay disables the keyset when the endpoint stops answering, so red, not amber:
+    // the challenge needs EBAY_VERIFICATION_TOKEN in Vercel Production (a 400 means it is gone) and a notice needs a 200.
+    check("eBay account-deletion endpoint", async () => {
+      if (!live) return { status: "warn", detail: "SITE_URL repository variable not set — live checks skipped" };
+      const url = `${site}/api/ebay/account-deletion`;
+      const g = await fetch(`${url}?challenge_code=opsmonitor`, { signal: AbortSignal.timeout(20000) });
+      const body = g.ok ? ((await g.json().catch(() => null)) as { challengeResponse?: string } | null) : null;
+      if (!g.ok || !/^[0-9a-f]{64}$/.test(body?.challengeResponse ?? ""))
+        return { status: "fail", detail: `challenge answered HTTP ${g.status}${g.status === 400 ? ": EBAY_VERIFICATION_TOKEN is missing in Vercel Production" : ""}; eBay will disable the API4 keyset (WargameCompare's eBay prices) if this stays down` };
+      const p = await fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body: "{}", signal: AbortSignal.timeout(20000) });
+      return p.status === 200
+        ? { status: "ok", detail: "challenge answered, a notice gets 200" }
+        : { status: "fail", detail: `a deletion notice got HTTP ${p.status}, not 200; eBay will disable the API4 keyset if this stays down` };
     }),
     // Twice a day, timed to the build gate (freshness.yml; owner's UX review 2026-11-23: "an alert when data is over 12 hours old").
     // Best Basket's borrowed store shipping (scripts/borrow-shipping.ts, 2026-11-25): stale or thin means baskets leave stores out.
@@ -105,9 +120,9 @@ async function main() {
       const bad = Object.entries(meta.stores).filter(([, s]) => !s.ok || s.matched === 0);
       return bad.length ? { status: bad.length > SITE.stores.length / 3 ? "fail" : "warn", detail: bad.map(([k, s]) => `${k}: ${s.error ?? "0 matched"}`).join("; ") } : { status: "ok", detail: `${SITE.stores.length} stores` };
     }),
-    // TCG Prices has no eBay prices (owner, 2026-11-14): eBay is the pinned tagged search only, never a price row,
-    // "Best price" or "Cheapest in". An eBay offer in the published data is red.
-    check("No eBay prices", async () => ({ ...ebayPriceVerdict(path.join(process.cwd(), "data/public")) })),
+    // eBay prices only from this site's own pass (owner, 2026-12-09; lib/ebay-prices.ts): red for an eBay row with no pass of ours,
+    // without postage or past 26 hours, or a pass over its daily cap.
+    check("eBay prices", async () => ({ ...ebayPriceVerdict(path.join(process.cwd(), "data/public"), meta) })),
     // Our own crawl of the games no sister covers (scripts/crawl-uncovered.ts, before every import; lib/import/crawl.ts).
     check("Own store crawl", async () => {
       let listed: unknown[] = [];

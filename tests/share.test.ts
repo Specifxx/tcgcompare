@@ -13,13 +13,14 @@ test("every shared link carries utm_source=share and its medium", () => {
   assert.equal(shareUrl("https://example.com", "/list?i=1.2", "list"), "https://example.com/list?i=1.2&utm_source=share&utm_medium=list");
 });
 
-test("the price gap is one market's real spread between two sellers, in stock only", () => {
-  const g = priceGap([o("ebay", 1000), o("tcgplayer", 400), o("x", 100, { inStock: false }), o("y", 50, { market: "UK", currency: "GBP" })], "US")!;
+test("the price gap is one market's real spread between two sellers, in stock only, never eBay or Amazon (2026-12-09)", () => {
+  const g = priceGap([o("shop", 1000), o("tcgplayer", 400), o("ebay", 100), o("x", 100, { inStock: false }), o("y", 50, { market: "UK", currency: "GBP" })], "US")!;
   assert.equal(g.low.cents, 400);
   assert.equal(g.high.cents, 1000);
   assert.equal(g.pct, 60);
-  assert.equal(priceGap([o("ebay", 400), o("ebay", 900)], "US"), null, "one seller is no comparison");
-  assert.equal(priceGap([o("ebay", 400), o("tcgplayer", 400)], "US"), null);
+  assert.equal(priceGap([o("shop", 400), o("shop", 900)], "US"), null, "one seller is no comparison");
+  assert.equal(priceGap([o("ebay", 300), o("tcgplayer", 400)], "US"), null, "eBay is not a seller here");
+  assert.equal(priceGap([o("shop", 400), o("tcgplayer", 400)], "US"), null);
   assert.equal(priceGap([], "US"), null);
   assert.match(shareText("Card", g, (c) => `$${c / 100}`), /\$4 at TCGplayer, up to \$10 elsewhere \(60% less\)/);
 });
