@@ -3677,7 +3677,7 @@
    "d": "2026-12-09",
    "all": {
     "n": 3360,
-    "median": 4872,
+    "median": 4856,
     "level": 100
    },
    "games": {
@@ -3762,8 +3762,8 @@
      "level": 100
     },
     "magic-the-gathering": {
-     "n": 1106,
-     "median": 6482,
+     "n": 1105,
+     "median": 6469,
      "level": 100
     },
     "one-piece": {
@@ -3827,7 +3827,7 @@
      "level": 100
     },
     "yugioh": {
-     "n": 273,
+     "n": 274,
      "median": 1500,
      "level": 100
     }
