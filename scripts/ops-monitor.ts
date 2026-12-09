@@ -55,6 +55,21 @@ async function main() {
         ? { status: "ok", detail: `${r.status} → ${to.replace(site, "")}` }
         : { status: "fail", detail: `/card/${slugs[0]} answered HTTP ${r.status}${to ? ` → ${to}` : ""}, not a permanent redirect to its set` };
     }),
+    // eBay's Marketplace Account Deletion notices for the API4 keyset (WargameCompare's; FigureCompare's until it was paused)
+    // come HERE since 2026-12-09 (owner). eBay disables the keyset when the endpoint stops answering, so red, not amber:
+    // the challenge needs EBAY_VERIFICATION_TOKEN in Vercel Production (a 400 means it is gone) and a notice needs a 200.
+    check("eBay account-deletion endpoint", async () => {
+      if (!live) return { status: "warn", detail: "SITE_URL repository variable not set — live checks skipped" };
+      const url = `${site}/api/ebay/account-deletion`;
+      const g = await fetch(`${url}?challenge_code=opsmonitor`, { signal: AbortSignal.timeout(20000) });
+      const body = g.ok ? ((await g.json().catch(() => null)) as { challengeResponse?: string } | null) : null;
+      if (!g.ok || !/^[0-9a-f]{64}$/.test(body?.challengeResponse ?? ""))
+        return { status: "fail", detail: `challenge answered HTTP ${g.status}${g.status === 400 ? ": EBAY_VERIFICATION_TOKEN is missing in Vercel Production" : ""}; eBay will disable the API4 keyset (WargameCompare's eBay prices) if this stays down` };
+      const p = await fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body: "{}", signal: AbortSignal.timeout(20000) });
+      return p.status === 200
+        ? { status: "ok", detail: "challenge answered, a notice gets 200" }
+        : { status: "fail", detail: `a deletion notice got HTTP ${p.status}, not 200; eBay will disable the API4 keyset if this stays down` };
+    }),
     // Twice a day, timed to the build gate (freshness.yml; owner's UX review 2026-11-23: "an alert when data is over 12 hours old").
     // Best Basket's borrowed store shipping (scripts/borrow-shipping.ts, 2026-11-25): stale or thin means baskets leave stores out.
     check("Best Basket shipping", async () => {

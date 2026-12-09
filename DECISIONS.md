@@ -2959,3 +2959,15 @@ each one to the same guide (the Bandai pattern of 2026-11-26). Copy edits only w
 (eBay is a search link here), single-card checks point at `/singles/yugioh`, sealed links at `/games/yugioh/<type>`, and each
 guide links another guide and a tool (`tests/guides-data.test.ts`). The Black Friday 2026 guide was not moved: it 301s to
 `/black-friday`.
+
+## 2026-12-09: the API4 keyset's eBay account-deletion endpoint lives here
+
+- Owner, 9 Dec: FigureCompare is paused, so the Marketplace Account Deletion endpoint of its eBay keyset (API4, the second
+  eBay account, shared with WargameCompare) moved from figurecompare.com to `https://tcgprices.app/api/ebay/account-deletion`.
+  The route was already here (the engine's); `EBAY_VERIFICATION_TOKEN` was added to Vercel Production by the owner's script and
+  went live with an urgent release. eBay's portal holds that exact URL; its test notification passed.
+- Review (Fable, same day): eBay's real notices, about one a minute, get 200 here; the project has no firewall rule that
+  could challenge them. Two gaps closed: nothing watched the endpoint, and the rules above read as if any eBay code here were
+  dead. So the ops monitor has a red check "eBay account-deletion endpoint" (the challenge answers with a hash, a notice gets
+  200), and CLAUDE.md and the route say why it must stay.
+- Still true: this site has no eBay keyset and shows no eBay price. The endpoint reads and stores nothing.

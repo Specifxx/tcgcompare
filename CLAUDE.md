@@ -101,6 +101,12 @@ every product (`PriceTable` `ebayQuery`): a tagged search of the visitor's own e
 claimed (at most our labelled estimate, below). Campaign 5339155912, customid prefix `tcgprices`. Pinned paid rows are eBay then TCGplayer only, both always shown (a "Check" search row without a price); no row is ever highlighted as the cheapest; `AdBanners` (Ad-labelled eBay, TCGplayer, Amazon text banners) never sit under a hero or above a price table (2026-11-19: only at the foot of a game page); every store
 is an ordinary row; Amazon only with a real Amazon price. The eBay search row may show OUR estimate (`lib/estimate.ts`, owner 2026-12-05: 2.5% under the cheapest in-stock store's price in the market's currency, one per store, rounded down to the cent, labelled "Estimate · not eBay's price"; never an Amazon row, sort, best price, deal, alert, feed or data). No eBay price ever reaches an offer, the data or a page, and eBay or Amazon is never "the cheapest" (`src/lib/no-ebay-prices.ts`, ops check "No eBay prices", `tests/no-ebay-prices.test.ts`).
 
+**The one eBay thing this site does hold (owner, 2026-12-09):** `/api/ebay/account-deletion` is the registered Marketplace
+Account Deletion endpoint of the API4 keyset (WargameCompare's eBay import; FigureCompare's until it was paused), moved here
+from figurecompare.com, with `EBAY_VERIFICATION_TOKEN` in Vercel Production. It answers eBay's challenge and acknowledges
+notices; it reads and stores nothing. Never delete the route, change its path or host, or remove the token while that keyset
+exists: eBay disables a keyset whose endpoint stops answering. Ops check "eBay account-deletion endpoint" is red when it does.
+
 ## Amazon's price on the Amazon row (not live yet: no credentials)
 
 `scripts/amazon-asins.ts` (in `refresh-prices.yml`, after the import) finds each sealed product's ASIN on each market's own
