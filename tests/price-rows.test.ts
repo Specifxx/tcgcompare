@@ -13,10 +13,10 @@ test("in-stock rows first, cheapest item price first, and that row is the cheape
   assert.deepEqual(r.refs, []);
 });
 
-test("outside the US, TCGplayer and eBay US are references, never the cheapest", () => {
+test("outside the US, TCGplayer US is the reference, never the cheapest; a US eBay listing is not (US sellers only, 2026-12-09)", () => {
   const r = priceRows([o("tcgplayer", "US", 50), o("ebay", "US", 40), o("x", "US", 10), o("au1", "AU", 3000, false)], "AU");
   assert.equal(r.cheapest, null);
-  assert.deepEqual(r.refs.map((x) => x.source), ["ebay", "tcgplayer"]);
+  assert.deepEqual(r.refs.map((x) => x.source), ["tcgplayer"]);
   assert.deepEqual(r.outOfStock.map((x) => x.source), ["au1"]);
 });
 
@@ -57,7 +57,7 @@ test("display: eBay first, then TCGplayer (local rows, else the US references), 
   assert.deepEqual(priceRows([o("ebay", "US", 1100), o("tcgplayer", "US", 1100)], "US").pinned.map((x) => x.source), ["ebay", "tcgplayer"], "a tie: eBay still first");
   assert.equal(us.cheapest?.source, "store1");
   const au = priceRows([o("au1", "AU", 3000), o("tcgplayer", "US", 50), o("ebay", "US", 40)], "AU");
-  assert.deepEqual(au.display.map((x) => x.source), ["ebay", "tcgplayer", "au1"]);
+  assert.deepEqual(au.display.map((x) => x.source), ["tcgplayer", "au1"]);
   assert.equal(au.cheapest?.source, "au1");
   const none = priceRows([o("store1", "US", 1000)], "US");
   assert.deepEqual(none.pinned, []);

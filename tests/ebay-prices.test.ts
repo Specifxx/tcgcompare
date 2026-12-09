@@ -56,3 +56,14 @@ test("the ops check: red for an eBay price with no pass of ours, without postage
   write([]);
   assert.equal(ebayPriceVerdict(dir, { updatedAt: at, ebay: { ...pass, calls: 4700 } }).status, "fail");
 });
+
+test("Fable review 2026-12-09: a US eBay listing is no reference in another market; share gaps and baskets leave eBay out", async () => {
+  const us = (source: string, cents: number): Offer => ({ ...offer(source, cents, "US"), currency: "USD" });
+  const rows = priceRows([us("ebay", 5000), us("tcgplayer", 6000), offer("gamesempire", 9000)], "AU");
+  assert.ok(rows.refs.every((o) => o.source !== "ebay"));
+  assert.ok(!rows.pinned.some((o) => o.source === "ebay" && o.market === "US"));
+  const { priceGap } = await import("@/lib/share");
+  const gap = priceGap([us("ebay", 1000), us("shopa", 5000), us("shopb", 6000)], "US");
+  assert.equal(gap?.low.source, "shopa");
+  assert.match(fs.readFileSync(path.join(process.cwd(), "src/lib/tools.ts"), "utf8"), /o\.source !== "ebay" && o\.source !== "amazon"/);
+});
