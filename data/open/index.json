@@ -3836,8 +3836,8 @@
   {
    "d": "2026-12-10",
    "all": {
-    "n": 3360,
-    "median": 4897,
+    "n": 3363,
+    "median": 4899,
     "level": 100
    },
    "games": {
@@ -3852,7 +3852,7 @@
      "level": 100
     },
     "cardfight-vanguard": {
-     "n": 87,
+     "n": 86,
      "median": 4000,
      "level": 100
     },
@@ -3882,8 +3882,8 @@
      "level": 100
     },
     "dragon-ball-super-masters": {
-     "n": 12,
-     "median": 12962,
+     "n": 13,
+     "median": 10095,
      "level": 100
     },
     "elestrals": {
@@ -3897,7 +3897,7 @@
      "level": 100
     },
     "flesh-and-blood": {
-     "n": 119,
+     "n": 120,
      "median": 1990,
      "level": 100
     },
@@ -3922,7 +3922,7 @@
      "level": 100
     },
     "magic-the-gathering": {
-     "n": 1111,
+     "n": 1112,
      "median": 6495,
      "level": 100
     },
@@ -3958,7 +3958,7 @@
     },
     "sorcery-contested-realm": {
      "n": 10,
-     "median": 9750,
+     "median": 8750,
      "level": 100
     },
     "star-wars-unlimited": {
@@ -3967,8 +3967,8 @@
      "level": 95.59
     },
     "union-arena": {
-     "n": 59,
-     "median": 1099,
+     "n": 60,
+     "median": 1150,
      "level": 100
     },
     "universus": {

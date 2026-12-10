@@ -1,7 +1,7 @@
 {
  "v": 1,
  "site": "sealed",
- "generatedAt": "2026-12-10T11:12:29.791Z",
+ "generatedAt": "2026-12-10T20:13:57.318Z",
  "links": {
   "US": {
    "deals": "https://tcgprices.app/black-friday",
@@ -33,7 +33,7 @@
    "currency": "USD",
    "store": "Primepull TCG",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/672395_200w.jpg",
-   "refCents": 96143,
+   "refCents": 96004,
    "refLabel": "TCGplayer market price",
    "savingPct": 28
   },
@@ -89,9 +89,21 @@
    "currency": "USD",
    "store": "Primepull TCG",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/692941_200w.jpg",
-   "refCents": 100259,
+   "refCents": 100151,
    "refLabel": "TCGplayer market price",
    "savingPct": 23
+  },
+  {
+   "kind": "preorder",
+   "cluster": "cards",
+   "region": "US",
+   "title": "Pantheon Deck Casella, Sky’s Cantatrice Deck",
+   "url": "https://tcgprices.app/preorders/pantheon-deck-casella-skys-cantatrice",
+   "cents": 3499,
+   "currency": "USD",
+   "store": "JWW Sports Cards & Gaming",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/723029_200w.jpg",
+   "releaseDate": "2026-12-11"
   },
   {
    "kind": "preorder",
@@ -150,18 +162,6 @@
    "currency": "USD",
    "store": "Gamers Guild AZ",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/710648_200w.jpg",
-   "releaseDate": "2026-12-11"
-  },
-  {
-   "kind": "preorder",
-   "cluster": "cards",
-   "region": "US",
-   "title": ".asphodel/cantabile Booster Box",
-   "url": "https://tcgprices.app/preorders/asphodel-cantabile",
-   "cents": 8699,
-   "currency": "USD",
-   "store": "The Arcanum Sanctorum",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/723027_200w.jpg",
    "releaseDate": "2026-12-11"
   }
  ]
