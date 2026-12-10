@@ -1,7 +1,7 @@
 {
  "v": 1,
  "site": "sealed",
- "generatedAt": "2026-12-09T18:35:57.014Z",
+ "generatedAt": "2026-12-10T01:40:09.273Z",
  "links": {
   "US": {
    "deals": "https://tcgprices.app/black-friday",
@@ -19,23 +19,9 @@
    "currency": "USD",
    "store": "Primepull TCG",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/544384_200w.jpg",
-   "refCents": 227507,
+   "refCents": 224633,
    "refLabel": "TCGplayer market price",
-   "savingPct": 37
-  },
-  {
-   "kind": "deal",
-   "cluster": "cards",
-   "region": "US",
-   "title": "Surging Sparks Booster Box Case",
-   "url": "https://tcgprices.app/card/surging-sparks-booster-box-case",
-   "cents": 134395,
-   "currency": "USD",
-   "store": "Primepull TCG",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/580708_200w.jpg",
-   "refCents": 189972,
-   "refLabel": "TCGplayer market price",
-   "savingPct": 29
+   "savingPct": 36
   },
   {
    "kind": "deal",
@@ -47,7 +33,7 @@
    "currency": "USD",
    "store": "Primepull TCG",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/672395_200w.jpg",
-   "refCents": 96659,
+   "refCents": 96143,
    "refLabel": "TCGplayer market price",
    "savingPct": 28
   },
@@ -69,13 +55,27 @@
    "kind": "deal",
    "cluster": "cards",
    "region": "US",
+   "title": "Surging Sparks Booster Box Case",
+   "url": "https://tcgprices.app/card/surging-sparks-booster-box-case",
+   "cents": 134395,
+   "currency": "USD",
+   "store": "Primepull TCG",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/580708_200w.jpg",
+   "refCents": 185704,
+   "refLabel": "TCGplayer market price",
+   "savingPct": 28
+  },
+  {
+   "kind": "deal",
+   "cluster": "cards",
+   "region": "US",
    "title": "Paldea Evolved Booster Box Case",
    "url": "https://tcgprices.app/card/paldea-evolved-booster-box-case",
    "cents": 201595,
    "currency": "USD",
    "store": "Primepull TCG",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/496905_200w.jpg",
-   "refCents": 281572,
+   "refCents": 281098,
    "refLabel": "TCGplayer market price",
    "savingPct": 28
   },
@@ -92,6 +92,18 @@
    "refCents": 100259,
    "refLabel": "TCGplayer market price",
    "savingPct": 23
+  },
+  {
+   "kind": "preorder",
+   "cluster": "cards",
+   "region": "US",
+   "title": "Pantheon Deck Dante, Hemomancer Deck",
+   "url": "https://tcgprices.app/preorders/pantheon-deck-dante-hemomancer",
+   "cents": 3499,
+   "currency": "USD",
+   "store": "JWW Sports Cards & Gaming",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/723030_200w.jpg",
+   "releaseDate": "2026-12-11"
   },
   {
    "kind": "preorder",
@@ -121,18 +133,6 @@
    "kind": "preorder",
    "cluster": "cards",
    "region": "US",
-   "title": "DZ-TBP02: Persona 30th Anniversary Booster Box",
-   "url": "https://tcgprices.app/preorders/dz-tbp02-persona-30th-anniversary",
-   "cents": 6665,
-   "currency": "USD",
-   "store": "Gamers Guild AZ",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/710648_200w.jpg",
-   "releaseDate": "2026-12-11"
-  },
-  {
-   "kind": "preorder",
-   "cluster": "cards",
-   "region": "US",
    "title": "Ignition of X Booster Box",
    "url": "https://tcgprices.app/preorders/ignition-of-x",
    "cents": 6995,
@@ -144,24 +144,24 @@
    "kind": "preorder",
    "cluster": "cards",
    "region": "US",
-   "title": ".asphodel/cantabile Booster Box",
-   "url": "https://tcgprices.app/preorders/asphodel-cantabile",
-   "cents": 7499,
+   "title": "DZ-TBP02: Persona 30th Anniversary Booster Box",
+   "url": "https://tcgprices.app/preorders/dz-tbp02-persona-30th-anniversary",
+   "cents": 7999,
    "currency": "USD",
-   "store": "Double Infinity Gaming",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/723027_200w.jpg",
+   "store": "Gamers Guild AZ",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/710648_200w.jpg",
    "releaseDate": "2026-12-11"
   },
   {
    "kind": "preorder",
    "cluster": "cards",
    "region": "US",
-   "title": "UE25BT: My Hero Academia Special Booster Booster Box",
-   "url": "https://tcgprices.app/preorders/ue25bt-my-hero-academia-special-booster",
-   "cents": 9999,
+   "title": ".asphodel/cantabile Booster Box",
+   "url": "https://tcgprices.app/preorders/asphodel-cantabile",
+   "cents": 8699,
    "currency": "USD",
-   "store": "The Collection Realm",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/714370_200w.jpg",
+   "store": "The Arcanum Sanctorum",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/723027_200w.jpg",
    "releaseDate": "2026-12-11"
   }
  ]
