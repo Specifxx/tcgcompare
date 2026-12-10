@@ -3836,8 +3836,8 @@
   {
    "d": "2026-12-10",
    "all": {
-    "n": 3361,
-    "median": 4881,
+    "n": 3360,
+    "median": 4897,
     "level": 100
    },
    "games": {
@@ -3937,7 +3937,7 @@
      "level": 100
     },
     "pokemon": {
-     "n": 686,
+     "n": 685,
      "median": 5499,
      "level": 100
     },
@@ -3958,7 +3958,7 @@
     },
     "sorcery-contested-realm": {
      "n": 10,
-     "median": 9550,
+     "median": 9750,
      "level": 100
     },
     "star-wars-unlimited": {
