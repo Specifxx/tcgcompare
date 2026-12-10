@@ -19,6 +19,7 @@ import type { KitAdTile } from "@/lib/kits";
 import { ebaySearchUrl, goHref } from "@/lib/affiliate";
 import { money } from "@/lib/format";
 import { INLINE_H, inlineReady, pickInline } from "@/lib/inline-ads";
+import { tcgAdPrice, TCG_FX_NOTE } from "@/lib/ad-price";
 import { useMarket } from "./ClientPrefs";
 import { PhoneTcgAds } from "./PhoneTcgAds";
 
@@ -44,7 +45,7 @@ export function InlineAds(props: { ads?: CardAds; search?: InlineSearch; kit?: K
 
 function InlineAdsOn({ ads, search, kit, page }: { ads?: CardAds; search?: InlineSearch; kit?: KitAdTile[]; page: string }) {
   useEffect(() => applyAdLook(), []);
-  const { market } = useMarket();
+  const { market, fx } = useMarket();
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
   if (!inlineReady(ads, kit)) return null;
@@ -70,11 +71,11 @@ function InlineAdsOn({ ads, search, kit, page }: { ads?: CardAds; search?: Inlin
           {hasTcg && <AllLink href={tcgAll}>All on TCGplayer →</AllLink>}
         </>
       }
-      note={`Ad: ${SITE.name} may earn a commission from ${hasEbay && hasTcg ? "eBay and TCGplayer" : hasEbay ? "eBay" : "TCGplayer"} purchases, at no cost to you.${hasEbay && ebayMarket !== market ? " eBay tiles from eBay US." : ""}${hasTcg && !us ? " TCGplayer prices in US$." : ""}`}
+      note={`Ad: ${SITE.name} may earn a commission from ${hasEbay && hasTcg ? "eBay and TCGplayer" : hasEbay ? "eBay" : "TCGplayer"} purchases, at no cost to you.${hasEbay && ebayMarket !== market ? " eBay tiles from eBay US." : ""}${hasTcg && !us ? ` ${TCG_FX_NOTE}` : ""}`}
     >
       {tiles.map(({ source, tile: t }) => {
         const ebay = source === "ebay";
-        const price = ebay || us ? money(t.cents, t.currency) : `US${money(t.cents, t.currency)}`;
+        const price = ebay ? money(t.cents, t.currency) : tcgAdPrice(t.cents, market, fx);
         const href = ebay
           ? goHref({ url: t.url, source: "ebay", market: ebayMarket }, t.id, `${page}-inline-ebay`)
           : goHref({ url: t.url, source: "tcgplayer", market: "US" }, t.id, `${page}-inline-tcg`);

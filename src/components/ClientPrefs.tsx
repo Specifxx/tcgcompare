@@ -5,7 +5,8 @@ import { createContext, useContext, useEffect, useState } from "react";
 import { MARKETS, MARKET_LABEL, type Market } from "@/lib/site-types";
 import { Flag } from "./Flag";
 
-const Ctx = createContext<{ market: Market; setMarket: (m: Market) => void }>({ market: "US", setMarket: () => {} });
+/** `fx`: 1 US$ = x of each currency (meta.json), so TCGplayer ad tiles can show the visitor's currency (lib/ad-price.ts). */
+const Ctx = createContext<{ market: Market; setMarket: (m: Market) => void; fx: Record<string, number> }>({ market: "US", setMarket: () => {}, fx: {} });
 export const useMarket = () => useContext(Ctx);
 
 function guessMarket(): Market {
@@ -20,7 +21,7 @@ function guessMarket(): Market {
   return "US";
 }
 
-export function PrefsProvider({ children }: { children: React.ReactNode }) {
+export function PrefsProvider({ children, fx = {} }: { children: React.ReactNode; fx?: Record<string, number> }) {
   const [market, setM] = useState<Market>("US");
   useEffect(() => {
     try {
@@ -36,7 +37,7 @@ export function PrefsProvider({ children }: { children: React.ReactNode }) {
       localStorage.setItem("market", m);
     } catch {}
   };
-  return <Ctx.Provider value={{ market, setMarket }}>{children}</Ctx.Provider>;
+  return <Ctx.Provider value={{ market, setMarket, fx }}>{children}</Ctx.Provider>;
 }
 
 // The header's market button (the engine's chip): the flag and code of the market in use, with a native select laid
