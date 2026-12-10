@@ -33,7 +33,7 @@ import { ShareArrival } from "@/components/ShareArrival";
 import { EmbedArrival } from "@/components/EmbedArrival";
 import { DockAds } from "@/components/DockAds";
 import { GutterAds } from "@/components/GutterAds";
-import { PhoneTcgProvider } from "@/components/PhoneTcgAds";
+import { PhoneTcgProvider, PhoneTopAd } from "@/components/PhoneTcgAds";
 import { BottomNav } from "@/components/BottomNav";
 import { NavBoost } from "@/components/NavBoost";
 import { AskSheet } from "@/components/AskSheet";
@@ -131,7 +131,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           {SITE.priceAlerts && <SinceLastVisit wrap="page" />}
           <main id="main" className="relative min-w-0 flex-1">
             <PhoneTcgProvider tiles={railTiles.tcgplayer}>
-              <div className="page py-6">{children}<SiteBanner {...adSearch()} /></div>
+              {/* Phones: the TCGplayer strip at the top, in the first screen (owner, 2026-12-10; PhoneTcgAds.tsx PhoneTopAd). */}
+              <div className="page py-6"><PhoneTopAd allUrl={adSearch().tcgplayerUrl} />{children}<SiteBanner {...adSearch()} /></div>
             </PhoneTcgProvider>
             {/* The side rails (owner, 2026-12-06): two labelled TCGplayer tiles on each side of a wide window, from 1440px. */}
             <GutterAds ads={railTiles} search={adSearch()} sides="both" />

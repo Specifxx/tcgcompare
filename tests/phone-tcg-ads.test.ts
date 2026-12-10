@@ -34,3 +34,21 @@ test("it shows only where the rails do not, from the rails' own sealed tiles, TC
   assert.match(layout, /<GutterAds ads=\{railTiles\}/, "the same list as the rails");
   assert.match(code("src/components/InlineAds.tsx"), /if \(!INLINE_ADS_ON\) return props\.kit \? null : <PhoneTcgAds/);
 });
+
+test("phones see the strip at the top, in the first screen, not below the content (owner, 2026-12-10)", async () => {
+  const { PHONE_TOP_ON, PHONE_TOP_H, topPage } = await import("../src/components/PhoneTcgAds");
+  assert.equal(PHONE_TOP_ON, true);
+  assert.equal(PHONE_TOP_H, 116);
+  assert.equal(topPage("/"), "home");
+  assert.equal(topPage("/card/some-box"), "card");
+  const s = readFileSync(join(process.cwd(), "src/components/PhoneTcgAds.tsx"), "utf8");
+  const top = s.slice(s.indexOf("export function PhoneTopAd"));
+  assert.match(top, /md:hidden/, "phones only");
+  assert.match(top, /height: PHONE_TOP_H/, "height reserved (CLS 0)");
+  assert.match(top, /-phone-tcg-top`/);
+  assert.match(top, />Ad</);
+  assert.doesNotMatch(top, /amazon|ebay|\bfixed\b|sticky/i);
+  assert.match(s, /max-md:hidden min-\[1440px\]:hidden/, "the lower strip starts at md");
+  const layout = readFileSync(join(process.cwd(), "src/app/layout.tsx"), "utf8");
+  assert.ok(layout.indexOf("<PhoneTopAd") > -1 && layout.indexOf("<PhoneTopAd") < layout.indexOf("{children}<SiteBanner"), "above the page");
+});
