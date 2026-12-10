@@ -6,6 +6,7 @@ import type { AdTile, CardAds } from "@/lib/card-ads";
 import { goHref } from "@/lib/affiliate";
 import { money } from "@/lib/format";
 import { ebayTilesFor } from "@/lib/inline-ads";
+import { tcgAdPrice, TCG_FX_NOTE } from "@/lib/ad-price";
 import { useMarket } from "./ClientPrefs";
 import { EbayWord } from "./EbayCallout";
 import { AdDock, DockGate, DockTile, DOCK_LINK, type DockSide } from "./AdDock";
@@ -48,10 +49,10 @@ const DOCK_BELOW = Math.min(MIN_WIDTH, 1280);
  * every ad unit on the page (.promo-box, [data-ad]) and never shows on a card page (its buy bar, CardBuy's data-buybar).
  */
 function PhoneDock({ ads }: { ads: CardAds }) {
-  const { market } = useMarket();
+  const { market, fx } = useMarket();
   const { tiles, market: ebayMarket } = ebayTilesFor(ads, market);
   const us = market === "US";
-  const tcgPrice = (t: AdTile) => (us ? money(t.cents, t.currency) : `US${money(t.cents, t.currency)}`);
+  const tcgPrice = (t: AdTile) => tcgAdPrice(t.cents, market, fx);
   const tcgBrand = (
     <span className="font-black tracking-tight text-ink" aria-label="TCGplayer">
       TCG<span className="text-[#1f6fe5]">player</span>

@@ -10,6 +10,7 @@ import type { Market } from "@/lib/site-types";
 import type { AdTile, CardAds } from "@/lib/card-ads";
 import { ebaySearchUrl, goHref } from "@/lib/affiliate";
 import { money } from "@/lib/format";
+import { tcgAdPrice, TCG_FX_NOTE } from "@/lib/ad-price";
 import { useMarket } from "./ClientPrefs";
 import { EbayWord } from "./EbayCallout";
 
@@ -44,7 +45,7 @@ function AdLabel() {
  * and its price in large type beside an arrow in the retailer's colour; the whole card is the link. The brand and "See all" sit on
  * a line above, so the cards get the row's whole width. Every height is fixed (CLS 0).
  */
-function MiniRow({ brand, tiles, href, accent, tileHref, sub, noPrice }: { brand: React.ReactNode; tiles: AdTile[]; href: string; accent: string; tileHref: (t: AdTile) => string; sub?: string; noPrice?: boolean }) {
+function MiniRow({ brand, tiles, href, accent, tileHref, sub, noPrice, price = (t) => money(t.cents, t.currency) }: { brand: React.ReactNode; tiles: AdTile[]; href: string; accent: string; tileHref: (t: AdTile) => string; sub?: string; noPrice?: boolean; /** the tile's price text (TCGplayer: the visitor's currency, lib/ad-price.ts) */ price?: (t: AdTile) => string }) {
   // Rift Compare's exact ad look (owner, 2026-12-06: "copy RiftCompare's code for this exactly"): TCGEmpire's EbayAdCarouselLive,
   // the compact tiles (w-24, a 3:4 photo, the price under it) in one row under a header line with the wordmark and "Ad · sub".
   return (
@@ -63,15 +64,15 @@ function MiniRow({ brand, tiles, href, accent, tileHref, sub, noPrice }: { brand
             href={tileHref(t)}
             rel="sponsored nofollow noopener"
             target="_blank"
-            title={`${t.name}${noPrice ? "" : ` · ${money(t.cents, t.currency)}`}${sub ? ` · ${sub}` : ""}`}
-            aria-label={`${t.name}${noPrice ? "" : `, ${money(t.cents, t.currency)}`}${sub ? `, ${sub}` : ""}`}
+            title={`${t.name}${noPrice ? "" : ` · ${price(t)}`}${sub ? ` · ${sub}` : ""}`}
+            aria-label={`${t.name}${noPrice ? "" : `, ${price(t)}`}${sub ? `, ${sub}` : ""}`}
             className="flex w-24 shrink-0 flex-col rounded-lg border border-line bg-surface p-2 transition-colors hover:border-[#0064d2]/60 hover:bg-raised"
             style={{ ["--ad-accent" as string]: accent }}
           >
             <span className="block aspect-[3/4] w-full overflow-hidden rounded bg-raised">
               {t.image && <img src={t.image} alt={t.name} loading="lazy" decoding="async" className="h-full w-full object-cover" />}
             </span>
-            <span className="mt-1 text-sm font-extrabold tabular-nums text-ink">{noPrice ? "View" : money(t.cents, t.currency)}</span>
+            <span className="mt-1 text-sm font-extrabold tabular-nums text-ink">{noPrice ? "View" : price(t)}</span>
           </a>
         ))}
       </div>
@@ -86,7 +87,7 @@ function MiniRow({ brand, tiles, href, accent, tileHref, sub, noPrice }: { brand
  * `-mini` in the page name, as before, so earlier reports still line up.
  */
 export function CompactCardAds({ ads, page, ebayQuery, tcgplayerUrl, limit = 10 }: { ads: CardAds; page: string; ebayQuery: string; tcgplayerUrl: string; limit?: number; /** kept for callers: every pair is the big one since 2026-12-03 */ large?: boolean }) {
-  const { market } = useMarket();
+  const { market, fx } = useMarket();
   const own = ads.ebay[market] ?? [];
   const useOwn = own.length >= MIN_TILES;
   const ebayTiles = (useOwn ? own : ads.ebay.US ?? []).slice(0, limit);
@@ -119,6 +120,7 @@ export function CompactCardAds({ ads, page, ebayQuery, tcgplayerUrl, limit = 10 
           accent="#1f6fe5"
           href={goHref({ url: tcgplayerUrl, source: "tcgplayer", market: "US" }, undefined, `${tag}-tcg-strip-all`)}
           tileHref={(t) => goHref({ url: t.url, source: "tcgplayer", market: "US" }, t.id, `${tag}-tcg-strip`)}
+          price={(t) => tcgAdPrice(t.cents, market, fx)}
           sub=""
         />
       )}
@@ -135,7 +137,7 @@ export function CompactCardAds({ ads, page, ebayQuery, tcgplayerUrl, limit = 10 
       )}
       <p className="flex items-center gap-2 text-xs leading-tight text-muted">
         <AdLabel />
-        <span>Ad: {SITE.name} may earn a commission from eBay{showAmazon ? ", Amazon" : ""} and TCGplayer purchases, at no cost to you.{showAmazon ? " As an Amazon Associate we earn from qualifying purchases." : ""}{ebayMarket !== market && showEbay ? " eBay tiles from eBay US." : ""}{market !== "US" && showTcg ? " TCGplayer prices in US$." : ""}</span>
+        <span>Ad: {SITE.name} may earn a commission from eBay{showAmazon ? ", Amazon" : ""} and TCGplayer purchases, at no cost to you.{showAmazon ? " As an Amazon Associate we earn from qualifying purchases." : ""}{ebayMarket !== market && showEbay ? " eBay tiles from eBay US." : ""}{market !== "US" && showTcg ? ` ${TCG_FX_NOTE}` : ""}</span>
       </p>
     </aside>
   );
