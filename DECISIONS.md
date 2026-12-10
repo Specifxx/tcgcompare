@@ -3014,3 +3014,12 @@ Impact click, and a person still reaches the product. Other links still go throu
 110 MB of card data (`outputFileTracingExcludes`). Card pages already have a one-day CDN header. They miss the cache because
 every production release clears it (about five a day) and crawlers walk more than 100,000 card URLs once each. Fewer releases
 would raise the hit rate, but that conflicts with the price-freshness rule, so it is the owner's call.
+
+## Phone ads at the top, in the first screen (2026-12-10)
+
+Owner: "Mobile phone ads for our websites must be near the top … not near the bottom … should appear without having to scroll."
+The phone TCGplayer strip of 2026-12-08 sat under each page's content, so phones saw it only after scrolling. Below md (768px) a
+compact 116px row now sits at the top of every page, under the header (`PhoneTopAd`): the same rails' sealed picks, most popular
+first, small Ad label, rel sponsored through /go under `<page>-phone-tcg-top`, height reserved in the server HTML (CLS 0), never
+fixed, TCGplayer only. The lower strip now starts at md, so a phone sees one TCGplayer block. Placement only, no copy or URL change
+(Google's spam update runs to about 22 Dec). Read with the 22 Dec phone read: `-phone-tcg-top` clicks per 1,000 phone visitors.
