@@ -3,7 +3,7 @@
 import { usePremium } from "./usePremium";
 
 // The top of the phone menu (owner, 2026-11-19: sign-in and Premium visible on every site): the account (Sign in, or Account), Premium
-// with its trial for anyone who is not a member.
+// with Premium for anyone who is not a member.
 export function MenuAccount({ onNavigate }: { onNavigate: () => void }) {
   const v = usePremium();
   const signedIn = v.status === "member" || v.status === "free";
