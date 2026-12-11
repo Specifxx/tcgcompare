@@ -1,7 +1,7 @@
 {
  "v": 1,
  "site": "sealed",
- "generatedAt": "2026-12-10T20:13:57.318Z",
+ "generatedAt": "2026-12-11T04:14:03.193Z",
  "links": {
   "US": {
    "deals": "https://tcgprices.app/black-friday",
@@ -97,72 +97,72 @@
    "kind": "preorder",
    "cluster": "cards",
    "region": "US",
-   "title": "Pantheon Deck Casella, Sky’s Cantatrice Deck",
-   "url": "https://tcgprices.app/preorders/pantheon-deck-casella-skys-cantatrice",
-   "cents": 3499,
+   "title": "ST-37: Starter Deck 37 The Desert Princess and the Pirates Starter Deck",
+   "url": "https://tcgprices.app/preorders/st-37-starter-deck-37-the-desert-princess-and-the-pirates",
+   "cents": 2999,
    "currency": "USD",
-   "store": "JWW Sports Cards & Gaming",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/723029_200w.jpg",
-   "releaseDate": "2026-12-11"
+   "store": "Fabricator's Forge",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/735362_200w.jpg",
+   "releaseDate": "2026-12-18"
   },
   {
    "kind": "preorder",
    "cluster": "cards",
    "region": "US",
-   "title": "Pantheon Deck Dante, Hemomancer Deck",
-   "url": "https://tcgprices.app/preorders/pantheon-deck-dante-hemomancer",
-   "cents": 3499,
+   "title": "ST-38: Starter Deck 38 Baroque Works Starter Deck",
+   "url": "https://tcgprices.app/preorders/st-38-starter-deck-38-baroque-works",
+   "cents": 2999,
    "currency": "USD",
-   "store": "JWW Sports Cards & Gaming",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/723030_200w.jpg",
-   "releaseDate": "2026-12-11"
+   "store": "Fabricator's Forge",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/735364_200w.jpg",
+   "releaseDate": "2026-12-18"
   },
   {
    "kind": "preorder",
    "cluster": "cards",
    "region": "US",
-   "title": "Beatrice Re:Collection, Master Directive Collection",
-   "url": "https://tcgprices.app/preorders/beatrice-re-collection-master-directive",
-   "cents": 4399,
+   "title": "Booster Set 5: Overlord Zero Booster Box",
+   "url": "https://tcgprices.app/preorders/booster-set-5-overlord-zero",
+   "cents": 5499,
    "currency": "USD",
-   "store": "Double Infinity Gaming",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/723021_200w.jpg",
-   "releaseDate": "2026-12-11"
+   "store": "Holo Horse Games LLC",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/735932_200w.jpg",
+   "releaseDate": "2026-12-18"
   },
   {
    "kind": "preorder",
    "cluster": "cards",
    "region": "US",
-   "title": "Casella Re:Collection, Sky's Cantatrice Collection",
-   "url": "https://tcgprices.app/preorders/casella-re-collection-skys-cantatrice",
-   "cents": 4399,
-   "currency": "USD",
-   "store": "Double Infinity Gaming",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/723022_200w.jpg",
-   "releaseDate": "2026-12-11"
-  },
-  {
-   "kind": "preorder",
-   "cluster": "cards",
-   "region": "US",
-   "title": "Ignition of X Booster Box",
-   "url": "https://tcgprices.app/preorders/ignition-of-x",
-   "cents": 6995,
-   "currency": "USD",
-   "store": "Geekery Games",
-   "releaseDate": "2026-12-11"
-  },
-  {
-   "kind": "preorder",
-   "cluster": "cards",
-   "region": "US",
-   "title": "DZ-TBP02: Persona 30th Anniversary Booster Box",
-   "url": "https://tcgprices.app/preorders/dz-tbp02-persona-30th-anniversary",
-   "cents": 7999,
+   "title": "Starter Deck 13: The Saiyan Raised on Earth Starter Deck",
+   "url": "https://tcgprices.app/preorders/starter-deck-13-the-saiyan-raised-on-earth",
+   "cents": 1599,
    "currency": "USD",
    "store": "Gamers Guild AZ",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/710648_200w.jpg",
-   "releaseDate": "2026-12-11"
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/721534_200w.jpg",
+   "releaseDate": "2027-01-22"
+  },
+  {
+   "kind": "preorder",
+   "cluster": "cards",
+   "region": "US",
+   "title": "Starter Deck 14: The Prince of Saiyan Starter Deck",
+   "url": "https://tcgprices.app/preorders/starter-deck-14-the-prince-of-saiyan",
+   "cents": 1599,
+   "currency": "USD",
+   "store": "Gamers Guild AZ",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/721537_200w.jpg",
+   "releaseDate": "2027-01-22"
+  },
+  {
+   "kind": "preorder",
+   "cluster": "cards",
+   "region": "US",
+   "title": "Malevolent VII Booster Box",
+   "url": "https://tcgprices.app/preorders/malevolent-vii",
+   "cents": 11999,
+   "currency": "USD",
+   "store": "The Collection Realm",
+   "releaseDate": "2027-01-22"
   }
  ]
 }
