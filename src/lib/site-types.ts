@@ -165,6 +165,9 @@ export interface SiteConfig {
   /** Price alerts through RiftCompare's shared alert service (DECISIONS.md, 2026-11-02): the card page's
    *  "Email me when the price drops" form and /alert-feed.json. The site's `key` must be registered there. */
   priceAlerts?: boolean;
+  /** The Store spotlight (owner, 2026-12-09 / 2026-12-11): a store's Ad-labelled box under the full product page's price table,
+   *  drawn from RiftCompare's shared feed /api/sister-ads/<key>/spotlights. The site's `key` must be a SPOTLIGHT_SITES key there. */
+  storeSpotlight?: boolean;
   /** The phone bottom nav: "optin" (?bn=1 only), "on" (everyone on a phone) or "off" (the rollback). */
   bottomNav?: "off" | "optin" | "on";
   /** "Ask our prices" (components/AskSheet.tsx): the bottom nav's Search tab opens it. No model, no cost. */
