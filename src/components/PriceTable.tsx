@@ -306,10 +306,11 @@ export function PriceTable({ ebayQuery, tcgUrl, offers, fx, productId, page, com
               </Fragment>
             );
   };
-  // A store's paid Store spotlight (SITE.storeSpotlight): under the full page's table, never in it and never in the quick view;
+  // A store's paid Store spotlight (SITE.storeSpotlight): under the full product page's table, never in it, never in the quick view and
+  // never under a compact table (the pre-order list draws one per product: one box per page, one click counter);
   // only for the visitor's market, where that store has this in stock. It never changes the rows' order.
   const spotlight =
-    SITE.storeSpotlight && tableId !== null ? (
+    SITE.storeSpotlight && tableId !== null && !compact ? (
       <StoreSpotlight site={SITE.key} market={market} rows={offers.filter((o) => o.market === market && !["ebay", "tcgplayer", "amazon"].includes(o.source) && !o.stale).map((o) => ({ url: o.url, inStock: o.inStock }))} />
     ) : null;
   return (
