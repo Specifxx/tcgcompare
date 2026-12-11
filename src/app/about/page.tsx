@@ -1,3 +1,4 @@
+import { LOGO_SRC } from "@/lib/logo-src";
 import type { Metadata } from "next";
 import { SITE } from "@/site.config";
 import { canon, SAME_AS, SITE_URL } from "@/lib/site";
@@ -24,7 +25,7 @@ const aboutLd = {
     "@id": `${SITE_URL}/#org`,
     name: SITE.name,
     url: SITE_URL,
-    logo: `${SITE_URL}/icon.svg`,
+    logo: `${SITE_URL}${LOGO_SRC}`,
     email: SITE.supportEmail,
     founder: [
       { "@type": "Person", name: "Bill" },
