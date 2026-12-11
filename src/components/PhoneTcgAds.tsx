@@ -19,6 +19,7 @@ import { money } from "@/lib/format";
 import { usePathname } from "next/navigation";
 import { tcgAdPrice, TCG_FX_NOTE } from "@/lib/ad-price";
 import { useMarket } from "./ClientPrefs";
+import { CORE_QUIET } from "@/lib/core-quiet";
 
 export const PHONE_TCG_ON = true;
 export const PHONE_TCG_MAX = 8;
@@ -54,7 +55,7 @@ export function PhoneTcgAds({ page, allUrl }: { page: string; allUrl?: string })
   }, []);
   if (!PHONE_TCG_ON || tiles.length === 0 || narrow === false) return null;
   // Phones (below md) have the top strip instead (PhoneTopAd below, owner 2026-12-10): one TCGplayer block a page.
-  const box = "phone-tcg-ads max-md:hidden min-[1440px]:hidden";
+  const box = CORE_QUIET ? "phone-tcg-ads min-[1440px]:hidden" : "phone-tcg-ads max-md:hidden min-[1440px]:hidden"; // core-quiet: phones see this strip while the top strip is off
   if (narrow === null) return <div className={box} style={{ height: PHONE_TCG_H }} aria-hidden="true" />;
   const us = market === "US";
   const price = (t: AdTile) => tcgAdPrice(t.cents, market, fx);
@@ -102,7 +103,8 @@ export function PhoneTcgAds({ page, allUrl }: { page: string; allUrl?: string })
 //   • Small "Ad" label; rel sponsored through /go under `<page>-phone-tcg-top` (and `-phone-tcg-top-all`), read on their own.
 //   • Not a pop-up, not fixed, no prompt, TCGplayer only. Known on the server (the layout's tiles), so the server HTML holds an empty box
 //     of its exact height, hidden from md up by CSS (CLS 0, no content: no SEO change). Never in the app (.capacitor-native).
-export const PHONE_TOP_ON = true;
+/** Off while the core update rolls out (lib/core-quiet.ts); phones get the below-content strip back meanwhile. */
+export const PHONE_TOP_ON = !CORE_QUIET;
 /** The strip's height: padding 16 + head 20 + gap 6 + row 74. */
 export const PHONE_TOP_H = 116;
 
