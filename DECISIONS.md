@@ -3032,6 +3032,7 @@ max-age=31536000`, and the header's `<img src="/icon.svg">` had no version, so a
 Every place that names the logo (header and footer mark, JSON-LD, manifest) now uses `LOGO_SRC` (`/icon.svg?v=<first 8 of its
 SHA-256>`, `src/lib/logo-src.ts`); `tests/logo-src.test.ts` fails when the icon changes and the version does not. The unused
 `public/app/apple-180.png` (still the old glassy cards) is now the same picture as `src/app/apple-icon.png`.
+
 ## 2026-12-11: Free listing, paid Store spotlight on all eight card sites
 
 Owner (card, 11 Dec): stores that ask to be listed are listed free (after the usual checks) and asked for a link back; the one
