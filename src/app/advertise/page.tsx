@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { SITE } from "@/site.config";
 import { canon, SITE_URL } from "@/lib/site";
 import { AdvertiseKit } from "@/components/advertise/AdvertiseKit";
+import { SpotlightSignup } from "@/components/advertise/SpotlightSignup";
 import { adSiteForOrigin } from "@/lib/advertise/packages";
 
 // ADVERTISE WITH US (owner, 2026-12-07): the companies' page. Static copy and numbers; the forms talk to
@@ -24,6 +25,10 @@ export default function AdvertisePage() {
   return (
     <div className="mx-auto w-full max-w-5xl px-4 py-10">
       <AdvertiseKit site={site.key} contactEmail={SITE.supportEmail} origin={SITE_URL} />
+      {/* The Store spotlight for card shops we list (owner, 2026-12-11: free listing + paid Spotlight). */}
+      <div className="adv" style={{ ["--adv-accent" as string]: site.accent }}>
+        <SpotlightSignup contactEmail={SITE.supportEmail} />
+      </div>
     </div>
   );
 }

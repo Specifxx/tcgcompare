@@ -24,6 +24,7 @@ export default function ListYourStorePage() {
   return (
     <StaticPage title={`List your store on ${SITE.name}`}>
       <ListYourStore
+        spotlightHref="/advertise#store-spotlight"
         badge={storeBadge(SITE_URL, SITE.name, SITE.gameShort)}
         showTitle={false}
         site={SITE.name}
