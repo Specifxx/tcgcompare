@@ -24,6 +24,7 @@ import { TcgSaleChip } from "@/components/TcgSaleChip";
 import { estimateBelowLowest } from "@/lib/estimate";
 import { applyFilter, folds, openRange } from "@/lib/row-filter";
 import { RowFold, RowTools, useAnchor, useRowFilter } from "./RowFilter";
+import { StoreSpotlight } from "./advertise/StoreSpotlight";
 
 const NAMES: Record<string, string> = {
   tcgplayer: "TCGplayer",
@@ -305,7 +306,14 @@ export function PriceTable({ ebayQuery, tcgUrl, offers, fx, productId, page, com
               </Fragment>
             );
   };
+  // A store's paid Store spotlight (SITE.storeSpotlight): under the full page's table, never in it and never in the quick view;
+  // only for the visitor's market, where that store has this in stock. It never changes the rows' order.
+  const spotlight =
+    SITE.storeSpotlight && tableId !== null ? (
+      <StoreSpotlight site={SITE.key} market={market} rows={offers.filter((o) => o.market === market && !["ebay", "tcgplayer", "amazon"].includes(o.source) && !o.stale).map((o) => ({ url: o.url, inStock: o.inStock }))} />
+    ) : null;
   return (
+    <>
     <div id={tableId ?? undefined} className="card overflow-hidden">
       {picker}
       <table className="w-full text-sm">
@@ -349,6 +357,8 @@ export function PriceTable({ ebayQuery, tcgUrl, offers, fx, productId, page, com
         </div>
       )}
     </div>
+    {spotlight}
+    </>
   );
 }
 

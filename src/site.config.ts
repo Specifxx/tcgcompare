@@ -237,6 +237,7 @@ export const SITE: SiteConfig = {
 
   // Registered with RiftCompare's shared alert service (TCGEmpire sites.ts, key tcgprices), 2026-11-16.
   priceAlerts: true,
+  storeSpotlight: true,
   // The phone bottom nav (components/BottomNav.tsx, DECISIONS.md 2026-11-18): "optin" = only a visitor who opens any page with ?bn=1 sees it;
   // "off" is the rollback (it ignores ?bn=1 too); "on" = everyone on a phone. Owner tries it on his own phone first.
   bottomNav: "on",
