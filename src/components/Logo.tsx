@@ -1,10 +1,11 @@
 import { SITE } from "@/site.config";
+import { LOGO_SRC } from "@/lib/logo-src";
 
 // The site's mark (public/icon.svg: the hand of cards with a price tag, owner's pick 2026-11-28) and the wordmark.
 export function LogoMark({ className = "h-8 w-8" }: { className?: string }) {
   return (
     <span className="relative inline-flex shrink-0 xmas-cap">
-      <img src="/icon.svg" alt={`${SITE.name} logo`} width={32} height={32} className={`shrink-0 rounded-lg ${className}`} />
+      <img src={LOGO_SRC} alt={`${SITE.name} logo`} width={32} height={32} className={`shrink-0 rounded-lg ${className}`} />
     </span>
   );
 }

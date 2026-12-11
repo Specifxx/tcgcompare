@@ -3023,3 +3023,12 @@ compact 116px row now sits at the top of every page, under the header (`PhoneTop
 first, small Ad label, rel sponsored through /go under `<page>-phone-tcg-top`, height reserved in the server HTML (CLS 0), never
 fixed, TCGplayer only. The lower strip now starts at md, so a phone sees one TCGplayer block. Placement only, no copy or URL change
 (Google's spam update runs to about 22 Dec). Read with the 22 Dec phone read: `-phone-tcg-top` clicks per 1,000 phone visitors.
+
+## 2026-12-11: The logo's address carries its version (Bill's phone still showed the cube)
+
+Bill's phone showed the old blue cube on 11 Dec, two weeks after the hand of cards shipped (2026-11-28). The live file was right;
+the address was the problem. `/icon.svg` is Next's app icon (`src/app/icon.svg`), which Next serves as `public, immutable,
+max-age=31536000`, and the header's `<img src="/icon.svg">` had no version, so any browser that loaded the cube kept it for a year.
+Every place that names the logo (header and footer mark, JSON-LD, manifest) now uses `LOGO_SRC` (`/icon.svg?v=<first 8 of its
+SHA-256>`, `src/lib/logo-src.ts`); `tests/logo-src.test.ts` fails when the icon changes and the version does not. The unused
+`public/app/apple-180.png` (still the old glassy cards) is now the same picture as `src/app/apple-icon.png`.

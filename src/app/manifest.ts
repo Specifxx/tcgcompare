@@ -1,3 +1,4 @@
+import { LOGO_SRC } from "@/lib/logo-src";
 import type { MetadataRoute } from "next";
 import { SITE } from "@/site.config";
 
@@ -21,7 +22,7 @@ export default function manifest(): MetadataRoute.Manifest {
       { src: "/app/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
       { src: "/app/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
       { src: "/app/maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
-      { src: "/icon.svg", sizes: "any", type: "image/svg+xml" },
+      { src: LOGO_SRC, sizes: "any", type: "image/svg+xml" },
     ],
     shortcuts: [
       { name: "My collection", short_name: "Collection", url: "/collection?src=app-shortcut", icons: [{ src: "/app/icon-192.png", sizes: "192x192" }] },
