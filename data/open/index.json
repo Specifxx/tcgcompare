@@ -3996,7 +3996,7 @@
   {
    "d": "2026-12-11",
    "all": {
-    "n": 3395,
+    "n": 3392,
     "median": 4899,
     "level": 100
    },
@@ -4012,7 +4012,7 @@
      "level": 100
     },
     "cardfight-vanguard": {
-     "n": 87,
+     "n": 88,
      "median": 4000,
      "level": 100
     },
@@ -4042,8 +4042,8 @@
      "level": 100
     },
     "dragon-ball-super-masters": {
-     "n": 13,
-     "median": 10095,
+     "n": 12,
+     "median": 12962,
      "level": 100
     },
     "elestrals": {
@@ -4057,7 +4057,7 @@
      "level": 100
     },
     "flesh-and-blood": {
-     "n": 120,
+     "n": 121,
      "median": 1990,
      "level": 100
     },
@@ -4082,8 +4082,8 @@
      "level": 100
     },
     "magic-the-gathering": {
-     "n": 1134,
-     "median": 6497,
+     "n": 1133,
+     "median": 6495,
      "level": 100
     },
     "one-piece": {
@@ -4097,7 +4097,7 @@
      "level": 100
     },
     "pokemon": {
-     "n": 686,
+     "n": 684,
      "median": 5499,
      "level": 100
     },
@@ -4112,7 +4112,7 @@
      "level": 94.52
     },
     "shadowverse-evolve": {
-     "n": 34,
+     "n": 33,
      "median": 3999,
      "level": 100
     },
@@ -4122,8 +4122,8 @@
      "level": 100
     },
     "star-wars-unlimited": {
-     "n": 67,
-     "median": 1999,
+     "n": 66,
+     "median": 2084,
      "level": 95.59
     },
     "union-arena": {
@@ -4137,8 +4137,8 @@
      "level": 100
     },
     "weiss-schwarz": {
-     "n": 147,
-     "median": 2000,
+     "n": 148,
+     "median": 1999,
      "level": 100
     },
     "wixoss": {
