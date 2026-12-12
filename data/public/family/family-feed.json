@@ -1,7 +1,7 @@
 {
  "v": 1,
  "site": "sealed",
- "generatedAt": "2026-12-12T04:07:01.095Z",
+ "generatedAt": "2026-12-12T09:06:40.940Z",
  "links": {
   "US": {
    "deals": "https://tcgprices.app/black-friday",
@@ -97,6 +97,18 @@
    "kind": "preorder",
    "cluster": "cards",
    "region": "US",
+   "title": "TD03: Eternal Ascent Red•Green Starter Deck",
+   "url": "https://tcgprices.app/preorders/td03-eternal-ascent-red-green",
+   "cents": 2500,
+   "currency": "USD",
+   "store": "Three Ws TCG & More",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/738001_200w.jpg",
+   "releaseDate": "2026-12-18"
+  },
+  {
+   "kind": "preorder",
+   "cluster": "cards",
+   "region": "US",
    "title": "ST-37: Starter Deck 37 The Desert Princess and the Pirates Starter Deck",
    "url": "https://tcgprices.app/preorders/st-37-starter-deck-37-the-desert-princess-and-the-pirates",
    "cents": 2999,
@@ -151,17 +163,6 @@
    "currency": "USD",
    "store": "Gamers Guild AZ",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/721537_200w.jpg",
-   "releaseDate": "2027-01-22"
-  },
-  {
-   "kind": "preorder",
-   "cluster": "cards",
-   "region": "US",
-   "title": "Malevolent VII Booster Box",
-   "url": "https://tcgprices.app/preorders/malevolent-vii",
-   "cents": 11999,
-   "currency": "USD",
-   "store": "The Collection Realm",
    "releaseDate": "2027-01-22"
   }
  ]
