@@ -14,7 +14,7 @@ import { ebayQueryOf, tcgplayerSlugOf } from "@/lib/lines";
 import { amazonItemUrl } from "./affiliate";
 import { SITE } from "@/site.config";
 import type { Market, Offer, Product, SetInfo } from "./site-types";
-import { products, refCents, sets, summaryOf } from "./data";
+import { productBySlug, products, refCents, setBySlug, sets, summaryOf } from "./data";
 import { imageAt } from "./image";
 import { shortName } from "./names";
 import { HOME_DEMAND, productFacts } from "./home-demand";
@@ -206,4 +206,84 @@ export function adSearch(setName?: string | null, set?: Pick<SetInfo, "line"> | 
       ? `https://www.tcgplayer.com/search/${slug}/product?productLineName=${slug}&q=${encodeURIComponent(setName)}&view=grid`
       : `https://www.tcgplayer.com/search/${slug}/product?productLineName=${slug}&view=grid`,
   };
+}
+
+/**
+ * The takeover test's tiles (lib/takeover.ts, owner 2026-12-12): eBay and TCGplayer lists for one visitor, each in tailored order:
+ *   1. the product they are on (or viewed last): its own cheapest eBay listings in their market (eBay US where it has none) and its
+ *      TCGplayer listing;
+ *   2. the rest of that product's set (or the page's set), sealed, most popular first;
+ *   3. the most popular sealed on the site (the rails' order: page views + buy clicks, lib/home-rank.ts).
+ * Every link is a ready /go link tagged takeover-ebay / takeover-tcg, so the EPN custom id, the Impact subId and the buy_click all
+ * say which partner of the test earned. No new eBay call: the import's own listings.
+ */
+export interface TakeoverPoolTile {
+  key: string;
+  src: "ebay" | "tcgplayer";
+  from: "page" | "viewed" | "set" | "hot";
+  href: string;
+  image: string;
+  name: string;
+  cents: number;
+  currency: string;
+}
+
+let popMemo: AdRow[] | null = null;
+function popularSealed(): AdRow[] {
+  const pop = (r: AdRow) => {
+    const [views, clicks] = demandOf(productFacts(r.p), HOME_DEMAND);
+    return views + clicks * CLICK_WEIGHT;
+  };
+  popMemo ??= rankItems(
+    rows().filter((r) => r.p.kind === "sealed" && r.p.image && r.p.sealedType !== "Insert" && (r.tcgplayer || r.ebay.length)),
+    (r) => productFacts(r.p),
+    HOME_DEMAND,
+    { explore: false },
+  )
+    .map((r) => ({ r, p: pop(r) }))
+    .sort((a, b) => b.p - a.p)
+    .map(({ r }) => r);
+  return popMemo;
+}
+
+export function takeoverPool(
+  market: Market,
+  goLink: (o: { url: string; source: string; market: string }, productId: number, from: string) => string,
+  opts: { product?: string | null; viewed?: boolean; set?: string | null; limit?: number } = {},
+): { ebay: TakeoverPoolTile[]; tcg: TakeoverPoolTile[] } {
+  const limit = opts.limit ?? 8;
+  const all = popularSealed();
+  const byId = new Map(rows().map((r) => [r.p.id, r]));
+  const prod = opts.product ? productBySlug(opts.product) : null;
+  const setId = prod?.setId ?? (opts.set ? setBySlug(opts.set)?.id ?? null : null);
+  const ordered: { r: AdRow; from: TakeoverPoolTile["from"] }[] = [];
+  const seen = new Set<number>();
+  const add = (r: AdRow | undefined, from: TakeoverPoolTile["from"]) => {
+    if (r && r.p.image && !seen.has(r.p.id)) {
+      seen.add(r.p.id);
+      ordered.push({ r, from });
+    }
+  };
+  if (prod) add(byId.get(prod.id), opts.viewed ? "viewed" : "page");
+  if (setId != null) for (const r of all) if (r.p.setId === setId) add(r, "set");
+  for (const r of all) add(r, "hot");
+
+  const ebay: TakeoverPoolTile[] = [];
+  const tcg: TakeoverPoolTile[] = [];
+  for (const { r, from } of ordered) {
+    if (ebay.length < limit && r.ebay.length) {
+      const local = r.ebay.filter((o) => o.market === market);
+      const pick = (local.length ? local : r.ebay.filter((o) => o.market === "US")).sort((a, b) => a.cents - b.cents);
+      // The page's own product may bring two of its listings; every other product one.
+      for (const o of pick.slice(0, from === "page" || from === "viewed" ? 2 : 1)) {
+        if (ebay.length >= limit) break;
+        ebay.push({ key: `e${r.p.id}-${ebay.length}`, src: "ebay", from, href: goLink({ url: cleanEbayUrl(o.url), source: "ebay", market: o.market }, r.p.id, "takeover-ebay"), image: imageAt(r.p.image, "200w") ?? "", name: shortName(r.p.name), cents: o.cents, currency: o.currency });
+      }
+    }
+    if (tcg.length < limit && r.tcgplayer && (r.ref ?? r.tcgplayer.cents) >= 100) {
+      tcg.push({ key: `t${r.p.id}`, src: "tcgplayer", from, href: goLink({ url: r.tcgplayer.url, source: "tcgplayer", market: "US" }, r.p.id, "takeover-tcg"), image: imageAt(r.p.image, "200w") ?? "", name: shortName(r.p.name), cents: r.ref ?? r.tcgplayer.cents, currency: "USD" });
+    }
+    if (ebay.length >= limit && tcg.length >= limit) break;
+  }
+  return { ebay: ebay.filter((t) => t.image), tcg: tcg.filter((t) => t.image) };
 }

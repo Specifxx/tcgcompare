@@ -33,6 +33,7 @@ import { AiReferralTracker } from "@/components/AiReferralTracker";
 import { ShareArrival } from "@/components/ShareArrival";
 import { EmbedArrival } from "@/components/EmbedArrival";
 import { DockAds } from "@/components/DockAds";
+import { Takeover } from "@/components/Takeover";
 import { GutterAds } from "@/components/GutterAds";
 import { PhoneTcgProvider, PhoneTopAd } from "@/components/PhoneTcgAds";
 import { BottomNav } from "@/components/BottomNav";
@@ -146,6 +147,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <RateCard />
           {/* The phone dock (the side rails are gone, owner 2026-11-13): eBay and TCGplayer tiles along the foot of a narrow screen, after a scroll. */}
           <DockAds ads={cardAds({ limit: 10 })} />
+          {/* The takeover test (owner, 2026-12-12; lib/takeover.ts): eBay + TCGplayer pop-up, 12-17 Dec, off switches there. */}
+          <Takeover />
           {(SITE.bottomNav ?? "off") !== "off" && <BottomNav mode={SITE.bottomNav ?? "off"} />}
           {SITE.ask && <AskSheet games={(SITE.lines ?? []).map((l) => ({ slug: l.slug, short: l.short, name: l.name }))} />}
         </PrefsProvider>
