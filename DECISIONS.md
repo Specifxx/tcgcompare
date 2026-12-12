@@ -3120,3 +3120,10 @@ to the 3 Dec "pop-ups off" and the one-prompt-a-visit rules for this test only.
 - Off: `TAKEOVER_ON = false`, `CORE_QUIET = true` (the core-update switch turns it off too), `NEXT_PUBLIC_TAKEOVER=off`, or the clock
   (17 Dec 2026 02:00 UTC + `PAUSED_HOURS`). Read: event `takeover` (k=shown/close/click/next/empty, v=1), buy_click from=takeover-*,
   EPN customid / Impact subId `tcgprices-<mkt>-takeover-*`, against 7-11 Dec and RiftCompare (control) over the same days.
+
+## 2026-12-12: Count Penny's taps; switch off the cart Add button
+
+Owner, 12 Dec ("Go ahead I'll take your recommendations", on the what-works audit). Penny (components/MascotGuide.tsx) had
+`data-cta="mascot-example"` but nothing read it; each example tap now sends `mascot` {k: tap}, read on 19 Dec against home-page
+visitors, and she is removed if fewer than 2 in 100 tap her. The cart "Add" button is off (`CART_ADD_ON`): about 130 adds and 60
+checkouts in 30 days across five sites and a flat A/B; lines already saved still show on /cart.
