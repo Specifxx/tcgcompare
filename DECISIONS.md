@@ -3102,3 +3102,21 @@ Review of the 11 Dec change that put the plan card, the passes and the price-ris
 
 - **The phone top ad strip is off on `/premium`** (`PhoneTopAd`): at 390px it sat above the plan card and pushed the price and the button off the first screen. Every other page keeps it (owner, 2026-12-10).
 - **The plan card shows the new prices from the rise** (`usePremiumRisen`, `PLANS_RISEN`): from 31 Dec 2026 13:00 UTC the shared Premium service charges a new subscriber US$5.99 a month or US$49.99 a year, and the card kept saying US$4.99 and US$39.99 ("−33%") once the note had hidden itself. It now reads US$5.99, US$49.99, US$4.17 a month, "−30%" from the same instant. Still to do before then: the other places that spell the old price (`PREMIUM_PRICE_LINE`, the account hub line).
+
+## 2026-12-12: the takeover test (eBay + TCGplayer pop-up), 12-17 Dec
+
+Owner, 12 Dec: "Can we add the intrusive ads test on tcgprices too with both eBay and TCGPlayer prices pls … And deploy urgently". The twin of
+MTG Compare's eBay takeover and DexCompare's TCGplayer takeover (11 Dec), with both partners in one full-screen pop-up
+(`components/Takeover.tsx`, rules in `lib/takeover.ts`, tiles from `/api/takeover` = `card-ads.ts` `takeoverPool`). A deliberate exception
+to the 3 Dec "pop-ups off" and the one-prompt-a-visit rules for this test only.
+
+- Opens 4 s into a visit's first page, 1.5 s into later due pages; every 2nd page after the last show, again 50 s after a close on the
+  same page, never within 30 s of a close, 8 a visit at most. Close locked 5 s, then always closable (✕, Escape, outside, "No thanks").
+  Never while typing, over another dialog, in a background tab, in the Android app, or on premium/account/cart/checkout/form pages.
+- Tiles: eBay and TCGplayer taking turns (eBay first), 8 at most: the product on the page (or the last one viewed), its set, then the most
+  popular sealed (rail order). eBay = the import's own listings (no new eBay call), the visitor's market else eBay US, labelled so;
+  TCGplayer = market price, ≈ the visitor's currency outside the US. Links through /go `from=takeover-ebay` / `takeover-tcg`.
+- Same code for every visitor and crawler (no cloaking). Risk told: Google's interstitial demotion on phones; the site is already demoted.
+- Off: `TAKEOVER_ON = false`, `CORE_QUIET = true` (the core-update switch turns it off too), `NEXT_PUBLIC_TAKEOVER=off`, or the clock
+  (17 Dec 2026 02:00 UTC + `PAUSED_HOURS`). Read: event `takeover` (k=shown/close/click/next/empty, v=1), buy_click from=takeover-*,
+  EPN customid / Impact subId `tcgprices-<mkt>-takeover-*`, against 7-11 Dec and RiftCompare (control) over the same days.
