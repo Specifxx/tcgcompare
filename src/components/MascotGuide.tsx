@@ -1,5 +1,7 @@
 "use client";
 
+import { track } from "@vercel/analytics";
+
 // Penny, the network's mascot (design agent, owner 2026-11-27: "little mascots, cute little things that are smiling,
 // welcoming, inviting … a little mascot saying, hey, search this term here"). Our own flat drawing (no character or
 // game art). She sits under the home page's search and suggests a first search: a tap on an example types it into
@@ -108,7 +110,13 @@ export function MascotGuide({
         <span className="pg-hi">Hi, I&rsquo;m Penny!</span> New here? Search your first item. Try one of these:
         <span className="pg-try">
           {examples.map((t) => (
-            <button key={t} type="button" className="pg-ex" onClick={() => typeInto(t, fallbackHref, submit)} data-cta="mascot-example">
+            <button key={t} type="button" className="pg-ex" onClick={() => {
+              // Counted from 12 Dec 2026: removed on 19 Dec if fewer than 2 in 100 home visitors tap.
+              try {
+                track("mascot", { k: "tap" });
+              } catch {}
+              typeInto(t, fallbackHref, submit);
+            }} data-cta="mascot-example">
               {t}
             </button>
           ))}
