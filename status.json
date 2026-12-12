@@ -1,0 +1,93 @@
+{
+ "v": 1,
+ "site": "tcgprices.app",
+ "at": "2026-12-12T06:07:37.907Z",
+ "overall": "warn",
+ "checks": [
+  {
+   "name": "Live site",
+   "status": "warn",
+   "detail": "SITE_URL repository variable not set — live checks skipped"
+  },
+  {
+   "name": "The sealed hub",
+   "status": "warn",
+   "detail": "SITE_URL repository variable not set — live checks skipped"
+  },
+  {
+   "name": "Retired card URLs redirect",
+   "status": "warn",
+   "detail": "SITE_URL repository variable not set — live checks skipped"
+  },
+  {
+   "name": "eBay account-deletion endpoint",
+   "status": "warn",
+   "detail": "SITE_URL repository variable not set — live checks skipped"
+  },
+  {
+   "name": "Best Basket shipping",
+   "status": "ok",
+   "detail": "986 of 1369 stores measured, 2h old"
+  },
+  {
+   "name": "New games on TCGplayer",
+   "status": "ok",
+   "detail": "94 TCGplayer categories known, none new; read 4 days ago"
+  },
+  {
+   "name": "Daily price import",
+   "status": "ok",
+   "detail": "2.0h old"
+  },
+  {
+   "name": "Restock tracker",
+   "status": "ok",
+   "detail": "800 restocks kept, 2.0h old"
+  },
+  {
+   "name": "Sealed Sniper",
+   "status": "ok",
+   "detail": "5 posted of 45 new candidates, 2.0h ago"
+  },
+  {
+   "name": "Store imports",
+   "status": "ok",
+   "detail": "1369 stores"
+  },
+  {
+   "name": "eBay prices",
+   "status": "ok",
+   "detail": "2849 eBay prices on 2849 products; 4600/4600 calls on 2026-12-11 (Pacific)"
+  },
+  {
+   "name": "Own store crawl",
+   "status": "ok",
+   "detail": "1017 of 1039 stores read, 7825/12000 requests, 12398 of 258012 listings taken, 12137 offers, 252 carried, stopped {\"currency-unknown\":8,\"robots-unreachable\":2,\"blocked\":6,\"currency-mismatch\":6}, 2.0h old"
+  },
+  {
+   "name": "Feed shops",
+   "status": "ok",
+   "detail": "1 feed shops read within 54h"
+  },
+  {
+   "name": "Search Console weekly",
+   "status": "ok",
+   "detail": "last week recorded 2026-12-07, 5432 impressions in 28 days"
+  },
+  {
+   "name": "Index gate",
+   "status": "ok",
+   "detail": "1181 of 5056 sealed product pages qualify for the index and sitemap"
+  },
+  {
+   "name": "Family feed",
+   "status": "ok",
+   "detail": "12 items, 2.0h old; 7 sister feeds (rift, op, dex, mtg, gundam, lorcana, cyberpunk)"
+  },
+  {
+   "name": "Amazon ASIN finder",
+   "status": "ok",
+   "detail": "AU: off, 2h ago; CA: off, 2h ago; EU: off, 2h ago; UK: off, 2h ago; US: off, 2h ago"
+  }
+ ]
+}
