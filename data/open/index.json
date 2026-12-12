@@ -4156,8 +4156,8 @@
   {
    "d": "2026-12-12",
    "all": {
-    "n": 3455,
-    "median": 4975,
+    "n": 3456,
+    "median": 4995,
     "level": 100
    },
    "games": {
@@ -4257,8 +4257,8 @@
      "level": 100
     },
     "pokemon": {
-     "n": 683,
-     "median": 5499,
+     "n": 684,
+     "median": 5497,
      "level": 100
     },
     "pokemon-japan": {
