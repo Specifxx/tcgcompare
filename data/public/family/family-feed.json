@@ -1,7 +1,7 @@
 {
  "v": 1,
  "site": "sealed",
- "generatedAt": "2026-12-12T12:44:57.254Z",
+ "generatedAt": "2026-12-12T20:13:07.001Z",
  "links": {
   "US": {
    "deals": "https://tcgprices.app/black-friday",
@@ -41,13 +41,13 @@
    "kind": "deal",
    "cluster": "cards",
    "region": "US",
-   "title": "Surging Sparks Booster Box Case",
-   "url": "https://tcgprices.app/card/surging-sparks-booster-box-case",
-   "cents": 134395,
+   "title": "Paldea Evolved Booster Box Case",
+   "url": "https://tcgprices.app/card/paldea-evolved-booster-box-case",
+   "cents": 201595,
    "currency": "USD",
    "store": "Primepull TCG",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/580708_200w.jpg",
-   "refCents": 185704,
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/496905_200w.jpg",
+   "refCents": 279486,
    "refLabel": "TCGplayer market price",
    "savingPct": 28
   },
@@ -55,15 +55,15 @@
    "kind": "deal",
    "cluster": "cards",
    "region": "US",
-   "title": "Paldea Evolved Booster Box Case",
-   "url": "https://tcgprices.app/card/paldea-evolved-booster-box-case",
-   "cents": 201595,
+   "title": "Surging Sparks Booster Box Case",
+   "url": "https://tcgprices.app/card/surging-sparks-booster-box-case",
+   "cents": 134395,
    "currency": "USD",
    "store": "Primepull TCG",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/496905_200w.jpg",
-   "refCents": 281098,
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/580708_200w.jpg",
+   "refCents": 184552,
    "refLabel": "TCGplayer market price",
-   "savingPct": 28
+   "savingPct": 27
   },
   {
    "kind": "deal",
@@ -75,9 +75,9 @@
    "currency": "USD",
    "store": "Primepull TCG",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/679558_200w.jpg",
-   "refCents": 148459,
+   "refCents": 146419,
    "refLabel": "TCGplayer market price",
-   "savingPct": 27
+   "savingPct": 26
   },
   {
    "kind": "deal",
@@ -89,7 +89,7 @@
    "currency": "USD",
    "store": "Primepull TCG",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/692941_200w.jpg",
-   "refCents": 100051,
+   "refCents": 99959,
    "refLabel": "TCGplayer market price",
    "savingPct": 23
   },

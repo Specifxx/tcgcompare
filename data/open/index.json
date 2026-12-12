@@ -4156,7 +4156,7 @@
   {
    "d": "2026-12-12",
    "all": {
-    "n": 3456,
+    "n": 3454,
     "median": 4995,
     "level": 100
    },
@@ -4198,7 +4198,7 @@
     },
     "dragon-ball-super-fusion-world": {
      "n": 25,
-     "median": 9548,
+     "median": 9794,
      "level": 100
     },
     "dragon-ball-super-masters": {
@@ -4257,8 +4257,8 @@
      "level": 100
     },
     "pokemon": {
-     "n": 684,
-     "median": 5497,
+     "n": 682,
+     "median": 5499,
      "level": 100
     },
     "pokemon-japan": {
