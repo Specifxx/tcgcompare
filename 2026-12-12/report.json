@@ -1,0 +1,83 @@
+{
+  "at": "2026-12-12T09:45:50.728Z",
+  "clips": [
+    {
+      "id": "tcgp-premium",
+      "ok": true,
+      "frames": 27,
+      "seconds": 10.598,
+      "steps": [
+        {
+          "i": 0,
+          "ok": true
+        },
+        {
+          "i": 1,
+          "ok": true
+        },
+        {
+          "i": 2,
+          "ok": true
+        },
+        {
+          "i": 3,
+          "ok": true
+        },
+        {
+          "i": 4,
+          "ok": true
+        },
+        {
+          "i": 5,
+          "ok": true
+        },
+        {
+          "i": 6,
+          "ok": true
+        },
+        {
+          "i": 7,
+          "ok": true
+        },
+        {
+          "i": 8,
+          "ok": true
+        }
+      ],
+      "file": "tcgp-premium.mp4"
+    },
+    {
+      "id": "tcgp-takeover",
+      "ok": true,
+      "frames": 108,
+      "seconds": 18.675,
+      "steps": [
+        {
+          "i": 0,
+          "ok": true
+        },
+        {
+          "i": 1,
+          "ok": true
+        },
+        {
+          "i": 2,
+          "ok": true
+        },
+        {
+          "i": 3,
+          "ok": true
+        },
+        {
+          "i": 4,
+          "ok": true
+        },
+        {
+          "i": 5,
+          "ok": true
+        }
+      ],
+      "file": "tcgp-takeover.mp4"
+    }
+  ]
+}
