@@ -14,6 +14,7 @@ import { chromaticAscensionBoxPrice } from "./chromatic-ascension-booster-box-pr
 import { swuHomeworldsPrices } from "./swu-homeworlds-prices";
 import { digimonIgnitionOfXBoxPrice } from "./digimon-ignition-of-x-booster-box-price";
 import { WHICH_PRODUCT_POSTS } from "./which-product-to-buy";
+import { lastMinuteChristmasGifts } from "./last-minute-christmas-gifts";
 // From BandaiCompare, merged here on 2026-11-26 (owner): its three evergreen guides keep their URLs' slugs.
 import { post as unionArenaStars } from "./union-arena-stars";
 import { post as bandaiCardNumbers } from "./card-numbers";
@@ -31,4 +32,4 @@ import { post as ygoRarityCollection5 } from "./ygo/rarity-collection-5";
 import { post as ygoReleaseSchedule } from "./ygo/release-schedule";
 
 // A post here answers one question the day's prices answer, written around real numbers (tokens, lib/game-study.ts).
-export const POSTS: Post[] = [...WHICH_PRODUCT_POSTS, digimonIgnitionOfXBoxPrice, newTcgReleasesJanuary2027, chromaticAscensionBoxPrice, swuHomeworldsPrices, newTcgReleasesDecember2026, heavyHittersPrice, pokemonFlowingFistsPreorderPrices, boosterBoxCost, tcgplayerVsStores, swuCarbonitePrice, fabBoosterBoxPrices, pokemonDeltaReignPrices, magicStarTrekPrices, lorcanaHyperiaCityPrices, bandaiFakeCards, unionArenaStars, bandaiCardNumbers, ygoWhereToBuy, ygoCardValue, ygoEditions, ygoRarities, ygoFakeCards, ygoGiftGuide, ygoGloriousVictors, ygoMaestros, ygoRarityCollection5, ygoReleaseSchedule];
+export const POSTS: Post[] = [...WHICH_PRODUCT_POSTS, lastMinuteChristmasGifts, digimonIgnitionOfXBoxPrice, newTcgReleasesJanuary2027, chromaticAscensionBoxPrice, swuHomeworldsPrices, newTcgReleasesDecember2026, heavyHittersPrice, pokemonFlowingFistsPreorderPrices, boosterBoxCost, tcgplayerVsStores, swuCarbonitePrice, fabBoosterBoxPrices, pokemonDeltaReignPrices, magicStarTrekPrices, lorcanaHyperiaCityPrices, bandaiFakeCards, unionArenaStars, bandaiCardNumbers, ygoWhereToBuy, ygoCardValue, ygoEditions, ygoRarities, ygoFakeCards, ygoGiftGuide, ygoGloriousVictors, ygoMaestros, ygoRarityCollection5, ygoReleaseSchedule];

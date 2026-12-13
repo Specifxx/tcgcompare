@@ -3135,3 +3135,14 @@ granted Premium) never get a pop-up ad. `NoPopupsForPremium` wraps every pop-up 
 pop-up card, the deals pop-up, the floating phone dock) and renders it only once the browser knows the visitor is signed out or
 free. Price rows (eBay, Amazon, partners) and the in-content ad block still show to everyone: the 2026-12-02 "Premium sees all
 ads" rule now excludes pop-ups. /premium lists "No pop-up ads". Ad test reads (takeovers, pop-up arms) now exclude members.
+
+## Last-minute Christmas gift guide across the games (owner, 2026-12-14)
+
+Owner: "position our sites with a good draw in strategy for last minute christmas gifts". The home's gift card pointed at the
+Yu-Gi-Oh! gift guide, one game of 31. New post `/blog/last-minute-trading-card-gifts-christmas-2026`: the products people opened
+and clicked most this week across the games (demand.json and the sister sites' reads), each in stock at dozens of stores on
+13 Dec, by budget, with live price tokens; the carriers' own last send dates (`lib/xmas-delivery.ts`, the same data file on
+Rift, Dex, MTG and OP: USPS, Canada Post, Royal Mail, Australia Post, NZ Post, read 13-14 Dec 2026) and "too late to post?"
+(local stores, TCGplayer's emailed gift card, the Boxing Day page). From 14 to 24 December the home card links it and reads
+"Last-minute gifts and send-by dates"; outside that window it is the Yu-Gi-Oh! guide as before. Carriers' posting dates,
+never a promise a store delivers in time.
