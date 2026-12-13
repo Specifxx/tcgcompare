@@ -11,3 +11,9 @@ test("a thin type hub is not indexable", () => {
 test("Yu-Gi-Oh! type hubs are indexable again once YGO Compare merged here", () => {
   assert.equal(typeHubIndexable("ygo", 40), true);
 });
+
+// Held out 2026-12-13 (page scorecard 2026-12-07: /games/cardfight-vanguard/booster-box ranked position 39.8, no clicks).
+test("Cardfight!! Vanguard type hubs stay out of Google; Fusion World's stay in", () => {
+  assert.equal(typeHubIndexable("cfv", 40), false);
+  assert.equal(typeHubIndexable("fw", 40), true);
+});
