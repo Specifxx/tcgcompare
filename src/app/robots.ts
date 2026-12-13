@@ -6,7 +6,7 @@ import { SITE_URL } from "@/lib/site";
 // list, DECISIONS.md "Vercel cost"). AhrefsBot and SemrushBot stay allowed (the
 // owner's SEO tools), as do Google, Bing and the AI answer engines.
 const BLOCKED_BOTS = [
-  "Bytespider", "meta-externalagent", "Meta-ExternalAgent",
+  "Bytespider",
   "MJ12bot", "DotBot", "PetalBot", "DataForSeoBot", "BLEXBot", "Barkrowler", "serpstatbot", "SeekportBot", "ImagesiftBot", "Timpibot",
 ];
 
@@ -19,10 +19,18 @@ const BLOCKED_BOTS = [
 // canonicalises to its clean URL.
 const QUERY_ALLOWS = ["/_next/", "/*opengraph-image", "/*twitter-image", "/icon", "/apple-icon", "/*utm_source=share"];
 
+// META AI IS ALLOWED (owner, 2026-12-13: "we need to get visitors from gemini, claude, muse, grok, etc. as well"). Meta's crawler
+// (meta-externalagent) feeds Meta AI and its Muse agent, which already send us visitors (l.meta.ai in Vercel's referrers) while
+// it was blocked here for cost since 2026-10. It is a heavy crawler, so where a site has a long tail of card pages it keeps
+// off those (each fetch there is a billed render) and reads everything a buyer acts on: sealed, product, set and guide pages.
+// meta-externalfetcher (a page fetched because a person asked Meta AI) is not named, so it reads every page under "*".
+export const META_BOTS = ["meta-externalagent", "Meta-ExternalAgent"];
+
 export default function robots(): MetadataRoute.Robots {
   return {
     rules: [
       { userAgent: "*", allow: ["/", ...QUERY_ALLOWS], disallow: ["/api/", "/go", "/*?", "/singles/api/", "/singles/out/", "/singles/search"] },
+      { userAgent: META_BOTS, allow: ["/", ...QUERY_ALLOWS], disallow: ["/api/", "/go", "/*?", "/singles/api/", "/singles/out/", "/singles/search", "/singles/"] },
       { userAgent: BLOCKED_BOTS, disallow: "/" },
     ],
     // The singles (tcgprices.app/singles, owner 2026-12-01) keep their own sitemap index, served here since 2026-12-08.
