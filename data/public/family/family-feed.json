@@ -1,7 +1,7 @@
 {
  "v": 1,
  "site": "sealed",
- "generatedAt": "2026-12-13T07:19:52.502Z",
+ "generatedAt": "2026-12-13T10:30:58.126Z",
  "links": {
   "US": {
    "deals": "https://tcgprices.app/black-friday",
@@ -83,15 +83,15 @@
    "kind": "deal",
    "cluster": "cards",
    "region": "US",
-   "title": "Pitch Black Booster Box Case",
-   "url": "https://tcgprices.app/card/pitch-black-booster-box-case",
-   "cents": 76795,
+   "title": "A Fist of Divine Speed Booster Box Case",
+   "url": "https://tcgprices.app/card/a-fist-of-divine-speed-booster-box-case",
+   "cents": 629999,
    "currency": "USD",
-   "store": "Primepull TCG",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/692941_200w.jpg",
-   "refCents": 99959,
+   "store": "Burbank Sportscards",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/620181_200w.jpg",
+   "refCents": 681705,
    "refLabel": "TCGplayer market price",
-   "savingPct": 23
+   "savingPct": 8
   },
   {
    "kind": "preorder",
