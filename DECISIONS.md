@@ -3146,3 +3146,12 @@ Rift, Dex, MTG and OP: USPS, Canada Post, Royal Mail, Australia Post, NZ Post, r
 (local stores, TCGplayer's emailed gift card, the Boxing Day page). From 14 to 24 December the home card links it and reads
 "Last-minute gifts and send-by dates"; outside that window it is the Yu-Gi-Oh! guide as before. Carriers' posting dates,
 never a promise a store delivers in time.
+
+## 2026-12-13: Meta AI's crawler is allowed; every AI assistant's visits are counted
+
+Owner, 13 Dec: "we need to get visitors from gemini, claude, muse, grok, etc. as well". Vercel's referrers (28 days to 13 Dec, all
+sites) show ChatGPT far ahead, then Meta AI (l.meta.ai, ~32 visitors), Perplexity (~30), Gemini (~10), Claude and Copilot (1 each),
+Grok none. Every site had blocked Meta's crawler (meta-externalagent) for cost since 2026-10, yet Meta AI, and its Muse agent
+(Sept 2026), was already sending visitors. It now reads everything except the singles long tail (`/singles/`, each fetch a billed render); sealed product pages (`/card/<slug>`) are open to it; meta-externalfetcher reads every page. `lib/ai-referral.ts` also counts Duck.ai, Poe, Kimi, Qwen, Doubao and Manus. `tests/robots-ai.test.ts`.
+Grok fetches with ordinary browser strings, so robots.txt neither helps nor blocks it; Claude's search reads Brave's index; Gemini
+and AI Overviews read Google's; Copilot reads Bing's. Those are worked on through search, not robots.txt. Bytespider stays blocked.
