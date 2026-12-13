@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { applyAdLook } from "@/lib/ad-look";
 import { Icon } from "./Icon";
 import { dockArm } from "@/lib/dock-arm";
+import { NoPopupsForPremium } from "@/components/premium/NoPopupsForPremium";
 
 // The phone dock (owner, 2026-11-06: "how can we have those [side rail ads] on mobile … in the best way that doesn't interrupt user
 // experience"): the side rails' eBay and TCGplayer tiles, one of each, side by side in a slim bar along the foot of a screen too narrow
@@ -116,7 +117,7 @@ export function DockTile({ img, alt, brand, title, price, cta, plate = false }: 
  * `yieldTo`: the site's ad units and anything else it must never share a screen with, beside the footer and [data-dock-yield];
  * `buybar`: the site's phone buy bar (a page that has one never shows the dock).
  */
-export function AdDock({ label, sides, placement, minWidth, yieldTo = "[data-ad]", buybar = "[data-buybar]" }: { label: string; sides: DockSide[]; placement: string; minWidth: number; yieldTo?: string; buybar?: string }) {
+function AdDockShown({ label, sides, placement, minWidth, yieldTo = "[data-ad]", buybar = "[data-buybar]" }: { label: string; sides: DockSide[]; placement: string; minWidth: number; yieldTo?: string; buybar?: string }) {
   useEffect(() => applyAdLook(), []);
   const ref = useRef<HTMLDivElement>(null);
   const [shown, setShown] = useState(false);
@@ -304,5 +305,14 @@ function DockHalf({ side, turn, divider }: { side: DockSide; turn: number; divid
         ))}
       </ul>
     </>
+  );
+}
+
+/** Never for Premium members (owner, 2026-12-13): see NoPopupsForPremium. */
+export function AdDock(props: Parameters<typeof AdDockShown>[0]) {
+  return (
+    <NoPopupsForPremium>
+      <AdDockShown {...props} />
+    </NoPopupsForPremium>
   );
 }
