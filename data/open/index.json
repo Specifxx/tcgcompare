@@ -4316,7 +4316,7 @@
   {
    "d": "2026-12-13",
    "all": {
-    "n": 3455,
+    "n": 3456,
     "median": 4995,
     "level": 100
    },
@@ -4363,7 +4363,7 @@
     },
     "dragon-ball-super-masters": {
      "n": 12,
-     "median": 12547,
+     "median": 12962,
      "level": 100
     },
     "elestrals": {
@@ -4402,7 +4402,7 @@
      "level": 100
     },
     "magic-the-gathering": {
-     "n": 1197,
+     "n": 1198,
      "median": 6499,
      "level": 100
     },
