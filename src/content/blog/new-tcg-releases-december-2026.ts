@@ -35,6 +35,7 @@ export const newTcgReleasesDecember2026: Post = {
 <h2>11 December: three sets in one day</h2>
 <h3>Digimon Card Game: Ignition of X</h3>
 {{sealed:24865}}
+<p>Box or packs, and whether a case is worth it: <a href="/blog/digimon-ignition-of-x-booster-box-price">Ignition of X booster box price</a>.</p>
 <h3>Union Arena: My Hero Academia Special Booster</h3>
 {{sealed:24849}}
 <h3>Grand Archive: .asphodel/cantabile</h3>
