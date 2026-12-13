@@ -70,8 +70,9 @@ export const GAME_TYPE_MIN = 3;
 
 /** Games whose type hubs stay out of Google. Yu-Gi-Oh!'s were (page scorecard 2026-11-30: YGO Compare ranked Yu-Gi-Oh! sealed,
  *  /games/yugioh/booster-pack sat at position 50.9); since YGO Compare merged here (owner, 2026-12-09) this site is Yu-Gi-Oh!'s,
- *  so none is held out. Kept as the switch for the next game a sister ranks for. */
-export const NOINDEX_TYPE_HUB_LINES: ReadonlySet<string> = new Set<string>();
+ *  so none is held out. Cardfight!! Vanguard is held out too (page scorecard 2026-12-07: /games/cardfight-vanguard/booster-box,
+ *  44 impressions, position 39.8, 0 clicks, verdict noindex). Kept as the switch for any game whose type hubs rank past page 3. */
+export const NOINDEX_TYPE_HUB_LINES: ReadonlySet<string> = new Set<string>(["cfv"]);
 
 /** A type hub is indexed and in the sitemap only with GAME_TYPE_MIN products and not on a game in NOINDEX_TYPE_HUB_LINES. */
 export const typeHubIndexable = (lineId: string, items: number): boolean => items >= GAME_TYPE_MIN && !NOINDEX_TYPE_HUB_LINES.has(lineId);
