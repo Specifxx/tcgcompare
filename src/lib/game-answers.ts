@@ -81,6 +81,10 @@ export function typeAnswer(i: Pick<AnswerInput, "short" | "items" | "today" | "s
 const an = (w: string) => /^[aeiou]/i.test(w) && !/^(uni|one|eu)/i.test(w);
 
 const boxAnswer = (i: AnswerInput) => typeAnswer(i, BOX);
+const STARTER: TypeWords = { type: "Starter Deck", one: "starter deck", many: "starter decks" };
+
+/** Starter decks get their own answer when the game has any (Union Arena, Gundam, Magic and most others; search 14 Dec). */
+const starterAnswer = (i: AnswerInput) => typeAnswer(i, STARTER);
 
 function setAnswer(i: AnswerInput): QA | null {
   const out = i.sets.filter((x) => released(x, i.today)).sort((a, b) => b.releasedOn!.localeCompare(a.releasedOn!))[0];
@@ -102,5 +106,5 @@ function storeAnswer(i: AnswerInput): QA | null {
 
 /** The game hub's answers, in order; any question today's data cannot answer is left out. */
 export function gameAnswers(i: AnswerInput): QA[] {
-  return [boxAnswer(i), setAnswer(i), storeAnswer(i)].filter((x): x is QA => !!x);
+  return [boxAnswer(i), starterAnswer(i), setAnswer(i), storeAnswer(i)].filter((x): x is QA => !!x);
 }
