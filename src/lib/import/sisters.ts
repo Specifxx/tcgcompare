@@ -26,6 +26,7 @@ import fs from "node:fs";
 import { gunzipSync } from "node:zlib";
 import path from "node:path";
 import { CURRENCY, MARKETS, type Market, type Offer, type StoreConfig } from "@/lib/site-types";
+import { wrongProductReason } from "./wrong-product";
 
 export interface SisterSource {
   id: string;
@@ -99,6 +100,8 @@ export interface SisterResult {
   /** Every store with at least one offer taken, under the key its offers carry. */
   stores: StoreConfig[];
   status: Record<string, SisterStatus>;
+  /** Rows refused because the listing is another product than the id's (see wrong-product.ts). */
+  refusedWrongProduct: { id: number; source: string; reason: string; url: string }[];
 }
 
 interface RawStore { key: string; name: string; base: string; market: string }
@@ -342,14 +345,21 @@ function readRift(root: string, src: SisterSource, book: StoreBook, add: (id: nu
 }
 
 /** Reads every sister under `root`. A sister that is missing, unreadable or stale is reported and skipped. */
-export function loadSisterOffers(root: string, now = new Date(), sources: SisterSource[] = SISTERS): SisterResult {
+export function loadSisterOffers(root: string, now = new Date(), sources: SisterSource[] = SISTERS, names?: (id: number) => string | undefined): SisterResult {
   const book = new StoreBook();
+  const refusedWrongProduct: { id: number; source: string; reason: string; url: string }[] = [];
   const offers = new Map<number, Offer[]>();
   const ebay = new Map<number, Offer[]>();
   const status: Record<string, SisterStatus> = {};
   for (const src of sources) {
     const mine = new Map<number, Map<string, Offer>>();
     const add = (id: number, o: Offer) => {
+      // Another product than the one the id names (a half box, a German or Chinese box): refused, never priced.
+      const reason = wrongProductReason(o.title ?? "", o.url, names?.(id));
+      if (reason) {
+        refusedWrongProduct.push({ id, source: o.source, reason, url: o.url });
+        return;
+      }
       if (!mine.has(id)) mine.set(id, new Map());
       const cur = mine.get(id)!.get(o.source);
       // One row a store: in stock before sold out, then the cheaper.
@@ -392,5 +402,6 @@ export function loadSisterOffers(root: string, now = new Date(), sources: Sister
       console.warn(`[sister] ${src.id} SKIPPED: ${msg}`);
     }
   }
-  return { offers, ebay, stores: book.list(), status };
+  if (refusedWrongProduct.length) console.log(`[sister] ${refusedWrongProduct.length} rows refused as another product (half, other language, other pack count)`);
+  return { offers, ebay, stores: book.list(), status, refusedWrongProduct };
 }

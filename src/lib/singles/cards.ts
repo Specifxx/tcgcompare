@@ -10,6 +10,13 @@
 // worth MIN_INDEX_CENTS or more, most valuable first, INDEX_START per game on its first run, then INDEX_GROWTH more a day (the
 // repository variable CARD_INDEX_GROWTH; 0 pauses it). Every other card page is live, linked and noindex.
 
+// STORE PRICES OR NOTHING (free SEO audit, 2026-12-14, as MTG Compare did on 2026-12-10): 60,307 released card URLs were 93% of
+// the sitemaps while the whole site earned 5,453 impressions in 90 days, and a card page with no store row is TCGplayer's own text
+// and price. Now a card asks Google to index it only when it is released (`ix`) AND a US store has it in stock today
+// (store.ts singleInGoogle; about 1,400 cards), and no card is in a sitemap (SINGLES_CARDS_IN_SITEMAP). A set page is indexable
+// only while it holds such a card. Every page stays live and followed: nothing 404s. Turn the sitemap back on only with the owner.
+export const SINGLES_CARDS_IN_SITEMAP = false;
+
 export const MIN_INDEX_CENTS = 100;
 export const INDEX_START = 1000;
 export const INDEX_GROWTH = 250;
