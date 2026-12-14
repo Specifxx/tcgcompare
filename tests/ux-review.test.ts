@@ -70,8 +70,11 @@ test("the cart reads as a Shortlist and says the site sells nothing", () => {
   assert.match(src("src/components/cart/CartDrawer.tsx"), /We sell nothing/);
 });
 
-test("prices are timed to the build gate: the freshness job starts the import when the gate opens and alerts on stale prices", () => {
+test("the freshness job recovers at 10 hours and alerts at 14 hours", () => {
   const f = src(".github/workflows/freshness.yml");
+  for (const clock of ["data_h", "live_h"]) {
+    for (const hours of [10, 14]) assert.ok(f.includes(`"$${clock}" -ge ${hours}`));
+  }
   assert.match(f, /scripts\/last-build\.sh/);
   assert.match(f, /gh workflow run refresh-prices\.yml/);
   assert.doesNotMatch(f, /git push|git commit/, "the freshness job never releases anything itself");
