@@ -60,3 +60,15 @@ test("a type hub's answer uses its own words and skips what is not out yet", () 
   assert.equal(ask("One Piece"), "How much is a One Piece booster box?");
   assert.equal(ask("Elestrals"), "How much is an Elestrals booster box?");
 });
+
+test("a game with starter decks gets a starter deck answer from real US store prices", () => {
+  const deck = (name: string, releasedOn: string, best: Offer[]): HubItem => ({ name, sealedType: "Starter Deck", releasedOn, upcoming: false, tcgCents: 1500, best });
+  const qa = gameAnswers(base({ items: [deck("Starter A", "2026-10-01", [o("a", 1299)]), deck("Starter B", "2026-11-01", [o("b", 1599), o("tcgplayer", 100)])] })).find((x) => x.q.includes("starter deck"))!;
+  assert.equal(qa.q, "How much is a Digimon starter deck?");
+  assert.match(qa.a, /2 Digimon starter decks are in stock at US stores we track, from \$12\.99 \(Starter A at Shop A\) to \$15\.99 \(Starter B\)/);
+  assert.doesNotMatch(qa.a, /booster box/i);
+});
+
+test("no starter deck answer when the game has no starter deck", () => {
+  assert.equal(gameAnswers(base()).some((x) => x.q.includes("starter deck")), false);
+});
