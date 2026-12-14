@@ -4476,8 +4476,8 @@
   {
    "d": "2026-12-14",
    "all": {
-    "n": 3462,
-    "median": 4993,
+    "n": 3458,
+    "median": 4995,
     "level": 100
    },
    "games": {
@@ -4562,7 +4562,7 @@
      "level": 100
     },
     "magic-the-gathering": {
-     "n": 1202,
+     "n": 1201,
      "median": 6499,
      "level": 100
     },
@@ -4577,8 +4577,8 @@
      "level": 100
     },
     "pokemon": {
-     "n": 684,
-     "median": 5490,
+     "n": 683,
+     "median": 5495,
      "level": 100
     },
     "pokemon-japan": {
@@ -4612,7 +4612,7 @@
      "level": 100
     },
     "universus": {
-     "n": 47,
+     "n": 45,
      "median": 1499,
      "level": 100
     },
