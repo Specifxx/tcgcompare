@@ -20,8 +20,8 @@ export function generateMetadata({ params }: { params: { type: string } }): Meta
   const h = hub(params.type);
   if (!h) return {};
   return {
-    title: `${h.label} by set: ${SITE.gameShort} prices for every set`,
-    description: `Compare prices for all ${h.items.length} ${SITE.game} ${h.label.toLowerCase()} across TCGplayer, eBay and ${SITE.stores.length} stores, most popular first.`,
+    title: `${SITE.gameShort} ${h.label.toLowerCase()} by set and price`,
+    description: `Compare prices for ${h.items.length} ${SITE.game} ${h.label.toLowerCase()}. Search by name, filter by stock or budget and sort by price to find a store.`,
     ...canon(`/sealed/${h.slug}`),
   };
 }
@@ -38,7 +38,7 @@ export default function SealedHub({ params }: { params: { type: string } }) {
       <header>
         <Breadcrumbs items={[{ name: "Sealed", href: "/sealed" }, { name: h.label }]} />
         <h1 className="font-display text-3xl font-bold tracking-tight sm:text-5xl">{SITE.gameShort} {h.label.toLowerCase()}</h1>
-        <p className="mt-3 text-sm text-muted">{h.items.length.toLocaleString()} products from every game, most popular first. <Link className="link" href="/methodology">How it works</Link></p>
+        <p className="mt-3 text-sm text-muted">{h.items.length.toLocaleString()} products, most popular first. Filter by stock or sort by price. <Link className="link" href="/methodology">How it works</Link></p>
         {others.length > 0 && (
           <nav aria-label="Other product types" className="mt-5">
             {/* One row that scrolls sideways at every width: a wrapping row changes its line count when the web font arrives. */}
