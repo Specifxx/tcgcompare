@@ -1,7 +1,7 @@
 {
  "v": 1,
  "site": "sealed",
- "generatedAt": "2026-12-13T19:39:48.081Z",
+ "generatedAt": "2026-12-14T02:41:00.703Z",
  "links": {
   "US": {
    "deals": "https://tcgprices.app/black-friday",
@@ -33,7 +33,7 @@
    "currency": "USD",
    "store": "Primepull TCG",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/672395_200w.jpg",
-   "refCents": 96004,
+   "refCents": 96044,
    "refLabel": "TCGplayer market price",
    "savingPct": 28
   },
@@ -55,6 +55,20 @@
    "kind": "deal",
    "cluster": "cards",
    "region": "US",
+   "title": "Ascended Heroes Elite Trainer Box Case",
+   "url": "https://tcgprices.app/card/ascended-heroes-elite-trainer-box-case",
+   "cents": 108000,
+   "currency": "USD",
+   "store": "Primepull TCG",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/679558_200w.jpg",
+   "refCents": 147259,
+   "refLabel": "TCGplayer market price",
+   "savingPct": 27
+  },
+  {
+   "kind": "deal",
+   "cluster": "cards",
+   "region": "US",
    "title": "Surging Sparks Booster Box Case",
    "url": "https://tcgprices.app/card/surging-sparks-booster-box-case",
    "cents": 134395,
@@ -69,29 +83,15 @@
    "kind": "deal",
    "cluster": "cards",
    "region": "US",
-   "title": "Ascended Heroes Elite Trainer Box Case",
-   "url": "https://tcgprices.app/card/ascended-heroes-elite-trainer-box-case",
-   "cents": 108000,
+   "title": "Pitch Black Booster Box Case",
+   "url": "https://tcgprices.app/card/pitch-black-booster-box-case",
+   "cents": 76795,
    "currency": "USD",
    "store": "Primepull TCG",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/679558_200w.jpg",
-   "refCents": 146419,
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/692941_200w.jpg",
+   "refCents": 99959,
    "refLabel": "TCGplayer market price",
-   "savingPct": 26
-  },
-  {
-   "kind": "deal",
-   "cluster": "cards",
-   "region": "US",
-   "title": "A Fist of Divine Speed Booster Box Case",
-   "url": "https://tcgprices.app/card/a-fist-of-divine-speed-booster-box-case",
-   "cents": 629999,
-   "currency": "USD",
-   "store": "Burbank Sportscards",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/620181_200w.jpg",
-   "refCents": 681705,
-   "refLabel": "TCGplayer market price",
-   "savingPct": 8
+   "savingPct": 23
   },
   {
    "kind": "preorder",
@@ -99,10 +99,22 @@
    "region": "US",
    "title": "TD03: Eternal Ascent Red•Green Starter Deck",
    "url": "https://tcgprices.app/preorders/td03-eternal-ascent-red-green",
-   "cents": 2500,
+   "cents": 1799,
    "currency": "USD",
-   "store": "Three Ws TCG & More",
+   "store": "MetaGames.toys",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/738001_200w.jpg",
+   "releaseDate": "2026-12-18"
+  },
+  {
+   "kind": "preorder",
+   "cluster": "cards",
+   "region": "US",
+   "title": "TD04: Eternal Ascent Blue•Purple Starter Deck",
+   "url": "https://tcgprices.app/preorders/td04-eternal-ascent-blue-purple",
+   "cents": 1799,
+   "currency": "USD",
+   "store": "MetaGames.toys",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/738004_200w.jpg",
    "releaseDate": "2026-12-18"
   },
   {
@@ -151,18 +163,6 @@
    "currency": "USD",
    "store": "Gamers Guild AZ",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/721534_200w.jpg",
-   "releaseDate": "2027-01-22"
-  },
-  {
-   "kind": "preorder",
-   "cluster": "cards",
-   "region": "US",
-   "title": "Starter Deck 14: The Prince of Saiyan Starter Deck",
-   "url": "https://tcgprices.app/preorders/starter-deck-14-the-prince-of-saiyan",
-   "cents": 1599,
-   "currency": "USD",
-   "store": "Gamers Guild AZ",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/721537_200w.jpg",
    "releaseDate": "2027-01-22"
   }
  ]
