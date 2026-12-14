@@ -3162,3 +3162,4 @@ Port of tcgsinglesdb's "Scanner: a name-only read shows 36 pictures" (same date)
 byte-identical to tcgsinglesdb's `src/lib/scan/match.ts`. A name read with no number offers up to 36 printings, a promo code
 read as the set code is tried as the number, and the pick screen asks for a closer scan on a name-only pick. Pokémon stays
 `scan: false` here until its eval passes.
+Yu-Gi-Oh! passed the same day's re-run (97.3% found, 0.14% wrong; tcgsinglesdb scan-eval/verdict.json) and is switched on here too. Pokémon still fails (93.0% / 1.2%).
