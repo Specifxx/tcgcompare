@@ -1,0 +1,59 @@
+// A store listing that is a PART of a box or a foreign edition, under a TCGplayer product id that is the whole box.
+// Found live on TCG Prices (2026-12-14, Booster Box Index): "Podelta Reign Half Booster Box" (SG) on the Delta Reign
+// booster box, "Pokemon TCG ME05 Pitch Black 18 Pack Booster Box" (SG) on the Pitch Black booster box, "18er Display"
+// (DE) on the Paradox Rift booster box, "Slim Booster Box Chinesische Version" (EU) on the Riftbound Origins box.
+// The matchers read the number and the name, so a half box (same name, fewer packs) and a German or Chinese box
+// (same name, another language) got through. Rules here may only REFUSE: a listing is judged by its title and its
+// URL slug (the handle a shop wrote), against the product's own name. Never loosen a matcher with this file.
+import { handleOf } from "./match";
+
+/** Pack counts that name a part box in a shop's words. */
+// Only 18 is judged, and only for Pokémon: its standard booster box is 36 packs, so 18 is half of it. Other games print
+// 18-pack and 12-pack boxes as their own product (a Jumpstart box, a Final Fantasy box), so they are not judged here.
+const PART_COUNTS = new Set([18]);
+
+// German, French, Italian and Spanish words for the languages whose box is the same product name. No catalogue name
+// carries one of these (checked against the product names on 2026-12-14).
+const OTHER_LANGUAGE = /\b(chinesisch\w*|japanisch\w*|koreanisch\w*|deutsch\w*|franz[oö]sisch\w*|spanisch\w*|italienisch\w*|japonais\w*|chinois\w*|cor[eé]en\w*|cinese|chino)\b/i;
+
+// "18 pack", "18-pack", "18er", "24 boosterpacks", "36 booster packs", "18er Display". A bare "16 booster" is a set code
+// ("OP-16 Booster Box"), not a count, so it is not read.
+const COUNT = /(?<![\d.])(\d{1,3})[ -]?(?:er|boosterpacks?|booster packs?|packs?)\b/gi;
+
+/** The text a shop wrote for the product: its title and the handle in its URL (hyphens read as spaces). */
+export function listingWords(title: string, url: string): string {
+  let slug = "";
+  try {
+    slug = handleOf(url);
+  } catch {
+    slug = "";
+  }
+  return `${title} ${slug}`.toLowerCase();
+}
+
+const countsIn = (s: string): Set<number> => {
+  const out = new Set<number>();
+  for (const m of s.matchAll(COUNT)) out.add(parseInt(m[1], 10));
+  return out;
+};
+
+/** A reason the listing is another product than the TCGplayer product it is filed under, or null. Only a standard
+ *  booster box is judged by its pack count: a display, a bundle, an elite trainer box or a box whose own name carries
+ *  a count is taken as named (a 12-pack collector display or an 18-pack jumpstart display is a real product). */
+export function wrongProductReason(title: string, url: string, productName: string | undefined): string | null {
+  const words = listingWords(title, url);
+  const name = (productName ?? "").toLowerCase();
+  if (!name) return null;
+  if (OTHER_LANGUAGE.test(words)) return "other-language";
+  if (/\bhalf\b/.test(words) && !/\bhalf\b/.test(name)) return "half-box";
+  if (!/\bbooster box\b/.test(name) || /\b(display|trainer|bundle|case|tin|collection|deck|jumpstart|starter)\b/.test(name)) return null;
+  const listed = countsIn(words);
+  if (!listed.size) return null;
+  const named = countsIn(name);
+  for (const n of listed) {
+    if (named.size) {
+      if (!named.has(n)) return `pack-count-${n}`;
+    } else if (PART_COUNTS.has(n) && /pok[eé]mon/.test(words)) return `part-box-${n}`;
+  }
+  return null;
+}
