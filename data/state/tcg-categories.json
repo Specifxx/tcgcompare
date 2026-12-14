@@ -1,5 +1,5 @@
 {
- "checkedAt": "2026-12-08",
+ "checkedAt": "2026-12-14",
  "seen": {
   "1": "Magic: The Gathering",
   "2": "YuGiOh",
@@ -94,7 +94,15 @@
   "91": "Palworld OFFICIAL CARD GAME",
   "92": "Cyberpunk TCG",
   "93": "Naruto Card Game",
-  "94": "Rush of Ikorr"
+  "94": "Rush of Ikorr",
+  "95": "Hellbreak"
  },
- "candidates": []
+ "candidates": [
+  {
+   "categoryId": 95,
+   "name": "Hellbreak",
+   "firstSeen": "2026-12-14",
+   "groups": 2
+  }
+ ]
 }
