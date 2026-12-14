@@ -3155,3 +3155,15 @@ Grok none. Every site had blocked Meta's crawler (meta-externalagent) for cost s
 (Sept 2026), was already sending visitors. It now reads everything except the singles long tail (`/singles/`, each fetch a billed render); sealed product pages (`/card/<slug>`) are open to it; meta-externalfetcher reads every page. `lib/ai-referral.ts` also counts Duck.ai, Poe, Kimi, Qwen, Doubao and Manus. `tests/robots-ai.test.ts`.
 Grok fetches with ordinary browser strings, so robots.txt neither helps nor blocks it; Claude's search reads Brave's index; Gemini
 and AI Overviews read Google's; Copilot reads Bing's. Those are worked on through search, not robots.txt. Bytespider stays blocked.
+
+## 2026-12-14: Singles set pages open with the set's cheapest sealed, then its chase cards
+
+The owner said yes (14 Dec) to the untapped-demand research (item 8: 30th Celebration first, with a chase-cards header and the
+cheapest box/ETB on top), merged with the competitor teardown's "chase-cards page per set" idea. Rather than a new page type (TCG
+Prices is still recovering, and the December core update is announced), every existing singles set page now opens with:
+`SealedQuickBuy` for up to three of the set's booster box, Elite Trainer Box and bundle that are in stock (one of each kind first,
+most widely stocked first, so a one-seller club two-pack never pushes out the ETB every store sells; `lib/singles/set-sealed.ts`),
+found by the singles set's TCGplayer group id = our set id, never by title, linking to our own sealed pages, clicks tagged
+`singles_set_sealed`; then "<set> chase cards", the eight dearest cards with one line naming the top card and how many are worth
+US$20 or more. Title, h1, canonical, robots and URLs are unchanged. Page 1 only. `tests/singles-set-sealed.test.ts`. The singles
+import (Specifxx/tcgsinglesdb) puts 30th Celebration first in Pokémon's release queue once the 15 Jan hold lifts.
