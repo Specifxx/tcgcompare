@@ -3182,3 +3182,25 @@ card page with no store row is TCGplayer's own card text and market price: the s
   impression set page (/sets/promo-cards) noindex. The sister rule still wins: the top product page,
   /card/unova-heavy-hitters-premium-collection, is Pokémon and stays with DexCompare (DECISIONS.md 2026-11-18).
 The Dec 2026 core update was still pre-announced (not rolling) when this shipped, so no freeze applied.
+## 2026-12-14: The Booster Box Index, the same box in seven countries (owner's card: "Page on TCG Prices, then pitch")
+
+A press and backlink asset from the untapped-demand research (item 10): what the SAME booster box costs at independent stores
+in the US, Canada, the euro area, Singapore, Australia, the UK and New Zealand. One frozen edition a month at
+`/booster-box-index/<yyyy-mm>`; `/booster-box-index` is the stable URL press links to and shows the latest
+(`lib/box-index.ts`, `lib/box-index-store.ts`, `scripts/box-index-edition.ts`, `data/box-index/<id>.json`,
+`components/box-index/BoxIndexEdition.tsx`, `tests/box-index.test.ts`). Edition 1 (2026-12): 69 boxes, US = 100: CA 99, EU 104,
+SG 104, AU 109, UK 119, NZ 122; with the national VAT/GST out UK and AU are about 99 and NZ about 106.
+- **The one conversion on the site (owner, 2026-12-14).** The open data and The Spread never convert (18 Nov council). The index
+  must, to compare countries: "≈ US$" at the ECB reference rates frozen in the edition, always beside the store's own local price,
+  and only on the index pages (the test fails if another file imports `lib/box-index`). Never a product page, tile, best price,
+  deal, feed or JSON-LD.
+- **Same product, stores only.** One TCGplayer product id; the cheapest in-stock store price, no pre-order, stale, eBay, TCGplayer
+  or Amazon row. New Zealand (no TCG Prices market) is read from DexCompare's and MTG Compare's offers by the TCGplayer photo id,
+  the sisters rule. A listing whose link names a half box, 18 packs, a case or another language is refused, and a box with any
+  price outside 60-167% of its own seven-market median is left out. Only boxes priced in all seven markets count.
+- **Tax and thin markets are said on the page:** UK/EU/AU/NZ/SG prices include VAT/GST, US/CA are before sales tax; NZ and SG
+  usually have two or three stores per box.
+- Cut by hand once a month after a data release (`SISTER_DIR=.. npx tsx scripts/box-index-edition.ts --id yyyy-mm`); the script
+  refuses to overwrite an edition. No outreach until the owner has read the pitches.
+- Found while building it, still live on product pages: a half box (Delta Reign, SG), an 18-pack box (Pitch Black, SG), a German
+  18-pack display (Paradox Rift, EU) and a Chinese edition (Riftbound Origins, EU) filed under standard box ids. Not fixed here.

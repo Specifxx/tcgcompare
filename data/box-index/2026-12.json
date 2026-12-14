@@ -1,0 +1,3610 @@
+{
+ "v": 1,
+ "id": "2026-12",
+ "title": "Booster Box Index, December 2026",
+ "published": "2026-12-14",
+ "priceDate": "2026-12-14",
+ "fx": {
+  "date": "2026-12-11",
+  "source": "European Central Bank reference rates",
+  "perUsd": {
+   "AUD": 1.5306,
+   "CAD": 1.4348,
+   "EUR": 0.92421,
+   "GBP": 0.77177,
+   "NZD": 1.8544,
+   "SGD": 1.2961
+  }
+ },
+ "boxes": [
+  {
+   "id": 695112,
+   "name": "Abyss Eye Booster Box",
+   "slug": "abyss-eye-booster-box",
+   "game": "Pokémon Japan",
+   "gameSlug": "pokemon-japan",
+   "set": "M5: Abyss Eye",
+   "prices": {
+    "US": {
+     "cents": 5999,
+     "currency": "USD",
+     "store": "Burbank Sportscards",
+     "stores": 28
+    },
+    "CA": {
+     "cents": 9495,
+     "currency": "CAD",
+     "store": "401 Games",
+     "stores": 16
+    },
+    "EU": {
+     "cents": 6990,
+     "currency": "EUR",
+     "store": "Toy Treasure",
+     "stores": 29
+    },
+    "SG": {
+     "cents": 8700,
+     "currency": "SGD",
+     "store": "Jiggle TCG",
+     "stores": 3
+    },
+    "AU": {
+     "cents": 10000,
+     "currency": "AUD",
+     "store": "One Stop Poke Shop",
+     "stores": 9
+    },
+    "UK": {
+     "cents": 6200,
+     "currency": "GBP",
+     "store": "PokeStadium Cards",
+     "stores": 9
+    },
+    "NZ": {
+     "cents": 15999,
+     "currency": "NZD",
+     "store": "Im Your Wardrobe",
+     "stores": 1
+    }
+   }
+  },
+  {
+   "id": 604250,
+   "name": "Aetherdrift - Play Booster Display",
+   "slug": "aetherdrift-play-booster-display",
+   "game": "Magic: The Gathering",
+   "gameSlug": "magic-the-gathering",
+   "set": "Aetherdrift",
+   "prices": {
+    "US": {
+     "cents": 9995,
+     "currency": "USD",
+     "store": "Galactic Toys & Collectibles",
+     "stores": 81
+    },
+    "CA": {
+     "cents": 15499,
+     "currency": "CAD",
+     "store": "Level Up Games",
+     "stores": 45
+    },
+    "EU": {
+     "cents": 9999,
+     "currency": "EUR",
+     "store": "Card House Of The East",
+     "stores": 12
+    },
+    "SG": {
+     "cents": 17000,
+     "currency": "SGD",
+     "store": "Team Card Game",
+     "stores": 2
+    },
+    "AU": {
+     "cents": 18999,
+     "currency": "AUD",
+     "store": "The Card Cave",
+     "stores": 18
+    },
+    "UK": {
+     "cents": 10995,
+     "currency": "GBP",
+     "store": "Collectors Kingdom",
+     "stores": 7
+    },
+    "NZ": {
+     "cents": 29000,
+     "currency": "NZD",
+     "store": "Nova Games",
+     "stores": 3
+    }
+   }
+  },
+  {
+   "id": 565231,
+   "name": "Ancient Roar Booster Box",
+   "slug": "ancient-roar-booster-box",
+   "game": "Pokémon Japan",
+   "gameSlug": "pokemon-japan",
+   "set": "SV4K: Ancient Roar",
+   "prices": {
+    "US": {
+     "cents": 9675,
+     "currency": "USD",
+     "store": "Common Lands",
+     "stores": 9
+    },
+    "CA": {
+     "cents": 11899,
+     "currency": "CAD",
+     "store": "Zeni Trading Company International",
+     "stores": 6
+    },
+    "EU": {
+     "cents": 7490,
+     "currency": "EUR",
+     "store": "Slabstore",
+     "stores": 7
+    },
+    "SG": {
+     "cents": 9000,
+     "currency": "SGD",
+     "store": "Cardboard Collectible",
+     "stores": 1
+    },
+    "AU": {
+     "cents": 14000,
+     "currency": "AUD",
+     "store": "Eclipse Games",
+     "stores": 6
+    },
+    "UK": {
+     "cents": 6995,
+     "currency": "GBP",
+     "store": "Double Sleeved",
+     "stores": 5
+    },
+    "NZ": {
+     "cents": 21388,
+     "currency": "NZD",
+     "store": "The Game Tree NZ",
+     "stores": 2
+    }
+   }
+  },
+  {
+   "id": 265519,
+   "name": "Astral Radiance Booster Box",
+   "slug": "astral-radiance-booster-box",
+   "game": "Pokémon",
+   "gameSlug": "pokemon",
+   "set": "SWSH10: Astral Radiance",
+   "prices": {
+    "US": {
+     "cents": 40999,
+     "currency": "USD",
+     "store": "Wilson Trading Card Co.",
+     "stores": 9
+    },
+    "CA": {
+     "cents": 54995,
+     "currency": "CAD",
+     "store": "401 Games",
+     "stores": 17
+    },
+    "EU": {
+     "cents": 34499,
+     "currency": "EUR",
+     "store": "DavidPTCG",
+     "stores": 2
+    },
+    "SG": {
+     "cents": 53000,
+     "currency": "SGD",
+     "store": "The Avid Collectors",
+     "stores": 2
+    },
+    "AU": {
+     "cents": 48000,
+     "currency": "AUD",
+     "store": "Troll Aus Melbourne",
+     "stores": 7
+    },
+    "UK": {
+     "cents": 35000,
+     "currency": "GBP",
+     "store": "Impact League TCG",
+     "stores": 1
+    },
+    "NZ": {
+     "cents": 68999,
+     "currency": "NZD",
+     "store": "Poke Stash",
+     "stores": 2
+    }
+   }
+  },
+  {
+   "id": 648650,
+   "name": "Avatar: The Last Airbender - Collector Booster Display",
+   "slug": "avatar-the-last-airbender-collector-booster-display",
+   "game": "Magic: The Gathering",
+   "gameSlug": "magic-the-gathering",
+   "set": "Avatar: The Last Airbender",
+   "prices": {
+    "US": {
+     "cents": 39999,
+     "currency": "USD",
+     "store": "Eclipse Cards and Hobby",
+     "stores": 16
+    },
+    "CA": {
+     "cents": 56447,
+     "currency": "CAD",
+     "store": "Collect-Edition",
+     "stores": 15
+    },
+    "EU": {
+     "cents": 36000,
+     "currency": "EUR",
+     "store": "IKIGAI COMICS",
+     "stores": 10
+    },
+    "SG": {
+     "cents": 53000,
+     "currency": "SGD",
+     "store": "Brints Collectibles",
+     "stores": 3
+    },
+    "AU": {
+     "cents": 54900,
+     "currency": "AUD",
+     "store": "Behold Games",
+     "stores": 15
+    },
+    "UK": {
+     "cents": 34999,
+     "currency": "GBP",
+     "store": "Eterna Cards",
+     "stores": 4
+    },
+    "NZ": {
+     "cents": 64500,
+     "currency": "NZD",
+     "store": "Collectors Guild",
+     "stores": 4
+    }
+   }
+  },
+  {
+   "id": 648679,
+   "name": "Avatar: The Last Airbender - Jumpstart Booster Display",
+   "slug": "avatar-the-last-airbender-jumpstart-booster-display",
+   "game": "Magic: The Gathering",
+   "gameSlug": "magic-the-gathering",
+   "set": "Avatar: The Last Airbender",
+   "prices": {
+    "US": {
+     "cents": 7500,
+     "currency": "USD",
+     "store": "NovaBreak",
+     "stores": 73
+    },
+    "CA": {
+     "cents": 12999,
+     "currency": "CAD",
+     "store": "Level Up Games",
+     "stores": 35
+    },
+    "EU": {
+     "cents": 10990,
+     "currency": "EUR",
+     "store": "La Gilda di Busto",
+     "stores": 2
+    },
+    "SG": {
+     "cents": 17000,
+     "currency": "SGD",
+     "store": "Brints Collectibles",
+     "stores": 2
+    },
+    "AU": {
+     "cents": 16500,
+     "currency": "AUD",
+     "store": "Raptor Games",
+     "stores": 18
+    },
+    "UK": {
+     "cents": 10495,
+     "currency": "GBP",
+     "store": "Eclipse Cards",
+     "stores": 5
+    },
+    "NZ": {
+     "cents": 20000,
+     "currency": "NZD",
+     "store": "Goblin Games NZ",
+     "stores": 1
+    }
+   }
+  },
+  {
+   "id": 648643,
+   "name": "Avatar: The Last Airbender - Play Booster Display",
+   "slug": "avatar-the-last-airbender-play-booster-display",
+   "game": "Magic: The Gathering",
+   "gameSlug": "magic-the-gathering",
+   "set": "Avatar: The Last Airbender",
+   "prices": {
+    "US": {
+     "cents": 12495,
+     "currency": "USD",
+     "store": "ChampionTCG",
+     "stores": 80
+    },
+    "CA": {
+     "cents": 19995,
+     "currency": "CAD",
+     "store": "Cartes Léo",
+     "stores": 40
+    },
+    "EU": {
+     "cents": 12943,
+     "currency": "EUR",
+     "store": "Versus Gamecenter Lisboa",
+     "stores": 16
+    },
+    "SG": {
+     "cents": 19900,
+     "currency": "SGD",
+     "store": "Daimonji TCG",
+     "stores": 1
+    },
+    "AU": {
+     "cents": 22500,
+     "currency": "AUD",
+     "store": "Pro Gamers & Collectables",
+     "stores": 22
+    },
+    "UK": {
+     "cents": 12729,
+     "currency": "GBP",
+     "store": "Zatu Games",
+     "stores": 15
+    },
+    "NZ": {
+     "cents": 26000,
+     "currency": "NZD",
+     "store": "Nova Games",
+     "stores": 5
+    }
+   }
+  },
+  {
+   "id": 614707,
+   "name": "Battle Partners Booster Box",
+   "slug": "battle-partners-booster-box",
+   "game": "Pokémon Japan",
+   "gameSlug": "pokemon-japan",
+   "set": "SV9: Battle Partners",
+   "prices": {
+    "US": {
+     "cents": 7999,
+     "currency": "USD",
+     "store": "Collector Store",
+     "stores": 15
+    },
+    "CA": {
+     "cents": 11495,
+     "currency": "CAD",
+     "store": "TonkaTom's TCG Station",
+     "stores": 14
+    },
+    "EU": {
+     "cents": 7999,
+     "currency": "EUR",
+     "store": "TCGViert",
+     "stores": 10
+    },
+    "SG": {
+     "cents": 10000,
+     "currency": "SGD",
+     "store": "Cardboard Collectible",
+     "stores": 3
+    },
+    "AU": {
+     "cents": 13000,
+     "currency": "AUD",
+     "store": "Troll Australia",
+     "stores": 7
+    },
+    "UK": {
+     "cents": 7495,
+     "currency": "GBP",
+     "store": "Buy Any Cards",
+     "stores": 8
+    },
+    "NZ": {
+     "cents": 19588,
+     "currency": "NZD",
+     "store": "The Game Tree NZ",
+     "stores": 2
+    }
+   }
+  },
+  {
+   "id": 637384,
+   "name": "Black Bolt Booster Box",
+   "slug": "black-bolt-booster-box",
+   "game": "Pokémon Japan",
+   "gameSlug": "pokemon-japan",
+   "set": "SV11B: Black Bolt",
+   "prices": {
+    "US": {
+     "cents": 14000,
+     "currency": "USD",
+     "store": "WatsonTCG",
+     "stores": 14
+    },
+    "CA": {
+     "cents": 20999,
+     "currency": "CAD",
+     "store": "Level Up Games",
+     "stores": 9
+    },
+    "EU": {
+     "cents": 15000,
+     "currency": "EUR",
+     "store": "Biridama TCG",
+     "stores": 7
+    },
+    "SG": {
+     "cents": 24000,
+     "currency": "SGD",
+     "store": "Cardboard Collectible",
+     "stores": 2
+    },
+    "AU": {
+     "cents": 27500,
+     "currency": "AUD",
+     "store": "One Stop Poke Shop",
+     "stores": 2
+    },
+    "UK": {
+     "cents": 12999,
+     "currency": "GBP",
+     "store": "PokeStadium Cards",
+     "stores": 6
+    },
+    "NZ": {
+     "cents": 41888,
+     "currency": "NZD",
+     "store": "The Game Tree NZ",
+     "stores": 2
+    }
+   }
+  },
+  {
+   "id": 684444,
+   "name": "Chaos Rising Booster Box",
+   "slug": "chaos-rising-booster-box",
+   "game": "Pokémon",
+   "gameSlug": "pokemon",
+   "set": "ME04: Chaos Rising",
+   "prices": {
+    "US": {
+     "cents": 15999,
+     "currency": "USD",
+     "store": "Level Up Games MD",
+     "stores": 66
+    },
+    "CA": {
+     "cents": 20899,
+     "currency": "CAD",
+     "store": "L'Atelier TCG",
+     "stores": 87
+    },
+    "EU": {
+     "cents": 17999,
+     "currency": "EUR",
+     "store": "CardyX",
+     "stores": 31
+    },
+    "SG": {
+     "cents": 20000,
+     "currency": "SGD",
+     "store": "Daimonji TCG",
+     "stores": 7
+    },
+    "AU": {
+     "cents": 26995,
+     "currency": "AUD",
+     "store": "Grand J Games",
+     "stores": 32
+    },
+    "UK": {
+     "cents": 18399,
+     "currency": "GBP",
+     "store": "Pantheon Cards",
+     "stores": 6
+    },
+    "NZ": {
+     "cents": 34000,
+     "currency": "NZD",
+     "store": "Game Corner",
+     "stores": 5
+    }
+   }
+  },
+  {
+   "id": 565240,
+   "name": "Clay Burst Booster Box",
+   "slug": "clay-burst-booster-box",
+   "game": "Pokémon Japan",
+   "gameSlug": "pokemon-japan",
+   "set": "SV2D: Clay Burst",
+   "prices": {
+    "US": {
+     "cents": 9799,
+     "currency": "USD",
+     "store": "Collector Store",
+     "stores": 9
+    },
+    "CA": {
+     "cents": 13399,
+     "currency": "CAD",
+     "store": "Zeni Trading Company International",
+     "stores": 8
+    },
+    "EU": {
+     "cents": 8999,
+     "currency": "EUR",
+     "store": "TCGViert",
+     "stores": 6
+    },
+    "SG": {
+     "cents": 11000,
+     "currency": "SGD",
+     "store": "Cardboard Collectible",
+     "stores": 1
+    },
+    "AU": {
+     "cents": 14400,
+     "currency": "AUD",
+     "store": "Gamerholic",
+     "stores": 5
+    },
+    "UK": {
+     "cents": 7495,
+     "currency": "GBP",
+     "store": "TGC Collectables (The Game Collection)",
+     "stores": 5
+    },
+    "NZ": {
+     "cents": 18388,
+     "currency": "NZD",
+     "store": "The Game Tree NZ",
+     "stores": 2
+    }
+   }
+  },
+  {
+   "id": 565226,
+   "name": "Crimson Haze Booster Box",
+   "slug": "crimson-haze-booster-box",
+   "game": "Pokémon Japan",
+   "gameSlug": "pokemon-japan",
+   "set": "SV5a: Crimson Haze",
+   "prices": {
+    "US": {
+     "cents": 9995,
+     "currency": "USD",
+     "store": "Black Wolf Collectibles",
+     "stores": 6
+    },
+    "CA": {
+     "cents": 14995,
+     "currency": "CAD",
+     "store": "KanZenGames Sports & Collectibles",
+     "stores": 7
+    },
+    "EU": {
+     "cents": 9995,
+     "currency": "EUR",
+     "store": "TCG Stars",
+     "stores": 5
+    },
+    "SG": {
+     "cents": 13000,
+     "currency": "SGD",
+     "store": "Cardboard Collectible",
+     "stores": 3
+    },
+    "AU": {
+     "cents": 16000,
+     "currency": "AUD",
+     "store": "Gamerholic",
+     "stores": 4
+    },
+    "UK": {
+     "cents": 8000,
+     "currency": "GBP",
+     "store": "PokeStadium Cards",
+     "stores": 4
+    },
+    "NZ": {
+     "cents": 22499,
+     "currency": "NZD",
+     "store": "Im Your Wardrobe",
+     "stores": 2
+    }
+   }
+  },
+  {
+   "id": 565222,
+   "name": "Cyber Judge Booster Box",
+   "slug": "cyber-judge-booster-box",
+   "game": "Pokémon Japan",
+   "gameSlug": "pokemon-japan",
+   "set": "SV5M: Cyber Judge",
+   "prices": {
+    "US": {
+     "cents": 8495,
+     "currency": "USD",
+     "store": "Black Wolf Collectibles",
+     "stores": 8
+    },
+    "CA": {
+     "cents": 11899,
+     "currency": "CAD",
+     "store": "Zeni Trading Company International",
+     "stores": 7
+    },
+    "EU": {
+     "cents": 6990,
+     "currency": "EUR",
+     "store": "Slabstore",
+     "stores": 6
+    },
+    "SG": {
+     "cents": 9000,
+     "currency": "SGD",
+     "store": "Cardboard Collectible",
+     "stores": 1
+    },
+    "AU": {
+     "cents": 14000,
+     "currency": "AUD",
+     "store": "Eclipse Games",
+     "stores": 3
+    },
+    "UK": {
+     "cents": 7495,
+     "currency": "GBP",
+     "store": "TGC Collectables (The Game Collection)",
+     "stores": 4
+    },
+    "NZ": {
+     "cents": 20588,
+     "currency": "NZD",
+     "store": "The Game Tree NZ",
+     "stores": 2
+    }
+   }
+  },
+  {
+   "id": 712094,
+   "name": "Delta Reign Booster Box",
+   "slug": "delta-reign-booster-box",
+   "game": "Pokémon",
+   "gameSlug": "pokemon",
+   "set": "ME06: Delta Reign",
+   "prices": {
+    "US": {
+     "cents": 15999,
+     "currency": "USD",
+     "store": "On-Board Gaming",
+     "stores": 75
+    },
+    "CA": {
+     "cents": 21895,
+     "currency": "CAD",
+     "store": "L'Atelier TCG",
+     "stores": 89
+    },
+    "EU": {
+     "cents": 18999,
+     "currency": "EUR",
+     "store": "DavidPTCG",
+     "stores": 31
+    },
+    "SG": {
+     "cents": 18947,
+     "currency": "SGD",
+     "store": "Sawadeekard",
+     "stores": 8
+    },
+    "AU": {
+     "cents": 29995,
+     "currency": "AUD",
+     "store": "Trainer Town",
+     "stores": 30
+    },
+    "UK": {
+     "cents": 15000,
+     "currency": "GBP",
+     "store": "TCG Group",
+     "stores": 13
+    },
+    "NZ": {
+     "cents": 35999,
+     "currency": "NZD",
+     "store": "WP Games",
+     "stores": 7
+    }
+   }
+  },
+  {
+   "id": 624679,
+   "name": "Destined Rivals Booster Box",
+   "slug": "destined-rivals-booster-box",
+   "game": "Pokémon",
+   "gameSlug": "pokemon",
+   "set": "SV10: Destined Rivals",
+   "prices": {
+    "US": {
+     "cents": 35999,
+     "currency": "USD",
+     "store": "Mystic TCG",
+     "stores": 60
+    },
+    "CA": {
+     "cents": 47499,
+     "currency": "CAD",
+     "store": "PvP Shoppe",
+     "stores": 51
+    },
+    "EU": {
+     "cents": 25200,
+     "currency": "EUR",
+     "store": "Universe TCG",
+     "stores": 14
+    },
+    "SG": {
+     "cents": 60000,
+     "currency": "SGD",
+     "store": "Gaming Otaku",
+     "stores": 2
+    },
+    "AU": {
+     "cents": 62999,
+     "currency": "AUD",
+     "store": "PokéBox",
+     "stores": 10
+    },
+    "UK": {
+     "cents": 27999,
+     "currency": "GBP",
+     "store": "Trainer's Haven",
+     "stores": 16
+    },
+    "NZ": {
+     "cents": 99999,
+     "currency": "NZD",
+     "store": "Poke Stash",
+     "stores": 2
+    }
+   }
+  },
+  {
+   "id": 618890,
+   "name": "FINAL FANTASY - Play Booster Display",
+   "slug": "final-fantasy-play-booster-display",
+   "game": "Magic: The Gathering",
+   "gameSlug": "magic-the-gathering",
+   "set": "FINAL FANTASY",
+   "prices": {
+    "US": {
+     "cents": 26000,
+     "currency": "USD",
+     "store": "Philly TCG",
+     "stores": 13
+    },
+    "CA": {
+     "cents": 37499,
+     "currency": "CAD",
+     "store": "Card Caster",
+     "stores": 2
+    },
+    "EU": {
+     "cents": 16990,
+     "currency": "EUR",
+     "store": "Baruzcard.it",
+     "stores": 11
+    },
+    "SG": {
+     "cents": 35000,
+     "currency": "SGD",
+     "store": "1Collectibles",
+     "stores": 1
+    },
+    "AU": {
+     "cents": 29900,
+     "currency": "AUD",
+     "store": "Collectors Colosseum",
+     "stores": 5
+    },
+    "UK": {
+     "cents": 18999,
+     "currency": "GBP",
+     "store": "GameCorner",
+     "stores": 2
+    },
+    "NZ": {
+     "cents": 39900,
+     "currency": "NZD",
+     "store": "Card Merchant",
+     "stores": 1
+    }
+   }
+  },
+  {
+   "id": 565228,
+   "name": "Future Flash Booster Box",
+   "slug": "future-flash-booster-box",
+   "game": "Pokémon Japan",
+   "gameSlug": "pokemon-japan",
+   "set": "SV4M: Future Flash",
+   "prices": {
+    "US": {
+     "cents": 8975,
+     "currency": "USD",
+     "store": "Common Lands",
+     "stores": 10
+    },
+    "CA": {
+     "cents": 11699,
+     "currency": "CAD",
+     "store": "Zeni Trading Company International",
+     "stores": 9
+    },
+    "EU": {
+     "cents": 8200,
+     "currency": "EUR",
+     "store": "Templars Arena",
+     "stores": 4
+    },
+    "SG": {
+     "cents": 9000,
+     "currency": "SGD",
+     "store": "Cardboard Collectible",
+     "stores": 1
+    },
+    "AU": {
+     "cents": 13000,
+     "currency": "AUD",
+     "store": "One Stop Poke Shop",
+     "stores": 5
+    },
+    "UK": {
+     "cents": 6899,
+     "currency": "GBP",
+     "store": "PokeStadium Cards",
+     "stores": 4
+    },
+    "NZ": {
+     "cents": 18999,
+     "currency": "NZD",
+     "store": "Im Your Wardrobe",
+     "stores": 2
+    }
+   }
+  },
+  {
+   "id": 623310,
+   "name": "Heat Wave Arena Booster Box",
+   "slug": "heat-wave-arena-booster-box",
+   "game": "Pokémon Japan",
+   "gameSlug": "pokemon-japan",
+   "set": "SV9a: Heat Wave Arena",
+   "prices": {
+    "US": {
+     "cents": 9999,
+     "currency": "USD",
+     "store": "Primepull TCG",
+     "stores": 13
+    },
+    "CA": {
+     "cents": 12999,
+     "currency": "CAD",
+     "store": "Pop Collectibles Canada",
+     "stores": 14
+    },
+    "EU": {
+     "cents": 13999,
+     "currency": "EUR",
+     "store": "Miki's Card Shop",
+     "stores": 6
+    },
+    "SG": {
+     "cents": 18000,
+     "currency": "SGD",
+     "store": "Cardboard Collectible",
+     "stores": 1
+    },
+    "AU": {
+     "cents": 19999,
+     "currency": "AUD",
+     "store": "Dragon Loot",
+     "stores": 6
+    },
+    "UK": {
+     "cents": 11899,
+     "currency": "GBP",
+     "store": "Hokey Poke Games",
+     "stores": 5
+    },
+    "NZ": {
+     "cents": 31999,
+     "currency": "NZD",
+     "store": "Im Your Wardrobe",
+     "stores": 2
+    }
+   }
+  },
+  {
+   "id": 574876,
+   "name": "Incandescent Arcana Booster Box",
+   "slug": "incandescent-arcana-booster-box",
+   "game": "Pokémon Japan",
+   "gameSlug": "pokemon-japan",
+   "set": "S11a: Incandescent Arcana",
+   "prices": {
+    "US": {
+     "cents": 11700,
+     "currency": "USD",
+     "store": "Super Anime Store",
+     "stores": 5
+    },
+    "CA": {
+     "cents": 13995,
+     "currency": "CAD",
+     "store": "GamesLand Canada",
+     "stores": 1
+    },
+    "EU": {
+     "cents": 7999,
+     "currency": "EUR",
+     "store": "cardgames24",
+     "stores": 5
+    },
+    "SG": {
+     "cents": 12000,
+     "currency": "SGD",
+     "store": "Cardboard Collectible",
+     "stores": 1
+    },
+    "AU": {
+     "cents": 15300,
+     "currency": "AUD",
+     "store": "Gamerholic",
+     "stores": 1
+    },
+    "UK": {
+     "cents": 8499,
+     "currency": "GBP",
+     "store": "Eterna Cards",
+     "stores": 3
+    },
+    "NZ": {
+     "cents": 21988,
+     "currency": "NZD",
+     "store": "The Game Tree NZ",
+     "stores": 2
+    }
+   }
+  },
+  {
+   "id": 655968,
+   "name": "Inferno X Booster Box",
+   "slug": "inferno-x-booster-box",
+   "game": "Pokémon Japan",
+   "gameSlug": "pokemon-japan",
+   "set": "M2: Inferno X",
+   "prices": {
+    "US": {
+     "cents": 10499,
+     "currency": "USD",
+     "store": "Primepull TCG",
+     "stores": 14
+    },
+    "CA": {
+     "cents": 17995,
+     "currency": "CAD",
+     "store": "GamesLand Canada",
+     "stores": 15
+    },
+    "EU": {
+     "cents": 10499,
+     "currency": "EUR",
+     "store": "Crispy Cards",
+     "stores": 9
+    },
+    "SG": {
+     "cents": 16000,
+     "currency": "SGD",
+     "store": "Cardboard Collectible",
+     "stores": 4
+    },
+    "AU": {
+     "cents": 19999,
+     "currency": "AUD",
+     "store": "Urban Empire Collectables",
+     "stores": 6
+    },
+    "UK": {
+     "cents": 9899,
+     "currency": "GBP",
+     "store": "PokeStadium Cards",
+     "stores": 7
+    },
+    "NZ": {
+     "cents": 28999,
+     "currency": "NZD",
+     "store": "Im Your Wardrobe",
+     "stores": 2
+    }
+   }
+  },
+  {
+   "id": 656312,
+   "name": "Lorwyn Eclipsed - Play Booster Display",
+   "slug": "lorwyn-eclipsed-play-booster-display",
+   "game": "Magic: The Gathering",
+   "gameSlug": "magic-the-gathering",
+   "set": "Lorwyn Eclipsed",
+   "prices": {
+    "US": {
+     "cents": 9834,
+     "currency": "USD",
+     "store": "Gamelandia",
+     "stores": 104
+    },
+    "CA": {
+     "cents": 14499,
+     "currency": "CAD",
+     "store": "La Boîte Mystère",
+     "stores": 65
+    },
+    "EU": {
+     "cents": 11990,
+     "currency": "EUR",
+     "store": "Spielewelt Amberg",
+     "stores": 19
+    },
+    "SG": {
+     "cents": 14800,
+     "currency": "SGD",
+     "store": "Daimonji TCG",
+     "stores": 3
+    },
+    "AU": {
+     "cents": 17995,
+     "currency": "AUD",
+     "store": "Grand J Games",
+     "stores": 28
+    },
+    "UK": {
+     "cents": 11995,
+     "currency": "GBP",
+     "store": "Collectors Kingdom",
+     "stores": 16
+    },
+    "NZ": {
+     "cents": 29500,
+     "currency": "NZD",
+     "store": "Nova Games",
+     "stores": 3
+    }
+   }
+  },
+  {
+   "id": 277324,
+   "name": "Lost Origin Booster Box",
+   "slug": "lost-origin-booster-box",
+   "game": "Pokémon",
+   "gameSlug": "pokemon",
+   "set": "SWSH11: Lost Origin",
+   "prices": {
+    "US": {
+     "cents": 74999,
+     "currency": "USD",
+     "store": "New Cut - Card N All Gaming",
+     "stores": 10
+    },
+    "CA": {
+     "cents": 99999,
+     "currency": "CAD",
+     "store": "All-In Hobby Sports",
+     "stores": 20
+    },
+    "EU": {
+     "cents": 69999,
+     "currency": "EUR",
+     "store": "Bescards",
+     "stores": 3
+    },
+    "SG": {
+     "cents": 100000,
+     "currency": "SGD",
+     "store": "The Avid Collectors",
+     "stores": 1
+    },
+    "AU": {
+     "cents": 120000,
+     "currency": "AUD",
+     "store": "Collectors Galore",
+     "stores": 5
+    },
+    "UK": {
+     "cents": 65000,
+     "currency": "GBP",
+     "store": "Impact League TCG",
+     "stores": 1
+    },
+    "NZ": {
+     "cents": 165888,
+     "currency": "NZD",
+     "store": "The Game Tree NZ",
+     "stores": 1
+    }
+   }
+  },
+  {
+   "id": 562118,
+   "name": "Magic: The Gathering Foundations - Play Booster Display",
+   "slug": "magic-the-gathering-foundations-play-booster-display",
+   "game": "Magic: The Gathering",
+   "gameSlug": "magic-the-gathering",
+   "set": "Foundations",
+   "prices": {
+    "US": {
+     "cents": 14999,
+     "currency": "USD",
+     "store": "Gator's Card Den",
+     "stores": 22
+    },
+    "CA": {
+     "cents": 21995,
+     "currency": "CAD",
+     "store": "Cartes Léo",
+     "stores": 17
+    },
+    "EU": {
+     "cents": 13999,
+     "currency": "EUR",
+     "store": "Moon-Shadow Store",
+     "stores": 10
+    },
+    "SG": {
+     "cents": 20000,
+     "currency": "SGD",
+     "store": "The Avid Collectors",
+     "stores": 1
+    },
+    "AU": {
+     "cents": 25000,
+     "currency": "AUD",
+     "store": "Playmantis",
+     "stores": 7
+    },
+    "UK": {
+     "cents": 13999,
+     "currency": "GBP",
+     "store": "Travelling Man",
+     "stores": 8
+    },
+    "NZ": {
+     "cents": 35000,
+     "currency": "NZD",
+     "store": "Card Merchant",
+     "stores": 2
+    }
+   }
+  },
+  {
+   "id": 675606,
+   "name": "Marvel Super Heroes - Collector Booster Display",
+   "slug": "marvel-super-heroes-collector-booster-display",
+   "game": "Magic: The Gathering",
+   "gameSlug": "magic-the-gathering",
+   "set": "Marvel Super Heroes",
+   "prices": {
+    "US": {
+     "cents": 39599,
+     "currency": "USD",
+     "store": "Toynado Alley, LLC",
+     "stores": 22
+    },
+    "CA": {
+     "cents": 58131,
+     "currency": "CAD",
+     "store": "L'Atelier TCG",
+     "stores": 13
+    },
+    "EU": {
+     "cents": 32990,
+     "currency": "EUR",
+     "store": "Toy Treasure",
+     "stores": 10
+    },
+    "SG": {
+     "cents": 60000,
+     "currency": "SGD",
+     "store": "Team Card Game",
+     "stores": 2
+    },
+    "AU": {
+     "cents": 52000,
+     "currency": "AUD",
+     "store": "Luna Cards",
+     "stores": 17
+    },
+    "UK": {
+     "cents": 30995,
+     "currency": "GBP",
+     "store": "Roll N Play",
+     "stores": 10
+    },
+    "NZ": {
+     "cents": 75000,
+     "currency": "NZD",
+     "store": "TCG Mana Vault",
+     "stores": 4
+    }
+   }
+  },
+  {
+   "id": 675603,
+   "name": "Marvel Super Heroes - Play Booster Display",
+   "slug": "marvel-super-heroes-play-booster-display",
+   "game": "Magic: The Gathering",
+   "gameSlug": "magic-the-gathering",
+   "set": "Marvel Super Heroes",
+   "prices": {
+    "US": {
+     "cents": 9500,
+     "currency": "USD",
+     "store": "4GS Games",
+     "stores": 104
+    },
+    "CA": {
+     "cents": 15499,
+     "currency": "CAD",
+     "store": "La Boutique Mythique | Lévis",
+     "stores": 75
+    },
+    "EU": {
+     "cents": 9995,
+     "currency": "EUR",
+     "store": "The Dragoncard",
+     "stores": 33
+    },
+    "SG": {
+     "cents": 13600,
+     "currency": "SGD",
+     "store": "TEFUDA",
+     "stores": 7
+    },
+    "AU": {
+     "cents": 19995,
+     "currency": "AUD",
+     "store": "Tabletop Commons",
+     "stores": 27
+    },
+    "UK": {
+     "cents": 10000,
+     "currency": "GBP",
+     "store": "Elemental Cards",
+     "stores": 27
+    },
+    "NZ": {
+     "cents": 28900,
+     "currency": "NZD",
+     "store": "Collectors Guild",
+     "stores": 5
+    }
+   }
+  },
+  {
+   "id": 621110,
+   "name": "Marvel's Spider-Man - Collector Booster Display",
+   "slug": "marvels-spider-man-collector-booster-display",
+   "game": "Magic: The Gathering",
+   "gameSlug": "magic-the-gathering",
+   "set": "Marvel's Spider-Man",
+   "prices": {
+    "US": {
+     "cents": 37999,
+     "currency": "USD",
+     "store": "Double Infinity Gaming",
+     "stores": 26
+    },
+    "CA": {
+     "cents": 53489,
+     "currency": "CAD",
+     "store": "L'Atelier TCG",
+     "stores": 13
+    },
+    "EU": {
+     "cents": 37995,
+     "currency": "EUR",
+     "store": "FreakCorp",
+     "stores": 7
+    },
+    "SG": {
+     "cents": 50000,
+     "currency": "SGD",
+     "store": "Team Card Game",
+     "stores": 4
+    },
+    "AU": {
+     "cents": 56900,
+     "currency": "AUD",
+     "store": "Spellroo Gaming",
+     "stores": 15
+    },
+    "UK": {
+     "cents": 31900,
+     "currency": "GBP",
+     "store": "AJ Toys & Books",
+     "stores": 8
+    },
+    "NZ": {
+     "cents": 75000,
+     "currency": "NZD",
+     "store": "Collectors Guild",
+     "stores": 4
+    }
+   }
+  },
+  {
+   "id": 621107,
+   "name": "Marvel's Spider-Man - Play Booster Display",
+   "slug": "marvels-spider-man-play-booster-display",
+   "game": "Magic: The Gathering",
+   "gameSlug": "magic-the-gathering",
+   "set": "Marvel's Spider-Man",
+   "prices": {
+    "US": {
+     "cents": 9999,
+     "currency": "USD",
+     "store": "Gamelandia",
+     "stores": 90
+    },
+    "CA": {
+     "cents": 17999,
+     "currency": "CAD",
+     "store": "Kingdom of the Titans (Cards)",
+     "stores": 48
+    },
+    "EU": {
+     "cents": 9995,
+     "currency": "EUR",
+     "store": "The Dragoncard",
+     "stores": 29
+    },
+    "SG": {
+     "cents": 21000,
+     "currency": "SGD",
+     "store": "Flagship Games",
+     "stores": 2
+    },
+    "AU": {
+     "cents": 18500,
+     "currency": "AUD",
+     "store": "Pro Gamers & Collectables",
+     "stores": 24
+    },
+    "UK": {
+     "cents": 9999,
+     "currency": "GBP",
+     "store": "Pixel Hub",
+     "stores": 21
+    },
+    "NZ": {
+     "cents": 25000,
+     "currency": "NZD",
+     "store": "Goblin Games NZ",
+     "stores": 5
+    }
+   }
+  },
+  {
+   "id": 647500,
+   "name": "Mega Brave Booster Box",
+   "slug": "mega-brave-booster-box",
+   "game": "Pokémon Japan",
+   "gameSlug": "pokemon-japan",
+   "set": "m1L: Mega Brave",
+   "prices": {
+    "US": {
+     "cents": 6999,
+     "currency": "USD",
+     "store": "Blue Mist",
+     "stores": 20
+    },
+    "CA": {
+     "cents": 8999,
+     "currency": "CAD",
+     "store": "KanZenGames Sports & Collectibles",
+     "stores": 21
+    },
+    "EU": {
+     "cents": 5995,
+     "currency": "EUR",
+     "store": "GranCards",
+     "stores": 22
+    },
+    "SG": {
+     "cents": 8500,
+     "currency": "SGD",
+     "store": "Jiggle TCG",
+     "stores": 3
+    },
+    "AU": {
+     "cents": 10500,
+     "currency": "AUD",
+     "store": "Gamerholic",
+     "stores": 10
+    },
+    "UK": {
+     "cents": 6499,
+     "currency": "GBP",
+     "store": "Titan Cards",
+     "stores": 9
+    },
+    "NZ": {
+     "cents": 15999,
+     "currency": "NZD",
+     "store": "Im Your Wardrobe",
+     "stores": 2
+    }
+   }
+  },
+  {
+   "id": 666254,
+   "name": "Mega Dream ex Booster Box",
+   "slug": "mega-dream-ex-booster-box",
+   "game": "Pokémon Japan",
+   "gameSlug": "pokemon-japan",
+   "set": "M2a: High Class Pack: MEGA Dream ex",
+   "prices": {
+    "US": {
+     "cents": 8799,
+     "currency": "USD",
+     "store": "Derium's CCGs",
+     "stores": 18
+    },
+    "CA": {
+     "cents": 14495,
+     "currency": "CAD",
+     "store": "KanZenGames Sports & Collectibles",
+     "stores": 20
+    },
+    "EU": {
+     "cents": 8000,
+     "currency": "EUR",
+     "store": "TreasureHub TCG",
+     "stores": 20
+    },
+    "SG": {
+     "cents": 11000,
+     "currency": "SGD",
+     "store": "Cardboard Collectible",
+     "stores": 3
+    },
+    "AU": {
+     "cents": 14995,
+     "currency": "AUD",
+     "store": "GD Games",
+     "stores": 11
+    },
+    "UK": {
+     "cents": 8795,
+     "currency": "GBP",
+     "store": "TGC Collectables (The Game Collection)",
+     "stores": 4
+    },
+    "NZ": {
+     "cents": 23588,
+     "currency": "NZD",
+     "store": "The Game Tree NZ",
+     "stores": 2
+    }
+   }
+  },
+  {
+   "id": 718620,
+   "name": "MEGA Expansion 30th Celebration Booster Box",
+   "slug": "mega-expansion-30th-celebration-booster-box",
+   "game": "Pokémon Japan",
+   "gameSlug": "pokemon-japan",
+   "set": "M6a: MEGA Expansion 30th Celebration",
+   "prices": {
+    "US": {
+     "cents": 14499,
+     "currency": "USD",
+     "store": "Primepull TCG",
+     "stores": 15
+    },
+    "CA": {
+     "cents": 21995,
+     "currency": "CAD",
+     "store": "Collector's Avenue",
+     "stores": 11
+    },
+    "EU": {
+     "cents": 14995,
+     "currency": "EUR",
+     "store": "Cardbuddys",
+     "stores": 20
+    },
+    "SG": {
+     "cents": 19000,
+     "currency": "SGD",
+     "store": "Cardboard Collectible",
+     "stores": 2
+    },
+    "AU": {
+     "cents": 21999,
+     "currency": "AUD",
+     "store": "Light of Cards",
+     "stores": 7
+    },
+    "UK": {
+     "cents": 14995,
+     "currency": "GBP",
+     "store": "TGC Collectables (The Game Collection)",
+     "stores": 5
+    },
+    "NZ": {
+     "cents": 36888,
+     "currency": "NZD",
+     "store": "The Game Tree NZ",
+     "stores": 2
+    }
+   }
+  },
+  {
+   "id": 647501,
+   "name": "Mega Symphonia Booster Box",
+   "slug": "mega-symphonia-booster-box",
+   "game": "Pokémon Japan",
+   "gameSlug": "pokemon-japan",
+   "set": "m1S: Mega Symphonia",
+   "prices": {
+    "US": {
+     "cents": 5799,
+     "currency": "USD",
+     "store": "Collector Store",
+     "stores": 20
+    },
+    "CA": {
+     "cents": 8995,
+     "currency": "CAD",
+     "store": "Collector's Avenue",
+     "stores": 20
+    },
+    "EU": {
+     "cents": 5995,
+     "currency": "EUR",
+     "store": "GranCards",
+     "stores": 23
+    },
+    "SG": {
+     "cents": 8300,
+     "currency": "SGD",
+     "store": "Jiggle TCG",
+     "stores": 3
+    },
+    "AU": {
+     "cents": 10000,
+     "currency": "AUD",
+     "store": "Gamerholic",
+     "stores": 10
+    },
+    "UK": {
+     "cents": 4699,
+     "currency": "GBP",
+     "store": "Hokey Poke Games",
+     "stores": 9
+    },
+    "NZ": {
+     "cents": 18988,
+     "currency": "NZD",
+     "store": "The Game Tree NZ",
+     "stores": 2
+    }
+   }
+  },
+  {
+   "id": 529964,
+   "name": "Murders at Karlov Manor - Play Booster Display",
+   "slug": "murders-at-karlov-manor-play-booster-display",
+   "game": "Magic: The Gathering",
+   "gameSlug": "magic-the-gathering",
+   "set": "Murders at Karlov Manor",
+   "prices": {
+    "US": {
+     "cents": 13000,
+     "currency": "USD",
+     "store": "Zenith GG",
+     "stores": 44
+    },
+    "CA": {
+     "cents": 19999,
+     "currency": "CAD",
+     "store": "Red-DragonCA",
+     "stores": 23
+    },
+    "EU": {
+     "cents": 13999,
+     "currency": "EUR",
+     "store": "Gamers Academy",
+     "stores": 5
+    },
+    "SG": {
+     "cents": 20000,
+     "currency": "SGD",
+     "store": "Brints Collectibles",
+     "stores": 1
+    },
+    "AU": {
+     "cents": 23900,
+     "currency": "AUD",
+     "store": "Spellroo Gaming",
+     "stores": 12
+    },
+    "UK": {
+     "cents": 13795,
+     "currency": "GBP",
+     "store": "Troll Trader Cards",
+     "stores": 3
+    },
+    "NZ": {
+     "cents": 29000,
+     "currency": "NZD",
+     "store": "Collectors Guild",
+     "stores": 2
+    }
+   }
+  },
+  {
+   "id": 565218,
+   "name": "Night Wanderer Booster Box",
+   "slug": "night-wanderer-booster-box",
+   "game": "Pokémon Japan",
+   "gameSlug": "pokemon-japan",
+   "set": "SV6a: Night Wanderer",
+   "prices": {
+    "US": {
+     "cents": 9499,
+     "currency": "USD",
+     "store": "Burbank Sportscards",
+     "stores": 12
+    },
+    "CA": {
+     "cents": 11899,
+     "currency": "CAD",
+     "store": "Zeni Trading Company International",
+     "stores": 8
+    },
+    "EU": {
+     "cents": 8500,
+     "currency": "EUR",
+     "store": "Relic",
+     "stores": 8
+    },
+    "SG": {
+     "cents": 12000,
+     "currency": "SGD",
+     "store": "Cardboard Collectible",
+     "stores": 1
+    },
+    "AU": {
+     "cents": 13500,
+     "currency": "AUD",
+     "store": "One Stop Poke Shop",
+     "stores": 6
+    },
+    "UK": {
+     "cents": 7499,
+     "currency": "GBP",
+     "store": "PokeStadium Cards",
+     "stores": 6
+    },
+    "NZ": {
+     "cents": 19999,
+     "currency": "NZD",
+     "store": "Im Your Wardrobe",
+     "stores": 2
+    }
+   }
+  },
+  {
+   "id": 674449,
+   "name": "Nihil Zero Booster Box",
+   "slug": "nihil-zero-booster-box",
+   "game": "Pokémon Japan",
+   "gameSlug": "pokemon-japan",
+   "set": "M3: Nihil Zero",
+   "prices": {
+    "US": {
+     "cents": 6599,
+     "currency": "USD",
+     "store": "Blue Mist",
+     "stores": 26
+    },
+    "CA": {
+     "cents": 9995,
+     "currency": "CAD",
+     "store": "Collector's Avenue",
+     "stores": 20
+    },
+    "EU": {
+     "cents": 5999,
+     "currency": "EUR",
+     "store": "TCG Tavern",
+     "stores": 19
+    },
+    "SG": {
+     "cents": 8800,
+     "currency": "SGD",
+     "store": "Jiggle TCG",
+     "stores": 3
+    },
+    "AU": {
+     "cents": 10999,
+     "currency": "AUD",
+     "store": "Light of Cards",
+     "stores": 5
+    },
+    "UK": {
+     "cents": 5400,
+     "currency": "GBP",
+     "store": "Pokevend",
+     "stores": 12
+    },
+    "NZ": {
+     "cents": 15388,
+     "currency": "NZD",
+     "store": "The Game Tree NZ",
+     "stores": 2
+    }
+   }
+  },
+  {
+   "id": 683774,
+   "name": "Ninja Spinner Booster Box",
+   "slug": "ninja-spinner-booster-box",
+   "game": "Pokémon Japan",
+   "gameSlug": "pokemon-japan",
+   "set": "M4: Ninja Spinner",
+   "prices": {
+    "US": {
+     "cents": 7199,
+     "currency": "USD",
+     "store": "Blue Mist",
+     "stores": 23
+    },
+    "CA": {
+     "cents": 9999,
+     "currency": "CAD",
+     "store": "Overtime Sportscards",
+     "stores": 22
+    },
+    "EU": {
+     "cents": 5595,
+     "currency": "EUR",
+     "store": "GranCards",
+     "stores": 21
+    },
+    "SG": {
+     "cents": 9000,
+     "currency": "SGD",
+     "store": "Cardboard Collectible",
+     "stores": 4
+    },
+    "AU": {
+     "cents": 10000,
+     "currency": "AUD",
+     "store": "Low Pop Trading Co",
+     "stores": 12
+    },
+    "UK": {
+     "cents": 6300,
+     "currency": "GBP",
+     "store": "PokeStadium Cards",
+     "stores": 7
+    },
+    "NZ": {
+     "cents": 16999,
+     "currency": "NZD",
+     "store": "Im Your Wardrobe",
+     "stores": 2
+    }
+   }
+  },
+  {
+   "id": 541084,
+   "name": "Outlaws of Thunder Junction - Play Booster Display",
+   "slug": "outlaws-of-thunder-junction-play-booster-display",
+   "game": "Magic: The Gathering",
+   "gameSlug": "magic-the-gathering",
+   "set": "Outlaws of Thunder Junction",
+   "prices": {
+    "US": {
+     "cents": 16499,
+     "currency": "USD",
+     "store": "Gator's Card Den",
+     "stores": 16
+    },
+    "CA": {
+     "cents": 23999,
+     "currency": "CAD",
+     "store": "TCG and Games",
+     "stores": 12
+    },
+    "EU": {
+     "cents": 14295,
+     "currency": "EUR",
+     "store": "Panterland",
+     "stores": 3
+    },
+    "SG": {
+     "cents": 20500,
+     "currency": "SGD",
+     "store": "Brints Collectibles",
+     "stores": 1
+    },
+    "AU": {
+     "cents": 25995,
+     "currency": "AUD",
+     "store": "Tabletop Commons",
+     "stores": 11
+    },
+    "UK": {
+     "cents": 15000,
+     "currency": "GBP",
+     "store": "Mana Gaming",
+     "stores": 5
+    },
+    "NZ": {
+     "cents": 32000,
+     "currency": "NZD",
+     "store": "Card Masters",
+     "stores": 2
+    }
+   }
+  },
+  {
+   "id": 493975,
+   "name": "Paldea Evolved Booster Box",
+   "slug": "paldea-evolved-booster-box",
+   "game": "Pokémon",
+   "gameSlug": "pokemon",
+   "set": "SV02: Paldea Evolved",
+   "prices": {
+    "US": {
+     "cents": 41999,
+     "currency": "USD",
+     "store": "Primepull TCG",
+     "stores": 10
+    },
+    "CA": {
+     "cents": 59999,
+     "currency": "CAD",
+     "store": "Face to Face Games",
+     "stores": 23
+    },
+    "EU": {
+     "cents": 35999,
+     "currency": "EUR",
+     "store": "CardyX",
+     "stores": 6
+    },
+    "SG": {
+     "cents": 65000,
+     "currency": "SGD",
+     "store": "Gaming Otaku",
+     "stores": 1
+    },
+    "AU": {
+     "cents": 65000,
+     "currency": "AUD",
+     "store": "Low Pop Trading Co",
+     "stores": 9
+    },
+    "UK": {
+     "cents": 38000,
+     "currency": "GBP",
+     "store": "Impact League TCG",
+     "stores": 1
+    },
+    "NZ": {
+     "cents": 89888,
+     "currency": "NZD",
+     "store": "The Game Tree NZ",
+     "stores": 2
+    }
+   }
+  },
+  {
+   "id": 580709,
+   "name": "Paradise Dragona Booster Box",
+   "slug": "paradise-dragona-booster-box",
+   "game": "Pokémon Japan",
+   "gameSlug": "pokemon-japan",
+   "set": "SV7a: Paradise Dragona",
+   "prices": {
+    "US": {
+     "cents": 9995,
+     "currency": "USD",
+     "store": "Black Wolf Collectibles",
+     "stores": 10
+    },
+    "CA": {
+     "cents": 19999,
+     "currency": "CAD",
+     "store": "A & C Games",
+     "stores": 3
+    },
+    "EU": {
+     "cents": 13495,
+     "currency": "EUR",
+     "store": "GranCards",
+     "stores": 3
+    },
+    "SG": {
+     "cents": 16000,
+     "currency": "SGD",
+     "store": "Cardboard Collectible",
+     "stores": 1
+    },
+    "AU": {
+     "cents": 19999,
+     "currency": "AUD",
+     "store": "Urban Empire Collectables",
+     "stores": 3
+    },
+    "UK": {
+     "cents": 9499,
+     "currency": "GBP",
+     "store": "PokeStadium Cards",
+     "stores": 6
+    },
+    "NZ": {
+     "cents": 27999,
+     "currency": "NZD",
+     "store": "Im Your Wardrobe",
+     "stores": 2
+    }
+   }
+  },
+  {
+   "id": 672394,
+   "name": "Perfect Order Booster Box",
+   "slug": "perfect-order-booster-box",
+   "game": "Pokémon",
+   "gameSlug": "pokemon",
+   "set": "ME03: Perfect Order",
+   "prices": {
+    "US": {
+     "cents": 14464,
+     "currency": "USD",
+     "store": "Primepull TCG",
+     "stores": 80
+    },
+    "CA": {
+     "cents": 20999,
+     "currency": "CAD",
+     "store": "Flaring Lair",
+     "stores": 69
+    },
+    "EU": {
+     "cents": 17995,
+     "currency": "EUR",
+     "store": "Factory Cards",
+     "stores": 21
+    },
+    "SG": {
+     "cents": 22550,
+     "currency": "SGD",
+     "store": "TEFUDA",
+     "stores": 5
+    },
+    "AU": {
+     "cents": 27995,
+     "currency": "AUD",
+     "store": "Pokemon World Australia",
+     "stores": 26
+    },
+    "UK": {
+     "cents": 17000,
+     "currency": "GBP",
+     "store": "PokePhD",
+     "stores": 4
+    },
+    "NZ": {
+     "cents": 32988,
+     "currency": "NZD",
+     "store": "The Game Tree NZ",
+     "stores": 7
+    }
+   }
+  },
+  {
+   "id": 654137,
+   "name": "Phantasmal Flames Booster Box",
+   "slug": "phantasmal-flames-booster-box",
+   "game": "Pokémon",
+   "gameSlug": "pokemon",
+   "set": "ME02: Phantasmal Flames",
+   "prices": {
+    "US": {
+     "cents": 35499,
+     "currency": "USD",
+     "store": "Derium's CCGs",
+     "stores": 23
+    },
+    "CA": {
+     "cents": 49500,
+     "currency": "CAD",
+     "store": "L'Atelier TCG",
+     "stores": 29
+    },
+    "EU": {
+     "cents": 33990,
+     "currency": "EUR",
+     "store": "Psydeck TCG",
+     "stores": 5
+    },
+    "SG": {
+     "cents": 50000,
+     "currency": "SGD",
+     "store": "Grey Ogre Games",
+     "stores": 2
+    },
+    "AU": {
+     "cents": 59999,
+     "currency": "AUD",
+     "store": "PokéBox",
+     "stores": 11
+    },
+    "UK": {
+     "cents": 32000,
+     "currency": "GBP",
+     "store": "Iconic Trading Cards",
+     "stores": 3
+    },
+    "NZ": {
+     "cents": 79999,
+     "currency": "NZD",
+     "store": "Poke Stash",
+     "stores": 1
+    }
+   }
+  },
+  {
+   "id": 692939,
+   "name": "Pitch Black Booster Box",
+   "slug": "pitch-black-booster-box",
+   "game": "Pokémon",
+   "gameSlug": "pokemon",
+   "set": "ME05: Pitch Black",
+   "prices": {
+    "US": {
+     "cents": 15999,
+     "currency": "USD",
+     "store": "Primepull TCG",
+     "stores": 72
+    },
+    "CA": {
+     "cents": 20000,
+     "currency": "CAD",
+     "store": "Card Board Gaming",
+     "stores": 89
+    },
+    "EU": {
+     "cents": 17990,
+     "currency": "EUR",
+     "store": "Spielewelt Amberg",
+     "stores": 36
+    },
+    "SG": {
+     "cents": 20000,
+     "currency": "SGD",
+     "store": "Daimonji TCG",
+     "stores": 8
+    },
+    "AU": {
+     "cents": 26995,
+     "currency": "AUD",
+     "store": "Trainer Town",
+     "stores": 27
+    },
+    "UK": {
+     "cents": 15999,
+     "currency": "GBP",
+     "store": "Monster Card Corner",
+     "stores": 10
+    },
+    "NZ": {
+     "cents": 35888,
+     "currency": "NZD",
+     "store": "The Game Tree NZ",
+     "stores": 4
+    }
+   }
+  },
+  {
+   "id": 565243,
+   "name": "Pokemon Card 151 Booster Box",
+   "slug": "pokemon-card-151-booster-box",
+   "game": "Pokémon Japan",
+   "gameSlug": "pokemon-japan",
+   "set": "SV2a: Pokemon Card 151",
+   "prices": {
+    "US": {
+     "cents": 27999,
+     "currency": "USD",
+     "store": "Collector Store",
+     "stores": 5
+    },
+    "CA": {
+     "cents": 44995,
+     "currency": "CAD",
+     "store": "TonkaTom's TCG Station",
+     "stores": 6
+    },
+    "EU": {
+     "cents": 25000,
+     "currency": "EUR",
+     "store": "Games Avenue",
+     "stores": 9
+    },
+    "SG": {
+     "cents": 42000,
+     "currency": "SGD",
+     "store": "Cardboard Collectible",
+     "stores": 3
+    },
+    "AU": {
+     "cents": 49995,
+     "currency": "AUD",
+     "store": "The Wandering Collector",
+     "stores": 6
+    },
+    "UK": {
+     "cents": 28999,
+     "currency": "GBP",
+     "store": "Trainer's Haven",
+     "stores": 4
+    },
+    "NZ": {
+     "cents": 91000,
+     "currency": "NZD",
+     "store": "Im Your Wardrobe",
+     "stores": 2
+    }
+   }
+  },
+  {
+   "id": 565235,
+   "name": "Raging Surf Booster Box",
+   "slug": "raging-surf-booster-box",
+   "game": "Pokémon Japan",
+   "gameSlug": "pokemon-japan",
+   "set": "SV3a: Raging Surf",
+   "prices": {
+    "US": {
+     "cents": 10995,
+     "currency": "USD",
+     "store": "Black Wolf Collectibles",
+     "stores": 8
+    },
+    "CA": {
+     "cents": 14399,
+     "currency": "CAD",
+     "store": "Zeni Trading Company International",
+     "stores": 6
+    },
+    "EU": {
+     "cents": 10495,
+     "currency": "EUR",
+     "store": "Yonko TCG",
+     "stores": 3
+    },
+    "SG": {
+     "cents": 15000,
+     "currency": "SGD",
+     "store": "Cardboard Collectible",
+     "stores": 1
+    },
+    "AU": {
+     "cents": 16000,
+     "currency": "AUD",
+     "store": "Troll Australia",
+     "stores": 4
+    },
+    "UK": {
+     "cents": 8495,
+     "currency": "GBP",
+     "store": "TGC Collectables (The Game Collection)",
+     "stores": 4
+    },
+    "NZ": {
+     "cents": 23888,
+     "currency": "NZD",
+     "store": "The Game Tree NZ",
+     "stores": 1
+    }
+   }
+  },
+  {
+   "id": 692980,
+   "name": "Reality Fracture - Play Booster Display",
+   "slug": "reality-fracture-play-booster-display",
+   "game": "Magic: The Gathering",
+   "gameSlug": "magic-the-gathering",
+   "set": "Reality Fracture",
+   "prices": {
+    "US": {
+     "cents": 10995,
+     "currency": "USD",
+     "store": "Galactic Toys & Collectibles",
+     "stores": 95
+    },
+    "CA": {
+     "cents": 15000,
+     "currency": "CAD",
+     "store": "Mad Merchant Cards and Games Limited",
+     "stores": 63
+    },
+    "EU": {
+     "cents": 12499,
+     "currency": "EUR",
+     "store": "MoCards",
+     "stores": 22
+    },
+    "SG": {
+     "cents": 17495,
+     "currency": "SGD",
+     "store": "Brints Collectibles",
+     "stores": 5
+    },
+    "AU": {
+     "cents": 21900,
+     "currency": "AUD",
+     "store": "Spellroo Gaming",
+     "stores": 13
+    },
+    "UK": {
+     "cents": 13895,
+     "currency": "GBP",
+     "store": "Roll N Play",
+     "stores": 10
+    },
+    "NZ": {
+     "cents": 28900,
+     "currency": "NZD",
+     "store": "Collectors Guild",
+     "stores": 5
+    }
+   }
+  },
+  {
+   "id": 565236,
+   "name": "Ruler of the Black Flame Booster Box",
+   "slug": "ruler-of-the-black-flame-booster-box",
+   "game": "Pokémon Japan",
+   "gameSlug": "pokemon-japan",
+   "set": "SV3: Ruler of the Black Flame",
+   "prices": {
+    "US": {
+     "cents": 14995,
+     "currency": "USD",
+     "store": "Black Wolf Collectibles",
+     "stores": 7
+    },
+    "CA": {
+     "cents": 21994,
+     "currency": "CAD",
+     "store": "Let's Play! Cards and Games",
+     "stores": 6
+    },
+    "EU": {
+     "cents": 16500,
+     "currency": "EUR",
+     "store": "Magic Traders",
+     "stores": 3
+    },
+    "SG": {
+     "cents": 18500,
+     "currency": "SGD",
+     "store": "Gaming Otaku",
+     "stores": 3
+    },
+    "AU": {
+     "cents": 25000,
+     "currency": "AUD",
+     "store": "Gamerholic",
+     "stores": 3
+    },
+    "UK": {
+     "cents": 11995,
+     "currency": "GBP",
+     "store": "TGC Collectables (The Game Collection)",
+     "stores": 3
+    },
+    "NZ": {
+     "cents": 33988,
+     "currency": "NZD",
+     "store": "The Game Tree NZ",
+     "stores": 1
+    }
+   }
+  },
+  {
+   "id": 565247,
+   "name": "Scarlet ex Booster Box",
+   "slug": "scarlet-ex-booster-box",
+   "game": "Pokémon Japan",
+   "gameSlug": "pokemon-japan",
+   "set": "SV1S: Scarlet ex",
+   "prices": {
+    "US": {
+     "cents": 9999,
+     "currency": "USD",
+     "store": "Burbank Sportscards",
+     "stores": 4
+    },
+    "CA": {
+     "cents": 13799,
+     "currency": "CAD",
+     "store": "Zeni Trading Company International",
+     "stores": 7
+    },
+    "EU": {
+     "cents": 7990,
+     "currency": "EUR",
+     "store": "Slabstore",
+     "stores": 5
+    },
+    "SG": {
+     "cents": 13000,
+     "currency": "SGD",
+     "store": "Cardboard Collectible",
+     "stores": 1
+    },
+    "AU": {
+     "cents": 16000,
+     "currency": "AUD",
+     "store": "Eclipse Games",
+     "stores": 4
+    },
+    "UK": {
+     "cents": 8599,
+     "currency": "GBP",
+     "store": "PokeStadium Cards",
+     "stores": 5
+    },
+    "NZ": {
+     "cents": 21988,
+     "currency": "NZD",
+     "store": "The Game Tree NZ",
+     "stores": 2
+    }
+   }
+  },
+  {
+   "id": 675555,
+   "name": "Secrets of Strixhaven - Play Booster Display",
+   "slug": "secrets-of-strixhaven-play-booster-display",
+   "game": "Magic: The Gathering",
+   "gameSlug": "magic-the-gathering",
+   "set": "Secrets of Strixhaven",
+   "prices": {
+    "US": {
+     "cents": 12500,
+     "currency": "USD",
+     "store": "LA Sports Cards",
+     "stores": 22
+    },
+    "CA": {
+     "cents": 18995,
+     "currency": "CAD",
+     "store": "Cartes Léo",
+     "stores": 18
+    },
+    "EU": {
+     "cents": 12595,
+     "currency": "EUR",
+     "store": "Panterland",
+     "stores": 14
+    },
+    "SG": {
+     "cents": 18000,
+     "currency": "SGD",
+     "store": "Daimonji TCG",
+     "stores": 2
+    },
+    "AU": {
+     "cents": 20995,
+     "currency": "AUD",
+     "store": "Gameology",
+     "stores": 21
+    },
+    "UK": {
+     "cents": 12595,
+     "currency": "GBP",
+     "store": "Ultimate TCG Limited",
+     "stores": 5
+    },
+    "NZ": {
+     "cents": 27900,
+     "currency": "NZD",
+     "store": "Collectors Guild",
+     "stores": 6
+    }
+   }
+  },
+  {
+   "id": 565232,
+   "name": "Shiny Treasure ex High Class Booster Box",
+   "slug": "shiny-treasure-ex-high-class-booster-box",
+   "game": "Pokémon Japan",
+   "gameSlug": "pokemon-japan",
+   "set": "SV4a: Shiny Treasure ex",
+   "prices": {
+    "US": {
+     "cents": 9975,
+     "currency": "USD",
+     "store": "Common Lands",
+     "stores": 12
+    },
+    "CA": {
+     "cents": 19995,
+     "currency": "CAD",
+     "store": "Rémi Card Trader",
+     "stores": 11
+    },
+    "EU": {
+     "cents": 12990,
+     "currency": "EUR",
+     "store": "Toy Treasure",
+     "stores": 2
+    },
+    "SG": {
+     "cents": 15000,
+     "currency": "SGD",
+     "store": "Cardboard Collectible",
+     "stores": 2
+    },
+    "AU": {
+     "cents": 19000,
+     "currency": "AUD",
+     "store": "Hightide Tabletop Gaming",
+     "stores": 6
+    },
+    "UK": {
+     "cents": 11499,
+     "currency": "GBP",
+     "store": "Eterna Cards",
+     "stores": 6
+    },
+    "NZ": {
+     "cents": 31988,
+     "currency": "NZD",
+     "store": "The Game Tree NZ",
+     "stores": 1
+    }
+   }
+  },
+  {
+   "id": 565239,
+   "name": "Snow Hazard Booster Box",
+   "slug": "snow-hazard-booster-box",
+   "game": "Pokémon Japan",
+   "gameSlug": "pokemon-japan",
+   "set": "SV2P: Snow Hazard",
+   "prices": {
+    "US": {
+     "cents": 8999,
+     "currency": "USD",
+     "store": "Burbank Sportscards",
+     "stores": 9
+    },
+    "CA": {
+     "cents": 11899,
+     "currency": "CAD",
+     "store": "Zeni Trading Company International",
+     "stores": 7
+    },
+    "EU": {
+     "cents": 9490,
+     "currency": "EUR",
+     "store": "Hikaru Distribution",
+     "stores": 6
+    },
+    "SG": {
+     "cents": 11000,
+     "currency": "SGD",
+     "store": "Cardboard Collectible",
+     "stores": 1
+    },
+    "AU": {
+     "cents": 13000,
+     "currency": "AUD",
+     "store": "Eclipse Games",
+     "stores": 3
+    },
+    "UK": {
+     "cents": 7500,
+     "currency": "GBP",
+     "store": "PokeStadium Cards",
+     "stores": 3
+    },
+    "NZ": {
+     "cents": 18888,
+     "currency": "NZD",
+     "store": "The Game Tree NZ",
+     "stores": 2
+    }
+   }
+  },
+  {
+   "id": 575036,
+   "name": "Space Juggler Booster Box",
+   "slug": "space-juggler-booster-box",
+   "game": "Pokémon Japan",
+   "gameSlug": "pokemon-japan",
+   "set": "S10P: Space Juggler",
+   "prices": {
+    "US": {
+     "cents": 12800,
+     "currency": "USD",
+     "store": "Super Anime Store",
+     "stores": 2
+    },
+    "CA": {
+     "cents": 16999,
+     "currency": "CAD",
+     "store": "A & C Games",
+     "stores": 2
+    },
+    "EU": {
+     "cents": 12990,
+     "currency": "EUR",
+     "store": "Toy Treasure",
+     "stores": 3
+    },
+    "SG": {
+     "cents": 17000,
+     "currency": "SGD",
+     "store": "Cardboard Collectible",
+     "stores": 1
+    },
+    "AU": {
+     "cents": 18495,
+     "currency": "AUD",
+     "store": "Eclipse Games",
+     "stores": 3
+    },
+    "UK": {
+     "cents": 9499,
+     "currency": "GBP",
+     "store": "Titan Cards",
+     "stores": 2
+    },
+    "NZ": {
+     "cents": 28888,
+     "currency": "NZD",
+     "store": "The Game Tree NZ",
+     "stores": 2
+    }
+   }
+  },
+  {
+   "id": 706142,
+   "name": "Star Trek - Collector Booster Display",
+   "slug": "star-trek-collector-booster-display",
+   "game": "Magic: The Gathering",
+   "gameSlug": "magic-the-gathering",
+   "set": "Star Trek",
+   "prices": {
+    "US": {
+     "cents": 37499,
+     "currency": "USD",
+     "store": "Toynado Alley, LLC",
+     "stores": 74
+    },
+    "CA": {
+     "cents": 49994,
+     "currency": "CAD",
+     "store": "L'Atelier TCG",
+     "stores": 70
+    },
+    "EU": {
+     "cents": 35900,
+     "currency": "EUR",
+     "store": "SpellNexus",
+     "stores": 14
+    },
+    "SG": {
+     "cents": 49900,
+     "currency": "SGD",
+     "store": "Daimonji TCG",
+     "stores": 6
+    },
+    "AU": {
+     "cents": 59900,
+     "currency": "AUD",
+     "store": "Spellroo Gaming",
+     "stores": 24
+    },
+    "UK": {
+     "cents": 37995,
+     "currency": "GBP",
+     "store": "Puca Puca Games",
+     "stores": 8
+    },
+    "NZ": {
+     "cents": 79900,
+     "currency": "NZD",
+     "store": "Card Merchant",
+     "stores": 5
+    }
+   }
+  },
+  {
+   "id": 706138,
+   "name": "Star Trek - Play Booster Display",
+   "slug": "star-trek-play-booster-display",
+   "game": "Magic: The Gathering",
+   "gameSlug": "magic-the-gathering",
+   "set": "Star Trek",
+   "prices": {
+    "US": {
+     "cents": 10495,
+     "currency": "USD",
+     "store": "Galactic Toys & Collectibles",
+     "stores": 115
+    },
+    "CA": {
+     "cents": 14886,
+     "currency": "CAD",
+     "store": "L'Atelier TCG",
+     "stores": 83
+    },
+    "EU": {
+     "cents": 10998,
+     "currency": "EUR",
+     "store": "Mana Market EU",
+     "stores": 33
+    },
+    "SG": {
+     "cents": 18900,
+     "currency": "SGD",
+     "store": "Daimonji TCG",
+     "stores": 6
+    },
+    "AU": {
+     "cents": 19800,
+     "currency": "AUD",
+     "store": "Fluke & Box",
+     "stores": 40
+    },
+    "UK": {
+     "cents": 11900,
+     "currency": "GBP",
+     "store": "Chester Le Geek",
+     "stores": 23
+    },
+    "NZ": {
+     "cents": 30000,
+     "currency": "NZD",
+     "store": "Collectors Guild",
+     "stores": 7
+    }
+   }
+  },
+  {
+   "id": 557354,
+   "name": "Stellar Crown Booster Box",
+   "slug": "stellar-crown-booster-box",
+   "game": "Pokémon",
+   "gameSlug": "pokemon",
+   "set": "SV07: Stellar Crown",
+   "prices": {
+    "US": {
+     "cents": 29775,
+     "currency": "USD",
+     "store": "Common Lands",
+     "stores": 12
+    },
+    "CA": {
+     "cents": 41999,
+     "currency": "CAD",
+     "store": "All-In Hobby Sports",
+     "stores": 20
+    },
+    "EU": {
+     "cents": 23000,
+     "currency": "EUR",
+     "store": "TCG STAR",
+     "stores": 7
+    },
+    "SG": {
+     "cents": 40000,
+     "currency": "SGD",
+     "store": "Gaming Otaku",
+     "stores": 1
+    },
+    "AU": {
+     "cents": 49995,
+     "currency": "AUD",
+     "store": "Drop Store",
+     "stores": 4
+    },
+    "UK": {
+     "cents": 27000,
+     "currency": "GBP",
+     "store": "Impact League TCG",
+     "stores": 1
+    },
+    "NZ": {
+     "cents": 56999,
+     "currency": "NZD",
+     "store": "Poke Stash",
+     "stores": 2
+    }
+   }
+  },
+  {
+   "id": 565217,
+   "name": "Stellar Miracle Booster Box",
+   "slug": "stellar-miracle-booster-box",
+   "game": "Pokémon Japan",
+   "gameSlug": "pokemon-japan",
+   "set": "SV7: Stellar Miracle",
+   "prices": {
+    "US": {
+     "cents": 8499,
+     "currency": "USD",
+     "store": "Mystic TCG",
+     "stores": 12
+    },
+    "CA": {
+     "cents": 11899,
+     "currency": "CAD",
+     "store": "Zeni Trading Company International",
+     "stores": 7
+    },
+    "EU": {
+     "cents": 7995,
+     "currency": "EUR",
+     "store": "TCG Stars",
+     "stores": 5
+    },
+    "SG": {
+     "cents": 12000,
+     "currency": "SGD",
+     "store": "Cardboard Collectible",
+     "stores": 1
+    },
+    "AU": {
+     "cents": 15000,
+     "currency": "AUD",
+     "store": "Eclipse Games",
+     "stores": 2
+    },
+    "UK": {
+     "cents": 7395,
+     "currency": "GBP",
+     "store": "TGC Collectables (The Game Collection)",
+     "stores": 6
+    },
+    "NZ": {
+     "cents": 21999,
+     "currency": "NZD",
+     "store": "Im Your Wardrobe",
+     "stores": 2
+    }
+   }
+  },
+  {
+   "id": 709110,
+   "name": "Storm Emeralda Booster Box",
+   "slug": "storm-emeralda-booster-box",
+   "game": "Pokémon Japan",
+   "gameSlug": "pokemon-japan",
+   "set": "M6: Storm Emeralda",
+   "prices": {
+    "US": {
+     "cents": 6899,
+     "currency": "USD",
+     "store": "Derium's CCGs",
+     "stores": 22
+    },
+    "CA": {
+     "cents": 9495,
+     "currency": "CAD",
+     "store": "TonkaTom's TCG Station",
+     "stores": 22
+    },
+    "EU": {
+     "cents": 3990,
+     "currency": "EUR",
+     "store": "Hikaru Distribution",
+     "stores": 26
+    },
+    "SG": {
+     "cents": 9000,
+     "currency": "SGD",
+     "store": "Cardboard Collectible",
+     "stores": 3
+    },
+    "AU": {
+     "cents": 10500,
+     "currency": "AUD",
+     "store": "Gamerholic",
+     "stores": 12
+    },
+    "UK": {
+     "cents": 4995,
+     "currency": "GBP",
+     "store": "Collectors Kingdom",
+     "stores": 6
+    },
+    "NZ": {
+     "cents": 18999,
+     "currency": "NZD",
+     "store": "Im Your Wardrobe",
+     "stores": 2
+    }
+   }
+  },
+  {
+   "id": 587728,
+   "name": "Super Electric Breaker Booster Box",
+   "slug": "super-electric-breaker-booster-box",
+   "game": "Pokémon Japan",
+   "gameSlug": "pokemon-japan",
+   "set": "SV8: Super Electric Breaker",
+   "prices": {
+    "US": {
+     "cents": 17999,
+     "currency": "USD",
+     "store": "Collector Store",
+     "stores": 4
+    },
+    "CA": {
+     "cents": 29994,
+     "currency": "CAD",
+     "store": "Let's Play! Cards and Games",
+     "stores": 5
+    },
+    "EU": {
+     "cents": 12000,
+     "currency": "EUR",
+     "store": "Relic",
+     "stores": 4
+    },
+    "SG": {
+     "cents": 27000,
+     "currency": "SGD",
+     "store": "Cardboard Collectible",
+     "stores": 1
+    },
+    "AU": {
+     "cents": 39900,
+     "currency": "AUD",
+     "store": "ProHobbies",
+     "stores": 3
+    },
+    "UK": {
+     "cents": 17995,
+     "currency": "GBP",
+     "store": "Double Sleeved",
+     "stores": 1
+    },
+    "NZ": {
+     "cents": 51888,
+     "currency": "NZD",
+     "store": "The Game Tree NZ",
+     "stores": 2
+    }
+   }
+  },
+  {
+   "id": 565606,
+   "name": "Surging Sparks Booster Box",
+   "slug": "surging-sparks-booster-box",
+   "game": "Pokémon",
+   "gameSlug": "pokemon",
+   "set": "SV08: Surging Sparks",
+   "prices": {
+    "US": {
+     "cents": 27999,
+     "currency": "USD",
+     "store": "Primepull TCG",
+     "stores": 29
+    },
+    "CA": {
+     "cents": 41054,
+     "currency": "CAD",
+     "store": "Zone 151",
+     "stores": 20
+    },
+    "EU": {
+     "cents": 25200,
+     "currency": "EUR",
+     "store": "Universe TCG",
+     "stores": 9
+    },
+    "SG": {
+     "cents": 40000,
+     "currency": "SGD",
+     "store": "Gaming Otaku",
+     "stores": 2
+    },
+    "AU": {
+     "cents": 45000,
+     "currency": "AUD",
+     "store": "Troll Australia",
+     "stores": 10
+    },
+    "UK": {
+     "cents": 24999,
+     "currency": "GBP",
+     "store": "Mana Gaming",
+     "stores": 2
+    },
+    "NZ": {
+     "cents": 52999,
+     "currency": "NZD",
+     "store": "Poke Stash",
+     "stores": 1
+    }
+   }
+  },
+  {
+   "id": 619645,
+   "name": "Tarkir: Dragonstorm - Play Booster Display",
+   "slug": "tarkir-dragonstorm-play-booster-display",
+   "game": "Magic: The Gathering",
+   "gameSlug": "magic-the-gathering",
+   "set": "Tarkir: Dragonstorm",
+   "prices": {
+    "US": {
+     "cents": 14499,
+     "currency": "USD",
+     "store": "Gator's Card Den",
+     "stores": 20
+    },
+    "CA": {
+     "cents": 18500,
+     "currency": "CAD",
+     "store": "Twin Moons Cards & Games",
+     "stores": 31
+    },
+    "EU": {
+     "cents": 13999,
+     "currency": "EUR",
+     "store": "Outpost Brussels",
+     "stores": 3
+    },
+    "SG": {
+     "cents": 17500,
+     "currency": "SGD",
+     "store": "Brints Collectibles",
+     "stores": 2
+    },
+    "AU": {
+     "cents": 17995,
+     "currency": "AUD",
+     "store": "Grand J Games",
+     "stores": 16
+    },
+    "UK": {
+     "cents": 13999,
+     "currency": "GBP",
+     "store": "JustPlay",
+     "stores": 3
+    },
+    "NZ": {
+     "cents": 29999,
+     "currency": "NZD",
+     "store": "Goblin Games NZ",
+     "stores": 2
+    }
+   }
+  },
+  {
+   "id": 657852,
+   "name": "Teenage Mutant Ninja Turtles - Collector Booster Display",
+   "slug": "teenage-mutant-ninja-turtles-collector-booster-display",
+   "game": "Magic: The Gathering",
+   "gameSlug": "magic-the-gathering",
+   "set": "Teenage Mutant Ninja Turtles",
+   "prices": {
+    "US": {
+     "cents": 43995,
+     "currency": "USD",
+     "store": "Realgoodeal",
+     "stores": 16
+    },
+    "CA": {
+     "cents": 54999,
+     "currency": "CAD",
+     "store": "Fantasy Forged",
+     "stores": 15
+    },
+    "EU": {
+     "cents": 34500,
+     "currency": "EUR",
+     "store": "FreakCorp",
+     "stores": 9
+    },
+    "SG": {
+     "cents": 55000,
+     "currency": "SGD",
+     "store": "Brints Collectibles",
+     "stores": 2
+    },
+    "AU": {
+     "cents": 59999,
+     "currency": "AUD",
+     "store": "The Card Cave",
+     "stores": 15
+    },
+    "UK": {
+     "cents": 32995,
+     "currency": "GBP",
+     "store": "Retro Gamer Bros.",
+     "stores": 9
+    },
+    "NZ": {
+     "cents": 75000,
+     "currency": "NZD",
+     "store": "Collectors Guild",
+     "stores": 3
+    }
+   }
+  },
+  {
+   "id": 657849,
+   "name": "Teenage Mutant Ninja Turtles - Play Booster Display",
+   "slug": "teenage-mutant-ninja-turtles-play-booster-display",
+   "game": "Magic: The Gathering",
+   "gameSlug": "magic-the-gathering",
+   "set": "Teenage Mutant Ninja Turtles",
+   "prices": {
+    "US": {
+     "cents": 9999,
+     "currency": "USD",
+     "store": "Gamelandia",
+     "stores": 104
+    },
+    "CA": {
+     "cents": 16999,
+     "currency": "CAD",
+     "store": "Level Up Games",
+     "stores": 76
+    },
+    "EU": {
+     "cents": 9000,
+     "currency": "EUR",
+     "store": "Battle Bear Trading Cards & Games",
+     "stores": 31
+    },
+    "SG": {
+     "cents": 19000,
+     "currency": "SGD",
+     "store": "TEFUDA",
+     "stores": 5
+    },
+    "AU": {
+     "cents": 13500,
+     "currency": "AUD",
+     "store": "Pro Gamers & Collectables",
+     "stores": 29
+    },
+    "UK": {
+     "cents": 9999,
+     "currency": "GBP",
+     "store": "JustPlay",
+     "stores": 26
+    },
+    "NZ": {
+     "cents": 30000,
+     "currency": "NZD",
+     "store": "Goblin Games NZ",
+     "stores": 6
+    }
+   }
+  },
+  {
+   "id": 603428,
+   "name": "Terastal Fest ex Booster Box",
+   "slug": "terastal-fest-ex-booster-box",
+   "game": "Pokémon Japan",
+   "gameSlug": "pokemon-japan",
+   "set": "SV8a: Terastal Fest ex",
+   "prices": {
+    "US": {
+     "cents": 9999,
+     "currency": "USD",
+     "store": "Derium's CCGs",
+     "stores": 12
+    },
+    "CA": {
+     "cents": 16999,
+     "currency": "CAD",
+     "store": "Zone 151",
+     "stores": 13
+    },
+    "EU": {
+     "cents": 10990,
+     "currency": "EUR",
+     "store": "Poke Planet (Mr Collect)",
+     "stores": 12
+    },
+    "SG": {
+     "cents": 16500,
+     "currency": "SGD",
+     "store": "Cardboard Collectible",
+     "stores": 2
+    },
+    "AU": {
+     "cents": 19499,
+     "currency": "AUD",
+     "store": "Light of Cards",
+     "stores": 8
+    },
+    "UK": {
+     "cents": 12495,
+     "currency": "GBP",
+     "store": "TGC Collectables (The Game Collection)",
+     "stores": 6
+    },
+    "NZ": {
+     "cents": 32888,
+     "currency": "NZD",
+     "store": "The Game Tree NZ",
+     "stores": 1
+    }
+   }
+  },
+  {
+   "id": 692963,
+   "name": "The Hobbit - Collector Booster Display",
+   "slug": "the-hobbit-collector-booster-display",
+   "game": "Magic: The Gathering",
+   "gameSlug": "magic-the-gathering",
+   "set": "The Hobbit",
+   "prices": {
+    "US": {
+     "cents": 58995,
+     "currency": "USD",
+     "store": "Galactic Toys & Collectibles",
+     "stores": 29
+    },
+    "CA": {
+     "cents": 78999,
+     "currency": "CAD",
+     "store": "Boutique Awesome",
+     "stores": 27
+    },
+    "EU": {
+     "cents": 59990,
+     "currency": "EUR",
+     "store": "SpellNexus",
+     "stores": 8
+    },
+    "SG": {
+     "cents": 69900,
+     "currency": "SGD",
+     "store": "Daimonji TCG",
+     "stores": 4
+    },
+    "AU": {
+     "cents": 100000,
+     "currency": "AUD",
+     "store": "Eternal Magic",
+     "stores": 2
+    },
+    "UK": {
+     "cents": 55000,
+     "currency": "GBP",
+     "store": "Collectors Kingdom",
+     "stores": 6
+    },
+    "NZ": {
+     "cents": 119500,
+     "currency": "NZD",
+     "store": "Card Merchant Hamilton",
+     "stores": 2
+    }
+   }
+  },
+  {
+   "id": 692960,
+   "name": "The Hobbit - Play Booster Display",
+   "slug": "the-hobbit-play-booster-display",
+   "game": "Magic: The Gathering",
+   "gameSlug": "magic-the-gathering",
+   "set": "The Hobbit",
+   "prices": {
+    "US": {
+     "cents": 12500,
+     "currency": "USD",
+     "store": "LA Sports Cards",
+     "stores": 63
+    },
+    "CA": {
+     "cents": 18999,
+     "currency": "CAD",
+     "store": "Face to Face Games",
+     "stores": 44
+    },
+    "EU": {
+     "cents": 12500,
+     "currency": "EUR",
+     "store": "Don Mazo",
+     "stores": 30
+    },
+    "SG": {
+     "cents": 18900,
+     "currency": "SGD",
+     "store": "Daimonji TCG",
+     "stores": 7
+    },
+    "AU": {
+     "cents": 21995,
+     "currency": "AUD",
+     "store": "Tabletop Commons",
+     "stores": 29
+    },
+    "UK": {
+     "cents": 12995,
+     "currency": "GBP",
+     "store": "Collectors Kingdom",
+     "stores": 19
+    },
+    "NZ": {
+     "cents": 29999,
+     "currency": "NZD",
+     "store": "Razor Leaf",
+     "stores": 7
+    }
+   }
+  },
+  {
+   "id": 565221,
+   "name": "Transformation Mask Booster Box",
+   "slug": "transformation-mask-booster-box",
+   "game": "Pokémon Japan",
+   "gameSlug": "pokemon-japan",
+   "set": "SV6: Transformation Mask",
+   "prices": {
+    "US": {
+     "cents": 10499,
+     "currency": "USD",
+     "store": "Burbank Sportscards",
+     "stores": 4
+    },
+    "CA": {
+     "cents": 11999,
+     "currency": "CAD",
+     "store": "Danireon Cards & Games",
+     "stores": 6
+    },
+    "EU": {
+     "cents": 9990,
+     "currency": "EUR",
+     "store": "Templars Arena",
+     "stores": 6
+    },
+    "SG": {
+     "cents": 12000,
+     "currency": "SGD",
+     "store": "Cardboard Collectible",
+     "stores": 1
+    },
+    "AU": {
+     "cents": 15999,
+     "currency": "AUD",
+     "store": "Ozzie Collectables",
+     "stores": 6
+    },
+    "UK": {
+     "cents": 7995,
+     "currency": "GBP",
+     "store": "Double Sleeved",
+     "stores": 5
+    },
+    "NZ": {
+     "cents": 24988,
+     "currency": "NZD",
+     "store": "The Game Tree NZ",
+     "stores": 2
+    }
+   }
+  },
+  {
+   "id": 565248,
+   "name": "Triple Beat Booster Box",
+   "slug": "triple-beat-booster-box",
+   "game": "Pokémon Japan",
+   "gameSlug": "pokemon-japan",
+   "set": "SV1a: Triplet Beat",
+   "prices": {
+    "US": {
+     "cents": 15295,
+     "currency": "USD",
+     "store": "Trademark Cards and Collectibles",
+     "stores": 6
+    },
+    "CA": {
+     "cents": 18799,
+     "currency": "CAD",
+     "store": "Zeni Trading Company International",
+     "stores": 4
+    },
+    "EU": {
+     "cents": 11990,
+     "currency": "EUR",
+     "store": "Poke Planet (Mr Collect)",
+     "stores": 3
+    },
+    "SG": {
+     "cents": 18000,
+     "currency": "SGD",
+     "store": "Cardboard Collectible",
+     "stores": 1
+    },
+    "AU": {
+     "cents": 23900,
+     "currency": "AUD",
+     "store": "Gamerholic",
+     "stores": 3
+    },
+    "UK": {
+     "cents": 9995,
+     "currency": "GBP",
+     "store": "Collectors Kingdom",
+     "stores": 3
+    },
+    "NZ": {
+     "cents": 29888,
+     "currency": "NZD",
+     "store": "The Game Tree NZ",
+     "stores": 2
+    }
+   }
+  },
+  {
+   "id": 543846,
+   "name": "Twilight Masquerade Booster Box",
+   "slug": "twilight-masquerade-booster-box",
+   "game": "Pokémon",
+   "gameSlug": "pokemon",
+   "set": "SV06: Twilight Masquerade",
+   "prices": {
+    "US": {
+     "cents": 30000,
+     "currency": "USD",
+     "store": "Primepull TCG",
+     "stores": 15
+    },
+    "CA": {
+     "cents": 44999,
+     "currency": "CAD",
+     "store": "All-In Hobby Sports",
+     "stores": 25
+    },
+    "EU": {
+     "cents": 26999,
+     "currency": "EUR",
+     "store": "DavidPTCG",
+     "stores": 5
+    },
+    "SG": {
+     "cents": 45000,
+     "currency": "SGD",
+     "store": "Gaming Otaku",
+     "stores": 1
+    },
+    "AU": {
+     "cents": 48000,
+     "currency": "AUD",
+     "store": "Hobby Collectors Australia",
+     "stores": 6
+    },
+    "UK": {
+     "cents": 27495,
+     "currency": "GBP",
+     "store": "Collectors Kingdom",
+     "stores": 1
+    },
+    "NZ": {
+     "cents": 61999,
+     "currency": "NZD",
+     "store": "Poke Stash",
+     "stores": 2
+    }
+   }
+  },
+  {
+   "id": 565244,
+   "name": "Violet ex Booster Box",
+   "slug": "violet-ex-booster-box",
+   "game": "Pokémon Japan",
+   "gameSlug": "pokemon-japan",
+   "set": "SV1V: Violet ex",
+   "prices": {
+    "US": {
+     "cents": 8999,
+     "currency": "USD",
+     "store": "Card Boyz",
+     "stores": 9
+    },
+    "CA": {
+     "cents": 11399,
+     "currency": "CAD",
+     "store": "Zeni Trading Company International",
+     "stores": 7
+    },
+    "EU": {
+     "cents": 8500,
+     "currency": "EUR",
+     "store": "Relic",
+     "stores": 6
+    },
+    "SG": {
+     "cents": 9000,
+     "currency": "SGD",
+     "store": "Cardboard Collectible",
+     "stores": 1
+    },
+    "AU": {
+     "cents": 13000,
+     "currency": "AUD",
+     "store": "Eclipse Games",
+     "stores": 2
+    },
+    "UK": {
+     "cents": 7499,
+     "currency": "GBP",
+     "store": "PokeStadium Cards",
+     "stores": 5
+    },
+    "NZ": {
+     "cents": 19999,
+     "currency": "NZD",
+     "store": "Im Your Wardrobe",
+     "stores": 2
+    }
+   }
+  },
+  {
+   "id": 565252,
+   "name": "VSTAR Universe Booster Box",
+   "slug": "vstar-universe-booster-box",
+   "game": "Pokémon Japan",
+   "gameSlug": "pokemon-japan",
+   "set": "S12a: VSTAR Universe",
+   "prices": {
+    "US": {
+     "cents": 19999,
+     "currency": "USD",
+     "store": "Double Infinity Gaming",
+     "stores": 11
+    },
+    "CA": {
+     "cents": 26999,
+     "currency": "CAD",
+     "store": "Cardboard Memories Inc.",
+     "stores": 5
+    },
+    "EU": {
+     "cents": 19990,
+     "currency": "EUR",
+     "store": "Toy Treasure",
+     "stores": 4
+    },
+    "SG": {
+     "cents": 28000,
+     "currency": "SGD",
+     "store": "Gaming Otaku",
+     "stores": 1
+    },
+    "AU": {
+     "cents": 34300,
+     "currency": "AUD",
+     "store": "Gamerholic",
+     "stores": 3
+    },
+    "UK": {
+     "cents": 15500,
+     "currency": "GBP",
+     "store": "TCG Group",
+     "stores": 4
+    },
+    "NZ": {
+     "cents": 43888,
+     "currency": "NZD",
+     "store": "The Game Tree NZ",
+     "stores": 1
+    }
+   }
+  },
+  {
+   "id": 637386,
+   "name": "White Flare Booster Box",
+   "slug": "white-flare-booster-box",
+   "game": "Pokémon Japan",
+   "gameSlug": "pokemon-japan",
+   "set": "SV11W: White Flare",
+   "prices": {
+    "US": {
+     "cents": 12499,
+     "currency": "USD",
+     "store": "Burbank Sportscards",
+     "stores": 11
+    },
+    "CA": {
+     "cents": 24999,
+     "currency": "CAD",
+     "store": "Danireon Cards & Games",
+     "stores": 8
+    },
+    "EU": {
+     "cents": 14995,
+     "currency": "EUR",
+     "store": "Brothers in Cards",
+     "stores": 8
+    },
+    "SG": {
+     "cents": 22000,
+     "currency": "SGD",
+     "store": "Cardboard Collectible",
+     "stores": 2
+    },
+    "AU": {
+     "cents": 27999,
+     "currency": "AUD",
+     "store": "Light of Cards",
+     "stores": 4
+    },
+    "UK": {
+     "cents": 12999,
+     "currency": "GBP",
+     "store": "PokeStadium Cards",
+     "stores": 7
+    },
+    "NZ": {
+     "cents": 36888,
+     "currency": "NZD",
+     "store": "The Game Tree NZ",
+     "stores": 2
+    }
+   }
+  }
+ ],
+ "corrections": []
+}
