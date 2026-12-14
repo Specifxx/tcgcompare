@@ -2,7 +2,10 @@
 //   - a sealed product page that qualifies for the index (lib/indexing.ts: cardIndexable) and was never sent before,
 //     i.e. it newly qualified or was newly published;
 //   - one already sent whose cheapest in-stock store price moved 5% or more since it was last sent;
-//   - a set page or guide never sent before.
+//   - a set page or guide never sent before;
+//   - the home page and each game hub (and its indexable type hubs) once (Bing Webmaster, 14 Dec 2026: "important
+//     pages weren't submitted via IndexNow", /games/pokemon).
+// Only pages the sitemap lists: a noindex set page is never sent (Bing flagged eight noindex pages we had pinged).
 // Never the hubs and never "every product again each refresh": an unchanged page is not a signal. At most 1,000 URLs
 // a run, biggest price first; what does not fit simply stays "never sent" and goes the next day. The record of what was
 // sent and at what price is data/state/indexnow.json (public, prices only), committed by refresh-prices.yml.
@@ -11,7 +14,8 @@ import path from "node:path";
 import { SITE_URL } from "@/lib/site";
 import { posts } from "@/lib/posts";
 import { cardIndexable } from "@/lib/indexing";
-import { indexSignals, priceOf, products, setById } from "@/lib/data";
+import { indexSignals, priceOf, products, setById, setIndexable } from "@/lib/data";
+import { gameTypeHubs, gameViews, typeHubIndexable } from "@/lib/game-hubs";
 import { sealedSets } from "@/lib/hubs";
 import { indexNowKey } from "@/lib/indexnow-key";
 
@@ -46,7 +50,12 @@ async function main() {
   try { state = JSON.parse(fs.readFileSync(file, "utf8")); } catch {}
   const site = SITE_URL;
   const cands: { url: string; cents: number | null }[] = [
-    ...sealedSets().map((s) => ({ url: `${site}/sets/${s.slug}`, cents: null })),
+    { url: `${site}/`, cents: null },
+    ...gameViews().map((v) => ({ url: `${site}/games/${v.line.slug}`, cents: null })),
+    ...gameViews().flatMap((v) =>
+      gameTypeHubs(v.line).filter((h) => typeHubIndexable(v.line.id, h.items.length)).map((h) => ({ url: `${site}/games/${v.line.slug}/${h.slug}`, cents: null })),
+    ),
+    ...sealedSets().filter((s) => setIndexable(s.id)).map((s) => ({ url: `${site}/sets/${s.slug}`, cents: null })),
     ...posts().map((p) => ({ url: `${site}/blog/${p.slug}`, cents: null })),
     ...products()
       .filter((p) => p.kind === "sealed" && cardIndexable(p, indexSignals(p), setById(p.setId)))
