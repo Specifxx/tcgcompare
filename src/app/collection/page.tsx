@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { VaultView } from "@/components/vault/VaultView";
 import { VaultSyncBadge } from "@/components/vault/VaultAccount";
+import { VaultWrappedLink } from "@/components/vault/VaultWrapped";
 import { WatchesView } from "@/components/premium/WatchesView";
 import { SITE } from "@/site.config";
 
@@ -31,6 +32,8 @@ export default function CollectionPage() {
         <a href="/collection" aria-current="page" className="chip">My collection</a>
         <a href="#watched" className="chip">My watched cards</a>
       </nav>
+      {/* Collector 2026 Wrapped (owner, 2026-12-14): shown only from 18 Dec to 5 Jan, with something in the collection. */}
+      <VaultWrappedLink />
       <VaultView />
       {/* My watched cards (Discord #feedback, 2026-11-26: "Need the My watched cards section on the app"): the same list as /watches, on the
           page the phone bar's Collection tab opens, so it is one tap from the app. Browser-only, like the collection. */}
