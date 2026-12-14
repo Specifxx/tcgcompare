@@ -54,6 +54,11 @@ import { productDescription, usStoreLow } from "@/lib/hub-snippet";
 
 export const dynamic = "force-dynamic"; // one CDN copy per URL (next.config.js CDN_PAGES), never ISR
 
+// The global TCGplayer reference stays in USD when shoppers switch markets.
+function marketPrice(cents: number | null | undefined) {
+  return cents == null ? money(cents) : `US${money(cents)}`;
+}
+
 export function generateMetadata({ params }: { params: { slug: string } }): Metadata {
   const p = productBySlug(params.slug);
   if (!p) return {};
@@ -202,12 +207,12 @@ export default function CardPage({ params }: { params: { slug: string } }) {
               <ShareButton path={`/card/${p.slug}`} name={`${name}${p.number ? ` ${p.number}` : ""}`} medium={p.kind === "sealed" ? "sealed" : "card"} offers={e.offers} image={imageAt(p.image, "400w")} refUsd={ref} compact className="mt-1" />
             </div>
             <div className="mt-3 flex flex-wrap items-baseline gap-x-6 gap-y-2">
-              <p><span className="tabular font-display text-3xl font-bold text-ink">{money(ref)}</span> <span className="text-sm text-muted">TCGplayer market</span></p>
+              <p><span className="tabular font-display text-3xl font-bold text-ink">{marketPrice(ref)}</span> <span className="text-sm text-muted">TCGplayer market</span></p>
               <p className="text-sm">7d <span className={(e.change7d ?? 0) >= 0 ? "text-up" : "text-down"}>{pct(e.change7d)}</span> · 30d <span className={(e.change30d ?? 0) >= 0 ? "text-up" : "text-down"}>{pct(e.change30d)}</span></p>
               <p className="text-sm text-muted">{inStock.length} in-stock listing{inStock.length === 1 ? "" : "s"} worldwide</p>
             </div>
             {pack && packCents != null && (
-              <p className="mt-2 text-sm text-muted">Single pack: <b className="tabular text-ink">{money(packCents)}</b> TCGplayer market · <Link className="link" href={`/card/${pack.slug}`}>compare single pack prices</Link></p>
+              <p className="mt-2 text-sm text-muted">Single pack: <b className="tabular text-ink">{marketPrice(packCents)}</b> TCGplayer market · <Link className="link" href={`/card/${pack.slug}`}>compare single pack prices</Link></p>
             )}
             {/* One short row of actions (Fiverr usability review, 2026-11-25: "a lot of the buttons have a lot of text"). */}
             <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
@@ -222,7 +227,7 @@ export default function CardPage({ params }: { params: { slug: string } }) {
             {Object.keys(e.tcg).length > 1 && (
               <p className="mt-2 flex flex-wrap gap-2 text-xs">
                 {Object.entries(e.tcg).map(([k, v]) => (
-                  <span key={k} className="tag">{k}: {money(v.market ?? v.mid ?? v.low)}</span>
+                  <span key={k} className="tag">{k}: {marketPrice(v.market ?? v.mid ?? v.low)}</span>
                 ))}
               </p>
             )}
