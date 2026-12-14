@@ -1,7 +1,7 @@
 {
  "v": 1,
  "site": "sealed",
- "generatedAt": "2026-12-14T10:56:57.844Z",
+ "generatedAt": "2026-12-14T21:11:17.093Z",
  "links": {
   "US": {
    "deals": "https://tcgprices.app/black-friday",
@@ -55,20 +55,6 @@
    "kind": "deal",
    "cluster": "cards",
    "region": "US",
-   "title": "Ascended Heroes Elite Trainer Box Case",
-   "url": "https://tcgprices.app/card/ascended-heroes-elite-trainer-box-case",
-   "cents": 108000,
-   "currency": "USD",
-   "store": "Primepull TCG",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/679558_200w.jpg",
-   "refCents": 147259,
-   "refLabel": "TCGplayer market price",
-   "savingPct": 27
-  },
-  {
-   "kind": "deal",
-   "cluster": "cards",
-   "region": "US",
    "title": "Surging Sparks Booster Box Case",
    "url": "https://tcgprices.app/card/surging-sparks-booster-box-case",
    "cents": 134395,
@@ -83,13 +69,27 @@
    "kind": "deal",
    "cluster": "cards",
    "region": "US",
+   "title": "Ascended Heroes Elite Trainer Box Case",
+   "url": "https://tcgprices.app/card/ascended-heroes-elite-trainer-box-case",
+   "cents": 108000,
+   "currency": "USD",
+   "store": "Primepull TCG",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/679558_200w.jpg",
+   "refCents": 146219,
+   "refLabel": "TCGplayer market price",
+   "savingPct": 26
+  },
+  {
+   "kind": "deal",
+   "cluster": "cards",
+   "region": "US",
    "title": "Pitch Black Booster Box Case",
    "url": "https://tcgprices.app/card/pitch-black-booster-box-case",
    "cents": 76795,
    "currency": "USD",
    "store": "Primepull TCG",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/692941_200w.jpg",
-   "refCents": 99959,
+   "refCents": 99539,
    "refLabel": "TCGplayer market price",
    "savingPct": 23
   },
