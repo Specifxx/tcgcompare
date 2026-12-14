@@ -160,7 +160,7 @@ async function main() {
   let launchJudged = false;
   if (process.env.SISTER_DIR) {
     // Store rows come from our sister sites' published data, by TCGplayer product id (lib/import/sisters.ts).
-    const res = loadSisterOffers(process.env.SISTER_DIR, now);
+    const res = loadSisterOffers(process.env.SISTER_DIR, now, undefined, (id) => byId.get(id)?.name);
     // A sister that is down: its stores' rows from the previous import, for at most 72 hours after its data was last
     // fresh (lib/import/continuity.ts). They go through the same vetting and price band as live rows.
     const carry = carryDownSisters({

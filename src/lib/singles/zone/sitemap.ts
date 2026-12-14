@@ -1,7 +1,8 @@
 // The sitemap, as pure functions. /sitemap.xml is the index; /sitemaps/pages.xml the home and game hubs; /sitemaps/<game>-sets.xml
 // every set with a released card; /sitemaps/<game>-cards-<n>.xml the RELEASED cards (lib/cards.ts), CARDS_PER_FILE a file, in set
-// order. A card the import has not released to Google is never listed.
-import { cardIndexable, type CardRow, type CardSet } from "../cards";
+// order. A card the import has not released to Google is never listed. Since 2026-12-14 no card file at all (cards.ts
+// SINGLES_CARDS_IN_SITEMAP), and a set only while a store has one of its released cards in stock.
+import { cardIndexable, SINGLES_CARDS_IN_SITEMAP, type CardRow, type CardSet } from "../cards";
 
 export const CARDS_PER_FILE = 10_000;
 export interface Entry {
@@ -10,15 +11,17 @@ export interface Entry {
 }
 
 export function cardFiles(indexed: number): number {
-  return Math.ceil(indexed / CARDS_PER_FILE);
+  return SINGLES_CARDS_IN_SITEMAP ? Math.ceil(indexed / CARDS_PER_FILE) : 0;
 }
 export function indexFiles(games: { slug: string; indexed: number }[]): string[] {
   return ["pages", ...games.flatMap((g) => (g.indexed > 0 ? [`${g.slug}-sets`, ...Array.from({ length: cardFiles(g.indexed) }, (_, i) => `${g.slug}-cards-${i + 1}`)] : []))];
 }
-export function setEntries(game: string, sets: readonly CardSet[], day?: string): Entry[] {
-  return sets.filter((s) => s.indexed > 0).map((s) => ({ path: `/${game}/${s.slug}`, lastmod: day }));
+/** The set pages in the sitemap: `inGoogle` decides (store.ts setInGoogle); without it, every set with a released card. */
+export function setEntries(game: string, sets: readonly CardSet[], day?: string, inGoogle: (s: CardSet) => boolean = (s) => s.indexed > 0): Entry[] {
+  return sets.filter(inGoogle).map((s) => ({ path: `/${game}/${s.slug}`, lastmod: day }));
 }
 export function cardEntries(game: string, sets: readonly CardSet[], cardsOf: (set: string) => readonly CardRow[], n: number): Entry[] {
+  if (!SINGLES_CARDS_IN_SITEMAP) return [];
   const from = (n - 1) * CARDS_PER_FILE;
   const to = from + CARDS_PER_FILE;
   const out: Entry[] = [];
