@@ -3155,3 +3155,19 @@ Grok none. Every site had blocked Meta's crawler (meta-externalagent) for cost s
 (Sept 2026), was already sending visitors. It now reads everything except the singles long tail (`/singles/`, each fetch a billed render); sealed product pages (`/card/<slug>`) are open to it; meta-externalfetcher reads every page. `lib/ai-referral.ts` also counts Duck.ai, Poe, Kimi, Qwen, Doubao and Manus. `tests/robots-ai.test.ts`.
 Grok fetches with ordinary browser strings, so robots.txt neither helps nor blocks it; Claude's search reads Brave's index; Gemini
 and AI Overviews read Google's; Copilot reads Bing's. Those are worked on through search, not robots.txt. Bytespider stays blocked.
+
+## 2026-12-14: Singles leave the sitemap; card pages need a store in stock; the impression guard always runs
+
+Free SEO audit (14 Dec, owner asked for the findings to be fixed): 60,307 released single-card URLs were 93% of our sitemaps,
+the whole property earned 5,453 Google impressions in 90 days, and the singles section was not among its top 18 page types. A
+card page with no store row is TCGplayer's own card text and market price: the scaled, thin pattern core updates demote.
+- `SINGLES_CARDS_IN_SITEMAP = false` (lib/singles/cards.ts): no card URL in any sitemap. Old card sitemap files answer an empty
+  list, never a 404.
+- A card page is indexable only when released (`ix`, US$1+) AND a US store has it in stock today (`singleInGoogle`, store.ts):
+  about 1,422 of 60,310. A singles set page is indexable only while it holds such a card (`setInGoogle`: 342 of 2,316). Every
+  other page stays live, `noindex, follow`. Same move as MTG Compare's card pages on 2026-12-10.
+- Impression guard (scripts/gsc-weekly.ts): every noindexed product AND set page with more than 10 impressions in 28 days goes
+  in `data/gsc/restore.json` every week. The old rule only restored after a 25% weekly fall, never fired, and left the top
+  impression set page (/sets/promo-cards) noindex. The sister rule still wins: the top product page,
+  /card/unova-heavy-hitters-premium-collection, is Pokémon and stays with DexCompare (DECISIONS.md 2026-11-18).
+The Dec 2026 core update was still pre-announced (not rolling) when this shipped, so no freeze applied.

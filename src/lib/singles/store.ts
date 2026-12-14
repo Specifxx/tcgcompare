@@ -5,7 +5,7 @@
 // build copied (singles-data/commit.txt), cached in memory. A missing or unreadable file gives the empty value, never an error.
 import fs from "node:fs";
 import path from "node:path";
-import type { CardRow, CardSet, DetailsFile, HistoryFile, Point, SearchRow, SetFile, SetsFile, TopFile } from "./cards";
+import { cardIndexable, type CardRow, type CardSet, type DetailsFile, type HistoryFile, type Point, type SearchRow, type SetFile, type SetsFile, type TopFile } from "./cards";
 import { gameBySlug, LIVE_GAMES, type Game } from "./games";
 import type { BuylistFile, BuyRow } from "./zone/buylist";
 
@@ -52,6 +52,22 @@ export type OffersFile = Record<string, OfferRow[]>;
 export function readOffers(game: string, slug: string): OffersFile {
   if (!gameBySlug(game) || !SAFE.test(slug)) return {};
   return read<OffersFile>(`offers/${game}/${slug}.json`, {});
+}
+/** Card slugs of one set that a store has in stock today (any printing, priced). */
+export function inStockSlugs(game: string, set: string): Set<string> {
+  const out = new Set<string>();
+  for (const [slug, rows] of Object.entries(readOffers(game, set))) if (rows.some((r) => r[3] === 1 && r[2] > 0)) out.add(slug);
+  return out;
+}
+/** A card page asks Google to index it: released by the import AND in stock at a store today (cards.ts, 2026-12-14). */
+export function singleInGoogle(game: string, set: string, c: CardRow): boolean {
+  return cardIndexable(c) && inStockSlugs(game, set).has(c.s);
+}
+/** A set page asks Google to index it: it has a released card AND one of those is in stock at a store today. */
+export function setInGoogle(game: string, set: CardSet): boolean {
+  if (!set.indexed) return false;
+  const stocked = inStockSlugs(game, set.slug);
+  return stocked.size > 0 && readSet(game, set.slug).some((c) => cardIndexable(c) && stocked.has(c.s));
 }
 export const readStoreNames = (): Record<string, { name: string; base: string }> => read<{ stores?: Record<string, { name: string; base: string }> }>("stores/meta.json", {}).stores ?? {};
 
