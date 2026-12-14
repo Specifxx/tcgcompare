@@ -4,7 +4,7 @@ import Link from "@/components/Link";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { SingleGrid } from "@/components/singles/SingleTile";
 import { cardLinkRel, cardValue, type CardRow } from "@/lib/singles/cards";
-import { readSet, readSets, setBySlug, shownGame } from "@/lib/singles/store";
+import { readSet, readSets, setBySlug, setInGoogle, shownGame } from "@/lib/singles/store";
 import { tileOf } from "@/lib/singles/model";
 import { gamePath, setPath, shortDate, usd } from "@/lib/singles/format";
 import { canon } from "@/lib/site";
@@ -16,7 +16,7 @@ import { imageAt } from "@/lib/image";
 import { chaseOf, setSealedPicks } from "@/lib/singles/set-sealed";
 
 // One set's cards in collector-number order, PER_PAGE a page (a set of thousands would be a multi-megabyte page), as TCG Prices
-// tiles that open the quick view. Page 1 is indexable once the set has a released card; ?page=N is noindex.
+// tiles that open the quick view. Page 1 is indexable while a store has one of its released cards in stock (2026-12-14); ?page=N is noindex.
 export const dynamic = "force-dynamic";
 const PER_PAGE = 120;
 
@@ -36,7 +36,7 @@ export function generateMetadata({ params, searchParams }: { params: { game: str
     title: `${set.name} Card Prices (${g.name})`.slice(0, 60 - " | TCG Prices".length),
     description: `Prices for all ${cards.length} cards in ${g.name} ${set.name}${top && best(top) ? `, from ${top.n} at ${usd(best(top)!)}` : ""}. TCGplayer market prices, updated daily.`.slice(0, 160),
     ...canon(setPath(g.slug, set.slug)),
-    robots: !set.indexed || g.index === false || (searchParams.page != null && searchParams.page !== "1") ? { index: false, follow: true } : undefined,
+    robots: !setInGoogle(g.slug, set) || g.index === false || (searchParams.page != null && searchParams.page !== "1") ? { index: false, follow: true } : undefined,
   };
 }
 

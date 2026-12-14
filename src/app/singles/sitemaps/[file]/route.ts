@@ -1,5 +1,5 @@
 import { cardEntries, cardFiles, setEntries, urlsetXml, type Entry } from "@/lib/singles/zone/sitemap";
-import { readMeta, readSet, readSets, shownGame, shownGames } from "@/lib/singles/store";
+import { readMeta, readSet, readSets, setInGoogle, shownGame, shownGames } from "@/lib/singles/store";
 import { SITE} from "@/lib/singles/zone/site";
 
 export const dynamic = "force-dynamic";
@@ -16,8 +16,10 @@ export function GET(_req: Request, { params }: { params: { file: string } }) {
   const game = m && shownGame(m[1]);
   if (!m || !game) return new Response("Not found", { status: 404 });
   const { sets, generatedAt } = readSets(game.slug);
-  if (m[2] === "sets") return xml(setEntries(game.slug, sets, generatedAt.slice(0, 10) || undefined));
+  if (m[2] === "sets") return xml(setEntries(game.slug, sets, generatedAt.slice(0, 10) || undefined, (s) => setInGoogle(game.slug, s)));
   const n = Number(m[3]);
+  // A card file Google was given before 2026-12-14 answers an empty list, never a 404 (cards.ts SINGLES_CARDS_IN_SITEMAP).
+  if (cardFiles(meta.games[game.slug]?.indexed ?? 0) === 0 && n >= 1) return xml([]);
   if (n < 1 || n > cardFiles(meta.games[game.slug]?.indexed ?? 0)) return new Response("Not found", { status: 404 });
   return xml(cardEntries(game.slug, sets, (s) => readSet(game.slug, s), n));
 }
