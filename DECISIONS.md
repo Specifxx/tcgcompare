@@ -3211,3 +3211,14 @@ SG 104, AU 109, UK 119, NZ 122; with the national VAT/GST out UK and AU are abou
   refuses to overwrite an edition. No outreach until the owner has read the pitches.
 - Found while building it, still live on product pages: a half box (Delta Reign, SG), an 18-pack box (Pitch Black, SG), a German
   18-pack display (Paradox Rift, EU) and a Chinese edition (Riftbound Origins, EU) filed under standard box ids. Not fixed here.
+## 2026-12-14: Collector 2026 Wrapped on My collection
+
+Owner, 14 Dec ("ok lets do it", untapped-demand research, test 7): a "2026 Wrapped" share card, live 18 Dec to 5 Jan, for Instagram
+stories, Discord and Reddit. `/collection/wrapped` is a static, noindex shell like `/collection`: `lib/wrapped-collection.ts` reads the
+visitor's own collection in their browser, valued exactly as `/collection` values it, and `lib/wrapped-card.ts` (the same file as
+RiftCompare's) draws a 1080×1920 story there. Nothing is sent to us; the picture leaves the phone only when they share or save it.
+Prices are never converted, so the card uses the one market holding the most units; sealed products carry no game, so "favourite
+game" counts single cards only. A persona is picked from their own numbers; a stat with no data is left out. Outside the window the
+page says so and never 404s; `?preview=1` opens it early for a check. `/collection` shows a "Your 2026 Wrapped is ready" link only in
+the window. Events: wrapped_view {state, from}, wrapped_share, wrapped_save, wrapped_cta, brag_share {kind: "wrapped"}; links carry
+utm_campaign=wrapped-2026. Read 6 Jan.
