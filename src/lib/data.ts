@@ -14,7 +14,7 @@ import { isEbayOffer } from "./price-store";
 import { referenceCents } from "./import/tcgcsv";
 import type { Series } from "./series";
 import type { HotInput } from "./hot100";
-import { INDEX_HISTORY_DAYS, INDEX_MIN_OFFERS, cardIndexable, isFresh, type IndexSignals } from "./indexing";
+import { INDEX_HISTORY_DAYS, INDEX_MIN_OFFERS, cardIndexable, isFresh, SISTER_RANKED_LINES, type IndexSignals } from "./indexing";
 import { SITE } from "@/site.config";
 
 const DIR = path.join(process.cwd(), "data");
@@ -163,9 +163,15 @@ export function hotInputs(): HotInput<Product>[] {
 }
 
 let restoredSlugs: Set<string> | null = null;
+let restoredSetSlugs: Set<string> | null = null;
 function restored(): Set<string> {
   if (!restoredSlugs) restoredSlugs = new Set(read<{ slugs?: string[] }>("gsc/restore.json", {}).slugs ?? []);
   return restoredSlugs;
+}
+/** Set pages Search Console showed demand for while noindexed (the impression guard, scripts/gsc-weekly.ts, 2026-12-14). */
+function restoredSets(): Set<string> {
+  if (!restoredSetSlugs) restoredSetSlugs = new Set(read<{ sets?: string[] }>("gsc/restore.json", {}).sets ?? []);
+  return restoredSetSlugs;
 }
 
 /** What the index gate (lib/indexing.ts) reads about a product: store offers that are in stock, priced and read recently, its recent history days, and whether the catalogue itself is fresh. */
@@ -199,6 +205,8 @@ export const SET_INDEX_MIN = 2;
  */
 export function setIndexable(setId: number): boolean {
   const set = setById(setId);
+  // The impression guard (2026-12-14): a set page Google already shows stays indexed, unless a sister site owns its game.
+  if (set && restoredSets().has(set.slug) && !(set.line && SISTER_RANKED_LINES.has(set.line))) return true;
   return productsInSet(setId).filter((p) => p.kind === "sealed" && cardIndexable(p, indexSignals(p), set)).length >= SET_INDEX_MIN;
 }
 

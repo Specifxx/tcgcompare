@@ -14,6 +14,7 @@
 // against that game alone, either agrees or says nothing. The matcher only ever refuses; it never supplies an id.
 //
 // Everything here is pure: tests/crawl.test.ts pins it with fixtures.
+import { wrongProductReason } from "./wrong-product";
 import type { GameLine, Market, Meta, Offer, Product, SetInfo, StoreConfig } from "@/lib/site-types";
 import { CURRENCY } from "@/lib/site-types";
 import { buildIndex, handleOf, hasWord, isForeign, isMulti, isPreorder, isUnfitListing, matchSealed, namesCardCode, rawHandleOf, type IndexOptions, type MatchIndex, type NumberStyle } from "./match";
@@ -315,6 +316,9 @@ export function pickId(l: CrawlListing, ctx: PickContext): IdPick {
   const other = l.ids.find((x) => x.where !== "image" && x.id !== id);
   if (other) return { refuse: "id-conflict", detail: `${other.where} ${other.id}` };
   if (p.kind !== "sealed" || p.sealedType === "Insert") return { refuse: "not-sealed" };
+  // A half box, a German or Chinese box, or another pack count under this id (the handle is read too: a shop writes "half" there).
+  const wrong = wrongProductReason(l.title, l.url, p.name);
+  if (wrong) return { refuse: "multiple", detail: wrong };
   if (isMulti(l.title) !== isMulti(p.name)) return { refuse: "multiple" };
   if (OTHER_QUANTITY.test(l.title) && !OTHER_QUANTITY.test(p.name)) return { refuse: "multiple", detail: "quantity" };
   // The title (or its one variant) names a kind of product ("Booster Pack") and the id is another kind ("Booster Box"): a shifted handle.

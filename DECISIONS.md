@@ -3163,3 +3163,51 @@ byte-identical to tcgsinglesdb's `src/lib/scan/match.ts`. A name read with no nu
 read as the set code is tried as the number, and the pick screen asks for a closer scan on a name-only pick. Pokémon stays
 `scan: false` here until its eval passes.
 Yu-Gi-Oh! passed the same day's re-run (97.3% found, 0.14% wrong; tcgsinglesdb scan-eval/verdict.json) and is switched on here too. Pokémon still fails (93.0% / 1.2%).
+## 2026-12-14: Singles set pages open with the set's cheapest sealed, then its chase cards
+
+The owner said yes (14 Dec) to the untapped-demand research (item 8: 30th Celebration first, with a chase-cards header and the
+cheapest box/ETB on top), merged with the competitor teardown's "chase-cards page per set" idea. Rather than a new page type (TCG
+Prices is still recovering, and the December core update is announced), every existing singles set page now opens with:
+`SealedQuickBuy` for up to three of the set's booster box, Elite Trainer Box and bundle that are in stock (one of each kind first,
+most widely stocked first, so a one-seller club two-pack never pushes out the ETB every store sells; `lib/singles/set-sealed.ts`),
+found by the singles set's TCGplayer group id = our set id, never by title, linking to our own sealed pages, clicks tagged
+`singles_set_sealed`; then "<set> chase cards", the eight dearest cards with one line naming the top card and how many are worth
+US$20 or more. Title, h1, canonical, robots and URLs are unchanged. Page 1 only. `tests/singles-set-sealed.test.ts`. The singles
+import (Specifxx/tcgsinglesdb) puts 30th Celebration first in Pokémon's release queue once the 15 Jan hold lifts.
+## 2026-12-14: Singles leave the sitemap; card pages need a store in stock; the impression guard always runs
+
+Free SEO audit (14 Dec, owner asked for the findings to be fixed): 60,307 released single-card URLs were 93% of our sitemaps,
+the whole property earned 5,453 Google impressions in 90 days, and the singles section was not among its top 18 page types. A
+card page with no store row is TCGplayer's own card text and market price: the scaled, thin pattern core updates demote.
+- `SINGLES_CARDS_IN_SITEMAP = false` (lib/singles/cards.ts): no card URL in any sitemap. Old card sitemap files answer an empty
+  list, never a 404.
+- A card page is indexable only when released (`ix`, US$1+) AND a US store has it in stock today (`singleInGoogle`, store.ts):
+  about 1,422 of 60,310. A singles set page is indexable only while it holds such a card (`setInGoogle`: 342 of 2,316). Every
+  other page stays live, `noindex, follow`. Same move as MTG Compare's card pages on 2026-12-10.
+- Impression guard (scripts/gsc-weekly.ts): every noindexed product AND set page with more than 10 impressions in 28 days goes
+  in `data/gsc/restore.json` every week. The old rule only restored after a 25% weekly fall, never fired, and left the top
+  impression set page (/sets/promo-cards) noindex. The sister rule still wins: the top product page,
+  /card/unova-heavy-hitters-premium-collection, is Pokémon and stays with DexCompare (DECISIONS.md 2026-11-18).
+The Dec 2026 core update was still pre-announced (not rolling) when this shipped, so no freeze applied.
+## 2026-12-14: The Booster Box Index, the same box in seven countries (owner's card: "Page on TCG Prices, then pitch")
+
+A press and backlink asset from the untapped-demand research (item 10): what the SAME booster box costs at independent stores
+in the US, Canada, the euro area, Singapore, Australia, the UK and New Zealand. One frozen edition a month at
+`/booster-box-index/<yyyy-mm>`; `/booster-box-index` is the stable URL press links to and shows the latest
+(`lib/box-index.ts`, `lib/box-index-store.ts`, `scripts/box-index-edition.ts`, `data/box-index/<id>.json`,
+`components/box-index/BoxIndexEdition.tsx`, `tests/box-index.test.ts`). Edition 1 (2026-12): 69 boxes, US = 100: CA 99, EU 104,
+SG 104, AU 109, UK 119, NZ 122; with the national VAT/GST out UK and AU are about 99 and NZ about 106.
+- **The one conversion on the site (owner, 2026-12-14).** The open data and The Spread never convert (18 Nov council). The index
+  must, to compare countries: "≈ US$" at the ECB reference rates frozen in the edition, always beside the store's own local price,
+  and only on the index pages (the test fails if another file imports `lib/box-index`). Never a product page, tile, best price,
+  deal, feed or JSON-LD.
+- **Same product, stores only.** One TCGplayer product id; the cheapest in-stock store price, no pre-order, stale, eBay, TCGplayer
+  or Amazon row. New Zealand (no TCG Prices market) is read from DexCompare's and MTG Compare's offers by the TCGplayer photo id,
+  the sisters rule. A listing whose link names a half box, 18 packs, a case or another language is refused, and a box with any
+  price outside 60-167% of its own seven-market median is left out. Only boxes priced in all seven markets count.
+- **Tax and thin markets are said on the page:** UK/EU/AU/NZ/SG prices include VAT/GST, US/CA are before sales tax; NZ and SG
+  usually have two or three stores per box.
+- Cut by hand once a month after a data release (`SISTER_DIR=.. npx tsx scripts/box-index-edition.ts --id yyyy-mm`); the script
+  refuses to overwrite an edition. No outreach until the owner has read the pitches.
+- Found while building it, still live on product pages: a half box (Delta Reign, SG), an 18-pack box (Pitch Black, SG), a German
+  18-pack display (Paradox Rift, EU) and a Chinese edition (Riftbound Origins, EU) filed under standard box ids. Not fixed here.

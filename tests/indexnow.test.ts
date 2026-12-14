@@ -21,13 +21,16 @@ test("IndexNow caps a run and sends the dearest first", () => {
   assert.equal(got[0], `u/${MAX_URLS + 49}`);
 });
 
-import { restoreList } from "../scripts/gsc-weekly";
-test("restore: only noindexed pages with 10+ impressions, only when impressions fell over 25%", () => {
-  const pages = [{ slug: "a", impressions: 40 }, { slug: "b", impressions: 5 }, { slug: "c", impressions: 90 }];
+import { restoreList, slugAfter } from "../scripts/gsc-weekly";
+test("impression guard: every noindexed page with more than 10 impressions comes back, every week (2026-12-14)", () => {
+  const pages = [{ slug: "a", impressions: 40 }, { slug: "b", impressions: 5 }, { slug: "c", impressions: 90 }, { slug: "a", impressions: 12 }];
   const no = new Set(["a", "b"]);
-  assert.deepEqual(restoreList(1000, 700, pages, no), ["a"]);
-  assert.deepEqual(restoreList(1000, 800, pages, no), []);
-  assert.deepEqual(restoreList(null, 1, pages, no), []);
+  assert.deepEqual(restoreList(pages, no), ["a"]);
+  assert.deepEqual(restoreList([], no), []);
+  assert.equal(slugAfter("sets", "https://tcgprices.app/sets/promo-cards"), "promo-cards");
+  assert.equal(slugAfter("card", "https://tcgprices.app/card/unova-heavy-hitters-premium-collection"), "unova-heavy-hitters-premium-collection");
+  assert.equal(slugAfter("sets", "https://tcgprices.app/card/x"), null);
+  assert.equal(slugAfter("card", "https://tcgprices.app/singles/pokemon/base/card"), null);
 });
 
 test("the IndexNow commit step is a no-op when no record was written (no key)", async () => {

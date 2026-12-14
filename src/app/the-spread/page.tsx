@@ -5,6 +5,8 @@ import { SITE } from "@/site.config";
 import { canon } from "@/lib/site";
 import { SPREAD_PATH } from "@/lib/spread";
 import { editions } from "@/lib/spread-store";
+import { BOX_INDEX_PATH } from "@/lib/box-index";
+import { boxEditions } from "@/lib/box-index-store";
 
 // The Spread's hub (DECISIONS.md "The Spread"): every edition, newest first. No edition yet is a 404, never a thin page.
 export const revalidate = 86400;
@@ -40,6 +42,11 @@ export default function SpreadHub() {
           );
         })}
       </ul>
+      {boxEditions().length ? (
+        <p className="text-sm text-muted">
+          Also from the same store prices: the <Link className="link" href={BOX_INDEX_PATH}>Booster Box Index</Link>, what the same booster box costs in seven countries.
+        </p>
+      ) : null}
     </article>
   );
 }
