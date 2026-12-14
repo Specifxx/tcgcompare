@@ -3156,6 +3156,13 @@ Grok none. Every site had blocked Meta's crawler (meta-externalagent) for cost s
 Grok fetches with ordinary browser strings, so robots.txt neither helps nor blocks it; Claude's search reads Brave's index; Gemini
 and AI Overviews read Google's; Copilot reads Bing's. Those are worked on through search, not robots.txt. Bytespider stays blocked.
 
+## 2026-12-14 — Singles scanner: name-only picks show 36 pictures (port)
+
+Port of tcgsinglesdb's "Scanner: a name-only read shows 36 pictures" (same date): `src/lib/singles/zone/scan/match.ts` stays
+byte-identical to tcgsinglesdb's `src/lib/scan/match.ts`. A name read with no number offers up to 36 printings, a promo code
+read as the set code is tried as the number, and the pick screen asks for a closer scan on a name-only pick. Pokémon stays
+`scan: false` here until its eval passes.
+Yu-Gi-Oh! passed the same day's re-run (97.3% found, 0.14% wrong; tcgsinglesdb scan-eval/verdict.json) and is switched on here too. Pokémon still fails (93.0% / 1.2%).
 ## 2026-12-14: Singles set pages open with the set's cheapest sealed, then its chase cards
 
 The owner said yes (14 Dec) to the untapped-demand research (item 8: 30th Celebration first, with a chase-cards header and the
