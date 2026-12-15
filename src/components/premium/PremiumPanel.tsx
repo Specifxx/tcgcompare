@@ -173,7 +173,7 @@ export function PremiumPanel() {
               aria-checked={tab === k}
               onClick={() => setTab(k)}
               data-pass-tab={k === "passes" ? "" : undefined}
-              className={`flex-1 whitespace-nowrap rounded-full px-2 py-1.5 transition-colors ${tab === k ? "bg-brand text-white" : "text-muted hover:text-ink"}`}
+              className={`min-h-11 min-w-0 flex-1 rounded-full px-1 py-1.5 text-xs sm:px-2 sm:text-sm transition-colors ${tab === k ? "bg-brand text-white" : "text-muted hover:text-ink"}`}
             >
               {label}
             </button>
