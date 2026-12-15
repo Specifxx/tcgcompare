@@ -71,7 +71,7 @@ export function typeAnswer(i: Pick<AnswerInput, "short" | "items" | "today" | "s
   if (newest) {
     const st = usStoreLow(newest.best);
     const bits = [newest.tcgCents ? `${money(newest.tcgCents)} on TCGplayer's market` : null, st ? `from ${money(st.cents)} at ${i.storeName(st).trim()}` : null].filter(Boolean);
-    if (bits.length) parts.push(`The newest, ${newest.name}, is ${bits.join(" and ")}.`);
+    if (bits.length) parts.push(`The newest, ${newest.name}, released ${longDate(newest.releasedOn!)}, is ${bits.join(" and ")}.`);
   }
   parts.push("These are what stores charge today, not a list price, and we update them every day.");
   return { q: `How much is ${an(i.short) ? "an" : "a"} ${i.short} ${w.one}?`, a: parts.join(" ") };
