@@ -4,6 +4,7 @@
 // The title names the game and the product types it really has; the description leads with one real US store price for
 // the newest released product of the page, beside TCGplayer's market price. Never an MSRP, a pack count or a price we do
 // not hold. Pure, so tests/hub-snippet.test.ts pins every sentence.
+import { orderable } from "./product-page";
 import { money } from "@/lib/format";
 import type { Offer } from "@/lib/site-types";
 
@@ -20,7 +21,7 @@ const NOT_A_STORE = new Set(["tcgplayer", "ebay", "amazon"]);
 
 /** The cheapest in-stock US store offer in US dollars (never TCGplayer, eBay or Amazon, never a pre-order). */
 export function usStoreLow(best: Offer[]): Offer | null {
-  return best.filter((o) => o.market === "US" && o.inStock && !o.preorder && o.currency === "USD" && !NOT_A_STORE.has(o.source)).sort((a, b) => a.cents - b.cents)[0] ?? null;
+  return best.filter((o) => o.market === "US" && orderable(o) && !o.preorder && o.currency === "USD" && !NOT_A_STORE.has(o.source)).sort((a, b) => a.cents - b.cents)[0] ?? null;
 }
 
 /** The page's headline product: the newest released one a US store has in stock, else none. */
@@ -100,14 +101,22 @@ export function sealedIndexDescription(i: { items: HubItem[]; games: number; sto
   return `${lead}Compare ${n} sealed products from ${i.games} card games across ${i.stores.toLocaleString("en-US")} stores and TCGplayer: booster boxes, cases, ETBs, decks and pre-orders.`;
 }
 
-// A product page's meta description (owner's decision-first SEO rule, 2026-11-30): the buying answer first, from one real
-// in-stock US store price beside TCGplayer's market; the older "worth about" sentence stays when no US store has it.
-export function productDescription(i: { lead: string; setPart: string; ref: number | null; offers: Offer[]; stores: number; gameShort: string; storeName: (o: Offer) => string }): string {
-  const low = usStoreLow(i.offers);
-  const tail = `Compare ${i.stores} live prices from TCGplayer, eBay and ${i.gameShort}stores, with price history.`;
-  if (low) {
-    const vs = i.ref ? `, TCGplayer's market is ${money(i.ref)}` : "";
-    return `${i.lead} (${i.setPart}): cheapest in stock at a US store is ${money(low.cents)} at ${i.storeName(low).trim()}${vs}. ${tail}`;
+// Prefer an available store over a cheaper pre-order. Never use a paid
+// marketplace row as a store quote. The page and snippet share this choice.
+export function productStoreQuote(offers: Offer[]): Offer | null {
+  return usStoreLow(offers) ?? offers
+    .filter((o) => orderable(o) && o.preorder && o.market === "US" && o.currency === "USD" && !NOT_A_STORE.has(o.source))
+    .sort((a, b) => a.cents - b.cents)[0] ?? null;
+}
+
+export function productDescription(i: { lead: string; setPart: string; ref: number | null; offers: Offer[]; storeName: (o: Offer) => string }): string {
+  const quote = productStoreQuote(i.offers);
+  const market = i.ref && i.ref > 0 ? `TCGplayer market US${money(i.ref)}.` : "";
+  const product = i.setPart ? `${i.lead} (${i.setPart})` : i.lead;
+  if (quote) {
+    const status = quote.preorder ? "Pre-order" : "In stock";
+    return `${product}. ${status} from US${money(quote.cents)} at ${i.storeName(quote).trim()}. ${market || "Compare store prices."}`;
   }
-  return `${i.lead} (${i.setPart}) ${i.ref ? `is worth about ${money(i.ref)} today` : "has no TCGplayer market price yet"}. ${tail}`;
+  const action = i.offers.some(orderable) ? "Check availability by country." : "Check price history and availability.";
+  return [product + ".", market, action].filter(Boolean).join(" ");
 }

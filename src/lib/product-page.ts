@@ -4,12 +4,31 @@ import type { Offer } from "./site-types";
 /** Rows that are paid or our own pinned links, never a price we claim in markup: eBay, and Amazon's live price. */
 const neverClaimed = (o: Offer) => o.source === "ebay" || o.source === "amazon";
 
+// The import's inStock flag means orderable, which includes pre-orders.
+// On unreleased sets this also applies to marketplace listings.
+export function productOffers(offers: Offer[], upcoming: boolean): Offer[] {
+  return upcoming ? offers.map((o) => o.inStock && !o.stale && !o.preorder ? { ...o, preorder: true } : o) : offers;
+}
+
+export function orderable(o: Offer): boolean {
+  return o.inStock && !o.stale && Number.isSafeInteger(o.cents) && o.cents > 0;
+}
+
+export function storeCounts(offers: Offer[]) {
+  const current = offers.filter((o) => orderable(o) && !neverClaimed(o) && o.source !== "tcgplayer");
+  const count = (pre: boolean) => new Set(current.filter((o) => !!o.preorder === pre).map((o) => o.source)).size;
+  return { available: count(false), preorders: count(true) };
+}
+
 /**
- * The offers behind the Product JSON-LD's AggregateOffer: in stock, in US dollars, never eBay or Amazon
+ * The offers behind the Product JSON-LD's AggregateOffer: available now or pre-order only, in US dollars, never eBay or Amazon
  * (no structured data carries an eBay price, 2026-11-14). Empty means no Product markup at all.
  */
 export function jsonLdOffers(offers: Offer[]): Offer[] {
-  return offers.filter((o) => o.inStock && o.currency === "USD" && !neverClaimed(o));
+  const us = offers.filter((o) => orderable(o) && o.market === "US" && o.currency === "USD" && !neverClaimed(o));
+  // Never let a cheaper pre-order set the lowPrice for an InStock aggregate.
+  const available = us.filter((o) => !o.preorder);
+  return available.length ? available : us;
 }
 
 /**
@@ -20,7 +39,7 @@ export function jsonLdOffers(offers: Offer[]): Offer[] {
 export function usCheapestQuoted(offers: Offer[]): Offer | null {
   let best: Offer | null = null;
   for (const o of offers) {
-    if (!o.inStock || o.market !== "US" || o.currency !== "USD" || neverClaimed(o) || !(o.cents > 0)) continue;
+    if (!orderable(o) || o.preorder || o.market !== "US" || o.currency !== "USD" || neverClaimed(o)) continue;
     if (!best || o.cents < best.cents) best = o;
   }
   return best;

@@ -108,3 +108,11 @@ export function setPhrase(s: Pick<SetInfo, "name" | "code" | "line">): string {
   const { game, name, code } = seoSet(s);
   return withGame(game, withCode(name, code));
 }
+
+/** The product name often already includes its game and set. Retain
+ * identifying codes without repeating the same words in the snippet. */
+export function productSetDetail(lead: string, set: Pick<SetInfo, "name" | "code" | "line">): string {
+  const { name, code } = seoSet(set);
+  const parts = [name, code].filter((part): part is string => !!part && !has(lead, part));
+  return parts.join(", ");
+}

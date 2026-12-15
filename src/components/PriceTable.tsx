@@ -5,6 +5,7 @@
 // Out-of-stock rows fold behind a button, as on RiftCompare: they are the
 // last thing a buyer needs and used to push the live prices off the screen.
 // Row order is lib/price-rows.ts, shared with the phone buy block.
+import { storeCounts } from "@/lib/product-page";
 import { Fragment, useEffect, useState } from "react";
 import { AmazonPrice, AMAZON_PRICE_DISCLAIMER } from "./AmazonPrice";
 import type { AmazonCell } from "@/lib/amazon-live";
@@ -103,12 +104,13 @@ export function PriceTable({ ebayQuery, tcgUrl, offers, fx, productId, page, com
   const conv = (o: Offer) => (o.currency === cur ? null : Math.round((o.cents / (fx[o.currency] ?? 1)) * (fx[cur] ?? 1)));
   // DexCompare's conversion layout (its buy-click rate is the family's highest, ~44%): the market the prices are for is stated and
   // switchable right above the rows, every store row says "View deal" (owner, 2026-11-14: no row highlighted as the cheapest).
-  const storesIn = new Set(inStock.filter((o) => o.source !== "tcgplayer" && o.source !== "ebay").map((o) => o.source)).size;
+  const { available: storesIn, preorders: storesPre } = storeCounts(inStock);
   const picker = (
     <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 border-b border-line bg-raised px-3 py-2 text-xs text-muted" data-market-bar>
       <span>
         Prices for <Flag code={market} /> <b className="text-ink">{MARKET_LABEL[market]}</b>
         {storesIn > 0 && <> · {storesIn} store{storesIn === 1 ? "" : "s"} in stock</>}
+        {storesPre > 0 && <> · {storesPre} store{storesPre === 1 ? "" : "s"} taking pre-orders</>}
       </span>
       {!compact && switchMarket && <span className="flex flex-wrap gap-1" role="group" aria-label="Show prices for">
         {MARKETS.map((m) => (
@@ -261,7 +263,8 @@ export function PriceTable({ ebayQuery, tcgUrl, offers, fx, productId, page, com
                     {o.stale ? <StaleAge at={o.checkedAt} /> : null}
                     <StoreVote url={o.url} name={sourceName(o)} className="ml-2 hidden text-muted sm:inline-flex" />
                     {/* Phones: when the price was last read, not a bare "In stock" (BUG-08). */}
-                    {o.inStock && checked?.[o.source] && <span className="block text-xs text-muted sm:hidden">In stock as of <LiveAgo iso={checked[o.source]} initial={ago(checked[o.source])} /></span>}
+                    {o.inStock && !o.stale && o.preorder && <span className="block text-xs text-pre sm:hidden">Pre-order{checked?.[o.source] && <> · Checked <LiveAgo iso={checked[o.source]} initial={ago(checked[o.source])} /></>}</span>}
+                    {o.inStock && !o.stale && !o.preorder && checked?.[o.source] && <span className="block text-xs text-muted sm:hidden">In stock as of <LiveAgo iso={checked[o.source]} initial={ago(checked[o.source])} /></span>}
                     {/* Phones: the cart list's add button as a line under the store, where the row has no width to spare. */}
                     {o.inStock && (
                       <span className="block sm:hidden"><CartAddButton href={tagged(o.url, subId(o.market, `${page}_cart`, productId), { checkout: true })} productUrl={o.url} storeName={sourceName(o)} title={product ?? cartTitle ?? o.title} detail={o.printing && o.printing !== "Normal" ? o.printing : null} priceCents={o.cents} currency={o.currency} image={image} inline className="text-xs" /></span>
@@ -336,7 +339,7 @@ export function PriceTable({ ebayQuery, tcgUrl, offers, fx, productId, page, com
               {view && (
                 <tr>
                   <td colSpan={4} className="p-0" ref={anchor}>
-                    <RowTools filter={filter} setFilter={setFilter} view={view} total={storeRows.length} preorder={false} range={range} />
+                    <RowTools filter={filter} setFilter={setFilter} view={view} total={storeRows.length} preorder={storesPre > 0} range={range} />
                   </td>
                 </tr>
               )}
@@ -344,7 +347,7 @@ export function PriceTable({ ebayQuery, tcgUrl, offers, fx, productId, page, com
             </>
         </tbody>
       </table>
-      {view && <div className="border-t border-line"><RowFold view={view} filter={filter} setFilter={setFilter} expanded={expanded} setExpanded={setExpanded} preorder={false} anchor={anchor} /></div>}
+      {view && <div className="border-t border-line"><RowFold view={view} filter={filter} setFilter={setFilter} expanded={expanded} setExpanded={setExpanded} preorder={storesPre > 0} anchor={anchor} /></div>}
       {amazonLive && <p className="border-t border-ink-800 px-3 py-2 text-xs text-muted">* Amazon price: {AMAZON_PRICE_DISCLAIMER}</p>}
       {moreRows > 0 && <p className="border-t border-line px-3 py-2 text-xs text-muted">{moreRows} more listing{moreRows === 1 ? "" : "s"} on the full page</p>}
       {folded > 0 && (

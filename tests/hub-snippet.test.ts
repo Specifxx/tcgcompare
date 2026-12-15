@@ -62,10 +62,15 @@ test("/sealed names its kinds and games, and leads with the newest box a US stor
   assert.ok(!/msrp|ebay|cheapest/i.test(d));
 });
 
-test("the product description gives the buying answer first and falls back to the market price when no US store has it", () => {
-  const base = { lead: "Chivalrous XIII Booster Box", setPart: "Digimon Card Game, Chivalrous XIII", ref: 9000, stores: 14, gameShort: "Digimon ", storeName };
-  assert.equal(productDescription({ ...base, offers: [o("tcgplayer", 1), o("a", 8500), o("b", 8200, { inStock: false })] }), "Chivalrous XIII Booster Box (Digimon Card Game, Chivalrous XIII): cheapest in stock at a US store is $85.00 at Shop A, TCGplayer's market is $90.00. Compare 14 live prices from TCGplayer, eBay and Digimon stores, with price history.");
-  assert.equal(productDescription({ ...base, ref: null, offers: [o("a", 8500)] }), "Chivalrous XIII Booster Box (Digimon Card Game, Chivalrous XIII): cheapest in stock at a US store is $85.00 at Shop A. Compare 14 live prices from TCGplayer, eBay and Digimon stores, with price history.");
-  assert.equal(productDescription({ ...base, offers: [o("a", 8500, { preorder: true }), o("ebay", 100)] }), "Chivalrous XIII Booster Box (Digimon Card Game, Chivalrous XIII) is worth about $90.00 today. Compare 14 live prices from TCGplayer, eBay and Digimon stores, with price history.");
-  assert.ok(!/cheapest/i.test(productDescription({ ...base, offers: [] })));
+test("product snippets quote real inventory and separate order status from market prices", () => {
+  const base = { lead: "Chivalrous XIII Booster Box", setPart: "Digimon Card Game", ref: 9000, storeName };
+  const pre = o("b", 8200, { preorder: true });
+  const sold = o("a", 100, { inStock: false });
+  const paid = [o("tcgplayer", 1), o("ebay", 2), o("amazon", 3)];
+  assert.equal(productDescription({ ...base, offers: [...paid, sold, pre, o("a", 8500)] }), "Chivalrous XIII Booster Box (Digimon Card Game). In stock from US$85.00 at Shop A. TCGplayer market US$90.00.");
+  assert.equal(productDescription({ ...base, setPart: "", ref: null, offers: [o("a", 8500)] }), "Chivalrous XIII Booster Box. In stock from US$85.00 at Shop A. Compare store prices.");
+  assert.equal(productDescription({ ...base, offers: [pre, ...paid, sold] }), "Chivalrous XIII Booster Box (Digimon Card Game). Pre-order from US$82.00 at Shop B. TCGplayer market US$90.00.");
+  for (const offers of [[], [sold], paid, [o("a", 1200, { stale: true })], [o("a", 0)], [o("a", 100, { market: "AU" })]]) {
+    assert.doesNotMatch(productDescription({ ...base, offers }), /in stock|pre-order|Shop A|live prices|cheapest/i);
+  }
 });

@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { fitTitle, TITLE_MAX } from "@/lib/seo-title";
-import { headlineWord, namesGame, productTitleLadder, seoSet, setPhrase, setTitleLadder } from "@/lib/game-seo";
+import { productSetDetail, headlineWord, namesGame, productTitleLadder, seoSet, setPhrase, setTitleLadder } from "@/lib/game-seo";
 import { lineById } from "@/lib/lines";
 import { setFacts } from "@/lib/set-facts";
 import type { Offer } from "@/lib/site-types";
@@ -77,4 +77,10 @@ test("no headline box, no price sentence; no date, no date sentence", () => {
 test("a set whose name already says its product type does not repeat it", () => {
   const t = setTitleLadder({ name: "Starter Deck 11: Timeline of Fate", code: "ST11", line: "cr" }, ["Starter Deck"]);
   assert.ok(t.every((x) => !/Starter Deck Starter Deck/.test(x)), t.join(" / "));
+});
+
+test("avoid repeated set names without losing collector codes", () => {
+  assert.equal(productSetDetail("One Piece The Dominance of God Booster Box", op), "OP18");
+  assert.equal(productSetDetail("The Dominance of God Booster Box (OP18)", op), "");
+  assert.equal(productSetDetail("Booster Box", op), "The Dominance of God, OP18");
 });

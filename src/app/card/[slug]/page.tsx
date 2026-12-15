@@ -10,13 +10,14 @@ import { gameHubOfLine, gameHubOfSet, storeLowsOf, historyThrough } from "@/lib/
 import { SITE } from "@/site.config";
 import { byValue, historyOf, indexSignals, looseSingleSetId, meta, priceOf, productBySlug, productsInSet, refCents, setById, setBySlug } from "@/lib/data";
 import { imageAt } from "@/lib/image";
-import { money, pct } from "@/lib/format";
+import { money, pct, shortDate } from "@/lib/format";
 import { buyerRead } from "@/lib/buyer-read";
 import { sourceNameServer } from "@/lib/sources";
 import { MARKETS, MARKET_LABEL, type Market, type Offer } from "@/lib/site-types";
 import { shortName } from "@/lib/names";
 import { ebayQueryOf, lineOfSet, tcgplayerSlugOf } from "@/lib/lines";
-import { ebayQueryFor, jsonLdOffers } from "@/lib/product-page";
+import { isPreorder } from "@/lib/preorders";
+import { ebayQueryFor, jsonLdOffers, orderable, productOffers, storeCounts } from "@/lib/product-page";
 import { PriceTable } from "@/components/PriceTable";
 import { VaultOwn } from "@/components/vault/VaultOwn";
 import { PriceAlert } from "@/components/PriceAlert";
@@ -44,13 +45,13 @@ import { attrHref, rarityHref, sealedHref } from "@/lib/hubs";
 import { packOfBox } from "@/lib/packs";
 
 import { cardTitleCandidates, fitTitle } from "@/lib/seo-title";
-import { namesGame, productTitleLadder, setPhrase } from "@/lib/game-seo";
+import { namesGame, productTitleLadder, productSetDetail } from "@/lib/game-seo";
 import { cardIndexable, priceValidUntil } from "@/lib/indexing";
 import { gtinLabel, gtinLd } from "@/lib/gtin";
 import { storeCheckedMap } from "@/lib/store-checked";
 import { JumpLinks } from "@/components/JumpLinks";
 import { buyTiming } from "@/lib/buy-timing";
-import { productDescription, usStoreLow } from "@/lib/hub-snippet";
+import { productDescription, productStoreQuote } from "@/lib/hub-snippet";
 
 export const dynamic = "force-dynamic"; // one CDN copy per URL (next.config.js CDN_PAGES), never ISR
 
@@ -68,11 +69,11 @@ export function generateMetadata({ params }: { params: { slug: string } }): Meta
   // Sealed: the game's own words lead ("One Piece The Dominance of God Booster Box (OP18) Price", lib/game-seo.ts,
   // DECISIONS.md 2026-11-18); a card keeps "<card> <number> Price — <game> <set>". Stepped down to fit 60 characters.
   const title = fitTitle(p.kind === "sealed" ? productTitleLadder(name, set ?? null) : cardTitleCandidates(name, p.number, set?.name ?? null, false)).absolute;
-  const stores = new Set(priceOf(p.id).offers.map((o) => o.source)).size;
+  const offers = productOffers(priceOf(p.id).offers, !!set && isPreorder(set));
   const game = set ? lineOfSet(set) : null;
   const lead = set && game && !namesGame(name, game) ? `${game.seo?.name ?? game.short} ${name}` : name;
-  const setPart = `${set ? setPhrase(set) : SITE.gameShort}${p.rarity ? `, ${p.rarity}` : ""}`;
-  const description = productDescription({ lead, setPart, ref, offers: priceOf(p.id).offers, stores, gameShort: game ? `${game.short} ` : "", storeName: (o) => sourceNameServer(o as Offer) });
+  const setPart = [set ? productSetDetail(lead, set) : SITE.gameShort, p.number, p.rarity].filter(Boolean).join(", ");
+  const description = productDescription({ lead, setPart, ref, offers, storeName: (o) => sourceNameServer(o as Offer) });
   return {
     title: { absolute: title },
     description,
@@ -104,7 +105,8 @@ export default function CardPage({ params }: { params: { slug: string } }) {
     notFound();
   }
   const set = setById(p.setId);
-  const e = priceOf(p.id);
+  const entry = priceOf(p.id);
+  const e = { ...entry, offers: productOffers(entry.offers, !!set && isPreorder(set)) };
   const ref = refCents(p.id);
   const m = meta();
   const series = historyOf(p);
@@ -114,7 +116,8 @@ export default function CardPage({ params }: { params: { slug: string } }) {
   const pack = p.kind === "sealed" ? packOfBox(p, productsInSet(p.setId)) : null;
   const packCents = pack ? refCents(pack.id) : null;
   const related = byValue(productsInSet(p.setId).filter((x) => x.id !== p.id && x.kind === p.kind)).slice(0, 6);
-  const inStock = e.offers.filter((o) => o.inStock);
+  const inStock = e.offers.filter((o) => orderable(o) && !o.preorder);
+  const preorders = e.offers.filter((o) => orderable(o) && o.preorder);
   // In-stock US-dollar offers, never eBay or Amazon: no structured data carries an eBay price (2026-11-14).
   const usOffers = jsonLdOffers(e.offers);
   const read = buyerRead({
@@ -137,8 +140,9 @@ export default function CardPage({ params }: { params: { slug: string } }) {
   // When each store's price was read (owner's UX review, P0 2): the row says "Checked 3 hours ago".
   const checked = storeCheckedMap(m, SITE.stores, e.offers.map((o) => o.source));
   // The choice the page helps with (owner, 2026-11-30, after Google's core update): where to buy it now, and whether now is a good time.
-  const storesOpen = new Set(e.offers.filter((o) => o.inStock && !["tcgplayer", "ebay", "amazon"].includes(o.source)).map((o) => o.source)).size;
-  const usLow = usStoreLow(e.offers);
+  const { available: storesOpen, preorders: storesPre } = storeCounts(e.offers);
+  const quote = productStoreQuote(e.offers);
+  const usLow = quote?.preorder ? null : quote;
   const timing = buyTiming({ heading: name, series: storeLowsOf(p).US ?? [], today: historyThrough(), now: usLow ? { cents: usLow.cents, store: sourceNameServer(usLow) } : null, money: (c) => money(c) });
   const amazon = p.kind === "sealed" && amazonCarries(p) ? amazonCells(p.id, amazonSearchUrls(`${SITE.game} ${name}`)) : null;
   return (
@@ -166,7 +170,7 @@ export default function CardPage({ params }: { params: { slug: string } }) {
               lowPrice: (Math.min(...usOffers.map((o) => o.cents)) / 100).toFixed(2),
               highPrice: (Math.max(...usOffers.map((o) => o.cents)) / 100).toFixed(2),
               offerCount: usOffers.length,
-              availability: "https://schema.org/InStock",
+              availability: usOffers[0]?.preorder ? "https://schema.org/PreOrder" : "https://schema.org/InStock",
               priceValidUntil: priceValidUntil(),
             },
           }}
@@ -209,8 +213,19 @@ export default function CardPage({ params }: { params: { slug: string } }) {
             <div className="mt-3 flex flex-wrap items-baseline gap-x-6 gap-y-2">
               <p><span className="tabular font-display text-3xl font-bold text-ink">{marketPrice(ref)}</span> <span className="text-sm text-muted">TCGplayer market</span></p>
               <p className="text-sm">7d <span className={(e.change7d ?? 0) >= 0 ? "text-up" : "text-down"}>{pct(e.change7d)}</span> · 30d <span className={(e.change30d ?? 0) >= 0 ? "text-up" : "text-down"}>{pct(e.change30d)}</span></p>
-              <p className="text-sm text-muted">{inStock.length} in-stock listing{inStock.length === 1 ? "" : "s"} worldwide</p>
+              <p className="text-sm text-muted">
+                {inStock.length > 0 && <>{inStock.length} in-stock listing{inStock.length === 1 ? "" : "s"}</>}
+                {inStock.length > 0 && preorders.length > 0 && " · "}
+                {preorders.length > 0 && <>{preorders.length} pre-order listing{preorders.length === 1 ? "" : "s"}</>}
+                {inStock.length + preorders.length ? " worldwide" : "No current listings"}
+              </p>
             </div>
+            {quote && (
+              <p className="mt-2 text-sm" data-store-quote="">
+                {quote.preorder ? "US pre-orders" : "In stock in the US"} from <strong className="tabular">{marketPrice(quote.cents)}</strong> at {sourceNameServer(quote).trim()} before shipping.
+                {checked[quote.source] && <span className="text-muted"> Checked {shortDate(checked[quote.source])} UTC.</span>}
+              </p>
+            )}
             {pack && packCents != null && (
               <p className="mt-2 text-sm text-muted">Single pack: <b className="tabular text-ink">{marketPrice(packCents)}</b> TCGplayer market · <Link className="link" href={`/card/${pack.slug}`}>compare single pack prices</Link></p>
             )}
@@ -235,7 +250,7 @@ export default function CardPage({ params }: { params: { slug: string } }) {
           </header>
           <section id="prices" className="order-2 min-w-0 scroll-mt-28 md:order-none">
             <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-4">
-              <h2 className="text-lg font-bold">{storesOpen > 0 ? `Where to buy it now: ${storesOpen} store${storesOpen === 1 ? "" : "s"} in stock` : "Compare prices"}</h2>
+              <h2 className="text-lg font-bold">{storesOpen > 0 ? `Where to buy it now: ${storesOpen} store${storesOpen === 1 ? "" : "s"} in stock` : storesPre > 0 ? `Pre-order at ${storesPre} store${storesPre === 1 ? "" : "s"}` : "Compare prices"}</h2>
               <CheckedAgo at={m?.updatedAt} />
             </div>
             <PriceTable ebayQuery={ebayQuery} tcgUrl={p.tcgUrl || undefined} offers={e.offers} fx={m?.fx ?? { USD: 1 }} productId={p.id} page="card" amazon={amazon} image={p.image ? imageAt(p.image, "200w") : null} product={`${name}${p.number ? ` ${p.number}` : ""}`} checked={checked} />
