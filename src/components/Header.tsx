@@ -75,10 +75,10 @@ export function Header() {
           <SearchBox size="sm" />
         </div>
         <ThemeToggle className="hidden sm:inline-flex" />
-        {/* Premium (owner, 2026-11-19: "premium should also be visible"): the gold pill from md; phones have it atop the menu. */}
+        {/* Premium (owner, 2026-11-19: "premium should also be visible"): the gold pill from 480px (owner, 2026-12-15; under 480px the row has no room, so it stays atop the menu), the star alone where the row is tight. */}
         {/* It steps aside between 1280 and 1440px, where the sections, the search and Sign in fill the row (2026-12-07: the row was
             up to 228px wider than a laptop's window and the whole page scrolled sideways). */}
-        <PremiumHeaderLink className="hidden md:inline-flex xl:hidden min-[1440px]:inline-flex" />
+        <PremiumHeaderLink className="hidden min-[480px]:inline-flex" word="hidden md:inline xl:hidden min-[1440px]:inline" />
         <MarketPicker />
         {/* The cart list (components/cart, owner 2026-11-06): every width, with its count. */}
         {/* Sign in / account (owner, 2026-11-19: "the login/signup button should be visible for all sites"): every width. */}
