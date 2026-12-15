@@ -1,3 +1,4 @@
+import { isPreorder } from "../src/lib/preorders";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -28,6 +29,13 @@ test("unpriced cards, bad slugs and empty answers draw nothing", () => {
 });
 
 test("sealed product pages and released set pages draw it", () => {
-  assert.match(readFileSync("src/app/card/[slug]/page.tsx", "utf8"), /p\.kind === "sealed" && set && !set\.upcoming && <ChaseCards groupId=\{set\.id\}/);
-  assert.match(readFileSync("src/app/sets/[slug]/page.tsx", "utf8"), /!s\.upcoming && <ChaseCards groupId=\{s\.id\}/);
+  assert.match(readFileSync("src/app/card/[slug]/page.tsx", "utf8"), /p\.kind === "sealed" && set && !isPreorder\(set\) && <ChaseCards groupId=\{set\.id\}/);
+  assert.match(readFileSync("src/app/sets/[slug]/page.tsx", "utf8"), /!isPreorder\(s\) && <ChaseCards groupId=\{s\.id\}/);
+});
+
+test("an unflagged future set waits for release day before showing chase cards", () => {
+  const set = { upcoming: false, releasedOn: "2027-02-06" };
+  assert.equal(isPreorder(set, "2027-02-05"), true);
+  assert.equal(isPreorder(set, "2027-02-06"), false);
+  assert.equal(isPreorder({ ...set, upcoming: true }, "2027-02-06"), true);
 });

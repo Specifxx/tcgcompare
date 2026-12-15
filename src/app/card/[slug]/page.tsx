@@ -129,7 +129,7 @@ export default function CardPage({ params }: { params: { slug: string } }) {
     today: historyThrough(),
     offers: e.offers,
     storeName: (o) => sourceNameServer(o as Offer),
-    set: set ? { name: set.name, releasedOn: set.releasedOn, upcoming: set.upcoming } : null,
+    set: set ? { name: set.name, releasedOn: set.releasedOn, upcoming: isPreorder(set) } : null,
     siblings: p.kind === "sealed" ? productsInSet(p.setId).filter((x) => x.id !== p.id && x.kind === "sealed").map((x) => ({ name: shortName(x.name), sealedType: x.sealedType, refCents: refCents(x.id) })) : [],
     money,
     marketOrder: MARKETS,
@@ -302,7 +302,7 @@ export default function CardPage({ params }: { params: { slug: string } }) {
         </div>
       </div>
       {/* The cards worth pulling (lib/chase-cards.ts, 2026-12-07): the set's most valuable singles, by TCGplayer group id. */}
-      {p.kind === "sealed" && set && !set.upcoming && <ChaseCards groupId={set.id} setName={set.name} page="card" />}
+      {p.kind === "sealed" && set && !isPreorder(set) && <ChaseCards groupId={set.id} setName={set.name} page="card" />}
       {related.length > 0 && (
         <section>
           <h2 className="mb-3 text-lg font-bold">More from {set?.name}</h2>
