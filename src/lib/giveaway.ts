@@ -147,3 +147,6 @@ export function winnerTimeline(g: Pick<GiveawayRound, "closesAt" | "claimDays" |
 
 /** Every closed round's winner and the rounds waiting for their draw, CDN-held on RiftCompare for six hours. */
 export const WINNERS_URL = `${GIVEAWAY_SERVICE}/api/giveaway/winners?site=${GIVEAWAY_SITE}`;
+/** The network winners hub (owner, 2026-12-15): every site's winners and open giveaways, held on RiftCompare. */
+export const NETWORK_WINNERS_URL = `${GIVEAWAY_SERVICE}/api/giveaway/winners`;
+export const NETWORK_WINNERS_PAGE = `${GIVEAWAY_SERVICE}/giveaway/winners`;

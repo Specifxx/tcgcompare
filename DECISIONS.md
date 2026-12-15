@@ -3222,3 +3222,9 @@ game" counts single cards only. A persona is picked from their own numbers; a st
 page says so and never 404s; `?preview=1` opens it early for a check. `/collection` shows a "Your 2026 Wrapped is ready" link only in
 the window. Events: wrapped_view {state, from}, wrapped_share, wrapped_save, wrapped_cta, brag_share {kind: "wrapped"}; links carry
 utm_campaign=wrapped-2026. Read 6 Jan.
+
+## 2026-12-15 — Winners from all our card sites on /giveaway
+
+Owner (15 Dec): one central list of every giveaway winner, on every site, linking each site's giveaway. /giveaway gains a section from
+RiftCompare's /api/giveaway/winners (every site's winners and open rounds); the links to our other sites live only in that section,
+nofollow. Winners are named only after they claim and say yes ("Winner drawn · prize on its way" before).
