@@ -65,7 +65,7 @@ test("set facts say only what the data settles", () => {
   });
   assert.equal(facts[0], "One Piece The Dominance of God (OP18) releases on November 21, 2026.");
   assert.match(facts[1], /^We compare 2 sealed products from it \(booster boxes and cases\)/);
-  assert.equal(facts[2], "The cheapest The Dominance of God Booster Box in stock in the US is $92.00 at Shop One, 8% under TCGplayer's market price of $100.00.");
+  assert.equal(facts[2], "US pre-orders for The Dominance of God Booster Box start at US$92.00 at Shop One, 8% under TCGplayer's market price of US$100.00.");
   assert.ok(!facts.join(" ").match(/packs per|print run|MSRP/i));
 });
 
@@ -83,4 +83,16 @@ test("avoid repeated set names without losing collector codes", () => {
   assert.equal(productSetDetail("One Piece The Dominance of God Booster Box", op), "OP18");
   assert.equal(productSetDetail("The Dominance of God Booster Box (OP18)", op), "");
   assert.equal(productSetDetail("Booster Box", op), "The Dominance of God, OP18");
+});
+
+test("set facts switch to available stock after release and retain explicit pre-order labels", () => {
+  const facts = (upcoming: boolean, best: Offer[]) => setFacts({
+    phrase: "Test", releasedOn: "2026-12-01", upcoming, today: "2026-12-10", storeName: () => "Example",
+    products: [{ name: "Test Box", sealedType: "Booster Box", tcgCents: null, best, inStockSources: 1 }],
+  }).join(" ");
+  const pre = { ...offer("store", 500), preorder: true };
+  assert.match(facts(true, [offer("store", 600)]), /US pre-orders for Test Box start at US\$6.00/);
+  assert.match(facts(false, [pre]), /US pre-orders/);
+  assert.match(facts(false, [pre, offer("shop", 700)]), /US in-stock prices for Test Box start at US\$7.00/);
+  assert.doesNotMatch(facts(true, [{ ...pre, stale: true }, offer("amazon", 100)]), /start at/);
 });

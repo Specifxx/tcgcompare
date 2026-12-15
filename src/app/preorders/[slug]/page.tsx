@@ -9,6 +9,7 @@ import { daysUntil, isPreorder, longDate, preorderPath, preorderTitleCandidates 
 import { fitTitle } from "@/lib/seo-title";
 import { postsAbout } from "@/lib/posts";
 import { PREORDER_COPY } from "@/content/preorders";
+import { productOffers } from "@/lib/product-page";
 import { PriceTable } from "@/components/PriceTable";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { JsonLd } from "@/components/JsonLd";
@@ -132,9 +133,9 @@ export default function PreorderRelease({ params }: { params: { slug: string } }
               <div className="min-w-0">
                 <h3 className="font-semibold">
                   <Link className="hover:underline" href={`/card/${p.slug}`}>{shortName(p.name)}</Link>{" "}
-                  {refCents(p.id) ? <span className="text-sm font-normal text-muted">TCGplayer {money(refCents(p.id))}</span> : null}
+                  {refCents(p.id) ? <span className="text-sm font-normal text-muted">TCGplayer market US{money(refCents(p.id))}</span> : null}
                 </h3>
-                <div className="mt-2"><PriceTable offers={e.offers} fx={fx} productId={p.id} page="preorders" compact /></div>
+                <div className="mt-2"><PriceTable offers={productOffers(e.offers, pre)} fx={fx} productId={p.id} page="preorders" compact /></div>
                 <Link className="mt-2 inline-block text-sm link" href={`/card/${p.slug}`}>Every price and the price history →</Link>
               </div>
             </div>

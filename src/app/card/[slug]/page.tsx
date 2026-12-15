@@ -250,7 +250,7 @@ export default function CardPage({ params }: { params: { slug: string } }) {
           </header>
           <section id="prices" className="order-2 min-w-0 scroll-mt-28 md:order-none">
             <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-4">
-              <h2 className="text-lg font-bold">{storesOpen > 0 ? `Where to buy it now: ${storesOpen} store${storesOpen === 1 ? "" : "s"} in stock` : storesPre > 0 ? `Pre-order at ${storesPre} store${storesPre === 1 ? "" : "s"}` : "Compare prices"}</h2>
+              <h2 className="text-lg font-bold">{storesOpen > 0 ? `Where to buy it now: ${storesOpen} store${storesOpen === 1 ? "" : "s"} in stock` : storesPre > 0 ? `Pre-order at ${storesPre} store${storesPre === 1 ? "" : "s"} worldwide` : "Compare prices"}</h2>
               <CheckedAgo at={m?.updatedAt} />
             </div>
             <PriceTable ebayQuery={ebayQuery} tcgUrl={p.tcgUrl || undefined} offers={e.offers} fx={m?.fx ?? { USD: 1 }} productId={p.id} page="card" amazon={amazon} image={p.image ? imageAt(p.image, "200w") : null} product={`${name}${p.number ? ` ${p.number}` : ""}`} checked={checked} />

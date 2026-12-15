@@ -3,6 +3,8 @@
 // players to write it; we write only what our own data settles: the release date, the product types we compare, and
 // the cheapest in-stock US booster box against TCGplayer's market price. Never a pack count, print run, MSRP or card
 // text. Pure, so tests/set-facts.test.ts pins every sentence.
+import { productOffers } from "./product-page";
+import { productStoreQuote } from "./hub-snippet";
 import { money } from "@/lib/format";
 import type { Offer } from "@/lib/site-types";
 
@@ -34,15 +36,16 @@ export function setFacts(i: SetFactInput): string[] {
   const boxes = i.products.filter((p) => p.sealedType === "Booster Box").sort((a, b) => b.inStockSources - a.inStockSources);
   const box = boxes[0];
   if (box) {
-    const us = box.best.filter((o) => o.market === "US" && o.inStock && o.currency === "USD" && o.source !== "tcgplayer" && o.source !== "ebay" && o.source !== "amazon").sort((a, b) => a.cents - b.cents)[0];
-    if (us && box.tcgCents) {
-      const gap = Math.round(((box.tcgCents - us.cents) / box.tcgCents) * 100);
-      const vs = gap >= 1 ? `, ${gap}% under` : gap <= -1 ? `, ${-gap}% over` : ", level with";
-      out.push(`The cheapest ${box.name} in stock in the US is ${money(us.cents)} at ${i.storeName(us)}${vs} TCGplayer's market price of ${money(box.tcgCents)}.`);
-    } else if (us) {
-      out.push(`The cheapest ${box.name} in stock in the US is ${money(us.cents)} at ${i.storeName(us)}.`);
+    const upcoming = i.upcoming || (!!when && when > i.today);
+    const us = productStoreQuote(productOffers(box.best, upcoming));
+    if (us) {
+      const action = us.preorder ? "US pre-orders" : "US in-stock prices";
+      const lead = `${action} for ${box.name} start at US${money(us.cents)} at ${i.storeName(us).trim()}`;
+      const gap = box.tcgCents ? Math.round(((box.tcgCents - us.cents) / box.tcgCents) * 100) : null;
+      const vs = gap == null ? "" : gap > 0 ? `, ${gap}% under` : gap < 0 ? `, ${-gap}% over` : ", about level with";
+      out.push(box.tcgCents ? `${lead}${vs} TCGplayer's market price of US${money(box.tcgCents)}.` : `${lead}.`);
     } else if (box.tcgCents) {
-      out.push(`No store we track has the ${box.name} in stock in the US today; TCGplayer's market price is ${money(box.tcgCents)}.`);
+      out.push(`TCGplayer's market price for ${box.name} is US${money(box.tcgCents)}. No US store ${upcoming ? "pre-order " : ""}price is listed here.`);
     }
   }
   return out;

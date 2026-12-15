@@ -19,6 +19,7 @@ import { JsonLd } from "@/components/JsonLd";
 import { abs } from "@/lib/site";
 import { fitTitle } from "@/lib/seo-title";
 import { headlineWord, seoSet, setPhrase, setTitleLadder } from "@/lib/game-seo";
+import { productOffers } from "@/lib/product-page";
 import { setFacts } from "@/lib/set-facts";
 import { lineOfSet } from "@/lib/lines";
 import { storeName } from "@/lib/share";
@@ -52,7 +53,9 @@ export function generateMetadata({ params }: { params: { slug: string } }): Meta
   const word = headlineWord(types, lineOfSet(s)).toLowerCase().replace("etb", "ETB");
   return {
     title,
-    description: `${setPhrase(s)} ${word}, pack and sealed prices at every store we track: ${count} sealed product${count === 1 ? "" : "s"}, the cheapest in-stock price in the US, UK, Canada and Australia, beside TCGplayer, eBay and Amazon. Updated daily.`,
+    description: isPreorder(s)
+      ? `${setPhrase(s)} pre-order prices for ${count} sealed product${count === 1 ? "" : "s"}.${s.releasedOn && s.releasedOn > todayIso() ? ` Release date ${shortDate(s.releasedOn)}.` : ""} Compare stores by country and check TCGplayer market prices.`
+      : `${setPhrase(s)} ${word}, pack and sealed prices. Compare ${count} sealed product${count === 1 ? "" : "s"} by store and country, with TCGplayer market prices and availability.`,
     ...canon(`/sets/${s.slug}`),
     // Only a set with an indexable product asks to be indexed (lib/data.ts setIndexable, DECISIONS.md 2026-11-30).
     ...(setIndexable(s.id) ? {} : { robots: { index: false, follow: true } }),
@@ -73,7 +76,7 @@ export default function SetPage({ params }: { params: { slug: string } }) {
   const facts = setFacts({
     phrase: setPhrase(s),
     releasedOn: s.releasedOn ?? null,
-    upcoming: !!s.upcoming,
+    upcoming: isPreorder(s),
     today: todayIso(),
     products: sealed.map((p) => { const sm = summaryOf(p.id); return { name: shortName(p.name), sealedType: p.sealedType, tcgCents: refCents(p.id), best: sm.best, inStockSources: sm.inStockSources }; }),
     storeName,
@@ -88,7 +91,7 @@ export default function SetPage({ params }: { params: { slug: string } }) {
   const glance = setRead({
     name: s.name,
     releasedOn: s.releasedOn,
-    upcoming: s.upcoming,
+    upcoming: isPreorder(s),
     today: _ht(),
     money,
     marketName: (m) => String(m),
@@ -116,7 +119,7 @@ export default function SetPage({ params }: { params: { slug: string } }) {
       <div>
         <Breadcrumbs items={[line ? { name: line.short, href: `/games/${line.slug}` } : { name: "Sets", href: "/sets" }, { name: s.name }]} />
         <header>
-          <p className="eyebrow">{s.upcoming ? "Upcoming" : "Released"} {s.releasedOn ? shortDate(s.releasedOn) : ""}{seo.code ? ` · ${seo.code}` : ""}</p>
+          <p className="eyebrow">{isPreorder(s) ? "Upcoming" : "Released"} {s.releasedOn ? shortDate(s.releasedOn) : ""}{seo.code ? ` · ${seo.code}` : ""}</p>
           <h1 className="mt-2 font-display text-3xl font-bold tracking-tight sm:text-5xl">{seo.game ? `${seo.game} ` : ""}{seo.name} booster box &amp; sealed prices</h1>
           <p className="mt-3 text-sm text-muted">
             {sealed.length} sealed product{sealed.length === 1 ? "" : "s"}, compared across every store we track, TCGplayer, eBay and Amazon.
@@ -128,10 +131,10 @@ export default function SetPage({ params }: { params: { slug: string } }) {
         </header>
       </div>
       <SealedQuickBuy
-        title={`Buy ${s.name} booster boxes and sealed`}
+        title={isPreorder(s) ? `Pre-order ${setPhrase(s)}` : `Buy ${s.name} booster boxes and sealed`}
         items={sealed.slice(0, 6).map((p) => {
           const pk = packOfBox(p, sealed);
-          return { id: p.id, slug: p.slug, name: shortName(p.name), image: imageAt(p.image, "200w"), best: summaryOf(p.id).best, stores: summaryOf(p.id).listedSources, pack: pk ? { slug: pk.slug, best: summaryOf(pk.id).best } : null };
+          return { id: p.id, slug: p.slug, name: shortName(p.name), image: imageAt(p.image, "200w"), best: productOffers(summaryOf(p.id).best, isPreorder(s)), stores: summaryOf(p.id).listedSources, pack: pk ? { slug: pk.slug, best: productOffers(summaryOf(pk.id).best, isPreorder(s)) } : null };
         })}
       />
       {facts.length > 0 && (
@@ -144,7 +147,7 @@ export default function SetPage({ params }: { params: { slug: string } }) {
         <h2 className="mb-6 font-display text-2xl font-bold tracking-tight sm:text-3xl">Every {s.name} sealed product</h2>
         <TileGrid items={sealed} />
       </section>
-      {!s.upcoming && <ChaseCards groupId={s.id} setName={s.name} page="set" />}
+      {!isPreorder(s) && <ChaseCards groupId={s.id} setName={s.name} page="set" />}
       <InlineAds ads={cardAds({ setId: s.id, fill: true, limit: 10 })} search={adSearch(s.name, s)} page="set" />
       {glance.length > 0 && (
         <section className="prose-site max-w-none text-sm">
