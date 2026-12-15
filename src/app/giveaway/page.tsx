@@ -6,6 +6,8 @@ import {
   CLAIM_REMINDER_DAYS,
   MAX_REDRAWS,
   WINNERS_URL,
+  NETWORK_WINNERS_URL,
+  NETWORK_WINNERS_PAGE,
   closesLine,
   currentGiveaway,
   nextGiveaway,
@@ -96,6 +98,22 @@ export default function GiveawayPage() {
         </h2>
         <p className="mt-1 text-sm text-muted">Every winner is drawn from a public random number and announced here by the name they chose.</p>
         <GiveawayWinners url={WINNERS_URL} className="mt-3" />
+      </section>
+
+      {/* Every site's winners and open giveaways, held on RiftCompare (owner, 2026-12-15: "a centralized way ... links to all the other
+          websites"). The links to our other sites live in this one section, nofollow. */}
+      <section id="all-winners" className="mt-10 scroll-mt-20" aria-labelledby="all-winners-h">
+        <h2 id="all-winners-h" className="text-xl font-semibold">
+          Winners and giveaways on all our card sites
+        </h2>
+        <p className="mt-1 text-sm text-muted">
+          One list for every site.{" "}
+          <a href={NETWORK_WINNERS_PAGE} rel="nofollow noopener" className="underline">
+            See it on its own page
+          </a>
+          .
+        </p>
+        <GiveawayWinners url={NETWORK_WINNERS_URL} network className="mt-3" />
       </section>
 
       {next && (
