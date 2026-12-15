@@ -14,6 +14,7 @@
 // order holds more than one item (single-item carts are what is measured).
 import fs from "node:fs";
 import path from "node:path";
+import { optionsFor } from "./basket-options";
 import { planBasket, type BasketCard, type BasketListing, type BasketResult, type BasketStores } from "./basket-optimize";
 import type { PostageCart, PostageQuote } from "./postage";
 import { EMPTY_BORROWED, validBorrowed, type BorrowedShipping, type StoreShipping } from "./borrowed-shipping";
@@ -161,6 +162,7 @@ export function loadBasket(lines: BasketRequestLine[], market: Market, now = Dat
 export function basketSummary(b: LoadedBasket) {
   const p = b.result.plan;
   return {
+    options: optionsFor(b.result),
     totalCents: p.totalCents,
     itemsCents: p.itemsCents,
     shippingCents: p.shippingCents,

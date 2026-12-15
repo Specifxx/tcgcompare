@@ -60,6 +60,7 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
   }, []);
 
   // Live price and stock from each Shopify store, each time the drawer opens or a line is added or removed.
+  const basketRegion = lines.some(l => /^\/card\/[a-z0-9-]+\/?$/.test(l.page ?? ""));
   const key = lines.map((l) => l.id).join("|");
   useEffect(() => {
     if (!open || !mounted || !lines.some((l) => l.variantId && l.productUrl)) return;
@@ -287,9 +288,10 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
                   {showHelp ? `Try again: open all ${todo.length} stores` : started ? `Open the other ${todo.length === 1 ? "store" : `${todo.length} stores`}` : `Check out ${items.length} stores`}
                 </button>
               )}
-              <div className="cd-links2">
+              <div className="cd-links2" style={{ flexWrap: "wrap", columnGap: "0.75rem" }}>
+                {basketRegion && <a href="/tools/best-basket" onClick={onClose}>Compare shipping</a>}
                 <a href="/cart" onClick={onClose}>
-                  Full shortlist page
+                  Full list
                 </a>
                 <button
                   type="button"

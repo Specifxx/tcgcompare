@@ -16,7 +16,7 @@ export default function Page() {
     <div className="mx-auto w-full max-w-3xl">
       <h1 className="font-display text-3xl font-black">Best Basket</h1>
       <p className="mt-2 text-muted">
-        The cheapest way to buy everything on your shortlist, shipping included: some products from one store, some from another, whichever adds up to less.
+        Search for sealed products or start from your shortlist. Compare one checkout with split orders including shipping. Totals are free. Premium shows which stores to buy from.
       </p>
       <BestBasketView />
     </div>

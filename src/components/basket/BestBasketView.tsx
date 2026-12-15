@@ -13,7 +13,11 @@ import type { BasketAlternatives, BasketPlan, BasketStoreGroup } from "@/lib/bas
 
 import { BASKET_MAX_LINES } from "@/lib/basket-limit";
 
+import { BasketSearch } from "./BasketSearch";
+import { listHash, parseHash, readDraft, type Choice, type Item, type Option } from "@/lib/basket-options";
+
 interface Summary {
+  options?: Option[];
   totalCents: number;
   itemsCents: number;
   shippingCents: number;
@@ -59,27 +63,64 @@ export function BestBasketView() {
   const { market } = useMarket();
   const currency = CURRENCY[market] ?? "USD";
   const [cart, setCart] = useState<CartLine[] | null>(null);
-  const [qty, setQty] = useState<Record<string, number>>({});
+  const [draft, setDraft] = useState<Item[] | null>(null);
+  const [names, setNames] = useState<Record<string, string>>({});
+  const [choice, setChoice] = useState<Choice>("plan");
+  const [incoming, setIncoming] = useState<Item[] | null>(null);
+  const [copy, setCopy] = useState("");
+  useEffect(() => {
+    const read = () => setIncoming(parseHash(window.location.hash, BASKET_MAX_LINES));
+    read();
+    window.addEventListener("hashchange", read);
+    return () => window.removeEventListener("hashchange", read);
+  }, []);
+  const [temporary, setTemporary] = useState(false);
+  const draftKey = "best_basket_v2_" + market;
   const [quote, setQuote] = useState<{ key: string; answer: Answer }>();
   const [retry, setRetry] = useState(0);
   const [state, setState] = useState<"idle" | "loading" | "error">("idle");
 
   useEffect(() => {
-    const sync = () => setCart(readCart());
+    function sync() {
+      const rows = readCart();
+      const base = basketLinesFrom(rows);
+      const stored = readDraft(draftKey, JSON.stringify(base), BASKET_MAX_LINES);
+      setCopy("");
+      setDraft(stored);
+      setCart(rows);
+      try {
+        const pref = JSON.parse(sessionStorage.getItem(draftKey + "_choice") || "null");
+        setChoice(pref?.list === JSON.stringify(stored ?? base) && (pref.id === "singleStore" || pref.id === "twoStores") ? pref.id : "plan");
+      } catch { setChoice("plan"); }
+    }
     sync();
     return onCartChange(sync);
-  }, []);
+  }, [draftKey]);
 
-  const lines = useMemo(() => basketLinesFrom(cart ?? []).map((l) => ({ ...l, qty: qty[l.slug] ?? l.qty })), [cart, qty]);
+  const base = useMemo(() => basketLinesFrom(cart ?? []), [cart]);
+  const lines = draft ?? base;
+  function edit(next: Item[] | null) {
+    setCopy("");
+    setDraft(next);
+    setChoice("plan");
+    try {
+      sessionStorage.removeItem(draftKey + "_choice");
+      if (next === null) sessionStorage.removeItem(draftKey);
+      else sessionStorage.setItem(draftKey, JSON.stringify({ base: JSON.stringify(base), lines: next }));
+      setTemporary(false);
+    } catch { setTemporary(true); }
+  }
   const key = market + ":" + retry + ":" + lines.map((l) => `${l.slug}:${l.qty}`).join("|");
 
-  const answer = quote?.key === key ? quote.answer : null;
+  const answer = lines.length && lines.length <= BASKET_MAX_LINES && quote?.key === key ? quote.answer : null;
   useEffect(() => {
     if (!lines.length || lines.length > BASKET_MAX_LINES) return;
     let live = true;
+    const controller = new AbortController();
     setQuote(undefined);
     setState("loading");
     fetch("/api/basket", {
+      signal: controller.signal,
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ market, lines, token: readStored()?.t }),
@@ -93,51 +134,72 @@ export function BestBasketView() {
       .catch(() => live && setState("error"));
     return () => {
       live = false;
+      controller.abort();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key, market]);
 
   if (cart === null) return <div className="mt-6" aria-busy="true" />;
 
-  if (!lines.length)
-    return (
-      <div className="card mt-6 p-5 sm:p-6">
-        <p className="font-semibold">Nothing to plan yet</p>
-        <p className="mt-2 text-[15px] leading-6 text-muted">
-          Tap + Shortlist beside any store&apos;s price on any product page. Best Basket then finds the cheapest way to buy everything on your
-          shortlist, shipping included.
-        </p>
-        <a className="btn btn-primary mt-4" href="/sealed">
-          Browse sealed products
-        </a>
-      </div>
-    );
-
-  if (lines.length > BASKET_MAX_LINES) return <p role="alert" className="card mt-6 p-5">
-    This list has {lines.length} products. Reduce <a className="underline" href="/cart">your shortlist</a> to {BASKET_MAX_LINES} products in {market} to compare shipping.
-  </p>;
   const s = answer?.summary;
   const requested = lines.reduce((n, l) => n + l.qty, 0);
   const partial = s && s.coveredCopies < requested;
+  const options = s?.options ?? [];
+  const selected = options.find(o => o.id === (partial ? "plan" : choice)) ?? options[0];
+  const active = selected?.id ?? "plan";
+  const plan = active === "plan" ? answer?.plan : answer?.alternatives?.[active];
+  const total = selected ?? s;
+  const single = options.find(o => o.storeCount === 1);
+  const best = options[0];
   const fmt = (c: number) => money(c, currency);
 
   return (
     <div className="mt-6 space-y-5">
+      {incoming && <section className="card p-4 sm:p-5" aria-label="Shared basket">
+        <h2 className="font-bold">Shared basket · {incoming.length} {incoming.length === 1 ? "product" : "products"}</h2>
+        <p className="mt-1 text-sm">Replace this working basket and check current prices in {market}. Your shortlist stays intact.</p>
+        <details className="my-2 text-sm"><summary className="cursor-pointer">Review products</summary>
+          <ul>{incoming.map(l => <li key={l.slug} className="break-words">{l.qty} × {l.slug.replace(/-/g, " ")}</li>)}</ul>
+        </details>
+        <div className="flex flex-wrap items-center gap-4">
+          <button className="btn btn-primary min-h-11" type="button" onClick={() => {
+            edit(incoming);
+            setIncoming(null);
+            history.replaceState(history.state, "", location.pathname + location.search);
+            trackPremium("basket_imported", { market, products: incoming.length });
+          }}>Use shared basket</button>
+          <button className="min-h-11 underline" type="button" onClick={() => {
+            setIncoming(null);
+            history.replaceState(history.state, "", location.pathname + location.search);
+          }}>Keep my basket</button>
+        </div>
+      </section>}
       <section className="card p-4 sm:p-5" aria-label="Your list">
-        <h2 className="text-base font-bold">Your list</h2>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-base font-bold">Your basket · {market}</h2>
+          <span className="text-sm text-muted">{lines.length} / 30 products</span>
+        </div>
+        {lines.length < BASKET_MAX_LINES && <BasketSearch key={market} market={market} lines={lines} add={p => {
+          if (lines.some(l => l.slug === p.slug)) return;
+          setNames(prev => ({ ...prev, [p.slug]: p.name }));
+          edit([...lines, { slug: p.slug, qty: 1 }]);
+          trackPremium("basket_product_added", { market, products: lines.length + 1 });
+        }} />}
+        {lines.length > BASKET_MAX_LINES && <p role="alert">Reduce this basket to 30 products to compare shipping. Your shortlist stays intact.</p>}
+        {!lines.length && <p className="mt-3 text-sm text-muted">Add products above to compare delivered prices. Two or more products let you check whether splitting an order saves money.</p>}
         <ul className="mt-3 divide-y divide-[var(--line,#e5e7eb)]">
           {lines.map((l) => {
             const p = answer?.products.find((x) => x.slug === l.slug);
             return (
-              <li key={l.slug} className="flex items-center gap-3 py-2">
-                <a href={`/card/${l.slug}`} className="min-w-0 flex-1 break-words text-[15px] underline">{p?.name ?? l.slug}</a>
+              <li key={l.slug} className="flex items-center gap-2 py-2">
+                <a href={`/card/${l.slug}`} className="min-w-0 flex-1 break-words text-[15px] underline">{p?.name ?? names[l.slug] ?? l.slug.replace(/-/g, " ")}</a>
                 <label className="flex items-center gap-1 text-sm text-muted">
                   Qty
                   <select
-                    className="rounded border px-1 py-0.5"
+                    className="min-h-11 rounded border px-1 py-0.5"
                     value={l.qty}
-                    onChange={(e) => setQty((q) => ({ ...q, [l.slug]: Number(e.target.value) }))}
-                    aria-label={`Quantity of ${p?.name ?? l.slug}`}
+                    onChange={e => edit(lines.map(row => row.slug === l.slug ? { ...row, qty: Number(e.target.value) } : row))}
+                    aria-label={`Quantity of ${p?.name ?? names[l.slug] ?? l.slug.replace(/-/g, " ")}`}
                   >
                     {Array.from({ length: 20 }, (_, i) => i + 1).map((n) => (
                       <option key={n} value={n}>
@@ -146,33 +208,75 @@ export function BestBasketView() {
                     ))}
                   </select>
                 </label>
+                <button type="button" className="min-h-11 min-w-11 text-xl" aria-label={`Remove ${p?.name ?? names[l.slug] ?? l.slug}`}
+                  onClick={() => edit(lines.filter(row => row.slug !== l.slug))}>×</button>
               </li>
             );
           })}
         </ul>
-        <p className="mt-2 text-sm text-muted">
-          From <a href="/cart" className="font-semibold text-brand hover:underline">your shortlist</a>. Add or remove products there.
-        </p>
+        <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-sm text-muted">
+          <span>Edits here leave <a href="/cart" className="underline">your shortlist</a> unchanged.</span>
+          {draft && <button className="min-h-11 underline" type="button" onClick={() => edit(null)}>
+            {base.length ? "Reset to shortlist" : "Clear basket"}
+          </button>}
+        </div>
+        {lines.length > 0 && lines.length <= BASKET_MAX_LINES && <div className="mt-2 border-t border-line pt-2">
+          <button type="button" className="min-h-11 text-sm font-semibold underline" onClick={async () => {
+            const url = location.origin + location.pathname + listHash(lines);
+            try {
+              await navigator.clipboard.writeText(url);
+              setCopy("Copied");
+              trackPremium("basket_link_copied", { market, products: lines.length });
+            } catch { setCopy(url); }
+          }}>Copy basket link</button>
+          <span className="ml-2 text-xs text-muted" role="status">{copy === "Copied" ? "Copied. " : ""}Shares products and quantities only.</span>
+          {copy && copy !== "Copied" && <input aria-label="Copy this basket link" className="block w-full rounded border p-2" value={copy} readOnly onFocus={e => e.target.select()} />}
+        </div>}
+        {temporary && <p role="status">Browser storage unavailable. Changes only last on this page.</p>}
       </section>
 
-      {state === "loading" && <p role="status">Checking prices and shipping…</p>}
-      {state === "error" && <p role="alert">Couldn&apos;t price this list. <button type="button" className="underline" onClick={() => setRetry(n => n + 1)}>Try again</button></p>}
+      {lines.length > 0 && lines.length <= BASKET_MAX_LINES && state === "loading" && <p role="status">Checking prices and shipping…</p>}
+      {lines.length > 0 && lines.length <= BASKET_MAX_LINES && state === "error" && <p role="alert">Couldn&apos;t price this list. <button type="button" className="underline" onClick={() => setRetry(n => n + 1)}>Try again</button></p>}
 
-      {s && (
+      {s && total && (
         <section className="card p-4 sm:p-5" aria-live="polite" aria-busy={state === "loading"}>
           <div className="eyebrow">{partial ? `Partial total · ${s.coveredCopies} of ${requested} items priced` : "Delivered total at stores with shipping data"}</div>
           {answer?.missing.length ? <p className="text-sm">No current listing for {answer.missing.map(x => x.replace(/-/g, " ")).join(", ")}.</p> : null}
           {s.matchedCards ? (
             <>
-              <p className="mt-1 font-display text-3xl font-bold tracking-tight">{fmt(s.totalCents)}</p>
+              {options.length > 1 && !partial && (
+                <div role="group" aria-label="Compare order options" className="my-3 grid gap-2 sm:grid-cols-3">
+                  {options.map(o => (
+                    <button type="button" key={o.id} aria-pressed={o.id === active}
+                      className={`rounded-xl border-2 p-3 text-left ${o.id === active ? "border-current bg-black/5" : "border-line"}`}
+                      onClick={() => {
+                        setChoice(o.id);
+                        try {
+                          sessionStorage.setItem(draftKey + "_choice", JSON.stringify({ list: JSON.stringify(lines), id: o.id }));
+                        } catch { /* The selected plan still works on this page. */ }
+                        trackPremium("basket_plan_selected", { market, option: o.id, stores: o.storeCount });
+                      }}>
+                      <span className="block text-sm font-semibold">{o.storeCount} {o.storeCount === 1 ? "store" : "stores"}{o.id === active ? " ✓" : ""}</span>
+                      <strong className="block text-lg tabular-nums">{fmt(o.totalCents)}</strong>
+                      <span className="text-xs text-muted">{o.id === "plan" ? "Recommended" : o.totalCents === best.totalCents ? "Same total" : `${fmt(Math.abs(o.totalCents - best.totalCents))} ${o.totalCents > best.totalCents ? "more" : "less"}`}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
+              {!single && best?.storeCount > 1 && !partial && (
+                <p className="my-2 text-sm text-muted">No single store with shipping data has every product in stock.</p>
+              )}
+              {single && best.storeCount > 1 && single.totalCents > best.totalCents && !partial && (
+                <p className="my-2 font-semibold">Splitting across {best.storeCount} stores saves {fmt(single.totalCents - best.totalCents)} compared with one checkout.</p>
+              )}
+              <p className="mt-1 font-display text-3xl font-bold tracking-tight">{fmt(total.totalCents)}</p>
               <p className="mt-1 text-[15px] text-muted">
-                {fmt(s.itemsCents)} of products + {s.shippingCents ? fmt(s.shippingCents) : "free"} shipping, from {s.storeCount} store{s.storeCount === 1 ? "" : "s"}
-                {s.estimated ? " (shipping is the dearest we measured: the store's checkout is final)" : ""}.
+                {fmt(total.itemsCents)} in products + {total.shippingCents ? fmt(total.shippingCents) : "free"} shipping
+                {!!selected?.topUpCents && ` + ${fmt(selected.topUpCents)} to meet order minimums`} · {total.storeCount} {total.storeCount === 1 ? "store" : "stores"}.
+                {total.estimated && " Shipping is estimated. Check the store’s final rate."}
               </p>
-              {s.savedCents > 0 && (
-                <p className="mt-2 text-[15px] font-semibold text-green-700">
-                  Saves {fmt(s.savedCents)} compared with buying each priced item at its lowest sticker price ({fmt(s.naiveTotalCents)} with shipping).
-                </p>
+              {s.naiveTotalCents > total.totalCents && (
+                <p className="mt-2 text-sm font-semibold">Save {fmt(s.naiveTotalCents - total.totalCents)} versus buying each priced item at its lowest sticker price ({fmt(s.naiveTotalCents)} delivered).</p>
               )}
             </>
           ) : (
@@ -188,19 +292,19 @@ export function BestBasketView() {
         <section className="card p-4 sm:p-5">
           <h2 className="text-base font-bold">See which store to buy each one from</h2>
           <p className="mt-1 text-[15px] leading-6 text-muted">
-            TCG Prices Premium shows the store-by-store plan behind this total, with each store&apos;s shipping, the best one-store order and a buy button per
+            TCG Prices Premium shows the store-by-store plan behind this total, with each store&apos;s shipping, available order options and a buy button per
             product. The cheapest price of every product stays free on its own page.
           </p>
-          <a className="btn btn-primary mt-3" href="/premium?from=best-basket" onClick={() => trackPremium("premium_cta", { surface: "best-basket" })}>
+          <a className="btn btn-primary mt-3" href="/premium?from=best-basket" onClick={() => trackPremium("premium_cta", { surface: "best-basket", option: active, products: lines.length })}>
             See Premium
           </a>
         </section>
       )}
 
-      {answer?.premium && answer.plan && answer.plan.stores.length > 0 && (
+      {answer?.premium && plan && plan.stores.length > 0 && (
         <section aria-label="Your plan" className="space-y-3">
           <h2 className="text-lg font-bold">Your plan</h2>
-          {answer.plan.stores.map((g) => (
+          {plan.stores.map((g) => (
             <div key={g.key} className="card p-4 sm:p-5">
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <h3 className="font-bold">{g.name}</h3>
@@ -211,7 +315,7 @@ export function BestBasketView() {
               <ul className="mt-2 space-y-2">
                 {g.lines.map((l) => (
                   <li key={l.cardId} className="flex items-center gap-3">
-                    <span className="min-w-0 flex-1 text-[15px]">
+                    <span className="min-w-0 flex-1 break-words text-[15px]">
                       {l.qty > 1 ? `${l.qty} × ` : ""}
                       {l.name}
                     </span>
@@ -222,19 +326,15 @@ export function BestBasketView() {
                   </li>
                 ))}
               </ul>
+              {g.topUpCents > 0 && <p className="mt-2 text-sm">Add {fmt(g.topUpCents)} at this store to meet its order minimum.</p>}
               {g.postage.freeFromCents != null && !g.freeShipping && (
                 <p className="mt-2 text-sm text-muted">Free shipping from {fmt(g.postage.freeFromCents)} at this store.</p>
               )}
             </div>
           ))}
-          {answer.alternatives?.singleStore && answer.plan.storeCount > 1 && (
+          {plan.excludedStores.length > 0 && (
             <p className="text-sm text-muted">
-              Everything from one store: {fmt(answer.alternatives.singleStore.totalCents)} at {answer.alternatives.singleStore.stores[0]?.name}.
-            </p>
-          )}
-          {answer.plan.excludedStores.length > 0 && (
-            <p className="text-sm text-muted">
-              {answer.plan.excludedStores.length} other store{answer.plan.excludedStores.length === 1 ? "" : "s"} with these in stock {answer.plan.excludedStores.length === 1 ? "is" : "are"} left out because we haven&apos;t measured {answer.plan.excludedStores.length === 1 ? "its" : "their"} shipping yet.
+              {plan.excludedStores.length} other store{plan.excludedStores.length === 1 ? "" : "s"} with these in stock {plan.excludedStores.length === 1 ? "is" : "are"} left out because we haven&apos;t measured {plan.excludedStores.length === 1 ? "its" : "their"} shipping yet.
             </p>
           )}
         </section>
