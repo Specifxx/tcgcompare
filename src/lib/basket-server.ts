@@ -25,7 +25,8 @@ import type { Market, Offer } from "./site-types";
 import { SITE } from "@/site.config";
 
 export const BASKET_ROW_MAX_AGE_H = 48;
-export const BASKET_MAX_LINES = 30;
+import { BASKET_MAX_LINES } from "./basket-limit";
+export { BASKET_MAX_LINES };
 export const BASKET_MAX_QTY = 20;
 
 const PREORDER = /\bpre[-\s]?orders?\b/i;
