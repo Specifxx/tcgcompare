@@ -8,7 +8,8 @@ import { retiredCardTarget } from "@/lib/card-redirects";
 import { culledEntry, culledRedirect } from "@/lib/culled";
 import { gameHubOfLine, gameHubOfSet, storeLowsOf, historyThrough } from "@/lib/data";
 import { SITE } from "@/site.config";
-import { byValue, historyOf, indexSignals, looseSingleSetId, meta, priceOf, productBySlug, productsInSet, refCents, setById, setBySlug } from "@/lib/data";
+import { relatedPicks } from "@/lib/related-picks";
+import { byValue, summaryOf, historyOf, indexSignals, looseSingleSetId, meta, priceOf, productBySlug, productsInSet, refCents, setById, setBySlug } from "@/lib/data";
 import { imageAt } from "@/lib/image";
 import { money, pct, shortDate } from "@/lib/format";
 import { buyerRead } from "@/lib/buyer-read";
@@ -115,7 +116,11 @@ export default function CardPage({ params }: { params: { slug: string } }) {
   const ebayQuery = ebayQueryFor(name, ebayQueryOf(set));
   const pack = p.kind === "sealed" ? packOfBox(p, productsInSet(p.setId)) : null;
   const packCents = pack ? refCents(pack.id) : null;
-  const related = byValue(productsInSet(p.setId).filter((x) => x.id !== p.id && x.kind === p.kind)).slice(0, 6);
+  const related = relatedPicks(
+    byValue(productsInSet(p.setId).filter((x) => x.kind === p.kind)),
+    p.id,
+    (id) => summaryOf(id).inStockSources > 0,
+  );
   const inStock = e.offers.filter((o) => orderable(o) && !o.preorder);
   const preorders = e.offers.filter((o) => orderable(o) && o.preorder);
   // In-stock US-dollar offers, never eBay or Amazon: no structured data carries an eBay price (2026-11-14).
