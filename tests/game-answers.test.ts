@@ -23,7 +23,7 @@ test("the booster box answer gives the real US store range and the newest box, n
   const [q] = gameAnswers(base());
   assert.equal(q.q, "How much is a Digimon booster box?");
   assert.match(q.a, /2 Digimon booster boxes are in stock at US stores we track, from \$70\.00 \(Old Box at Shop A\) to \$85\.00 \(New Box\)/);
-  assert.match(q.a, /The newest, New Box, is \$90\.00 on TCGplayer's market and from \$85\.00 at Shop B\./);
+  assert.match(q.a, /The newest, New Box, released 1 November 2026, is \$90\.00 on TCGplayer's market and from \$85\.00 at Shop B\./);
   assert.doesNotMatch(q.a, /Next Box|\$10\.00|\$1\.00/);
   assert.match(q.a, /not a list price/);
   assert.doesNotMatch(q.a, /MSRP|packs? (per|in)/i);
@@ -44,7 +44,7 @@ test("a question today's data cannot answer is left out", () => {
   const out = gameAnswers(base({ items: [box("Pre", "2026-12-12", [o("a", 1000)], { upcoming: true, tcgCents: null })], sets: [], stores: [], storesAnywhere: 0 }));
   assert.deepEqual(out, []);
   const tcgOnly = gameAnswers(base({ items: [box("Only", "2026-10-01", [o("tcgplayer", 1)])], stores: [], storesAnywhere: 0 }));
-  assert.equal(tcgOnly[0].a, "The newest, Only, is $90.00 on TCGplayer's market. These are what stores charge today, not a list price, and we update them every day.");
+  assert.equal(tcgOnly[0].a, "The newest, Only, released 1 October 2026, is $90.00 on TCGplayer's market. These are what stores charge today, not a list price, and we update them every day.");
 });
 
 test("a type hub's answer uses its own words and skips what is not out yet", () => {
