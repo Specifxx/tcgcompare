@@ -10,6 +10,7 @@ test("no next round, and the closed round stays current for the winners spotligh
   assert.equal(roundState(GIVEAWAY, after), "closed");
   assert.equal(closesShort(GIVEAWAY), "14 Dec");
   const t = winnerTimeline(GIVEAWAY);
-  assert.ok(t.length >= 6);
-  assert.match(t[t.length - 1].what, /not awarded/);
+  assert.ok(t.length >= 4);
+  assert.match(t[t.length - 1].what, /prize expires/);
+  assert.doesNotMatch(t.map((x) => x.what).join(" "), /redraw/i);
 });

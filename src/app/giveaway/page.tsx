@@ -4,7 +4,6 @@ import {
   CHECKIN_POINTS,
   ENTRY_POINTS,
   CLAIM_REMINDER_DAYS,
-  MAX_REDRAWS,
   WINNERS_URL,
   NETWORK_WINNERS_URL,
   NETWORK_WINNERS_PAGE,
@@ -171,7 +170,7 @@ export default function GiveawayPage() {
           What happens when it closes
         </h2>
         <p className="mt-1 text-sm text-muted">
-          The winner is contacted by email, has {G.claimDays} days to claim, and if they don&apos;t, the prize passes to a new winner automatically. These are
+          The winner is contacted by email, has two months from the draw to claim. If they don&apos;t, the prize expires. We never draw a new winner. These are
           the real dates for this giveaway.
         </p>
         <ol className="mt-3 space-y-2">
@@ -207,7 +206,7 @@ export default function GiveawayPage() {
               Instagram, TikTok, Threads, Bluesky, YouTube or Facebook that links to the giveaway or names our site and says #giveaway earns {SHARE_POINTS}{" "}
               points, once a platform, up to {MAX_SHARES}; a post on the entrant&apos;s own blog, site or forum earns {LINK_POINTS} points once if its link to us
               is marked rel=&quot;nofollow&quot;, &quot;sponsored&quot; or &quot;ugc&quot;. We read each post once when it is pasted. A post we cannot read
-              counts on trust and is checked by hand if it belongs to the winner: a fake, private or deleted post voids the win and the prize is redrawn.
+              counts on trust and is checked by hand if it belongs to the winner: a fake, private or deleted post voids the win and the win is void and the prize is not awarded.
               Reddit posts, purchases, tagging other people and copied posts earn nothing. Sharing is free, like every other way to earn points.
             </li>
           )}
@@ -237,10 +236,8 @@ export default function GiveawayPage() {
           <li>
             <strong>Winner and the deadline.</strong> Within hours of the draw we email the winner at their account&apos;s address with a link to a private claim
             form. They confirm their email, choose how their name appears (a nickname or &quot;Anonymous winner&quot;) and give a postal address. They have{" "}
-            {G.claimDays} days from that email to claim, and we send a reminder {CLAIM_REMINDER_DAYS.join(" and ")} days before the deadline. If they don&apos;t
-            claim in time, or can&apos;t accept the prize, we draw again automatically from the remaining tickets the same published way (up to {MAX_REDRAWS}{" "}
-            redraws, each with its own {G.claimDays}-day window), email the new winner straight away and tell the earlier one the prize has moved on. If the
-            last winner doesn&apos;t claim either, the prize is not awarded and we say so on this page. We announce only the winner&apos;s chosen name, country
+            two months from the draw to claim, and we send a reminder {CLAIM_REMINDER_DAYS.join(" and ")} days before the deadline. If they don&apos;t
+            claim in time, or can&apos;t accept the prize, the prize expires. We do not draw another winner. We may still send the prize after that at our discretion, with no guarantee, and we say on this page if we do. We announce only the winner&apos;s chosen name, country
             and winning ticket, never an address or email.
           </li>
           <li>
