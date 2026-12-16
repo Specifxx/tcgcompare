@@ -4796,7 +4796,7 @@
   {
    "d": "2026-12-16",
    "all": {
-    "n": 3469,
+    "n": 3468,
     "median": 4995,
     "level": 100
    },
@@ -4808,7 +4808,7 @@
     },
     "battle-spirits-saga": {
      "n": 9,
-     "median": 399,
+     "median": 799,
      "level": 100
     },
     "cardfight-vanguard": {
@@ -4833,7 +4833,7 @@
     },
     "disney-lorcana": {
      "n": 107,
-     "median": 2843,
+     "median": 2949,
      "level": 100
     },
     "dragon-ball-super-fusion-world": {
@@ -4883,7 +4883,7 @@
     },
     "magic-the-gathering": {
      "n": 1200,
-     "median": 6499,
+     "median": 6495,
      "level": 100
     },
     "one-piece": {
@@ -4923,7 +4923,7 @@
     },
     "star-wars-unlimited": {
      "n": 66,
-     "median": 1999,
+     "median": 1995,
      "level": 95.59
     },
     "union-arena": {
@@ -4932,8 +4932,8 @@
      "level": 100
     },
     "universus": {
-     "n": 44,
-     "median": 1312,
+     "n": 43,
+     "median": 1499,
      "level": 100
     },
     "weiss-schwarz": {
@@ -4948,7 +4948,7 @@
     },
     "yugioh": {
      "n": 274,
-     "median": 1600,
+     "median": 1648,
      "level": 100
     }
    }

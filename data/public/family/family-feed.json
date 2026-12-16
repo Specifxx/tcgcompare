@@ -1,7 +1,7 @@
 {
  "v": 1,
  "site": "sealed",
- "generatedAt": "2026-12-16T16:05:37.676Z",
+ "generatedAt": "2026-12-16T20:57:53.974Z",
  "links": {
   "US": {
    "deals": "https://tcgprices.app/black-friday",
@@ -9,6 +9,20 @@
   }
  },
  "items": [
+  {
+   "kind": "deal",
+   "cluster": "cards",
+   "region": "US",
+   "title": "30th Celebration Ultra-Premium Collection Set [Day & Night]",
+   "url": "https://tcgprices.app/card/30th-celebration-ultra-premium-collection-set-day-and-night",
+   "cents": 30999,
+   "currency": "USD",
+   "store": "vrarestore",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/738951_200w.jpg",
+   "refCents": 59023,
+   "refLabel": "TCGplayer market price",
+   "savingPct": 47
+  },
   {
    "kind": "deal",
    "cluster": "cards",
@@ -75,23 +89,9 @@
    "currency": "USD",
    "store": "Primepull TCG",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/679558_200w.jpg",
-   "refCents": 146219,
+   "refCents": 145122,
    "refLabel": "TCGplayer market price",
    "savingPct": 26
-  },
-  {
-   "kind": "deal",
-   "cluster": "cards",
-   "region": "US",
-   "title": "Romance Dawn - Booster Box (Wave 2 - White)",
-   "url": "https://tcgprices.app/card/romance-dawn-booster-box-wave-2-white",
-   "cents": 105975,
-   "currency": "USD",
-   "store": "Common Lands",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/557280_200w.jpg",
-   "refCents": 133046,
-   "refLabel": "TCGplayer market price",
-   "savingPct": 20
   },
   {
    "kind": "preorder",
@@ -123,9 +123,9 @@
    "region": "US",
    "title": "ST-37: Starter Deck 37 The Desert Princess and the Pirates Starter Deck",
    "url": "https://tcgprices.app/preorders/st-37-starter-deck-37-the-desert-princess-and-the-pirates",
-   "cents": 1999,
+   "cents": 1699,
    "currency": "USD",
-   "store": "Holo Horse Games LLC",
+   "store": "Many Realms",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/735362_200w.jpg",
    "releaseDate": "2026-12-18"
   },
