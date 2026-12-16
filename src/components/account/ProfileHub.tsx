@@ -84,7 +84,7 @@ function markStep(key: string) {
   }
 }
 
-export function ProfileHub({ info }: { info: StoredPremium }) {
+export function ProfileHub({ info, noAlerts }: { info: StoredPremium; noAlerts?: ReactNode }) {
   const member = info.premium;
   const [watches, setWatches] = useState<Load<Watch[]>>({ s: "loading" });
   const [gw, setGw] = useState<Load<Me>>({ s: "loading" });
@@ -211,6 +211,8 @@ export function ProfileHub({ info }: { info: StoredPremium }) {
           sub={member ? "Billing and perks" : "Plans from US$4.99 a month"}
         />
       </div>
+
+      {watches.s === "ok" && alerts.length === 0 ? noAlerts : null}
 
       {giveawayOpen && me && (
         <section className="card mt-4 p-5 sm:p-6" aria-labelledby="gw-h">

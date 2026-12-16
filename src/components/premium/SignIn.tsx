@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { GOOGLE_CLIENT_ID, emailSignInLink, readStored, rememberSignInSource, signInWithGoogle, trackSignedIn } from "@/lib/premium-member";
 import { ProfileHub } from "@/components/account/ProfileHub";
 import { SignInSlides } from "@/components/account/SignInSlides";
@@ -36,10 +36,11 @@ function nextPath(): string {
   }
 }
 
-export function SignIn() {
+/** `noAlerts`: drawn on the profile while the member has no price alert (the account page passes the popular-box picks). */
+export function SignIn({ noAlerts }: { noAlerts?: ReactNode } = {}) {
   const v = usePremium();
   if (v.status === "loading") return <div className="mx-auto min-h-[24rem] max-w-md" aria-busy="true" />;
-  if (v.status === "member" || v.status === "free") return <ProfileHub info={v.info} />;
+  if (v.status === "member" || v.status === "free") return <ProfileHub info={v.info} noAlerts={noAlerts} />;
   return <SignInForm />;
 }
 
