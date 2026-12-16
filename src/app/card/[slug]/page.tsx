@@ -1,3 +1,5 @@
+import { SetOption } from "@/components/SetOption";
+import { setOptions } from "@/lib/set-option";
 import type { Metadata } from "next";
 import { DiscordCta } from "@/components/DiscordCta";
 import { ExtensionCta } from "@/components/ExtensionCta";
@@ -121,6 +123,7 @@ export default function CardPage({ params }: { params: { slug: string } }) {
     p.id,
     (id) => summaryOf(id).inStockSources > 0,
   );
+  const options = setOptions(p, e.offers, related, id => summaryOf(id).best, !!set?.upcoming);
   const inStock = e.offers.filter((o) => orderable(o) && !o.preorder);
   const preorders = e.offers.filter((o) => orderable(o) && o.preorder);
   // In-stock US-dollar offers, never eBay or Amazon: no structured data carries an eBay price (2026-11-14).
@@ -259,6 +262,7 @@ export default function CardPage({ params }: { params: { slug: string } }) {
               <CheckedAgo at={m?.updatedAt} />
             </div>
             <PriceTable ebayQuery={ebayQuery} tcgUrl={p.tcgUrl || undefined} offers={e.offers} fx={m?.fx ?? { USD: 1 }} productId={p.id} page="card" amazon={amazon} image={p.image ? imageAt(p.image, "200w") : null} product={`${name}${p.number ? ` ${p.number}` : ""}`} checked={checked} />
+              {options.length > 0 && <SetOption options={options} />}
             {/* Fiverr usability review, 2026-11-25: "is this looking at all the pricing, or only the sites you get a commission from?" */}
             <p className="mt-2 text-xs text-muted">
               Every store we track is listed, whether it pays us or not, sorted by total with delivery. <Link className="link" href="/methodology">How we compare</Link>
