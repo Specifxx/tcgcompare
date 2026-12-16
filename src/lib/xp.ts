@@ -39,6 +39,13 @@ export const XP_TESTS: readonly XpTest[] = [
   //    price alert on a product page (on), against none (off). Goals: sign-ups per visit, then coming back on a later day (back / first).
   //    r1 and g1 run on Dex and MTG only: this site has no best-price card (owner, 2026-11-14: no row is marked the cheapest).
   { id: "t1", arms: ["off", "on"], start: "2026-12-08T00:00:00Z", end: "2026-12-22T00:00:00Z" },
+  // v1 REVENUE (owner, 2026-12-16: "research and implement more revenue boosting A/B tests"): every tile that can be bought carries a
+  //    visible "View deals" button (b) under its price, against today's tile (a), whose whole card is the link. The same test (h1) on
+  //    DexCompare and MTG Compare was called in three days: buy clicks per visit 17.3% against 6.5%, and shipped there on 11 Dec.
+  //    The button opens the same quick view the tile does. Exposure: a page that drew at least one such tile (components/Xp.tsx
+  //    XpSeenIf, in the root layout). Goal: buy clicks per visit, then paid.
+  //    SEQUENTIAL (TCGEmpire lib/earnings/experiments.ts): daily look from day 3, early call at p < 0.005 with 100+ hits; else p < 0.04.
+  { id: "v1", arms: ["a", "b"], start: "2026-12-18T00:00:00Z", end: "2027-01-01T00:00:00Z" },
 ];
 
 export const XP_BACK_DAYS = 14;

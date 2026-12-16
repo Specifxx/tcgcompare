@@ -3238,3 +3238,12 @@ visitor for that one product, the case the owner accepted for the Amazon row on 
 (o), products closely associated with the page); uninvited pop-ups, strips and the phone dock still never carry Amazon. The quick
 view has its own placement and sub-tag so its clicks read apart from the product page's. Read the placement's clicks 23 Dec and
 30 Dec; remove it if under 20 clicks a week.
+
+## 2026-12-16: A/B v1: a "View deals" button on every tile that can be bought
+
+Owner, 16 Dec: "research and implement more revenue boosting A/B tests". The tile here is a bare card (2026-11-13: the whole card is
+the link). On DexCompare and MTG Compare the same question (h1) was settled in three days: a visible "View deals" button on the tile
+took buy clicks per visit from 6.5% to 17.3%, and shipped there on 11 Dec. v1 (lib/xp.ts, 18 to 31 Dec, sequential) asks it here: b =
+the button under the tile's price (it opens the same quick view), a = today's tile. The button is in every visitor's HTML with
+`hidden`, as a plain span (no client component per tile); `XpSeenIf` in the root layout counts the exposure on any page that drew one.
+Goal buy per visit, then paid. If b wins it ships as the tile; if not, the bare tile stays.

@@ -49,11 +49,11 @@ test("the boot script tosses a fair, sticky coin and draws only the visitor's ar
     assert.equal(ls.get(`xp-${t.id}`), arm);
   }
   assert.ok(second > 880 && second < 1120, `split ${second}/2000`);
-  // outside the dates: no coin, no CSS (the control as the server drew it)
+  // outside every test's dates: no coin, no CSS (the control as the server drew it)
   const ls = new Map<string, string>();
   let appended = 0;
   runInNewContext(XP_BOOT_SCRIPT, {
-    Date: { now: () => Date.parse(t.end) + 1 },
+    Date: { now: () => Math.max(...XP_TESTS.map((x) => Date.parse(x.end))) + 1 },
     Math,
     localStorage: { getItem: (k: string) => ls.get(k) ?? null, setItem: (k: string, v: string) => void ls.set(k, v) },
     document: { createElement: () => ({ setAttribute() {} }), head: { appendChild: () => appended++ } },

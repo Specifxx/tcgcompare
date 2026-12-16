@@ -41,7 +41,7 @@ import { NavBoost } from "@/components/NavBoost";
 import { AskSheet } from "@/components/AskSheet";
 import { adSearch, cardAds, sealedRailAds } from "@/lib/card-ads";
 import { ReturnBeacon } from "@/components/ReturnBeacon";
-import { XpRoot } from "@/components/Xp";
+import { XpRoot, XpSeenIf } from "@/components/Xp";
 import { XP_BOOT_SCRIPT } from "@/lib/xp";
 import { SinceLastVisit } from "@/components/SinceLastVisit";
 import { SiteBanner } from "@/components/SiteBanner";
@@ -162,6 +162,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <EmbedArrival />
         <ReturnBeacon />
         <XpRoot />
+        <XpSeenIf id="v1" />
         <ImageFallback />
       </body>
     </html>
