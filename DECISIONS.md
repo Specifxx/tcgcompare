@@ -3247,3 +3247,10 @@ took buy clicks per visit from 6.5% to 17.3%, and shipped there on 11 Dec. v1 (l
 the button under the tile's price (it opens the same quick view), a = today's tile. The button is in every visitor's HTML with
 `hidden`, as a plain span (no client component per tile); `XpSeenIf` in the root layout counts the exposure on any page that drew one.
 Goal buy per visit, then paid. If b wins it ships as the tile; if not, the bare tile stays.
+
+## 2026-12-16: the takeover stays on to 16 Jan 2027
+
+Owner, 16 Dec: "apply the optimal recommendation to all our other sites too … All sites should have popups", "deploy these urgently",
+"Turn them on - the core update is not important". The 12 Dec takeover (eBay and TCGplayer tiles taking turns in one sheet) was to end
+17 Dec 02:00 UTC; it now runs to 16 Jan 2027 with DexCompare's and MTG Compare's second run, unchanged except events v=2. Each show
+already carries both partners, so the click's `src` and the per-partner tags (`tcgprices-<mkt>-takeover-ebay|tcg`) read the split.

@@ -27,9 +27,12 @@ import { CORE_QUIET } from "./core-quiet";
 export const TAKEOVER_ON = true;
 /** Hours it was switched off during the test (a core-update pause): the end moves later by these, so it keeps its five days. */
 export const PAUSED_HOURS = 0;
-export const TAKEOVER = { start: Date.UTC(2026, 11, 12, 0, 0), end: Date.UTC(2026, 11, 17, 2, 0) + PAUSED_HOURS * 3600e3 };
+// KEPT ON to 16 Jan 2027 (owner, 2026-12-16: "apply the optimal recommendation to all our other sites too … All sites should have
+// popups", "Turn them on - the core update is not important"): the same window as DexCompare's and MTG Compare's second run. Each
+// show already carries both partners (eBay and TCGplayer taking turns), so the click's `src` is the split. Events v=2 from here.
+export const TAKEOVER = { start: Date.UTC(2026, 11, 12, 0, 0), end: Date.UTC(2027, 0, 16, 0, 0) + PAUSED_HOURS * 3600e3 };
 /** Every event carries v. */
-export const TAKEOVER_VERSION = 1;
+export const TAKEOVER_VERSION = 2;
 
 /** The close button (and Escape, and a tap outside) do nothing for this long after it opens. */
 export const CLOSE_LOCK_MS = 5000;
