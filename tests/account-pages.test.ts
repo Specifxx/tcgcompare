@@ -91,5 +91,5 @@ test("the profile page reads only this browser and the shared account API, and n
   const src = read("src/components/account/ProfileHub.tsx");
   assert.doesNotMatch(src, /cookies\(|headers\(|@\/lib\/db/);
   assert.match(src, /watches\.s === "error" \? "–"/);
-  assert.match(read("src/components/premium/SignIn.tsx"), /<ProfileHub info=\{v\.info\} \/>/);
+  assert.match(read("src/components/premium/SignIn.tsx"), /<ProfileHub info=\{v\.info\} noAlerts=\{noAlerts\} \/>/);
 });
