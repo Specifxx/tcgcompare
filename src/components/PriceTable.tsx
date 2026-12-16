@@ -34,6 +34,25 @@ const NAMES: Record<string, string> = {
   ...Object.fromEntries((SITE.kits?.stores ?? []).map((s) => [s.key, s.name])),
 };
 
+// EU rows: one market, about 20 countries, and delivery depends on where the store is (UI pass 2026-12-16; Dex and MTG show it from
+// their store lists). The data here carries no country, so it is read from the store's own country domain (.de, .nl, .it...) and
+// left out for .com, .eu, .shop and the like: never a guess.
+const EU_TLD: Record<string, string> = { at: "Austria", be: "Belgium", cy: "Cyprus", de: "Germany", dk: "Denmark", ee: "Estonia", es: "Spain", fi: "Finland", fr: "France", gr: "Greece", hr: "Croatia", ie: "Ireland", it: "Italy", lt: "Lithuania", lu: "Luxembourg", lv: "Latvia", mt: "Malta", nl: "Netherlands", pl: "Poland", pt: "Portugal", se: "Sweden", si: "Slovenia", sk: "Slovakia" };
+function euCountry(o: Offer): { code: string; name: string } | null {
+  if (o.source === "ebay" || o.source === "tcgplayer" || o.source === "amazon") return null;
+  const tld = hostOf(o.url).split(".").pop() ?? "";
+  const name = EU_TLD[tld];
+  return name ? { code: tld.toUpperCase(), name } : null;
+}
+function FromTag({ c }: { c: { code: string; name: string } }) {
+  return (
+    <span className="ml-1.5 inline-block rounded border border-line px-1 align-middle text-[10px] font-semibold leading-4 tracking-wide text-muted" title={`Store in ${c.name}`}>
+      <span aria-hidden="true">{c.code}</span>
+      <span className="sr-only">Store in {c.name}</span>
+    </span>
+  );
+}
+
 function hostOf(url: string): string {
   try {
     return new URL(url).hostname.replace(/^www\./, "");
@@ -257,6 +276,7 @@ export function PriceTable({ ebayQuery, tcgUrl, offers, fx, productId, page, com
                 <tr className={`border-t border-line ${o.inStock || o.stale ? "" : "opacity-60"} ${o.source === "ebay" && pinned.includes(o) ? PIN_OUTLINE.ebay : ""}`}>
                   <td className="px-2 py-2.5 sm:px-3">
                     <span className="font-medium text-ink [overflow-wrap:anywhere]">{sourceName(o)}</span>
+                    {o.market === "EU" && euCountry(o) && <FromTag c={euCountry(o)!} />}
                     {/* The cheapest row by delivered total, TCGplayer included, gets the big Best price badge (BUG-02). */}
                     {o === cheapest && <span className="best-pill ml-2">Best price</span>}
                     {o.source === "tcgplayer" ? <TcgSaleChip className="ml-2" /> : null}
