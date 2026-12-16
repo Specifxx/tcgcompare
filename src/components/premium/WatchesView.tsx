@@ -1,14 +1,15 @@
 "use client";
 
 import Link from "@/components/Link";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { loadWatches, PREMIUM_SIGN_IN, readStored, writeStored, type Watch } from "@/lib/premium-member";
 
 const SYMBOL: Record<string, string> = { US: "US$", CA: "CA$", AU: "A$", NZ: "NZ$", SG: "S$", UK: "£", EU: "€" };
 const money = (c: number, region: string) => `${SYMBOL[region] ?? ""}${(c / 100).toFixed(2)}`;
 
 /** /watches: the member's price and back-in-stock watches, with stop buttons. Browser-only. */
-export function WatchesView() {
+/** `whenEmpty`: drawn under the empty-list line (the /watches page passes today's popular boxes, each with its one-tap alert). */
+export function WatchesView({ whenEmpty }: { whenEmpty?: ReactNode } = {}) {
   const [state, setState] = useState<{ s: "loading" } | { s: "out" } | { s: "error" } | { s: "ok"; premium: boolean; watches: Watch[] }>({ s: "loading" });
 
   async function load(remove?: string) {
@@ -43,7 +44,10 @@ export function WatchesView() {
         </p>
       )}
       {watches.length === 0 ? (
-        <p className="text-muted">No watches yet. On any product page, tap &ldquo;Email me when the price drops&rdquo; and it shows up here.</p>
+        <>
+          <p className="text-muted">No watches yet. On any product page, tap &ldquo;Email me when the price drops&rdquo; and it shows up here.</p>
+          {whenEmpty}
+        </>
       ) : (
         <ul className="grid gap-3">
           {watches.map((w) => (
