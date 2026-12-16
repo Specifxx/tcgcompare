@@ -4796,7 +4796,7 @@
   {
    "d": "2026-12-16",
    "all": {
-    "n": 3470,
+    "n": 3469,
     "median": 4995,
     "level": 100
    },
@@ -4828,7 +4828,7 @@
     },
     "digimon-card-game": {
      "n": 91,
-     "median": 1199,
+     "median": 1200,
      "level": 100
     },
     "disney-lorcana": {
@@ -4882,7 +4882,7 @@
      "level": 100
     },
     "magic-the-gathering": {
-     "n": 1201,
+     "n": 1200,
      "median": 6499,
      "level": 100
     },
@@ -4923,7 +4923,7 @@
     },
     "star-wars-unlimited": {
      "n": 66,
-     "median": 2084,
+     "median": 1999,
      "level": 95.59
     },
     "union-arena": {
@@ -4948,7 +4948,7 @@
     },
     "yugioh": {
      "n": 274,
-     "median": 1648,
+     "median": 1600,
      "level": 100
     }
    }
