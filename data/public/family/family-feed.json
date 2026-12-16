@@ -1,7 +1,7 @@
 {
  "v": 1,
  "site": "sealed",
- "generatedAt": "2026-12-15T16:53:47.559Z",
+ "generatedAt": "2026-12-16T01:02:53.153Z",
  "links": {
   "US": {
    "deals": "https://tcgprices.app/black-friday",
@@ -33,7 +33,7 @@
    "currency": "USD",
    "store": "Primepull TCG",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/672395_200w.jpg",
-   "refCents": 96044,
+   "refCents": 96164,
    "refLabel": "TCGplayer market price",
    "savingPct": 28
   },
@@ -99,9 +99,9 @@
    "region": "US",
    "title": "TD03: Eternal Ascent Red•Green Starter Deck",
    "url": "https://tcgprices.app/preorders/td03-eternal-ascent-red-green",
-   "cents": 1799,
+   "cents": 1400,
    "currency": "USD",
-   "store": "MetaGames.toys",
+   "store": "Stomping Grounds",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/738001_200w.jpg",
    "releaseDate": "2026-12-18"
   },
@@ -111,9 +111,9 @@
    "region": "US",
    "title": "TD04: Eternal Ascent Blue•Purple Starter Deck",
    "url": "https://tcgprices.app/preorders/td04-eternal-ascent-blue-purple",
-   "cents": 1799,
+   "cents": 1400,
    "currency": "USD",
-   "store": "MetaGames.toys",
+   "store": "Stomping Grounds",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/738004_200w.jpg",
    "releaseDate": "2026-12-18"
   },
