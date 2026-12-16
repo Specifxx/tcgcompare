@@ -4832,8 +4832,8 @@
      "level": 100
     },
     "disney-lorcana": {
-     "n": 108,
-     "median": 2817,
+     "n": 107,
+     "median": 2843,
      "level": 100
     },
     "dragon-ball-super-fusion-world": {
@@ -4882,13 +4882,13 @@
      "level": 100
     },
     "magic-the-gathering": {
-     "n": 1202,
+     "n": 1201,
      "median": 6499,
      "level": 100
     },
     "one-piece": {
      "n": 106,
-     "median": 3897,
+     "median": 4000,
      "level": 100
     },
     "palworld": {
@@ -4947,8 +4947,8 @@
      "level": 100
     },
     "yugioh": {
-     "n": 272,
-     "median": 1500,
+     "n": 274,
+     "median": 1648,
      "level": 100
     }
    }

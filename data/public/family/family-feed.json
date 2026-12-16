@@ -1,7 +1,7 @@
 {
  "v": 1,
  "site": "sealed",
- "generatedAt": "2026-12-16T01:02:53.153Z",
+ "generatedAt": "2026-12-16T05:52:19.251Z",
  "links": {
   "US": {
    "deals": "https://tcgprices.app/black-friday",
@@ -135,9 +135,9 @@
    "region": "US",
    "title": "ST-38: Starter Deck 38 Baroque Works Starter Deck",
    "url": "https://tcgprices.app/preorders/st-38-starter-deck-38-baroque-works",
-   "cents": 2499,
+   "cents": 1999,
    "currency": "USD",
-   "store": "Double Infinity Gaming",
+   "store": "Holo Horse Games LLC",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/735364_200w.jpg",
    "releaseDate": "2026-12-18"
   },
