@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/Link";
 import { money } from "@/lib/format";
 import { CURRENCY } from "@/lib/site-types";
 import type { Option } from "@/lib/set-option";
