@@ -7,7 +7,7 @@ import { SITE } from "@/site.config";
 import { canon } from "@/lib/site";
 import { InlineAds } from "@/components/InlineAds";
 import { adSearch, cardAds } from "@/lib/card-ads";
-import { sealedHubs } from "@/lib/hubs";
+import { sealedHubs, sealedHubIndexable } from "@/lib/hubs";
 import { rankProducts } from "@/lib/home-demand";
 import { FilterGrid } from "@/components/FilterGrid";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
@@ -23,6 +23,7 @@ export function generateMetadata({ params }: { params: { type: string } }): Meta
     title: `${SITE.gameShort} ${h.label.toLowerCase()} by set and price`,
     description: `Compare prices for ${h.items.length} ${SITE.game} ${h.label.toLowerCase()}. Search by name, filter by stock or budget and sort by price to find a store.`,
     ...canon(`/sealed/${h.slug}`),
+    ...(sealedHubIndexable(h.slug) ? {} : { robots: { index: false, follow: true } }),
   };
 }
 

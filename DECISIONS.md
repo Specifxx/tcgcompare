@@ -3263,3 +3263,7 @@ answer ("How much is a Pokémon booster pack?", lib/game-answers.ts) sat under a
 sentence with a price and a store. Now the hub shows that answer's in-stock sentence (`QA.lead`) under the h1, after "Prices
 checked <day the import ran>" (`meta().updatedAt`). Store prices only, as before (`usStoreLow`: never TCGplayer, eBay, Amazon or
 a pre-order). Title, meta, h1, URL and the FAQ below are unchanged. `tests/game-answers.test.ts`.
+
+## 2026-12-16: /sealed/tin held out of Google
+
+Page scorecard 2026-12-14 (verdict noindex): the cross-game /sealed/tin hub ranked 30.9 with no clicks, and each game's own tin hub serves the query. `NOINDEX_SEALED_HUBS` (lib/hubs.ts) sets it noindex,follow and drops it from the sitemap; the page and URL stay live. Other cross-game type hubs unchanged until their own scorecard row.

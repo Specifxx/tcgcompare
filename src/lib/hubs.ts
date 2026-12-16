@@ -33,6 +33,10 @@ export function sealedHubs(): Hub[] {
     .filter((h) => h.items.length);
 }
 
+/** Cross-game type hubs held out of Google (page scorecard 2026-12-14: /sealed/tin ranked 30.9, no clicks; each game's own tin hub serves the query). Live for visitors. */
+export const NOINDEX_SEALED_HUBS: ReadonlySet<string> = new Set(["tin"]);
+export const sealedHubIndexable = (slug: string): boolean => !NOINDEX_SEALED_HUBS.has(slug);
+
 export const rarityHref = (r: string | null) => (r && !SITE.sealedOnly ? `/cards/rarity/${raritySlug(r)}` : null);
 export const sealedHref = (t: string | null) => (t && t !== "Other" && t !== "Insert" ? `/sealed/${slugify(t)}` : null);
 
