@@ -221,7 +221,9 @@ export default function CardPage({ params }: { params: { slug: string } }) {
             <div className="mt-3 flex flex-wrap items-baseline gap-x-6 gap-y-2">
               <p><span className="tabular font-display text-3xl font-bold text-ink">{marketPrice(ref)}</span> <span className="text-sm text-muted">TCGplayer market</span></p>
               <p className="text-sm">7d <span className={(e.change7d ?? 0) >= 0 ? "text-up" : "text-down"}>{pct(e.change7d)}</span> · 30d <span className={(e.change30d ?? 0) >= 0 ? "text-up" : "text-down"}>{pct(e.change30d)}</span></p>
-              <p className="text-sm text-muted">
+              {/* Phones skip the count and the US quote: the table's heading right below says how many stores, and the quote is
+                  US-only for every market (design pass 2026-12-16: the price table started at 831px on a 390px phone). */}
+              <p className="hidden text-sm text-muted sm:block">
                 {inStock.length > 0 && <>{inStock.length} in-stock listing{inStock.length === 1 ? "" : "s"}</>}
                 {inStock.length > 0 && preorders.length > 0 && " · "}
                 {preorders.length > 0 && <>{preorders.length} pre-order listing{preorders.length === 1 ? "" : "s"}</>}
@@ -229,7 +231,7 @@ export default function CardPage({ params }: { params: { slug: string } }) {
               </p>
             </div>
             {quote && (
-              <p className="mt-2 text-sm" data-store-quote="">
+              <p className="mt-2 hidden text-sm sm:block" data-store-quote="">
                 {quote.preorder ? "US pre-orders" : "In stock in the US"} from <strong className="tabular">{marketPrice(quote.cents)}</strong> at {sourceNameServer(quote).trim()} before shipping.
                 {checked[quote.source] && <span className="text-muted"> Checked {shortDate(checked[quote.source])} UTC.</span>}
               </p>

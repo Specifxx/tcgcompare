@@ -58,7 +58,7 @@ export function WatchPrice({ site, productId, prices }: { site: string; productI
         <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
       </svg>
       Watch this price
-      <span style={{ fontWeight: 400, opacity: 0.75 }}>· free email when it drops</span>
+      <span className="hidden sm:inline" style={{ fontWeight: 400, opacity: 0.75 }}>· free email when it drops</span>
     </button>
   );
 }
