@@ -5,6 +5,7 @@
 //   <XpSeen id />     the exposure: once a visit, when the page that carries the test is drawn. Render it only where the test applies.
 //   <XpRoot />        once in the root layout: counts a return (`back`). Buy clicks reach the kit from BuyClickTracker (xpBuy).
 import { useEffect, type ReactNode } from "react";
+import { usePathname } from "next/navigation";
 import { XP_TESTS, xpGoal, xpReturn, xpSeen } from "@/lib/xp";
 
 export function XpShow({ id, arm, inline = false, children }: { id: string; arm: string; inline?: boolean; children: ReactNode }) {
@@ -19,6 +20,24 @@ export function XpShow({ id, arm, inline = false, children }: { id: string; arm:
 
 export function XpSeen({ id }: { id: string }) {
   useEffect(() => xpSeen(id), [id]);
+  return null;
+}
+
+/**
+ * The exposure of a test whose arm is drawn inside a repeated server component (v1: the product tile): once in the root layout, it
+ * counts a visit as soon as a page it draws carries the arm's markup ([data-xps^="<id>-"]), on load and after each navigation.
+ */
+export function XpSeenIf({ id }: { id: string }) {
+  const path = usePathname();
+  useEffect(() => {
+    const look = () => {
+      if (document.querySelector(`[data-xps^="${id}-"]`)) xpSeen(id);
+    };
+    look();
+    // A client navigation can commit the path before the page's tiles (a loading state): look once more.
+    const t = window.setTimeout(look, 1500);
+    return () => window.clearTimeout(t);
+  }, [id, path]);
   return null;
 }
 

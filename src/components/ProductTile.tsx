@@ -72,6 +72,14 @@ export function ProductTile({ p, deal, lc, folded }: { p: Product; deal?: Deal; 
             <span className="pc-price">{deal ? money(deal.offer.cents, deal.offer.currency) : money(ref)}</span>
             <span className="pc-per">{deal ? `market ${money(deal.market)}` : "market"}</span>
           </p>
+          {/* A/B v1 (lib/xp.ts, 18 to 31 Dec 2026): a visible "View deals" button on a tile that can be bought; it opens the same quick
+              view the tile does. In the HTML for everyone with `hidden`; the boot script's CSS draws it for arm b before first paint. A
+              plain span, not <XpShow>: a type page repeats the tile hundreds of times. */}
+          {open && (
+            <span data-xps="v1-b" hidden>
+              <span className="btn-primary mt-2 flex w-full justify-center py-1.5 text-sm">View deals</span>
+            </span>
+          )}
         </div>
       </div>
     </Link>
