@@ -181,10 +181,11 @@ export function QuickView() {
           </button>
         </div>
         {/* Owner, 2026-12-06 (RiftCompare's quick view): the big picture on the left, the price rows and ads beside it. The
-            market switcher and the 365-day chart are on the full page only, so the panel shows one list. */}
+            market switcher and the 365-day chart are on the full page only, so the panel shows one list. Phones (UI pass
+            2026-12-16): the picture is 120px, not 200px, so one more price row shows before the panel scrolls. */}
         <div className="flex-1 overflow-y-auto sm:grid sm:grid-cols-[220px_minmax(0,1fr)]">
-          <div className="self-start bg-raised p-4 sm:p-5">
-            {img ? <img src={img} alt="" className="mx-auto block aspect-square w-full max-w-[200px] object-contain sm:max-w-[220px]" /> : <span className="p-2 text-center text-[11px] text-muted">No image yet</span>}
+          <div className="self-start bg-raised p-2 sm:p-5">
+            {img ? <img src={img} alt="" className="mx-auto block aspect-square w-full max-w-[120px] object-contain sm:max-w-[220px]" /> : <span className="p-2 text-center text-[11px] text-muted">No image yet</span>}
           </div>
           <div className="min-w-0 p-4 sm:p-5">
           {data === "loading" ? (
