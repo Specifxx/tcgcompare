@@ -2,7 +2,7 @@
 
 import Link from "@/components/Link";
 import { useEffect, useState } from "react";
-import { openBilling, trackPremium, readStored, refreshPremium, startCheckout, untilLine, writeStored } from "@/lib/premium-member";
+import { openBilling, trackPremium, readStored, refreshPremium, startCheckout, untilLine, writeStored, MONEY_BACK_LINE } from "@/lib/premium-member";
 import { usePremium } from "./usePremium";
 import { lockedFrom } from "@/lib/feature-lock";
 import { PassOffers, PassTimeLeft } from "./PassOffers";
@@ -195,7 +195,7 @@ export function PremiumPanel() {
               {busy ? "Opening secure checkout…" : "Get Premium"}
             </button>
             <p className="mt-2 text-center text-xs text-muted">
-              Secure checkout by Stripe · cancel any time ·{" "}
+              Secure checkout by Stripe · cancel any time · {MONEY_BACK_LINE} ·{" "}
               <button type="button" className="font-semibold text-brand-strong underline" onClick={() => setTab("passes")}>
                 or a one-off pass from US$0.99
               </button>
