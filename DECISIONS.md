@@ -3228,3 +3228,13 @@ utm_campaign=wrapped-2026. Read 6 Jan.
 Owner (15 Dec): one central list of every giveaway winner, on every site, linking each site's giveaway. /giveaway gains a section from
 RiftCompare's /api/giveaway/winners (every site's winners and open rounds); the links to our other sites live only in that section,
 nofollow. Winners are named only after they claim and say yes ("Winner drawn · prize on its way" before).
+
+## 2026-12-16: Amazon card-care picks in the quick view
+
+Owner, 16 Dec: "we need some more amazon links on riftcompare quickviews and our other sites". The card-care picks (sleeves,
+toploaders, holders, binder, deck box: exact product-name searches, the market's own tag, an Ad label, the Associates statement,
+no price, US/UK/CA only) now also sit in the quick view, under the price rows, never on a pre-order. A quick view is opened by the
+visitor for that one product, the case the owner accepted for the Amazon row on 2026-11-06 (Associates Participation Requirements
+(o), products closely associated with the page); uninvited pop-ups, strips and the phone dock still never carry Amazon. The quick
+view has its own placement and sub-tag so its clicks read apart from the product page's. Read the placement's clicks 23 Dec and
+30 Dec; remove it if under 20 clicks a week.

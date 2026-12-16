@@ -14,6 +14,7 @@ import type { Series } from "@/lib/series";
 import { CompactCardAds } from "./CardAds";
 import type { CardAds } from "@/lib/card-ads";
 import { ShareButton } from "./ShareButton";
+import { AmazonAccessories } from "./AmazonAccessories";
 import { closeQuickViewUrl, onQuickViewHistory, openQuickViewUrl } from "@/lib/quick-view-url";
 
 interface Head {
@@ -192,7 +193,11 @@ export function QuickView() {
             <>
               <PriceTable switchMarket={false} ebayQuery={data.ebayQuery ?? undefined} tcgUrl={data.tcgUrl ?? undefined} offers={data.offers} fx={data.fx} productId={data.id} page="quickview" maxRows={10} amazon={data.amazon} tableId={null} image={data.img} cartTitle={data.name} />
               {/* The small eBay + TCGplayer pair, as on the card page (owner, 2026-11-03). Never Amazon here. Bigger tiles in the quick view (mobile fixes 2026-12-02). */}
-              {data.ads && data.adSearch && <div className="mt-4"><CompactCardAds ads={data.ads} page="quickview" limit={4} {...data.adSearch} /></div>}            </>
+              {data.ads && data.adSearch && <div className="mt-4"><CompactCardAds ads={data.ads} page="quickview" limit={4} {...data.adSearch} /></div>}
+              {/* Card-care picks on Amazon (owner, 2026-12-16: "more amazon links on ... our other sites"): under the rows and the
+                  eBay/TCGplayer pair, from amazon-accessory-qv. */}
+              <AmazonAccessories productId={data.id} className="mt-4" />
+            </>
           ) : (
             <p className="rounded-xl border border-line p-4 text-sm text-muted">Prices did not load. The full page has every price.</p>
           )}
