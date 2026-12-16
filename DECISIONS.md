@@ -3254,3 +3254,12 @@ Owner, 16 Dec: "apply the optimal recommendation to all our other sites too … 
 "Turn them on - the core update is not important". The 12 Dec takeover (eBay and TCGplayer tiles taking turns in one sheet) was to end
 17 Dec 02:00 UTC; it now runs to 16 Jan 2027 with DexCompare's and MTG Compare's second run, unchanged except events v=2. Each show
 already carries both partners, so the click's `src` and the per-partner tags (`tcgprices-<mkt>-takeover-ebay|tcg`) read the split.
+
+## 2026-12-16: Game type hubs say the in-stock range under the h1
+
+The first read of where AI assistants send visitors (RiftCompare `/api/demand/tcgprices?audit=1` `aiPages`, 16 Dec) puts game
+type hubs among TCG Prices' top AI landing pages (`/games/pokemon/booster-pack`: 44 visits in 28 days), but their one real-data
+answer ("How much is a Pokémon booster pack?", lib/game-answers.ts) sat under a 64-product grid. Assistants quote the first dated
+sentence with a price and a store. Now the hub shows that answer's in-stock sentence (`QA.lead`) under the h1, after "Prices
+checked <day the import ran>" (`meta().updatedAt`). Store prices only, as before (`usStoreLow`: never TCGplayer, eBay, Amazon or
+a pre-order). Title, meta, h1, URL and the FAQ below are unchanged. `tests/game-answers.test.ts`.

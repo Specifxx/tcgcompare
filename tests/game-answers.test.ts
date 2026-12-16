@@ -52,6 +52,7 @@ test("a type hub's answer uses its own words and skips what is not out yet", () 
   const qa = typeAnswer({ short: "Gundam", items, today: "2026-11-28", storeName: (x) => x.source }, { type: "Starter Deck", one: "starter deck", many: "starter decks" })!;
   assert.equal(qa.q, "How much is a Gundam starter deck?");
   assert.match(qa.a, /^Today one Gundam starter deck is in stock at a US store we track: Old Deck, \$15\.00 at a\./);
+  assert.equal(qa.lead, "Today one Gundam starter deck is in stock at a US store we track: Old Deck, $15.00 at a.", "the hub's line under the h1 (AEO): the in-stock sentence alone");
   assert.equal(typeAnswer({ short: "Lorcana", items, today: "2026-11-28", storeName: (x) => x.source }, { type: "Illumineer's Trove", one: "Illumineer's Trove", many: "Illumineer's Troves" }), null);
   assert.equal(typeAnswer({ short: "X", items: [box("E", "2026-01-01", [o("a", 1)], { sealedType: "Elite Trainer Box" })], today: "2026-11-28", storeName: (x) => x.source }, { type: "Elite Trainer Box", one: "elite trainer box", many: "elite trainer boxes" })!.q, "How much is a X elite trainer box?");
   const boxW = { type: "Booster Box", one: "booster box", many: "booster boxes" };
@@ -71,4 +72,11 @@ test("a game with starter decks gets a starter deck answer from real US store pr
 
 test("no starter deck answer when the game has no starter deck", () => {
   assert.equal(gameAnswers(base()).some((x) => x.q.includes("starter deck")), false);
+});
+
+test("a type hub shows the dated in-stock sentence under its h1 (AEO, 2026-12-16)", async () => {
+  const { readFileSync } = await import("node:fs");
+  const src = readFileSync("src/app/games/[slug]/[type]/page.tsx", "utf8");
+  assert.ok(src.indexOf("data-answer") > src.indexOf("<h1") && src.indexOf("data-answer") < src.indexOf("<FilterGrid"), "above the grid, under the h1");
+  assert.match(src, /Prices checked \$\{checked\}/);
 });
