@@ -8,13 +8,13 @@ import {
 
 const t = (key: string, src: "ebay" | "tcgplayer"): TakeoverTile => ({ key, src, from: "hot", href: "/go?x", image: "i", name: key, cents: 100, currency: "USD" });
 
-test("takeover: five-day window, off switches, core-update quiet", () => {
+test("takeover: window to 16 Jan 2027 (owner, 2026-12-16), off switches, core-update quiet", () => {
   const mid = Date.UTC(2026, 11, 14);
   assert.equal(takeoverOn(mid, undefined, false), true);
   assert.equal(takeoverOn(mid, "off", false), false);
   assert.equal(takeoverOn(mid, undefined, true), false, "CORE_QUIET switches it off");
   assert.equal(takeoverOn(TAKEOVER.end, undefined, false), false);
-  assert.ok(TAKEOVER.end - TAKEOVER.start <= 5.2 * 86400e3);
+  assert.ok(TAKEOVER.end <= Date.UTC(2027, 0, 16, 0, 0) + 48 * 3600e3, "not open-ended");
   assert.equal(CLOSE_LOCK_MS, 5000);
 });
 
