@@ -25,11 +25,11 @@ export function usStoreLow(best: Offer[]): Offer | null {
 }
 
 /** The page's headline product: the newest released one a US store has in stock, else none. */
-export function headlineItem(items: HubItem[], today: string): { item: HubItem; offer: Offer } | null {
+export function headlineItem<T extends HubItem>(items: T[], today: string): { item: T; offer: Offer } | null {
   const out = items
     .filter((i) => !i.upcoming && i.releasedOn && i.releasedOn <= today)
     .map((item) => ({ item, offer: usStoreLow(item.best) }))
-    .filter((x): x is { item: HubItem; offer: Offer } => !!x.offer)
+    .filter((x): x is { item: T; offer: Offer } => !!x.offer)
     .sort((a, b) => b.item.releasedOn!.localeCompare(a.item.releasedOn!) || (b.item.tcgCents ?? 0) - (a.item.tcgCents ?? 0));
   return out[0] ?? null;
 }
@@ -62,9 +62,12 @@ const priceLine = (h: { item: HubItem; offer: Offer }, storeName: (o: Offer) => 
   return `${lead}${h.item.name} from ${money(h.offer.cents)} at ${storeName(h.offer).trim()}${vs}.`;
 };
 
+export function gameHeadline<T extends HubItem>(items: T[], today: string) {
+  return headlineItem(items.filter(x => x.sealedType === "Booster Box"), today) ?? headlineItem(items, today);
+}
+
 export function gameHubDescription(i: { short: string; items: HubItem[]; sets: number; stores: number; today: string; storeName: (o: Offer) => string }): string {
-  const boxes = i.items.filter((x) => x.sealedType === "Booster Box");
-  const h = headlineItem(boxes, i.today) ?? headlineItem(i.items, i.today);
+  const h = gameHeadline(i.items, i.today);
   const lead = h ? priceLine(h, i.storeName, "In stock in the US today: ") + " " : "";
   const n = i.items.length;
   return `${lead}Compare ${n.toLocaleString("en-US")} ${i.short} sealed product${n === 1 ? "" : "s"} from ${i.sets} set${i.sets === 1 ? "" : "s"} across ${i.stores.toLocaleString("en-US")} stores, TCGplayer and eBay, updated daily.`;

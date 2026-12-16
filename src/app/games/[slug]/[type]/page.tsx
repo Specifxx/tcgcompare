@@ -1,3 +1,4 @@
+import { HubOffer } from "@/components/HubOffer";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "@/components/Link";
@@ -52,6 +53,7 @@ export default function GameTypeHub({ params }: { params: { slug: string; type: 
             The in-stock range from the quick answer below, with the day the import read it; store prices only (lib/game-answers.ts). */}
         {qa?.lead && <p data-answer className="mt-2 max-w-3xl">{checked ? `Prices checked ${checked}. ` : ""}{qa.lead.replace(/^Today (\w)/, (_, c: string) => c.toUpperCase())}</p>}
         <p className="mt-2 text-sm text-muted">{h.items.length} products, most popular first. <Link className="link" href="/methodology">How it works</Link></p>
+        <HubOffer products={h.items} />
       </header>
       <FilterGrid items={items} noun={h.label.toLowerCase()} />
       {qa && (

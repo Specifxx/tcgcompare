@@ -1,3 +1,4 @@
+import { HubOffer } from "@/components/HubOffer";
 import type { Metadata } from "next";
 import { AdBanners } from "@/components/AdBanners";
 import { adSearch } from "@/lib/card-ads";
@@ -60,6 +61,7 @@ export default function GamePage({ params }: { params: { slug: string } }) {
           <p className="mt-2 max-w-2xl text-muted">{line.blurb}</p>
           <p className="mt-2 text-sm text-muted">{v.sets.length} sets · {v.sealed} sealed products, compared across TCGplayer, eBay, Amazon and {SITE.stores.length} stores.</p>
           {v.newest && <p className="mt-3"><Link className="btn-primary" href={`/sets/${v.newest.slug}`}>Newest set: {v.newest.name} →</Link></p>}
+          <HubOffer products={gameSealed(line)} game />
         </header>
       </div>
 

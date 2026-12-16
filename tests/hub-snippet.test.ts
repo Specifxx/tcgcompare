@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { fitTitle, TITLE_MAX } from "@/lib/seo-title";
-import { productDescription, sealedIndexDescription, sealedIndexTitleLadder, gameHubDescription, gameHubTitleLadder, headlineItem, kindsPhrase, typeHubDescription, typeHubTitleLadder, usStoreLow, type HubItem } from "@/lib/hub-snippet";
+import { productDescription, sealedIndexDescription, sealedIndexTitleLadder, gameHeadline, gameHubDescription, gameHubTitleLadder, headlineItem, kindsPhrase, typeHubDescription, typeHubTitleLadder, usStoreLow, type HubItem } from "@/lib/hub-snippet";
 import type { Offer } from "@/lib/site-types";
 
 // Page scorecard 2026-11-23 (Job D): game hubs rank on page one and are not clicked; the snippet is now written from the data.
@@ -73,4 +73,12 @@ test("product snippets quote real inventory and separate order status from marke
   for (const offers of [[], [sold], paid, [o("a", 1200, { stale: true })], [o("a", 0)], [o("a", 100, { market: "AU" })]]) {
     assert.doesNotMatch(productDescription({ ...base, offers }), /in stock|pre-order|Shop A|live prices|cheapest/i);
   }
+});
+
+test("the game link keeps the exact printing behind the snippet and falls back only to an open offer", () => {
+  const pack = { ...item("Same", today, [o("a", 500)], { sealedType: "Booster Pack" }), slug: "pack" };
+  const box = { ...item("Same", "2026-01-01", [o("a", 12000)]), slug: "box" };
+  assert.equal(gameHeadline([pack, box], today)?.item.slug, "box");
+  assert.equal(gameHeadline([pack, { ...box, upcoming: true }], today)?.item.slug, "pack");
+  assert.equal(gameHeadline([{ ...box, best: [o("a", 500, { stale: true })] }], today), null);
 });
