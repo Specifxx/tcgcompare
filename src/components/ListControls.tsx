@@ -193,9 +193,7 @@ export function ListControls({ target, total, games, sets = [], first, noun = "p
             {g.name} <span className="tabular text-xs opacity-60">{g.n}</span>
           </button>
         ))}
-      </div>
-      {/* Saved views (Premium): this device's list of filter hashes for this page; free visitors see the padlocked button. */}
-      <div className="lc-views" role="group" aria-label="Saved views">
+        {/* Save this view sits at the end of the chips row (design pass 2026-12-16): on a phone its own row pushed the grid down. */}
         <button
           type="button"
           className="chip min-h-10 whitespace-nowrap"
@@ -213,13 +211,16 @@ export function ListControls({ target, total, games, sets = [], first, noun = "p
         >
           {lockedUi && <LockGlyph />}Save this view
         </button>
-        {adv && views.map((v) => (
+      </div>
+      {/* Saved views (Premium): this device's list of filter hashes for this page; free visitors see the padlocked button. */}
+      {adv && views.length > 0 && <div className="lc-views" role="group" aria-label="Saved views">
+        {views.map((v) => (
           <span key={v.hash} className="lc-view">
             <button type="button" className="chip min-h-10 whitespace-nowrap" onClick={() => { history.replaceState(null, "", `#${v.hash}`); window.location.reload(); }}>{v.name}</button>
             <button type="button" className="lc-clear px-1" aria-label={`Remove saved view ${v.name}`} onClick={() => { const next = views.filter((x) => x.hash !== v.hash); setViews(next); writeViews(window.location.pathname, next); }}>✕</button>
           </span>
         ))}
-      </div>
+      </div>}
       {hint && lockedUi && <LockedHint feature={hint} signedIn={pm.status === "free"} onClose={() => setHint(null)} />}
       <p className="lc-count" aria-live="polite">
         {count === 0 ? `No ${noun} match.` : `Showing ${shown.toLocaleString()} of ${count.toLocaleString()}${filtered ? ` (${total.toLocaleString()} in all)` : ""}`}
