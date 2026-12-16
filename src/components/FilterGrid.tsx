@@ -37,13 +37,13 @@ export function FilterGrid({ items, id = "lc-grid", first = 40, games = false, n
     .map(({ id, name, n }) => ({ id, name, n }));
   // A short list needs no bar: nothing to filter, nothing folded.
   if (ranked.length <= 12)
-    return <div className="pc-grid">{ranked.map((p) => <ProductTile key={p.id} p={p} />)}</div>;
+    return <div className="pc-grid">{ranked.map((p, i) => <ProductTile key={p.id} p={p} eager={i < 4} />)}</div>;
   return (
     <div className="lc-wrap">
       <noscript><style>{`.lc-x{display:flex!important}.lc{display:none!important}`}</style></noscript>
       <ListControls target={id} total={ranked.length} games={gameList} sets={setList.length > 1 ? setList : []} first={first} noun={noun} />
       <div id={id} className="pc-grid lc-grid">
-        {ranked.map((p, i) => <ProductTile key={p.id} p={p} lc={lcData(p)} folded={i >= first} />)}
+        {ranked.map((p, i) => <ProductTile key={p.id} p={p} lc={lcData(p)} folded={i >= first} eager={i < 4} />)}
       </div>
     </div>
   );
