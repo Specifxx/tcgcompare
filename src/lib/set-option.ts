@@ -11,17 +11,24 @@ export function setOptions(current: Item, offers: Quote[], related: Item[], best
   if (current.kind !== "sealed") return [];
   const stocked = new Set(offers.filter(open).map(o => o.market));
   const picks = new Map<Market, Option>();
-  const preferred = (p: Item) => Number(!!current.sealedType && p.sealedType === current.sealedType);
-  for (const item of [...related].sort((a, b) => preferred(b) - preferred(a))) {
+  // The six related tiles skew towards expensive products. Use the same
+  // already-loaded set summaries, without loading any additional offer files.
+  const bulk = (p: Item) => /\b(case|display)\b/i.test(p.sealedType ?? "") || /\bcase\b/i.test(p.name);
+  const pack = (p: Item) => /\bpack\b/i.test(p.sealedType ?? "");
+  const ranks = new Map<Market, number>();
+  for (const item of related) {
     if (item.id === current.id || item.slug === current.slug || item.name === current.name ||
         item.kind !== current.kind || item.setId !== current.setId || item.sealedType === "Insert") continue;
+    if ((!bulk(current) && bulk(item)) || (pack(current) && !pack(item))) continue;
+    const same = current.sealedType && current.sealedType !== "Other" && item.sealedType === current.sealedType;
     for (const o of best(item.id)) {
       if (stocked.has(o.market) || !open(o) || o.source === "ebay" || o.source === "amazon") continue;
-      // The first related item in this market wins, preferring the original
-      // format. Compare prices only within the same product.
-      const pick = picks.get(o.market);
-      if (pick && (pick.slug !== item.slug || pick.cents <= o.cents)) continue;
-      picks.set(o.market, { slug: item.slug, name: item.name, market: o.market, cents: o.cents, preorder: upcoming || !!o.preorder });
+      const preorder = upcoming || !!o.preorder;
+      const rank = (preorder ? 2 : 0) + (same ? 0 : 1);
+      const prev = ranks.get(o.market) ?? Infinity;
+      if (rank > prev || (rank === prev && picks.get(o.market)!.cents <= o.cents)) continue;
+      ranks.set(o.market, rank);
+      picks.set(o.market, { slug: item.slug, name: item.name, market: o.market, cents: o.cents, preorder });
     }
   }
   return [...picks.values()];

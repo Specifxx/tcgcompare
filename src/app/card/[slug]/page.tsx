@@ -118,12 +118,13 @@ export default function CardPage({ params }: { params: { slug: string } }) {
   const ebayQuery = ebayQueryFor(name, ebayQueryOf(set));
   const pack = p.kind === "sealed" ? packOfBox(p, productsInSet(p.setId)) : null;
   const packCents = pack ? refCents(pack.id) : null;
+  const siblings = byValue(productsInSet(p.setId).filter((x) => x.kind === p.kind));
   const related = relatedPicks(
-    byValue(productsInSet(p.setId).filter((x) => x.kind === p.kind)),
+    siblings,
     p.id,
     (id) => summaryOf(id).inStockSources > 0,
   );
-  const options = setOptions(p, e.offers, related, id => summaryOf(id).best, !!set?.upcoming);
+  const options = setOptions(p, e.offers, siblings, id => summaryOf(id).best, !!set?.upcoming);
   const inStock = e.offers.filter((o) => orderable(o) && !o.preorder);
   const preorders = e.offers.filter((o) => orderable(o) && o.preorder);
   // In-stock US-dollar offers, never eBay or Amazon: no structured data carries an eBay price (2026-11-14).

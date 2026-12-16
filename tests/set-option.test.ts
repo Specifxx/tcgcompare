@@ -21,3 +21,20 @@ test("pre-orders are explicit and stale original prices allow a current alternat
   assert.equal(setOptions(box, [{ ...us, stale: true }], [pack], () => [us], true)[0].preorder, true);
   assert.equal(setOptions(box, [], [pack], () => [{ ...us, preorder: true }], false)[0].preorder, true);
 });
+
+test("a missing pack never routes to a box, case or display", () => {
+  const bulk = ["Case", "Starter Deck Display", "Booster Box"].map((sealedType, i) => ({ ...other, id: i + 4, sealedType }));
+  assert.deepEqual(setOptions(pack, [], bulk, () => [us], false), []);
+  assert.deepEqual(setOptions(box, [], bulk.slice(0, 2), () => [us], false), []);
+  const sleeve = { ...other, sealedType: "Sleeved Pack", slug: "sleeve" };
+  assert.equal(setOptions(pack, [], [...bulk, sleeve], () => [us], false)[0].slug, "sleeve");
+});
+test("orderable now beats preorder, then compare prices within a format", () => {
+  const cheap = { ...other, id: 4, slug: "cheap" };
+  const picks = setOptions(box, [], [other, cheap, pack], id => [
+    { ...us, cents: id === 4 ? 120 : 200 },
+    { ...uk, preorder: id !== pack.id },
+  ], false);
+  assert.equal(picks.find(x => x.market === "US")?.slug, "cheap");
+  assert.equal(picks.find(x => x.market === "UK")?.slug, "pack");
+});
