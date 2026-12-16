@@ -17,3 +17,10 @@ test("Cardfight!! Vanguard type hubs stay out of Google; Fusion World's stay in"
   assert.equal(typeHubIndexable("cfv", 40), false);
   assert.equal(typeHubIndexable("fw", 40), true);
 });
+
+// Held out 2026-12-16 (page scorecard 2026-12-14: /sealed/tin ranked 30.9, no clicks).
+test("the cross-game tin hub stays out of Google; booster boxes stay in", async () => {
+  const { sealedHubIndexable } = await import("../src/lib/hubs");
+  assert.equal(sealedHubIndexable("tin"), false);
+  assert.equal(sealedHubIndexable("booster-box"), true);
+});
