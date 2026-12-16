@@ -16,8 +16,10 @@ export function SingleTile({ t, eager = false }: { t: SingleTileData; eager?: bo
       <div className="card-body pc-body">
         <p className="pc-name">{t.name}</p>
         <div className="mt-auto">
+          {/* The set line in .stock-unit, which truncates: as bare text in the nowrap .pc-stock a long set name ran past the tile and
+              made phone pages wider than the screen (QA guard, issue 835: /singles 421px, search 650px on a 390px phone). */}
           <p className="pc-stock" title={t.sub}>
-            {t.sub}
+            <span className="stock-unit">{t.sub}</span>
           </p>
           <p className="pc-row">
             <span className="pc-price">{t.cents != null ? money(t.cents) : "No sales"}</span>
