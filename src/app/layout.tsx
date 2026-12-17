@@ -41,7 +41,7 @@ import { NavBoost } from "@/components/NavBoost";
 import { AskSheet } from "@/components/AskSheet";
 import { adSearch, cardAds, sealedRailAds } from "@/lib/card-ads";
 import { ReturnBeacon } from "@/components/ReturnBeacon";
-import { XpRoot, XpSeenIf } from "@/components/Xp";
+import { XpRoot, XpSeen, XpSeenIf } from "@/components/Xp";
 import { XP_BOOT_SCRIPT } from "@/lib/xp";
 import { SinceLastVisit } from "@/components/SinceLastVisit";
 import { SiteBanner } from "@/components/SiteBanner";
@@ -116,6 +116,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {ADSENSE && <script async src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE}`} crossOrigin="anonymous" />}
       </head>
       <body className="flex min-h-screen flex-col font-sans">
+        {/* wt1, the winter look (lib/xp.ts): a light snowfall in the top band, shown only with data-xp-wt1="on" (globals.css). */}
+        <div className="wt-snow" aria-hidden="true">
+          <i />
+          <i />
+        </div>
         <PartnerRef />
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-surface focus:px-4 focus:py-2">
           Skip to content
@@ -164,6 +169,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <EmbedArrival />
         <ReturnBeacon />
         <XpRoot />
+        <XpSeen id="wt1" deep />
         <XpSeenIf id="v1" />
         <ImageFallback />
       </body>

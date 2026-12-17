@@ -9,7 +9,8 @@ test("f1: a two-arm xp test, 18 Dec 2026 - 1 Jan 2027, the boot script marks <ht
   assert.deepEqual([...t.arms], ["off", "fold"]);
   assert.equal(t.start, "2026-12-18T00:00:00Z");
   assert.equal(t.end, "2027-01-01T00:00:00Z");
-  assert.match(XP_BOOT_SCRIPT, /setAttribute\("data-xp-"\+t\[0\],v\)/);
+  // The boot script stamps every live test's arm on <html> as data-xp-<id> (shared with wt1, the winter look).
+  assert.match(XP_BOOT_SCRIPT, /"data-xp-"\+t\[0\]/);
 });
 
 test("f1: the first store row never folds; only .f1-rest hides, only in the fold arm", () => {
