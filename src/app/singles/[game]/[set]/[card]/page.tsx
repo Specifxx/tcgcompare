@@ -202,6 +202,7 @@ export default async function SinglesCard({ params }: { params: { game: string; 
               <SealedQuickBuy
                 title={`Chasing this card? Open ${set.name}`}
                 from="singles_card_sealed"
+                paidFirst
                 items={openSet.map((p) => ({ id: p.id, slug: p.slug, name: shortName(p.name), image: imageAt(p.image, "200w"), best: summaryOf(p.id).best, stores: summaryOf(p.id).listedSources }))}
               />
             </div>
