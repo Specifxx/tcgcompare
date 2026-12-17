@@ -22,6 +22,7 @@ import { SealedShelf } from "@/components/home/SealedShelf";
 import { HeroPill, riseAt, WaysIn, type Way, type WayShape } from "@/components/home/Hero";
 import { Row, StoreHero } from "@/components/home/Store";
 import { Showcase } from "@/components/home/Showcase";
+import { FlagshipSisters } from "@/components/home/FlagshipSisters";
 import { GameBar } from "@/components/GameBar";
 import { Fold, Folds } from "@/components/Fold";
 import { InlineAds } from "@/components/InlineAds";
@@ -199,7 +200,8 @@ export default function Home() {
           <WaysIn links={ways} label={`Popular ${SITE.gameShort} pages`} />
         </div>
       )}
-
+      {/* Our other flagship card sites, one thin row (owner, 2026-12-17; components/home/FlagshipSisters.tsx). */}
+      <FlagshipSisters className="mt-3" />
 
       {popular.length > 0 && (
         <Row id="best-h" kicker="Best sellers" title="What shoppers are buying" href="/sealed" linkLabel="All sealed products">

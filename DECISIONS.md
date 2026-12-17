@@ -3312,3 +3312,15 @@ for both arms: the xp boot script now also marks `<html data-xp-<id>="<arm>">` b
 in the fold arm, so there is no layout shift. Exposure: a table with stores to fold drawn (`xp f1:<arm>:seen`). Goal: paid clicks per
 visit, guard buy; RiftCompare's reader line f1 (pooled with DexCompare and MTG Compare), sequential, first look 21 Dec. Checked
 locally on a 130-store product: off 13 rows; fold eBay, TCGplayer, the cheapest store and "Compare 128 more in-stock stores"; open 13.
+
+## Flagship sites link each other from the home page (owner, 2026-12-17)
+
+Bill: "our flagship website should have some really, really strong links to each other … like Dex Compare on the homepage, somewhere
+near the top … also play MTG, check out MTG Compare", and the same between RiftCompare and OP Compare. This reverses, for the five
+flagship card sites' home pages only, the 2026-11-19 core-update pass that left `/our-sites` in the footer as a page's one family link.
+`FlagshipSisters` draws one thin row of chips under the hero ("Also play Magic? **MTG Compare** →"), one sideways row on a phone, so
+nothing paid or priced moves off the first screen. Picks: Dex → MTG, OP, TCG Prices; MTG → Dex, Rift, TCG Prices; Rift → OP, Dex,
+TCG Prices; OP → Rift, Dex, TCG Prices; TCG Prices → Dex, MTG, Rift, OP. Why home pages only: a block on every product, set or browse
+page is the sitewide mesh Google reads as a link network; one block on five home pages, with anchors that say what each site is,
+is a recommendation. Card side only (two-sides rule), plain followed links to each site's own home, the same for Premium members,
+no new URL. A click sends `cross_site_click` {from, to}; read clicks per site pair on 31 Dec 2026 and drop a pair that earns no clicks.
