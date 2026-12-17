@@ -3267,3 +3267,23 @@ a pre-order). Title, meta, h1, URL and the FAQ below are unchanged. `tests/game-
 ## 2026-12-16: /sealed/tin held out of Google
 
 Page scorecard 2026-12-14 (verdict noindex): the cross-game /sealed/tin hub ranked 30.9 with no clicks, and each game's own tin hub serves the query. `NOINDEX_SEALED_HUBS` (lib/hubs.ts) sets it noindex,follow and drops it from the sitemap; the page and URL stay live. Other cross-game type hubs unchanged until their own scorecard row.
+
+## 2026-12-17: TCG Prices Data: a paid data product on top of the open data (one-month test)
+
+Owner, 17 Dec: sell our price data like Pricempire's paid API; if nobody buys in a month (read 17 Jan 2027), remove it.
+Owner's prices: Free / Analyst US$19 a month / Pro US$79 a month / reports US$15.
+- **What is sold:** `data/store-lows` (stores only, already excludes eBay, TCGplayer and Amazon), as a labelled daily series
+  per product and market (`lib/data-product/`). Same rules as the open data: no store names or links, never converted, the
+  TCGplayer product id only as the join key. Never `data/history` (TCGplayer's price), never anything about a person.
+- **Spikes (owner: "some of our prices are not right"):** a day under 60% or over 167% of the median of the 15 days around it,
+  gone within three days, is flagged `spike`: raw kept, clean null, never replaced with a guess (`clean.ts`,
+  `tests/data-product.test.ts`). A move that holds is kept. Out-of-stock days are flagged too.
+- **Free tier:** the existing CC BY files plus `/api/data/v1/products.json` (static). **Keyed** (`/api/data/v1/history/<id>`,
+  `/export/<game>` gzip CSV, `/export/all` Pro, `/report/<id>`, `/me`): `private, no-store`, a fair-use count per key per
+  instance (approximate on purpose).
+- **Keys:** RiftCompare signs them after Stripe (TCGEmpire `lib/data-api/`); this site verifies the EdDSA signature against
+  RiftCompare's JWKS and checks RiftCompare's live-plan list (`keys.ts`). No secret here, no database.
+- **Pages:** `/data/pricing`, `/data/docs`, `/data/welcome` (noindex, claims the key in the browser), `/data/reports` and
+  `/data/reports/<id>` (free preview, CDN copy a day; the paid part loads in the browser with the pass or a saved key).
+  A link from `/data` and the footer.
+- **Honest depth:** store-lows starts 16 Nov 2026, so history is about a month at launch and grows daily. Nothing back-filled.
