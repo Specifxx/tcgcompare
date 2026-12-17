@@ -1,6 +1,7 @@
 import { LOGO_SRC } from "@/lib/logo-src";
 import type { Metadata } from "next";
 import { shortDate } from "@/lib/format";
+import { BlogThumb } from "@/components/BlogThumb";
 import Link from "@/components/Link";
 import { notFound } from "next/navigation";
 import { SITE } from "@/site.config";
@@ -46,7 +47,7 @@ export default function PostPage({ params }: { params: { slug: string } }) {
       {p.image && (
         // The post's own thumbnail, a static file in public/blog: no optimiser, no function.
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={p.image.src} alt={p.image.alt} width={1200} height={630} className="mt-6 aspect-[1200/630] w-full rounded-xl border border-ink-800 object-cover" />
+        <BlogThumb slug={p.slug} image={p.image} className="mt-6 aspect-[1200/630] w-full rounded-xl border border-ink-800 object-cover" />
       )}
       <div className="prose-site mt-6 overflow-x-auto" dangerouslySetInnerHTML={{ __html: renderPost(p.html) }} />
       <AdSlot slot={process.env.NEXT_PUBLIC_ADSENSE_SLOT_ARTICLE} className="my-6" />
