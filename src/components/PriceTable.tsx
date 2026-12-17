@@ -7,6 +7,8 @@
 // Row order is lib/price-rows.ts, shared with the phone buy block.
 import { storeCounts } from "@/lib/product-page";
 import { Fragment, useEffect, useState } from "react";
+import { track } from "@vercel/analytics";
+import { xpSeen } from "@/lib/xp";
 import { AmazonPrice, AMAZON_PRICE_DISCLAIMER } from "./AmazonPrice";
 import type { AmazonCell } from "@/lib/amazon-live";
 import { SITE } from "@/site.config";
@@ -94,11 +96,18 @@ export function StaleAge({ at }: { at: string | null | undefined }) {
   );
 }
 
+/** f1's exposure (lib/xp.ts): a table with stores to fold was drawn. */
+function F1Seen() {
+  useEffect(() => xpSeen("f1"), []);
+  return null;
+}
+
 export function PriceTable({ ebayQuery, tcgUrl, offers, fx, productId, page, compact = false, switchMarket = true, maxRows, amazon = null, tableId = PRICE_TABLE_ID, product, image = null, cartTitle, checked }: { /** store key → when its price was last read (lib/store-checked.ts), shown on its row (P0 2) */ checked?: Record<string, string>; /** this site's eBay row when the data holds no eBay listing: a tagged search for exactly this product (owner, 2026-11-14: no eBay API here, "but we obviously want to make eBay money") */ ebayQuery?: string; /** TCGplayer's own page for this product: a pinned "Check TCGplayer" row when the data holds no TCGplayer price (owner, 2026-11-14) */ tcgUrl?: string; /** the product's picture, for the cart list (components/cart) */ image?: string | null; offers: Offer[]; fx: Record<string, number>; productId: number; page: string; compact?: boolean; /** false hides the market switcher (the quick view shows the visitor's market only, owner 2026-12-06) */ switchMarket?: boolean;/** the quick view lists at most this many rows (owner, 2026-11-17: 10 stores), pinned paid rows first, then the cheapest; the full page lists all */ maxRows?: number; amazon?: Partial<Record<Market, string | AmazonCell>> | null; /** null in the quick view: the page's own table keeps the id the buy bar watches */ tableId?: string | null; /** the product's name: shows "Report a wrong price" under the table */ product?: string; /** the cart's line title where `product` is left out (the quick view) */ cartTitle?: string }) {
   const { market, setMarket } = useMarket();
   const [showOut, setShowOut] = useState(false);
   const { filter, setFilter, expanded, setExpanded } = useRowFilter();
   const anchor = useAnchor();
+  const [f1Open, setF1Open] = useState(false);
   // eBay and TCGplayer lead the table, on the product page and in the quick view (owner, 2026-12-02: "always shown on top"; no
   // "Marketplaces" block below the stores). (lib/price-rows.ts `display`); the
   // cheapest row by delivered total, TCGplayer included (this site carries no
@@ -266,6 +275,30 @@ export function PriceTable({ ebayQuery, tcgUrl, offers, fx, productId, page, com
   };
   // Amazon is the row right under the last pinned row (eBay, then TCGplayer), first when there is none.
   const amazonAfter = shown.reduce((at, o, i) => (pinned.includes(o) ? i : at), -1);
+  // f1 (lib/xp.ts, owner 2026-12-17): the paid rows and the first store always show; in the fold arm the other stores, the tools bar
+  // and "Show all" wait behind "Compare N more stores" (globals.css hides `.f1-rest` under <html data-xp-f1="fold">).
+  const f1Lead = compact ? -1 : shown.findIndex(isStore);
+  const f1Foldable = f1Lead >= 0 && shown.some((o, i) => i > f1Lead && isStore(o));
+  const f1Others = Math.max(0, storeRows.filter((o) => o.inStock).length - 1);
+  const f1Rest = (on: boolean) => (on ? { className: "f1-rest", "data-open": f1Open || undefined } : {});
+  const f1MoreRow = f1Foldable && !f1Open ? (
+    <tr className="f1-more">
+      <td colSpan={4} className="px-2 py-2 sm:px-3">
+        <F1Seen />
+        <button
+          type="button"
+          aria-expanded={false}
+          className="btn-ghost min-h-11 w-full justify-center text-sm font-semibold"
+          onClick={() => {
+            setF1Open(true);
+            track("f1", { k: "open" });
+          }}
+        >
+          {f1Others > 0 ? `Compare ${f1Others} more in-stock ${f1Others === 1 ? "store" : "stores"}` : "Show more stores"} ▾
+        </button>
+      </td>
+    </tr>
+  ) : null;
   const renderRow = (o: Offer, i: number, pos: number, below: boolean) => {
             const c = conv(o);
             // Delivered total (item + postage) when the postage is known: the
@@ -273,7 +306,7 @@ export function PriceTable({ ebayQuery, tcgUrl, offers, fx, productId, page, com
             const total = deliveredTotalOf(o);
             return (
               <Fragment key={i}>
-                <tr className={`border-t border-line ${o.inStock || o.stale ? "" : "opacity-60"} ${o.source === "ebay" && pinned.includes(o) ? PIN_OUTLINE.ebay : ""}`}>
+                <tr data-open={f1Open || undefined} className={`border-t border-line ${o.inStock || o.stale ? "" : "opacity-60"} ${o.source === "ebay" && pinned.includes(o) ? PIN_OUTLINE.ebay : ""}${i > f1Lead && f1Lead >= 0 && isStore(o) ? " f1-rest" : ""}`}>
                   <td className="px-2 py-2.5 sm:px-3">
                     <span className="font-medium text-ink [overflow-wrap:anywhere]">{sourceName(o)}</span>
                     {o.market === "EU" && euCountry(o) && <FromTag c={euCountry(o)!} />}
@@ -326,6 +359,7 @@ export function PriceTable({ ebayQuery, tcgUrl, offers, fx, productId, page, com
                   </td>
                 </tr>
                 {!below && i === amazonAfter && amazonRow}
+                {i === f1Lead && f1MoreRow}
               </Fragment>
             );
   };
@@ -357,7 +391,7 @@ export function PriceTable({ ebayQuery, tcgUrl, offers, fx, productId, page, com
               {amazonAfter < 0 && amazonRow}
               {shown.slice(0, view ? headCount : shown.length).map((o, i) => renderRow(o, i, i + 1 + rowsAbove + (amazonAfter >= 0 && i > amazonAfter && amazonRow ? 1 : 0), false))}
               {view && (
-                <tr>
+                <tr {...f1Rest(f1Foldable)}>
                   <td colSpan={4} className="p-0" ref={anchor}>
                     <RowTools filter={filter} setFilter={setFilter} view={view} total={storeRows.length} preorder={storesPre > 0} range={range} />
                   </td>
@@ -367,7 +401,7 @@ export function PriceTable({ ebayQuery, tcgUrl, offers, fx, productId, page, com
             </>
         </tbody>
       </table>
-      {view && <div className="border-t border-line"><RowFold view={view} filter={filter} setFilter={setFilter} expanded={expanded} setExpanded={setExpanded} preorder={storesPre > 0} anchor={anchor} /></div>}
+      {view && <div className={`border-t border-line${f1Foldable ? " f1-rest" : ""}`} data-open={f1Open || undefined}><RowFold view={view} filter={filter} setFilter={setFilter} expanded={expanded} setExpanded={setExpanded} preorder={storesPre > 0} anchor={anchor} /></div>}
       {amazonLive && <p className="border-t border-ink-800 px-3 py-2 text-xs text-muted">* Amazon price: {AMAZON_PRICE_DISCLAIMER}</p>}
       {moreRows > 0 && <p className="border-t border-line px-3 py-2 text-xs text-muted">{moreRows} more listing{moreRows === 1 ? "" : "s"} on the full page</p>}
       {folded > 0 && (
