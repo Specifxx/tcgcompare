@@ -21,6 +21,20 @@ const OTHER_LANGUAGE = /\b(chinesisch\w*|japanisch\w*|koreanisch\w*|deutsch\w*|f
 // Mirrors' "The World's Strongest Warriors OP-18 J" box sat as the cheapest English OP-18 box (2026-12-17).
 const EDITION_MARK = /\b(?:op|eb|prb|st)[-\s]?\d{2}[-\s]?j\b|[([]\s*j\s*[)\]]|\s(?:fr|vf|jp)\s*$/i;
 
+// A title that says English in any shop's language: its handle is then not read for a language (a German shop's
+// "Paldean Fates Booster Bundle Englisch" keeps the handle of the German listing it was copied from).
+const SAYS_ENGLISH = /\b(english|englisch|ingl[eé]s|anglais|inglese|engels|engelsk)\b|[([]\s*(?:en|eng)\s*[)\]]/i;
+// Magic's "Traditional Foil" is a finish, not Traditional Chinese.
+const plain = (s: string) => s.replace(/\btraditional\s+foil\b/gi, "foil");
+
+/** Another language's edition, by `isForeign` over the title, and over the handle unless the title says English. */
+function otherEdition(title: string, words: string, name: string): boolean {
+  if (isForeign(plain(name))) return false;
+  if (isForeign(plain(title)) || /\b(?:op|eb|prb|st)[-\s]?\d{2}[-\s]?j\b|[([]\s*j\s*[)\]]/i.test(title)) return true;
+  if (SAYS_ENGLISH.test(title)) return false;
+  return isForeign(plain(words)) || EDITION_MARK.test(words);
+}
+
 // "18 pack", "18-pack", "18er", "24 boosterpacks", "36 booster packs", "18er Display". A bare "16 booster" is a set code
 // ("OP-16 Booster Box"), not a count, so it is not read.
 const COUNT = /(?<![\d.])(\d{1,3})[ -]?(?:er|boosterpacks?|booster packs?|packs?)\b/gi;
@@ -53,7 +67,7 @@ export function wrongProductReason(title: string, url: string, productName: stri
   const name = (productName ?? "").toLowerCase();
   if (!name) return null;
   // A product of a non-English line (Pokémon Japan) IS the Japanese box: its language is never judged here.
-  if (!nativeLanguage && (OTHER_LANGUAGE.test(words) || (isForeign(words) && !isForeign(name)) || EDITION_MARK.test(words))) return "other-language";
+  if (!nativeLanguage && (OTHER_LANGUAGE.test(title) || (!SAYS_ENGLISH.test(title) && OTHER_LANGUAGE.test(words)) || otherEdition(title, words, name))) return "other-language";
   if (/\bhalf\b/.test(words) && !/\bhalf\b/.test(name)) return "half-box";
   if (!/\bbooster box\b/.test(name) || /\b(display|trainer|bundle|case|tin|collection|deck|jumpstart|starter)\b/.test(name)) return null;
   const listed = countsIn(words);

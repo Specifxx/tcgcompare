@@ -69,4 +69,9 @@ test("One Piece Japanese and French boxes filed under the English box (Reddit ba
   assert.equal(wrongProductReason("Deck One Piece ST34", shop("deck-one-piece-st34-fr"), "Starter Deck 34: PURPLE Charlotte Katakuri"), "other-language");
   assert.equal(wrongProductReason("One Piece OP-18 Booster Box", shop("one-piece-op-18-booster-box-english"), box), null);
   assert.equal(wrongProductReason("OP18 The Dominance of God Booster Box", shop("op18-the-dominance-of-god-booster-box-free-shipping"), box), null);
+  // Not another language: Magic's Traditional Foil, and a title that says English over a copied handle.
+  assert.equal(wrongProductReason("Secret Lair Drop: OMG Kitties! - Traditional Foil Edition", shop("secret-lair-drop-omg-kitties-traditional-foil-edition"), "Secret Lair Drop: OMG KITTIES! - Traditional Foil Edition"), null);
+  assert.equal(wrongProductReason("Pokémon TCG - Elite Trainer Box Pitch Black (Inglés)", shop("pokemon-tcg-elite-trainer-box-pitch-black-ingles-espanol"), "Pitch Black Elite Trainer Box"), null);
+  // A Spanish box under an English title: the handle says so.
+  assert.equal(wrongProductReason("Pokémon TCG: Pitch Black Elite Trainer Box", shop("pokemon-tcg-mega-evolution-oscuridad-absoluta-elite-trainer-box-spanish"), "Pitch Black Elite Trainer Box"), "other-language");
 });
