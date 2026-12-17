@@ -1,7 +1,7 @@
 {
  "v": 1,
  "site": "sealed",
- "generatedAt": "2026-12-17T17:25:37.550Z",
+ "generatedAt": "2026-12-17T21:15:02.891Z",
  "links": {
   "US": {
    "deals": "https://tcgprices.app/black-friday",
@@ -89,9 +89,9 @@
    "currency": "USD",
    "store": "Common Lands",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/450086_200w.jpg",
-   "refCents": 410149,
+   "refCents": 405130,
    "refLabel": "TCGplayer market price",
-   "savingPct": 10
+   "savingPct": 9
   },
   {
    "kind": "preorder",
@@ -145,6 +145,18 @@
    "kind": "preorder",
    "cluster": "cards",
    "region": "US",
+   "title": "Persona 30th Anniversary Booster Box",
+   "url": "https://tcgprices.app/preorders/persona-30th-anniversary",
+   "cents": 4595,
+   "currency": "USD",
+   "store": "tcgguy",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/716031_200w.jpg",
+   "releaseDate": "2026-12-18"
+  },
+  {
+   "kind": "preorder",
+   "cluster": "cards",
+   "region": "US",
    "title": "Booster Set 5: Overlord Zero Booster Box",
    "url": "https://tcgprices.app/preorders/booster-set-5-overlord-zero",
    "cents": 5499,
@@ -152,18 +164,6 @@
    "store": "Holo Horse Games LLC",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/735932_200w.jpg",
    "releaseDate": "2026-12-18"
-  },
-  {
-   "kind": "preorder",
-   "cluster": "cards",
-   "region": "US",
-   "title": "Starter Deck 13: The Saiyan Raised on Earth Starter Deck",
-   "url": "https://tcgprices.app/preorders/starter-deck-13-the-saiyan-raised-on-earth",
-   "cents": 1599,
-   "currency": "USD",
-   "store": "Gamers Guild AZ",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/721534_200w.jpg",
-   "releaseDate": "2027-01-22"
   }
  ]
 }
