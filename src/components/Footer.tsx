@@ -21,6 +21,7 @@ export function footerColumns(history: boolean): { title: string; links: FooterL
         ...(SITE.kits ? [{ href: "/kits", label: `${SITE.kits.label} prices` }] : []),
         ...(history ? [{ href: "/movers", label: "Price movers" }] : []),
         { href: "/data", label: "Free price data" },
+        { href: "/data/pricing", label: "Price data API" },
         { href: "/tools/deal-finder", label: "Today's deals" },
       ],
     },

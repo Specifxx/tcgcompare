@@ -26,7 +26,7 @@ const SINGLES_RETIRED = [
 // render refreshes it. No ISR write, no data-cache entry per page, nothing prerendered at build. The header never covers
 // /go (a redirect per click) or /api.
 const CDN_CACHE = "public, s-maxage=86400, stale-while-revalidate=86400";
-const CDN_PAGES = ["/singles", "/singles/scan", "/singles/sell", "/singles/sell/list", "/singles/sitemap.xml", "/singles/sitemaps/:file", "/singles/:game", "/singles/:game/:set", "/singles/:game/:set/:card", "/card/:slug", "/sets/:slug", "/sealed/:type", "/games/:slug", "/games/:slug/:type", "/preorders/:slug", "/stores/:key", "/drops/:id"];
+const CDN_PAGES = ["/singles", "/singles/scan", "/singles/sell", "/singles/sell/list", "/singles/sitemap.xml", "/singles/sitemaps/:file", "/singles/:game", "/singles/:game/:set", "/singles/:game/:set/:card", "/card/:slug", "/sets/:slug", "/sealed/:type", "/games/:slug", "/games/:slug/:type", "/preorders/:slug", "/stores/:key", "/drops/:id", "/data/reports/:id"];
 
 // Sealed only (owner, 2026-11-06): the card hubs and card tools are gone; each old URL is a 301 to the nearest sealed
 // page, so links and search results keep working. A single card's own URL (/card/<slug>) is redirected by its page

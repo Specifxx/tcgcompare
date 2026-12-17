@@ -66,7 +66,7 @@ test("the board fits one tally request, and its pages follow the cost rules", ()
   assert.match(one, /robots: \{ index: false, follow: true \}/, "a drop's page leaves in two weeks: never indexed");
   assert.match(one, /if \(!r\) redirect\("\/drops"\);/, "a shared link never 404s");
   assert.doesNotMatch(board + one, /generateStaticParams|cookies\(\)|headers\(\)|searchParams/);
-  assert.match(readFileSync("next.config.js", "utf8"), /"\/drops\/:id"\]/, "kept by the CDN, not ISR");
+  assert.match(readFileSync("next.config.js", "utf8"), /"\/drops\/:id"[\],]/, "kept by the CDN, not ISR");
 });
 
 test("votes order the board and nothing else; nothing is typed and nobody is asked to sign in", () => {
