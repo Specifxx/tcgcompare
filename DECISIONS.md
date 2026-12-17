@@ -3313,6 +3313,24 @@ in the fold arm, so there is no layout shift. Exposure: a table with stores to f
 visit, guard buy; RiftCompare's reader line f1 (pooled with DexCompare and MTG Compare), sequential, first look 21 Dec. Checked
 locally on a 130-store product: off 13 rows; fold eBay, TCGplayer, the cheapest store and "Compare 128 more in-stock stores"; open 13.
 
+## 2026-12-17 — Wrong cheapest sealed: other-language editions and a store peer guard
+
+The Reddit batch found One Piece OP-16's box at US$100 (Galactic Gamez's "OP16 Loyalty Box") and OP-18's at US$94.99 (a Japanese
+box, "The World's Strongest Warriors OP-18 J") as the cheapest here, from OP Compare's data, against US$165+ at every other store.
+OP Compare's matcher is fixed at the source (OpCompare 438, 439). Here, for every game:
+
+- `wrongProductReason` (`lib/import/wrong-product.ts`) now refuses any sister row whose title or handle `isForeign` reads (it
+  already did for a few German and French words), Bandai's "J" after a set code, and a handle ending in "fr", "vf" or "jp". Not for
+  a line whose catalogue is itself in another language (`NATIVE_LANGUAGE_LINES`: Pokémon Japan), whose boxes ARE the Japanese box.
+  138 rows on the 17 Dec data (French Lorcana, Spanish and Chinese Pokémon, French and Japanese One Piece).
+- `underPeers` (`lib/import/sanity.ts`, step 2a of `import-all.ts`): a store row under 65% (box, display, case by name) or 50%
+  (other) of the median of the other in-stock stores in its market, with three others to judge by, and under 75% of TCGplayer's
+  market when it has one, is dropped. The market condition keeps old stock at its shelf price (the peers alone dropped ~280 such
+  rows). 107 rows on the 17 Dec data. Only refuses.
+- Follow-up the same day: Magic's "Traditional Foil" is a finish, not Traditional Chinese, and a title that says English in any
+  shop's language ("Englisch", "Inglés", "(EN)") is not refused for a language word in its handle (a shop's copied listing). The
+  second applies to the 2026-12-14 German and French words too: MTG Compare's "… Commander Deck Englisch" rows were refused for a
+  "deutsch" in the handle.
 ## Flagship sites link each other from the home page (owner, 2026-12-17)
 
 Bill: "our flagship website should have some really, really strong links to each other … like Dex Compare on the homepage, somewhere

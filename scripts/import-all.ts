@@ -23,6 +23,7 @@ import { focusCatalog, marketCents } from "@/lib/import/focus";
 import { loadSisterOffers, mergedSisterGroups, MAX_AGE_H as SISTER_MAX_AGE_H } from "@/lib/import/sisters";
 import { carryDownSisters, groupsToKeep, heldForDownSisters, updateCulled, type CulledMap, type SisterMemo } from "@/lib/import/continuity";
 import { OFFER_FLOOR, vetStores, type Refusal } from "@/lib/import/vet";
+import { NATIVE_LANGUAGE_LINES } from "@/lib/import/wrong-product";
 import { addCrawlOffers, carryCrawl, crawlIndex, crawlStoreKeys, storeIdentity, takeCrawl, type CrawlRun, type CrawlStore, type PickContext } from "@/lib/import/crawl";
 import type { CrawlMeta } from "@/lib/site-types";
 import { sisterHostsByLine } from "./crawl-probe";
@@ -38,7 +39,7 @@ import {
   useSetEditions,
   type EbayState,
 } from "@/lib/import/ebay";
-import { ebayReferenceUsd, ebayTrusted, heldCentsFor, heldLaunchReference, LAUNCH_MIN_STORES, launchReferenceCents, nextLaunchRefs, storePriceTrusted, tcgplayerOfferCents, type LaunchRef } from "@/lib/import/sanity";
+import { underPeers, ebayReferenceUsd, ebayTrusted, heldCentsFor, heldLaunchReference, LAUNCH_MIN_STORES, launchReferenceCents, nextLaunchRefs, storePriceTrusted, tcgplayerOfferCents, type LaunchRef } from "@/lib/import/sanity";
 import { appendPoint, dayNumber, pctChange, readSetHistory, writeSetHistory } from "@/lib/import/history";
 import { readSetLows, recordLows, storeLowsByMarket, writeSetLows } from "@/lib/import/store-lows";
 import { fetchJson } from "@/lib/import/http";
@@ -160,7 +161,8 @@ async function main() {
   let launchJudged = false;
   if (process.env.SISTER_DIR) {
     // Store rows come from our sister sites' published data, by TCGplayer product id (lib/import/sisters.ts).
-    const res = loadSisterOffers(process.env.SISTER_DIR, now, undefined, (id) => byId.get(id)?.name);
+    const lineOfSet = new Map(sets.map((st) => [st.id, st.line] as const));
+    const res = loadSisterOffers(process.env.SISTER_DIR, now, undefined, (id) => byId.get(id)?.name, (id) => NATIVE_LANGUAGE_LINES.has(lineOfSet.get(byId.get(id)?.setId ?? -1) ?? ""));
     // A sister that is down: its stores' rows from the previous import, for at most 72 hours after its data was last
     // fresh (lib/import/continuity.ts). They go through the same vetting and price band as live rows.
     const carry = carryDownSisters({
@@ -318,6 +320,18 @@ async function main() {
   } else {
     for (const [id, entry] of Object.entries(prevPrices.byId))
       for (const o of entry.offers) if (o.source !== "ebay" && o.source !== "tcgplayer") addOffer(Number(id), o);
+  }
+
+  // 2a. A store far under every other store selling the product in its market is another product (lib/import/sanity.ts underPeers).
+  {
+    let n = 0;
+    for (const [id, list] of storeOffers) {
+      const drop = underPeers(list, byId.get(id)?.name, { marketUsdCents: byId.has(id) ? referenceCents(tcg[id]) : null, usd: (o) => o.cents / (fx[o.currency] ?? 1) });
+      if (!drop.size) continue;
+      n += drop.size;
+      storeOffers.set(id, list.filter((o) => !drop.has(o)));
+    }
+    console.log(`[peers] ${n} store offers dropped, far under every other store in their market`);
   }
 
   // 2b. The sealed focus (SITE.catalogFocus, lib/import/focus.ts): only sealed product with real demand keeps a page.
