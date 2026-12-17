@@ -3358,3 +3358,12 @@ Owner, 17 Dec: "Put a lot of focus on boxes and cases and try to make people cli
 first. `SealedQuickBuy` takes `paidFirst`: the button is TCGplayer's when the product can be ordered there, and a cheaper local store
 in the same currency is named beside it, so the visitor still sees the cheapest price. Only the singles card page's "Chasing this
 card?" block uses it; set pages keep the cheapest local store first. Same read as before (28 Dec, `singles_card_sealed`).
+## 2026-12-17 — A member still sees the plans on /premium
+
+Owner, 17 Dec: "for all our sites we should still have the prices and page home despite saying you're premium so people have
+the option to change plans etc". A member saw only their membership card. Now the plan card (Monthly / Yearly / One-off pass,
+today's prices) sits under it, their plan marked "Yours" (read from the shared service's `api/sister-premium/plan`). A member
+checkout would refuse never gets a checkout button: their plan reads "Your current plan", a monthly plan gets "Switch to yearly"
+(an in-place Stripe update through the same route, never a second subscription), anything else opens billing. A pass holder,
+whom checkout accepts, keeps the ordinary buttons and the price-rise note; nobody already paying sees that note. Passes a member
+cannot buy show as prices only. `tests/premium-member-plans.test.ts`; RiftCompare DECISIONS.md, 2026-12-17.
