@@ -46,6 +46,7 @@ import { XP_BOOT_SCRIPT } from "@/lib/xp";
 import { SinceLastVisit } from "@/components/SinceLastVisit";
 import { SiteBanner } from "@/components/SiteBanner";
 import { ImageFallback } from "@/components/ImageFallback";
+import { PartnerRef } from "@/components/PartnerRef";
 
 // Type (owner, 2026-11-28: "it looks extremely vibe coded … maybe it's the font"): Archivo for every word, a sturdy grotesque
 // cut for print and retail, set a touch wide in headings, and IBM Plex Mono for every figure, so prices read like a ledger.
@@ -115,6 +116,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {ADSENSE && <script async src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE}`} crossOrigin="anonymous" />}
       </head>
       <body className="flex min-h-screen flex-col font-sans">
+        <PartnerRef />
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-surface focus:px-4 focus:py-2">
           Skip to content
         </a>
