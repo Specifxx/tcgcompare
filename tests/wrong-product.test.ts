@@ -59,3 +59,14 @@ test("the full box, a bundle and a box that names its own count are still accept
 test("no product name, no judgement", () => {
   assert.equal(wrongProductReason("Half Booster Box", shop("half-booster-box"), undefined), null);
 });
+
+test("One Piece Japanese and French boxes filed under the English box (Reddit batch, 2026-12-17)", () => {
+  const box = "The Dominance of God Booster Box";
+  assert.equal(wrongProductReason("One Piece TCG: The World's Strongest Warriors [OP-18 J] Booster Box", shop("one-piece-tcg-the-worlds-strongest-warriors-op-18-j-booster-box"), box), "other-language");
+  assert.equal(wrongProductReason("One Piece The Dominance of God Display", shop("one-piece-the-dominance-of-god-display-japanisch"), box), "other-language");
+  assert.equal(wrongProductReason("OP-16 Booster Box One Piece The Time of Battle", shop("op-16-booster-box-one-piece-the-time-of-battle-japones"), "The Time of Battle Booster Box"), "other-language");
+  assert.equal(wrongProductReason("Display La Domination de Dieu OP18", shop("display-la-domination-de-dieu-op18-jp"), box), "other-language");
+  assert.equal(wrongProductReason("Deck One Piece ST34", shop("deck-one-piece-st34-fr"), "Starter Deck 34: PURPLE Charlotte Katakuri"), "other-language");
+  assert.equal(wrongProductReason("One Piece OP-18 Booster Box", shop("one-piece-op-18-booster-box-english"), box), null);
+  assert.equal(wrongProductReason("OP18 The Dominance of God Booster Box", shop("op18-the-dominance-of-god-booster-box-free-shipping"), box), null);
+});

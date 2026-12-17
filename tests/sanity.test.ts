@@ -105,3 +105,19 @@ test("nextLaunchRefs: today's 3+-store reference replaces yesterday's; 3+ stores
   assert.equal(out.has(4), false); // no longer upcoming
   assert.equal(out.has(5), false); // 3+ stores today put the median at the market: the old lower reference goes
 });
+
+test("underPeers: a box far under every other store in its market is dropped (OP-18 at US$94.99, 2026-12-17)", async () => {
+  const { underPeers } = await import("@/lib/import/sanity");
+  const o = (source: string, cents: number, market = "US") => ({ source, market, cents, inStock: true });
+  const list = [o("smoke", 9499), o("ce", 11499), o("wulf", 16499), o("a", 17499), o("b", 18499), o("c", 19999), o("d", 18999), o("eu1", 9999, "EU"), o("eu2", 16990, "EU"), o("eu3", 17000, "EU")];
+  assert.deepEqual([...underPeers(list, "The Dominance of God Booster Box")].map((x) => x.source).sort(), ["ce", "smoke"]);
+  // Three in a market is too few to judge.
+  assert.equal(underPeers(list.filter((x) => x.market === "EU"), "The Dominance of God Booster Box").size, 0);
+  // A pack: half the median.
+  assert.equal(underPeers([o("p", 600), o("q", 1000), o("r", 1000), o("t", 1000)], "The Dominance of God Booster Pack").size, 0);
+  assert.equal(underPeers([o("p", 400), o("q", 1000), o("r", 1000), o("t", 1000)], "The Dominance of God Booster Pack").size, 1);
+  // Near TCGplayer's market it stays (old stock at shelf price, the other shops marked up): US$49.95 against a US$41 market.
+  const usd = { marketUsdCents: 4104, usd: (x: { cents: number }) => x.cents };
+  assert.equal(underPeers([o("old", 4995), o("q", 9999), o("r", 9999), o("t", 9999)], "Valiant Smashers Booster Box", usd).size, 0);
+  assert.deepEqual([...underPeers(list, "The Dominance of God Booster Box", { marketUsdCents: 17994, usd: (x) => x.cents })].map((x) => x.source).sort(), ["ce", "smoke"]);
+});

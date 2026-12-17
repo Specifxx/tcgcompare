@@ -95,3 +95,43 @@ export function nextLaunchRefs(prev: ReadonlyMap<number, LaunchRef>, judged: Rea
   for (const [id, f] of judged) if (f && keep(id)) out.set(id, { cents: Math.round(f.cents), at: now.toISOString(), stores: [...f.stores].sort() });
   return out;
 }
+
+/** High-value, tightly priced sealed kinds: a store far under its peers here is another product. */
+const TIGHT = /\b(booster box|display|case)\b/i;
+
+/**
+ * Store rows priced far under every other store selling the same product in the same market: a Japanese box, a
+ * pack, a shop's own "loyalty box" or another set filed under the product's id more often than a real deal (One Piece
+ * OP-18's box at US$94.99 and OP-16's at US$100 against US$165+ at every other US store, 2026-12-17). Under 65% of the
+ * median of the other in-stock stores for a box, display or case (by the product's name), 50% for anything else,
+ * with three others to judge by, and (when TCGplayer has a market) under 75% of it too. Returns the offers to drop. Only refuses. Pure.
+ */
+export function underPeers<T extends { source: string; market: string; cents: number; inStock: boolean; printing?: string }>(
+  list: readonly T[],
+  productName: string | undefined,
+  /** TCGplayer's market (US cents) and a row's price in US cents: when known, a row is dropped only under 75% of it too. */
+  ref?: { marketUsdCents: number | null | undefined; usd: (o: T) => number },
+): Set<T> {
+  const ratio = TIGHT.test(productName ?? "") ? 0.65 : 0.5;
+  const groups = new Map<string, T[]>();
+  for (const o of list) {
+    if (!o.inStock) continue;
+    const k = `${o.market}|${o.printing ?? ""}`;
+    groups.set(k, [...(groups.get(k) ?? []), o]);
+  }
+  const drop = new Set<T>();
+  for (const rows of groups.values()) {
+    if (rows.length < 4) continue;
+    for (const o of rows) {
+      const p = rows.filter((r) => r !== o).map((r) => r.cents).sort((a, b) => a - b);
+      const mid = p.length % 2 ? p[(p.length - 1) / 2] : (p[p.length / 2 - 1] + p[p.length / 2]) / 2;
+      // Old stock at its shelf price is real: a row at or near TCGplayer's market stays, whatever the other shops ask.
+      const nearMarket = ref?.marketUsdCents != null && ref.marketUsdCents > 0 && ref.usd(o) >= ref.marketUsdCents * MARKET_SHARE;
+      if (o.cents < mid * ratio && !nearMarket) drop.add(o);
+    }
+  }
+  return drop;
+}
+
+/** A store row at 75% of TCGplayer's market or more is never dropped by underPeers. */
+export const MARKET_SHARE = 0.75;

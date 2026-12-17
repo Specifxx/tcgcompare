@@ -345,7 +345,7 @@ function readRift(root: string, src: SisterSource, book: StoreBook, add: (id: nu
 }
 
 /** Reads every sister under `root`. A sister that is missing, unreadable or stale is reported and skipped. */
-export function loadSisterOffers(root: string, now = new Date(), sources: SisterSource[] = SISTERS, names?: (id: number) => string | undefined): SisterResult {
+export function loadSisterOffers(root: string, now = new Date(), sources: SisterSource[] = SISTERS, names?: (id: number) => string | undefined, nativeLanguage?: (id: number) => boolean): SisterResult {
   const book = new StoreBook();
   const refusedWrongProduct: { id: number; source: string; reason: string; url: string }[] = [];
   const offers = new Map<number, Offer[]>();
@@ -355,7 +355,7 @@ export function loadSisterOffers(root: string, now = new Date(), sources: Sister
     const mine = new Map<number, Map<string, Offer>>();
     const add = (id: number, o: Offer) => {
       // Another product than the one the id names (a half box, a German or Chinese box): refused, never priced.
-      const reason = wrongProductReason(o.title ?? "", o.url, names?.(id));
+      const reason = wrongProductReason(o.title ?? "", o.url, names?.(id), nativeLanguage?.(id) ?? false);
       if (reason) {
         refusedWrongProduct.push({ id, source: o.source, reason, url: o.url });
         return;
