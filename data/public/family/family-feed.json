@@ -1,7 +1,7 @@
 {
  "v": 1,
  "site": "sealed",
- "generatedAt": "2026-12-17T11:45:10.647Z",
+ "generatedAt": "2026-12-17T17:25:37.550Z",
  "links": {
   "US": {
    "deals": "https://tcgprices.app/black-friday",
@@ -9,20 +9,6 @@
   }
  },
  "items": [
-  {
-   "kind": "deal",
-   "cluster": "cards",
-   "region": "US",
-   "title": "30th Celebration Ultra-Premium Collection Set [Day & Night]",
-   "url": "https://tcgprices.app/card/30th-celebration-ultra-premium-collection-set-day-and-night",
-   "cents": 30999,
-   "currency": "USD",
-   "store": "vrarestore",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/738951_200w.jpg",
-   "refCents": 59023,
-   "refLabel": "TCGplayer market price",
-   "savingPct": 47
-  },
   {
    "kind": "deal",
    "cluster": "cards",
@@ -92,6 +78,20 @@
    "refCents": 133046,
    "refLabel": "TCGplayer market price",
    "savingPct": 24
+  },
+  {
+   "kind": "deal",
+   "cluster": "cards",
+   "region": "US",
+   "title": "Romance Dawn - Booster Box (Wave 1 - Blue)",
+   "url": "https://tcgprices.app/card/romance-dawn-booster-box-wave-1-blue",
+   "cents": 369975,
+   "currency": "USD",
+   "store": "Common Lands",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/450086_200w.jpg",
+   "refCents": 410149,
+   "refLabel": "TCGplayer market price",
+   "savingPct": 10
   },
   {
    "kind": "preorder",
