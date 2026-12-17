@@ -8,6 +8,7 @@ export const post: Post = {
   title: "Glorious Victors booster box price: buy now or wait?",
   description: "Glorious Victors is out: what the booster box and a pack cost today at the cheapest store and on TCGplayer, what is in the set, and what is next.",
   date: "2026-12-07",
+  updated: "2026-12-17",
   keywords: ["glorious victors booster box", "glorious victors booster box price", "glorious victors price", "glorious victors yugioh", "immortal phoenix pre order", "maze of machines pre order"],
   html: `
 <p>Glorious Victors came out on 4 December 2026 and is the newest Yu-Gi-Oh! TCG booster set. On TCGplayer's market price today the 1st Edition booster box is <b>{{price:713238}}</b> and a pack is <b>{{price:713237}}</b>. This page shows the cheapest store for each, what the set holds, and whether to buy this week or wait.</p>
@@ -36,6 +37,7 @@ export const post: Post = {
 <h2>What comes next</h2>
 <p><b>Immortal Phoenix</b> is listed for 29 January 2027 and stores already take pre-orders:</p>
 {{sealed:24944}}
+<p>The full pre-order guide: <a href="/blog/immortal-phoenix-pre-order-price">Immortal Phoenix booster box price and where to buy</a>.</p>
 <p><b>Maze of Machines</b> is listed for 19 March 2027:</p>
 {{sealed:24965}}
 <p>Those dates are TCGplayer's listed release dates. The full calendar is in our <a href="/blog/yu-gi-oh-tcg-release-schedule-late-2026">Yu-Gi-Oh! release schedule</a>, and the set before this one is in the <a href="/blog/magnificent-maestros-price">Magnificent Maestros price guide</a>.</p>
