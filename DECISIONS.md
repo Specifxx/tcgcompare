@@ -3287,3 +3287,18 @@ Owner's prices: Free / Analyst US$19 a month / Pro US$79 a month / reports US$15
   `/data/reports/<id>` (free preview, CDN copy a day; the paid part loads in the browser with the pass or a saved key).
   A link from `/data` and the footer.
 - **Honest depth:** store-lows starts 16 Nov 2026, so history is about a month at launch and grows daily. Nothing back-filled.
+
+## 2026-12-17 — f1: paid rows first, the cheapest store, then "Compare N more stores" (A/B)
+
+The owner (17 Dec): "we want ... 80% of the buy clicks to be on eBay or TCG Player or Amazon ... if we aren't achieving that ... we're
+giving the other ones too much room". 3-16 Dec (Vercel buy_click) 305 of this site's 573 buy clicks (53%) reached a paid row; the
+store rows from the table's third position down took the rest.
+
+xp test f1 (`lib/xp.ts`, `components/PriceTable.tsx`), 18 Dec 2026 to 1 Jan 2027, 50/50. Arm "fold": every price table (product page,
+singles, quick view; not the compact pre-order lists) shows the paid rows (eBay, TCGplayer, Amazon), then the FIRST store row (its
+price, badge and button untouched: the cheapest price is never hidden), then "Compare N more in-stock stores", which opens the rest, the
+filter bar and "Show all" in place. Arm "off": today. Nothing is re-ranked, renamed or restyled; every row stays in the HTML. One tree
+for both arms: the xp boot script now also marks `<html data-xp-<id>="<arm>">` before the first paint and globals.css hides `.f1-rest`
+in the fold arm, so there is no layout shift. Exposure: a table with stores to fold drawn (`xp f1:<arm>:seen`). Goal: paid clicks per
+visit, guard buy; RiftCompare's reader line f1 (pooled with DexCompare and MTG Compare), sequential, first look 21 Dec. Checked
+locally on a 130-store product: off 13 rows; fold eBay, TCGplayer, the cheapest store and "Compare 128 more in-stock stores"; open 13.
