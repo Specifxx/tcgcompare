@@ -101,6 +101,14 @@ export default function DataPage() {
         <p className="text-xs text-muted">Columns: {`tcgplayer_product_id, game, set, product, product_type, market, currency, cheapest_store_price, stores_in_stock, url, date`}. Prices are in the store&apos;s own currency and never converted.</p>
       </section>
 
+      <section className="card-surface flex flex-col gap-2 p-4" id="history">
+        <h2 className="text-lg font-bold">Need the history?</h2>
+        <p className="text-sm">
+          The free file is today only. <Link className="link" href="/data/pricing">TCG Prices Data</Link> adds the daily price history of every product in every market, cleaned of spikes and labelled, as an
+          API and CSV, from US$19 a month, and <Link className="link" href="/data/reports">monthly market reports</Link> from US$15. <Link className="link" href="/data/docs">API docs</Link>.
+        </p>
+      </section>
+
       <section className="flex flex-col gap-3" id="index">
         <h2 className="text-lg font-bold">Sealed Price Index</h2>
         <p className="text-sm text-muted">
