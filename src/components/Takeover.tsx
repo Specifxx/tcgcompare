@@ -39,6 +39,8 @@ import {
   type TakeoverTile,
 } from "@/lib/takeover";
 import { NoPopupsForPremium } from "@/components/premium/NoPopupsForPremium";
+import { POPUP_UPSELL_TEXT, notePopupUpsellClick } from "@/lib/popup-upsell";
+import { trackPremium } from "@/lib/premium-member";
 
 function send(props: Record<string, string | number>): void {
   try {
@@ -270,6 +272,23 @@ function TakeoverShown() {
         >
           {locked ? `Keep browsing TCG Prices in ${secs}…` : "No thanks, keep browsing TCG Prices"}
         </button>
+        {/* The Premium line (owner, 2026-12-17; lib/popup-upsell.ts): small, under the close control, a plain link to /premium. */}
+        <p style={{ margin: "6px 0 0", textAlign: "center", fontSize: 12, lineHeight: 1.35 }}>
+          <a
+            href="/premium"
+            data-popup-upsell
+            onClick={() => {
+              notePopupUpsellClick("mixed");
+              trackPremium("premium_cta", { surface: "popup-upsell" });
+            }}
+            style={{ color: "#3f3f46", fontWeight: 600, textDecoration: "underline", textDecorationColor: "#d4d4d8", textUnderlineOffset: 2 }}
+          >
+            <span aria-hidden style={{ color: "#b7791f" }}>
+              ★{" "}
+            </span>
+            {POPUP_UPSELL_TEXT}
+          </a>
+        </p>
         <style>{`.tko-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0 10px}@media(min-width:768px){.tko-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}.tko-grid a{position:relative;display:flex;flex-direction:column;gap:4px;border:2px solid #e4e4e7;border-radius:14px;padding:10px;color:#18181b;text-decoration:none;min-width:0;background:#fff}.tko-grid a:hover{border-color:#2457e0;box-shadow:0 4px 16px rgba(36,87,224,.15)}.tko-grid img{width:100%;aspect-ratio:1/1;height:auto;object-fit:contain;border-radius:10px;background:#f8fafc}.tko-grid b{font-size:13px;line-height:1.3;font-weight:600;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:34px}.tko-badge{position:absolute;top:14px;left:14px;z-index:1;border-radius:6px;padding:2px 7px;font-size:11px;font-weight:800;color:#fff}.tko-ebay{background:#e53238}.tko-tcg{background:#2457e0}.tko-price{font-size:21px;font-weight:900;color:#b91c1c;font-family:"IBM Plex Mono",ui-monospace,monospace}.tko-cta{margin-top:6px;text-align:center;background:#2457e0;color:#fff;border-radius:999px;padding:10px 6px;font-size:14px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}@media(min-width:768px){.tko-cta{font-size:15px}}`}</style>
       </div>
     </div>
