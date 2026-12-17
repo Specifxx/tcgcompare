@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { shortDate } from "@/lib/format";
+import { BlogThumb } from "@/components/BlogThumb";
 import Link from "@/components/Link";
 import { SITE } from "@/site.config";
 import { canon } from "@/lib/site";
@@ -22,7 +23,7 @@ export default function Blog() {
             {p.image && (
               <Link href={`/blog/${p.slug}`} className="mb-4 block" tabIndex={-1}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={p.image.src} alt={p.image.alt} width={1200} height={630} loading="lazy" decoding="async" className="aspect-[1200/630] w-full rounded-lg object-cover" />
+                <BlogThumb slug={p.slug} image={p.image} className="aspect-[1200/630] w-full rounded-lg object-cover" lazy />
               </Link>
             )}
             <Link href={`/blog/${p.slug}`} className="text-lg font-semibold hover:underline">{p.title}</Link>
