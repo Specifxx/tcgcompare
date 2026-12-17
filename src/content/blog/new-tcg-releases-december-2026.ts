@@ -44,6 +44,7 @@ export const newTcgReleasesDecember2026: Post = {
 <h2>18 December</h2>
 <h3>Dragon Ball Super Fusion World: Reach the God</h3>
 {{sealed:24783}}
+<p>Box or case, and the cheapest store: <a href="/blog/reach-the-god-booster-box-price">Reach the God booster box price</a>.</p>
 <h3>Weiss Schwarz: Persona 30th Anniversary</h3>
 {{sealed:24872}}
 
