@@ -3351,3 +3351,13 @@ The card page now shows "Chasing this card? Open <set>" under its price table: t
 ranked by `setSealedPicks`), each with its cheapest seller and a compare link, the same `SealedQuickBuy` block set pages use,
 click source `singles_card_sealed`. Nothing on the card's own price rows moves. Read its clicks against the card page's buy clicks on
 28 Dec 2026; remove it if it earns no sealed clicks.
+
+## 2026-12-17 — A member still sees the plans on /premium
+
+Owner, 17 Dec: "for all our sites we should still have the prices and page home despite saying you're premium so people have
+the option to change plans etc". A member saw only their membership card. Now the plan card (Monthly / Yearly / One-off pass,
+today's prices) sits under it, their plan marked "Yours" (read from the shared service's `api/sister-premium/plan`). A member
+checkout would refuse never gets a checkout button: their plan reads "Your current plan", a monthly plan gets "Switch to yearly"
+(an in-place Stripe update through the same route, never a second subscription), anything else opens billing. A pass holder,
+whom checkout accepts, keeps the ordinary buttons and the price-rise note; nobody already paying sees that note. Passes a member
+cannot buy show as prices only. `tests/premium-member-plans.test.ts`; RiftCompare DECISIONS.md, 2026-12-17.
