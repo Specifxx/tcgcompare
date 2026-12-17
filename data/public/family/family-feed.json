@@ -1,7 +1,7 @@
 {
  "v": 1,
  "site": "sealed",
- "generatedAt": "2026-12-17T00:00:15.924Z",
+ "generatedAt": "2026-12-17T03:13:37.199Z",
  "links": {
   "US": {
    "deals": "https://tcgprices.app/black-friday",
@@ -36,20 +36,6 @@
    "refCents": 224633,
    "refLabel": "TCGplayer market price",
    "savingPct": 36
-  },
-  {
-   "kind": "deal",
-   "cluster": "cards",
-   "region": "US",
-   "title": "Perfect Order Booster Box Case",
-   "url": "https://tcgprices.app/card/perfect-order-booster-box-case",
-   "cents": 69427,
-   "currency": "USD",
-   "store": "Primepull TCG",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/672395_200w.jpg",
-   "refCents": 96164,
-   "refLabel": "TCGplayer market price",
-   "savingPct": 28
   },
   {
    "kind": "deal",
@@ -92,6 +78,20 @@
    "refCents": 145122,
    "refLabel": "TCGplayer market price",
    "savingPct": 26
+  },
+  {
+   "kind": "deal",
+   "cluster": "cards",
+   "region": "US",
+   "title": "Romance Dawn - Booster Box (Wave 2 - White)",
+   "url": "https://tcgprices.app/card/romance-dawn-booster-box-wave-2-white",
+   "cents": 100875,
+   "currency": "USD",
+   "store": "Common Lands",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/557280_200w.jpg",
+   "refCents": 133046,
+   "refLabel": "TCGplayer market price",
+   "savingPct": 24
   },
   {
    "kind": "preorder",
@@ -137,7 +137,7 @@
    "url": "https://tcgprices.app/preorders/st-38-starter-deck-38-baroque-works",
    "cents": 1999,
    "currency": "USD",
-   "store": "Holo Horse Games LLC",
+   "store": "Double Infinity Gaming",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/735364_200w.jpg",
    "releaseDate": "2026-12-18"
   },
