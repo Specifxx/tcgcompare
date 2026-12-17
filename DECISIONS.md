@@ -3267,3 +3267,14 @@ a pre-order). Title, meta, h1, URL and the FAQ below are unchanged. `tests/game-
 ## 2026-12-16: /sealed/tin held out of Google
 
 Page scorecard 2026-12-14 (verdict noindex): the cross-game /sealed/tin hub ranked 30.9 with no clicks, and each game's own tin hub serves the query. `NOINDEX_SEALED_HUBS` (lib/hubs.ts) sets it noindex,follow and drops it from the sitemap; the page and URL stay live. Other cross-game type hubs unchanged until their own scorecard row.
+
+## 2026-12-17: the winter look, tested (wt1)
+
+Owner, 17 Dec: the sites look dull for the winter festive season ("light blue and snowflakes ... we need to be constantly changing
+until we optimize"). This reverses the 8 Nov "no snow, no palette swap" rule for a test only. `wt1` (lib/xp.ts, 18-31 Dec, sequential)
+gives half of visitors a winter look, stamped on <html> as `data-xp-wt1` by the boot script before first paint: ice-blue surfaces by
+day and midnight blue at night (only --bg, --surface, --raised, --line), a soft glow, a light CSS snowfall and a few still snowflakes in
+the top band of the page (pointer-events none, still under reduced motion), and Penny in a hat and scarf. Prices, buttons, the
+best-price mark, paid rows and every size are untouched (tests/winter.test.ts). Shared block `winter-wt1` in globals.css, the same on
+DexCompare, MTG Compare and TCG Prices. Goals: buy clicks per visit, then `deep` (a second page in the visit, the opposite of a bounce),
+sign-ups and returns. It ends on 1 January by itself; a new-year look follows on its own.

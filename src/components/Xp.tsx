@@ -18,8 +18,11 @@ export function XpShow({ id, arm, inline = false, children }: { id: string; arm:
   );
 }
 
-export function XpSeen({ id }: { id: string }) {
-  useEffect(() => xpSeen(id), [id]);
+export function XpSeen({ id, deep = false }: { id: string; deep?: boolean }) {
+  const path = usePathname();
+  // With `deep` (a site-wide test in the root layout) it runs on every page of the visit, so the second page counts `deep`.
+  const page = deep ? path : "";
+  useEffect(() => xpSeen(id, Date.now(), deep), [id, deep, page]);
   return null;
 }
 
