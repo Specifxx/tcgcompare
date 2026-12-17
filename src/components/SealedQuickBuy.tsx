@@ -26,7 +26,11 @@ export interface QuickBuyItem {
   pack?: { slug: string; best: Offer[] } | null;
 }
 
-export function SealedQuickBuy({ items, title, from = "set_quickbuy" }: { items: QuickBuyItem[]; title: string; from?: string }) {
+/**
+ * `paidFirst` (singles card pages, owner 2026-12-17: boxes and cases, TCGplayer and eBay rows first): the button is TCGplayer's when
+ * it can be ordered, and a cheaper local store in the same currency is named beside it. Without it: the cheapest local store.
+ */
+export function SealedQuickBuy({ items, title, from = "set_quickbuy", paidFirst = false }: { items: QuickBuyItem[]; title: string; from?: string; paidFirst?: boolean }) {
   const { market } = useMarket();
   if (!items.length) return null;
   return (
@@ -39,7 +43,8 @@ export function SealedQuickBuy({ items, title, from = "set_quickbuy" }: { items:
         {items.map((p) => {
           const local = p.best.find((o) => o.market === market && orderable(o) && o.source !== "tcgplayer");
           const tcg = p.best.find((o) => o.source === "tcgplayer" && orderable(o));
-          const o = local ?? tcg ?? null;
+          const o = paidFirst ? tcg ?? local ?? null : local ?? tcg ?? null;
+          const cheaper = paidFirst && o === tcg && local && local.currency === tcg.currency && local.cents < tcg.cents ? local : null;
           return (
             <li key={p.id} className="grid grid-cols-[3rem_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 px-3 py-3 sm:px-4">
               {p.image ? <img src={p.image} alt={p.name} className="h-12 w-12 object-contain sm:row-span-2" loading="lazy" /> : <span className="h-12 w-12 sm:row-span-2" />}
@@ -47,6 +52,7 @@ export function SealedQuickBuy({ items, title, from = "set_quickbuy" }: { items:
               <div className="col-span-2 min-w-0 [overflow-wrap:anywhere] sm:col-span-1 sm:col-start-2 sm:row-start-2">
                 <p className="text-xs text-muted">
                   {o ? <><b className="text-base text-fg tabular-nums">{o.currency === "USD" && market !== "US" ? "US" : ""}{money(o.cents, o.currency)}</b> at {sourceName(o)}</> : "No live price in your market yet"}
+                  {cheaper && <> · from {money(cheaper.cents, cheaper.currency)} at {sourceName(cheaper)}</>}
                   <Link href={`/card/${p.slug}`} className="link block py-1">{p.stores > 1 ? `Compare ${p.stores} stores` : "Price history"}</Link>
                 </p>
                 {p.pack && <PackLine pack={p.pack} market={market} />}

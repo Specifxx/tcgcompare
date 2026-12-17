@@ -3352,6 +3352,12 @@ ranked by `setSealedPicks`), each with its cheapest seller and a compare link, t
 click source `singles_card_sealed`. Nothing on the card's own price rows moves. Read its clicks against the card page's buy clicks on
 28 Dec 2026; remove it if it earns no sealed clicks.
 
+## 2026-12-17: the singles card page's box block puts TCGplayer's button first
+
+Owner, 17 Dec: "Put a lot of focus on boxes and cases and try to make people click those buy links", with TCGplayer and eBay rows
+first. `SealedQuickBuy` takes `paidFirst`: the button is TCGplayer's when the product can be ordered there, and a cheaper local store
+in the same currency is named beside it, so the visitor still sees the cheapest price. Only the singles card page's "Chasing this
+card?" block uses it; set pages keep the cheapest local store first. Same read as before (28 Dec, `singles_card_sealed`).
 ## 2026-12-17 — A member still sees the plans on /premium
 
 Owner, 17 Dec: "for all our sites we should still have the prices and page home despite saying you're premium so people have

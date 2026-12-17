@@ -55,7 +55,7 @@ test("a singles card page offers its set's box under the prices (owner, 2026-12-
   const prices = src.indexOf('id="prices"');
   const open = src.indexOf("data-open-set");
   assert.ok(prices > 0 && open > prices);
-  assert.match(src, /from="singles_card_sealed"/);
+  assert.match(src, /from="singles_card_sealed"\s+paidFirst/);
   assert.match(src, /sealedInSet\(set\.groupId\)/); // by TCGplayer group id, never by title
   assert.match(src, /\.slice\(0, 2\)/);
 });
