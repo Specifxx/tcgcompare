@@ -3327,3 +3327,7 @@ OP Compare's matcher is fixed at the source (OpCompare 438, 439). Here, for ever
   (other) of the median of the other in-stock stores in its market, with three others to judge by, and under 75% of TCGplayer's
   market when it has one, is dropped. The market condition keeps old stock at its shelf price (the peers alone dropped ~280 such
   rows). 107 rows on the 17 Dec data. Only refuses.
+- Follow-up the same day: Magic's "Traditional Foil" is a finish, not Traditional Chinese, and a title that says English in any
+  shop's language ("Englisch", "Inglés", "(EN)") is not refused for a language word in its handle (a shop's copied listing). The
+  second applies to the 2026-12-14 German and French words too: MTG Compare's "… Commander Deck Englisch" rows were refused for a
+  "deutsch" in the handle.
