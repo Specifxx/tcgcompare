@@ -17,6 +17,12 @@ import { cardImage, cardPath, gamePath, setPath, shortDate, usd } from "@/lib/si
 import type { Game } from "@/lib/singles/games";
 import { money, pct } from "@/lib/format";
 import { canon } from "@/lib/site";
+import { SealedQuickBuy } from "@/components/SealedQuickBuy";
+import { sealedInSet } from "@/lib/hubs";
+import { summaryOf } from "@/lib/data";
+import { shortName } from "@/lib/names";
+import { imageAt } from "@/lib/image";
+import { setSealedPicks } from "@/lib/singles/set-sealed";
 
 // One card's price page in TCG Prices' own design (owner, 2026-12-07): the same price table as a sealed product (eBay and
 // TCGplayer pinned, then every US store that lists it Near Mint), the same price history chart (TCGplayer's market price against
@@ -68,6 +74,10 @@ export default async function SinglesCard({ params }: { params: { game: string; 
   const [pts, lows, details] = await Promise.all([readHistory(g.slug, set.slug, c.id), readStoreHistory(g.slug, set.slug, c.id), readDetails(g.slug, set.slug, c.id)]);
   const through = day ? dayIndex(day) : 0;
   const offers = cardOffers(g, set, c);
+  // "Chasing this card? Open the set" (owner, 2026-12-17: TCGplayer earnings): the card's set's booster box, then its ETB or bundle,
+  // in stock, the same picks and buy buttons as the singles set page (lib/singles/set-sealed.ts), by the set's TCGplayer group id.
+  // A sealed order earned about twice a singles order in the 30 days to 17 Dec. Click tag singles_card_sealed.
+  const openSet = setSealedPicks(sealedInSet(set.groupId), (id) => ({ best: summaryOf(id).best, sellers: summaryOf(id).inStockSources })).slice(0, 2);
   const storeRows = offers.filter((o) => o.source !== "tcgplayer");
   const stats = cardStats(pts, value, through);
   const rank = setRank(cards, c.id);
@@ -187,6 +197,15 @@ export default async function SinglesCard({ params }: { params: { game: string; 
             <PriceTable ebayQuery={cardEbayQuery(g, set, c)} tcgUrl={`https://www.tcgplayer.com/product/${c.id}`} offers={offers} fx={meta()?.fx ?? { USD: 1 }} productId={c.id} page="single" image={cardImage(c.id, 200)} product={name} />
             <p className="mt-2 text-xs text-muted">Store prices are each store&apos;s own Near Mint price in US$, as last read; check the store for the current price and shipping. Every store we read is listed, whether it pays us or not.</p>
           </section>
+          {openSet.length > 0 && (
+            <div className="order-2 min-w-0 md:order-none" data-open-set>
+              <SealedQuickBuy
+                title={`Chasing this card? Open ${set.name}`}
+                from="singles_card_sealed"
+                items={openSet.map((p) => ({ id: p.id, slug: p.slug, name: shortName(p.name), image: imageAt(p.image, "200w"), best: summaryOf(p.id).best, stores: summaryOf(p.id).listedSources }))}
+              />
+            </div>
+          )}
           {(insights.length > 0 || facts.length > 0) && (
             <section id="facts" className="order-4 scroll-mt-28 md:order-none">
               <h2 className="mb-2 text-lg font-bold">{c.n} at a glance</h2>

@@ -3342,3 +3342,12 @@ TCG Prices; OP → Rift, Dex, TCG Prices; TCG Prices → Dex, MTG, Rift, OP. Why
 page is the sitewide mesh Google reads as a link network; one block on five home pages, with anchors that say what each site is,
 is a recommendation. Card side only (two-sides rule), plain followed links to each site's own home, the same for Premium members,
 no new URL. A click sends `cross_site_click` {from, to}; read clicks per site pair on 31 Dec 2026 and drop a pair that earns no clicks.
+
+## 2026-12-17: a singles card page offers its set's sealed product
+
+Owner, 17 Dec: "We really need to get our TCGplayer earnings up". About 91% of TCGplayer commission comes from sealed pages and a
+sealed order earns 2-4x a single, but a visitor on a single card page (`/singles/<game>/<set>/<card>`) saw no route to the set's box.
+The card page now shows "Chasing this card? Open <set>" under its price table: the set's top two sealed products (`sealedInSet`,
+ranked by `setSealedPicks`), each with its cheapest seller and a compare link, the same `SealedQuickBuy` block set pages use,
+click source `singles_card_sealed`. Nothing on the card's own price rows moves. Read its clicks against the card page's buy clicks on
+28 Dec 2026; remove it if it earns no sealed clicks.

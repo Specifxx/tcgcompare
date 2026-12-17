@@ -49,3 +49,13 @@ test("the singles set page opens with the set's sealed, then the chase cards, th
   assert.match(src, /from="singles_set_sealed"/);
   assert.match(src, /sealedInSet\(set\.groupId\)/); // by TCGplayer group id, never by title
 });
+
+test("a singles card page offers its set's box under the prices (owner, 2026-12-17: TCGplayer earnings)", () => {
+  const src = readFileSync("src/app/singles/[game]/[set]/[card]/page.tsx", "utf8");
+  const prices = src.indexOf('id="prices"');
+  const open = src.indexOf("data-open-set");
+  assert.ok(prices > 0 && open > prices);
+  assert.match(src, /from="singles_card_sealed"/);
+  assert.match(src, /sealedInSet\(set\.groupId\)/); // by TCGplayer group id, never by title
+  assert.match(src, /\.slice\(0, 2\)/);
+});
