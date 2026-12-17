@@ -119,6 +119,18 @@ body {
 
 h1, h2, h3 { letter-spacing: -0.01em; }
 
+/* f1 (lib/xp.ts, 18 Dec 2026 to 1 Jan 2027): in the "fold" arm a price table shows the paid rows and the first store; the other
+   stores, the tools bar and "Show all" wait behind "Compare N more stores" (tr.f1-more). <html data-xp-f1> is set before the first paint. */
+.f1-more {
+  display: none;
+}
+html[data-xp-f1="fold"] .f1-more {
+  display: table-row;
+}
+html[data-xp-f1="fold"] .f1-rest:not([data-open]) {
+  display: none !important;
+}
+
 @layer components {
   .page {
     @apply mx-auto w-full max-w-page px-4 sm:px-6;
