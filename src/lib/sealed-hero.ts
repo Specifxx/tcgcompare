@@ -12,7 +12,7 @@
 // price, inside bounds that rule out a wrong match.
 import { SITE } from "@/site.config";
 import { CURRENCY, MARKETS, type Market, type Product } from "@/lib/site-types";
-import { featureMin, priceOf, refCents, setById } from "@/lib/data";
+import { featureMin, priceOf, products, refCents, setById } from "@/lib/data";
 import { featuredSealed, preorderSetList, sealedInSet } from "@/lib/hubs";
 import { popularBoxes } from "@/lib/popular-boxes";
 import { lineOfSet } from "@/lib/lines";
@@ -109,6 +109,32 @@ export function heroItem(p: Product): HeroItem {
   };
 }
 
+/** A booster box case by its name ("... Booster Box Case", "... Booster Display Case", "... Booster Case"), never a deck or tin case. */
+export const isBoxCase = (p: Pick<Product, "sealedType" | "name">) => p.sealedType === "Case" && /booster (box |display )?case$/i.test(p.name.trim());
+
+/**
+ * Cases beside their boxes (owner, 2026-12-18: "Lets just change it to boxes ... and cases - cases are important"): after each box,
+ * its own case (the box's name + " Case") when a store sells it, so the shelf reads box, case, box, case. A box with no case on
+ * sale keeps its place alone.
+ */
+export function withSetCases(boxes: readonly HeroItem[], sold: (i: HeroItem) => boolean): HeroItem[] {
+  const ids = new Set(boxes.map((b) => b.id));
+  const out: HeroItem[] = [];
+  for (const b of boxes) {
+    out.push(b);
+    const box = products().find((p) => p.id === b.id);
+    if (!box || box.sealedType !== "Booster Box") continue;
+    // Its own case: the box's name with " Case" after it (a Collector box never gets a Play case).
+    const want = `${box.name.trim()} case`.toLowerCase();
+    const c = products().find((p) => p.setId === box.setId && !ids.has(p.id) && isBoxCase(p) && p.name.trim().toLowerCase() === want && sold(heroItem(p)));
+    if (c) {
+      ids.add(c.id);
+      out.push(heroItem(c));
+    }
+  }
+  return out;
+}
+
 const PREORDER_TYPES = new Set(["Booster Box", "Display", "Collection", "Special Edition", "Tin", "Box"]);
 
 /** The hero's products: the homepage shelf, then each set on pre-order with its boxes. Only products some store sells. */
@@ -118,7 +144,8 @@ export function sealedHero(featuredCount = 8, preorderSetsMax = 2, perSet = 4): 
   // The most in-demand booster boxes across every game (lib/popular-boxes.ts); the newest boxes fill any gap.
   const demanded = popularBoxes(featuredCount + 2);
   const taken = new Set(demanded.map((p) => p.id));
-  const featured = [...demanded, ...featuredSealed(featuredCount + 4).filter((p) => !taken.has(p.id))].map(heroItem).filter(sold).slice(0, featuredCount);
+  const boxes = [...demanded, ...featuredSealed(featuredCount + 4).filter((p) => !taken.has(p.id))].map(heroItem).filter(sold);
+  const featured = withSetCases(boxes, sold).slice(0, featuredCount);
   const preorders = preorderSetList()
     .filter((s) => isPreorder(s))
     .map((s) => ({
