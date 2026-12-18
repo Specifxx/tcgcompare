@@ -224,6 +224,10 @@ html[data-xp-f1="fold"] .f1-rest:not([data-open]) {
     @apply flex h-full items-center justify-center p-6 text-center text-sm font-semibold text-[#5c606c];
   }
   /* The one badge a photo may carry: a real saving, in the money green (calm palette). */
+  /* Boxes and cases W7: "Case available" on a box tile's photo (ProductTile.tsx), bottom left, bx-only. */
+  .pc-chip {
+    @apply absolute bottom-2.5 left-2.5 cursor-pointer rounded-full border border-line bg-surface px-2 py-0.5 text-[11px] font-semibold leading-4 text-ink hover:border-brand;
+  }
   .pc-badge {
     @apply absolute left-2.5 top-2.5 rounded-full bg-open px-2 py-0.5 text-[11px] font-bold leading-4 text-surface;
   }

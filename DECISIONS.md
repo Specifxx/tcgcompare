@@ -3467,3 +3467,11 @@ HTML is the same for every market. It is `bx-only`, so the programme's 20% holdo
 (Rift Compare's `bx-tcgp` line) measures it; no separate A/B. A tracked /go link (placement `case-line`, tier `case`), never the
 cheapest, never JSON-LD, an alert or the feed. Remove rule (plan section 10): paid clicks per visitor not up in the on arm, or
 buy clicks down, by 16 Jan: remove.
+
+## 2026-12-18: "Case available" on booster box tiles (boxes and cases programme, W7)
+
+From 2 Jan 2027 a booster box tile whose set's case is priced or in stock (`caseFor`) carries a small "Case available" chip on
+its photo's bottom corner (`ProductTile.tsx`, `.pc-chip`), `bx-only`. The tile is one link (the quick view), and a link inside
+a link is not valid HTML, so the chip is a span (`role="link"`, focusable) that `BxTracker` turns into a visit to the case page
+from a window-capture listener (before the quick view's own document listener). Event `case_chip` {from}. Never on a deal tile
+and never in the v1 "View deals" slot. Remove (plan W7): under 10 chip clicks a week after 14 days.

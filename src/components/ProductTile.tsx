@@ -3,7 +3,10 @@ import { SITE } from "@/site.config";
 import type { Product } from "@/lib/site-types";
 import { imageAt } from "@/lib/image";
 import { money } from "@/lib/format";
-import { refCents, setById, summaryOf, type Deal } from "@/lib/data";
+import { productsInSet, refCents, setById, summaryOf, type Deal } from "@/lib/data";
+import { caseFor } from "@/lib/case-link";
+import { sealedTier } from "@/lib/sealed-rank";
+import { caseLineOn } from "@/components/CaseLine";
 import { shortName } from "@/lib/names";
 import { isPreorder } from "@/lib/preorders";
 
@@ -32,6 +35,12 @@ export function ProductTile({ p, deal, lc, folded, eager }: { p: Product; deal?:
   const unit = deal ? STORE_NAME.get(deal.offer.source) ?? deal.offer.source : `${stores} store${stores === 1 ? "" : "s"}`;
   const open = deal ? true : stores > 0;
   const state = pre ? "Pre-order" : "In stock";
+  // "Case available" (boxes and cases W7, from 2 Jan; DECISIONS.md): a booster box tile whose set's case is priced or in stock.
+  // bx-only, on the photo's bottom corner, never in the View deals slot. The tile is a link, so the chip is a span that
+  // BxTracker turns into a click to the case page (a link inside a link is not valid HTML).
+  const kase = !deal && p.kind === "sealed" && sealedTier(p.sealedType ?? "") === 1 && caseLineOn()
+    ? caseFor(p, productsInSet(p.setId), (id) => (refCents(id) ?? 0) > 0 || summaryOf(id).inStockSources > 0)
+    : null;
   return (
     <Link
       href={`/card/${p.slug}`}
@@ -46,6 +55,11 @@ export function ProductTile({ p, deal, lc, folded, eager }: { p: Product; deal?:
           photo is never a glaring square on a dark page. */}
       <div className="plate pc-plate">
         {img ? <img src={img} alt={p.kind === "card" ? `${name} card` : name} loading={eager ? "eager" : "lazy"} decoding="async" width={400} height={400} className="pc-img" /> : <div className="pc-noimg">No image yet</div>}
+        {kase && (
+          <span className="bx-only pc-chip" role="link" tabIndex={0} data-case-chip={`/card/${kase.slug}`} data-ad="case-chip" data-tier="case">
+            Case available
+          </span>
+        )}
         {deal && (
           // One discount definition (owner's UX review, P1 8): the badge says what it is measured against; the title explains it.
           <span className="pc-badge" title={`${deal.saving}% under TCGplayer's market price (what this product sold for recently on TCGplayer, in US$)`}>

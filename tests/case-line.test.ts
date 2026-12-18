@@ -31,3 +31,13 @@ test("the line is bx-only, an Ad, a tracked link and never 'cheapest'", () => {
   assert.match(src, />Ad</);
   assert.doesNotMatch(src.replace(/^\/\/.*$/gm, ""), /cheapest/i);
 });
+
+test("the Case available chip: box tiles only, bx-only, from 2 Jan, opens the case page", () => {
+  const tile = readFileSync("src/components/ProductTile.tsx", "utf8");
+  assert.match(tile, /sealedTier\(p\.sealedType \?\? ""\) === 1 && caseLineOn\(\)/);
+  assert.match(tile, /className="bx-only pc-chip"/);
+  assert.match(tile, /data-case-chip=\{`\/card\/\$\{kase\.slug\}`\}/);
+  const tracker = readFileSync("src/components/BxTracker.tsx", "utf8");
+  assert.match(tracker, /window\.addEventListener\("click", onChip, true\)/);
+  assert.match(tracker, /href\.startsWith\("\/"\)/);
+});
