@@ -28,7 +28,14 @@ export function BuyClickTracker() {
       const a = (e.target as Element | null)?.closest?.("a[href^='/go?']") as HTMLAnchorElement | null;
       if (!a) return;
       try {
-        const q = new URL(a.href, location.origin).searchParams;
+        const link = new URL(a.href, location.origin);
+        // A visit a wrapped shared link brought (ShareArrival): the click carries its surface to /go's sub id, once, before the browser follows it.
+        const wrap = sessionStorage.getItem("wrap_s");
+        if (wrap && !link.searchParams.has("w")) {
+          link.searchParams.set("w", wrap);
+          a.href = link.pathname + link.search;
+        }
+        const q = link.searchParams;
         const source = q.get("s") ?? "unknown";
         let host = "";
         try {

@@ -3376,3 +3376,19 @@ Owner, 18 Dec: "ygocompare was earning us money before - can we please put it ba
 Compare has in stock whatever its age (`mergedSisterGroups`), so no Yu-Gi-Oh! product page gained in the merge is culled.
 The ten YGO guides copied here on 9 Dec stay up at the same URLs, with their canonical pointing at ygocompare.com and out of this
 sitemap (`Post.canonical`), so the two copies never compete. "Immortal Phoenix pre-order price" was written here and stays ours.
+
+## 2026-12-18: Shared links open our page, not the marketplace (`/tools/share-link`, `/l/<id>`)
+
+Owner: "our websites shouldn't be our only channels for TCGplayer clicks … when people share a TCGplayer link it's wrapped into our
+affiliate." `lib/link-wrap.ts` reads a pasted TCGplayer, eBay or Amazon link; `/l/<tcgplayer id>?s=<surface>&f=<site>&w=<words>`
+302s to our `/card/<slug>` (our product ids are TCGplayer's) or, when we don't carry it, `/search?q=<words>`, tagged
+`utm_source=wrap&utm_medium=<surface>`. It never redirects to a marketplace and never off-site, so it is not an open redirect.
+- Why not wrap straight into our Impact/EPN link: eBay's Network Agreement needs written approval before others spread our tracking
+  links (3.C "Agents"), bans middle-server redirects that hide the referrer (Exhibit A 3.4) and bans rewards for a click (Exhibit A
+  2.1); TCGplayer's Partner Guidelines bar "ways not intended". A link to our own page is ours to share. Direct tagged links stay
+  only in posts we make ourselves. Coordinator took the recommended card option ("Our compare page"), 18 Dec.
+- Tracking: `/l` sends `wrap_visit { surface, from, matched }` (humans only: no bot UA, has Accept-Language; cross-site is
+  normal here so `suspectClick` is not used). ShareArrival keeps the surface for the tab; BuyClickTracker adds `w=<surface>` to the
+  /go link; /go appends `w<surface>` to the sub id (`tcgp-us-card-123-wdiscord`) and `wrap` to `buy_click_geo`, so Impact SubId1
+  and EPN customid split clicks and orders by surface. The tool sends `wrap_copy { surface, kind }`.
+- Giveaway points for shares may count only visits/sign-ups on our pages, never a click on a store, eBay or TCGplayer link.
