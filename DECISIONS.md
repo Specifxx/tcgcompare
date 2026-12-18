@@ -3383,3 +3383,10 @@ are important". The booster box row now comes first, straight under the hero, ah
 own case when a store sells it (`withSetCases` in `lib/sealed-hero.ts`: the box's name + " Case", so a Collector box never gets a
 Play case). Every visitor gets it; it is read as a before/after (buy and paid clicks per home visitor, 7 days after the release
 against the 7 before) on 25 Dec. `tests/home-box-cases.test.ts`, `tests/minimal-look.test.ts`.
+
+## 2026-12-18: The extension in Edge and Firefox too
+
+Part of the "first place people check" pass (Bill). The Chrome zip is also the Edge Add-ons upload; `build.mjs --target firefox`
+writes an event-page build with a Gecko id and a no-data-collection declaration (`web-ext lint`: 0 errors, 0 warnings).
+background.js loads its helpers only where `importScripts` exists. Both accounts are free; Bill signs in and uploads
+(extension/sites/tcgprices/stores-edge-firefox.md). `EDGE_EXTENSION_URL` / `FIREFOX_EXTENSION_URL` switch on the /extension buttons.

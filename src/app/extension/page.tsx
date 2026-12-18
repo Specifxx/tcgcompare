@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { SITE } from "@/site.config";
 import { canon } from "@/lib/site";
 import { StaticPage } from "@/components/StaticPage";
-import { CHROME_EXTENSION_URL, EXTENSION_NAME } from "@/lib/extension";
+import { CHROME_EXTENSION_URL, EDGE_EXTENSION_URL, EXTENSION_NAME, FIREFOX_EXTENSION_URL } from "@/lib/extension";
 
 export const revalidate = 86400;
 export const metadata: Metadata = {
@@ -24,6 +24,22 @@ export default function ExtensionPage() {
           <a className="btn-primary" href={install} rel="noopener">
             Add to Chrome, free
           </a>
+          {EDGE_EXTENSION_URL ? (
+            <>
+              {" "}
+              <a className="btn-ghost" href={`${EDGE_EXTENSION_URL}?utm_source=tcgprices&utm_medium=site&utm_campaign=extension-edge`} rel="noopener">
+                Add to Edge
+              </a>
+            </>
+          ) : null}
+          {FIREFOX_EXTENSION_URL ? (
+            <>
+              {" "}
+              <a className="btn-ghost" href={`${FIREFOX_EXTENSION_URL}?utm_source=tcgprices&utm_medium=site&utm_campaign=extension-firefox`} rel="noopener">
+                Add to Firefox
+              </a>
+            </>
+          ) : null}
         </p>
       ) : (
         <p>

@@ -2,7 +2,9 @@
 // script and the popup from it: product lookups, page matching (match.js), search, deals and the watchlist. It sends
 // nothing about the visitor anywhere: the only request it makes is a plain GET of that public file, with no cookies.
 // Matching happens here, against that file, so what a page says never leaves the browser.
-importScripts("config.js", "shared.js", "match.js");
+// Chrome and Edge run this as a service worker and load the helpers here; Firefox runs it as an event page whose manifest lists
+// the helpers first (scripts/build.mjs --target firefox), where importScripts does not exist.
+if (typeof importScripts === "function") importScripts("config.js", "shared.js", "match.js");
 
 const TTL_MS = 12 * 60 * 60 * 1000;
 let memo = null; // { at, feed }

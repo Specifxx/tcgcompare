@@ -189,3 +189,16 @@ test("the feed lists the next cheapest stores, one row per store, never eBay, Am
   ]);
   assert.deepEqual(t.US!.map((x) => [x.source, x.cents]), [["a", 900], ["b", 950], ["d", 990]]);
 });
+
+test("the Firefox build is the same extension as an event page, with an add-on id and no data collection", () => {
+  const site = JSON.parse(fs.readFileSync("extension/sites/tcgprices.json", "utf8"));
+  const c = manifestFor(site);
+  const f = manifestFor(site, "firefox");
+  assert.deepEqual(c.background, { service_worker: "background.js" });
+  assert.deepEqual(f.background, { scripts: ["config.js", "shared.js", "match.js", "background.js"] });
+  assert.equal(f.browser_specific_settings.gecko.id, "extension@tcgprices.app");
+  assert.deepEqual(f.browser_specific_settings.gecko.data_collection_permissions, { required: ["none"] });
+  for (const k of ["permissions", "host_permissions", "optional_host_permissions", "optional_permissions", "content_scripts", "action"]) assert.deepEqual(f[k], c[k], k);
+  // background.js loads its helpers only where importScripts exists (Chrome's service worker), never in Firefox's event page.
+  assert.match(fs.readFileSync("extension/src/background.js", "utf8"), /if \(typeof importScripts === "function"\) importScripts\(/);
+});
