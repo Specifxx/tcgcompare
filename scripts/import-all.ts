@@ -101,7 +101,7 @@ async function main() {
   // A group the last catalogue still has a page in is read whatever its age (lib/import/continuity.ts).
   // So is a group where a merged sister (its site now 301s here) lists a product in stock (lib/import/sisters.ts).
   const keepGroups = groupsToKeep(prevCatalog, SITE.catalogFocus?.evergreenGroups);
-  for (const g of mergedSisterGroups(process.env.SISTER_DIR, SITE.family.merged ?? [])) keepGroups.add(g);
+  for (const g of mergedSisterGroups(process.env.SISTER_DIR, [...(SITE.family.merged ?? []), ...(SITE.family.wideSisters ?? [])])) keepGroups.add(g);
   const loaded = await loadTcgcsv(now, keepGroups);
   // A game or a set TCGCSV could not serve today would drop its products (and 301 their pages) for a day: keep
   // yesterday's data instead and let the next run try again.

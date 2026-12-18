@@ -46,10 +46,13 @@ test("footer carries the TCGplayer data notice (TCGplayer API terms, 2026-11-17)
 
 // BandaiCompare (owner, 2026-11-26) and YGO Compare (owner, 2026-12-09) merged into TCG Prices: its games are our game hubs, so it is never listed,
 // searched or tiled here as a sister, and the family sync never copies its feed.
-test("BandaiCompare and YGO Compare are merged here, not sisters", async () => {
+test("BandaiCompare is merged here; YGO Compare is a sister again", async () => {
   const { SITE } = await import("@/site.config");
-  assert.deepEqual(SITE.family.merged, ["bandai", "ygo"]);
-  assert.ok(!SITE.sisterSites.some((s) => /bandai|ygocompare/i.test(s.url)));
+  assert.deepEqual(SITE.family.merged, ["bandai"]);
+  // YGO Compare is its own site again (owner, 2026-12-18): a sister, its in-stock sets still read here.
+  assert.deepEqual(SITE.family.wideSisters, ["ygo"]);
+  assert.ok(SITE.sisterSites.some((s) => s.url === "https://ygocompare.com"));
+  assert.ok(!SITE.sisterSites.some((s) => /bandai/i.test(s.url)));
   const sync = fs.readFileSync(path.join(process.cwd(), "scripts/family-sync.ts"), "utf8");
   assert.match(sync, /clusterIds\(SITE\.family\.id\)\.filter\(\(id\) => !SITE\.family\.merged\?\.includes\(id\)\)/);
 });
