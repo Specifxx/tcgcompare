@@ -202,3 +202,18 @@ test("the Firefox build is the same extension as an event page, with an add-on i
   // background.js loads its helpers only where importScripts exists (Chrome's service worker), never in Firefox's event page.
   assert.match(fs.readFileSync("extension/src/background.js", "utf8"), /if \(typeof importScripts === "function"\) importScripts\(/);
 });
+
+// Single cards (owner, 2026-12-18: "track anything tcg related, cards included"): found in a bucket of ~650 cards by exact
+// id, so our server never learns which card the visitor opened; the name says cards and sealed.
+test("single cards come from a bucket file by exact id, never one request per card", () => {
+  const site = JSON.parse(fs.readFileSync("extension/sites/tcgprices.json", "utf8"));
+  assert.equal(site.name, "TCG Prices: Card & Sealed Price Checker");
+  assert.match(site.description, /card and sealed/);
+  assert.equal(site.cards, "https://tcgprices.app/singles/api/open/cards/{bucket}");
+  assert.equal(site.cardBuckets, 512);
+  const bg = fs.readFileSync("extension/src/background.js", "utf8");
+  assert.match(bg, /CONFIG\.cards\.replace\("\{bucket\}", String\(bucket\)\)/);
+  assert.match(bg, /n % CONFIG\.cardBuckets/);
+  assert.doesNotMatch(bg, /cards[^\n]*replace\("\{id\}"/);
+  assert.doesNotMatch(fs.readFileSync("src/lib/extension.ts", "utf8"), /TCG Prices: Sealed Price Checker/);
+});

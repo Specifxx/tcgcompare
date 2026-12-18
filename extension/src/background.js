@@ -1,6 +1,8 @@
-// Service worker. Keeps one copy of the site's static price file (CONFIG.feed) for 12 hours and answers the content
-// script and the popup from it: product lookups, page matching (match.js), search, deals and the watchlist. It sends
-// nothing about the visitor anywhere: the only request it makes is a plain GET of that public file, with no cookies.
+// Service worker. Keeps one copy of the site's static price file (CONFIG.feed, sealed products) for 12 hours, and the
+// single-card bucket files (CONFIG.cards) a card's TCGplayer page asks for, and answers the content script and the popup:
+// product lookups, page matching (match.js), search, deals and the watchlist. It sends
+// nothing about the visitor anywhere: its only requests are plain GETs of those public files, with no cookies. A card
+// bucket holds ~650 cards from every game, so it never says which card the visitor is looking at.
 // Matching happens here, against that file, so what a page says never leaves the browser.
 // Chrome and Edge run this as a service worker and load the helpers here; Firefox runs it as an event page whose manifest lists
 // the helpers first (scripts/build.mjs --target firefox), where importScripts does not exist.
@@ -61,6 +63,52 @@ function pack(feed, id) {
   return { id: String(id), it, line: it.g ? feed.lines[it.g] ?? null : null, stores: Object.fromEntries([...keys].map((k) => [k, feed.stores?.[k] ?? k])) };
 }
 const base = (feed) => ({ currency: feed.currency, home: feed.home, generatedAt: feed.generatedAt });
+
+// ── Single cards (1.4.0): the daily file is sealed only, so a card is found in its id's bucket file (CONFIG.cards, every
+// priced card whose id % CONFIG.cardBuckets matches, about 650 cards). Our server learns the bucket, never the card. A
+// bucket is kept 12 hours; at most 40 are kept.
+const cardMemo = new Map(); // bucket -> Promise<file|null>
+async function cardBucket(bucket, fresh = false) {
+  if (!CONFIG.cards || !CONFIG.cardBuckets) return null;
+  const key = `cb:${bucket}`;
+  if (!fresh) {
+    const c = (await chrome.storage.local.get(key))[key];
+    if (c?.file && Date.now() - c.at < TTL_MS) return c.file;
+  }
+  if (!cardMemo.has(bucket)) {
+    cardMemo.set(bucket, (async () => {
+      try {
+        const r = await fetch(CONFIG.cards.replace("{bucket}", String(bucket)), { credentials: "omit", cache: "no-cache" });
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        const file = await r.json();
+        if (!file || file.v !== 1 || typeof file.items !== "object") throw new Error("bad card file");
+        await chrome.storage.local.set({ [key]: { at: Date.now(), file } });
+        const { cardKeys = [] } = await chrome.storage.local.get("cardKeys");
+        const keys = [...cardKeys.filter((k) => k !== key), key];
+        if (keys.length > 40) await chrome.storage.local.remove(keys.splice(0, keys.length - 40));
+        await chrome.storage.local.set({ cardKeys: keys });
+        return file;
+      } catch {
+        return (await chrome.storage.local.get(key))[key]?.file ?? null; // offline: an old copy, or nothing
+      } finally {
+        cardMemo.delete(bucket);
+      }
+    })());
+  }
+  return cardMemo.get(bucket);
+}
+/** A single card as a pack (the card UI's shape), or null when we have no price for it. */
+async function cardPack(id, fresh = false) {
+  const n = Number(id);
+  if (!Number.isInteger(n) || n <= 0 || !CONFIG.cardBuckets) return null;
+  const file = await cardBucket(n % CONFIG.cardBuckets, fresh);
+  const it = file?.items?.[String(n)];
+  if (!it) return null;
+  const keys = new Set([...Object.values(it.b ?? {}).map((x) => x[0]), ...Object.values(it.r ?? {}).flatMap((l) => l.map((x) => x[0]))]);
+  return { id: String(n), it, line: file.lines?.[it.g] ?? null, stores: Object.fromEntries([...keys].map((k) => [k, file.stores?.[k] ?? k])) };
+}
+/** A sealed product from the daily file, else a single card. */
+const anyPack = async (feed, id) => pack(feed, id) ?? (await cardPack(id));
 
 /** Which product a page is: the first of its own names, share title, heading and tab title that decides it. */
 function matchInfo(feed, info, market) {
@@ -124,8 +172,11 @@ async function checkWatches(feed) {
   const w = await getWatch();
   const notify = await chrome.permissions.contains({ permissions: ["notifications"] }).catch(() => false);
   let changed = false;
+  let cardChecks = 0;
   for (const [id, x] of Object.entries(w)) {
-    const now = feed.items[id]?.p?.[x.m];
+    let it = feed.items[id];
+    if (!it && x.card && cardChecks++ < 40) it = (await cardPack(id, true))?.it;
+    const now = it?.p?.[x.m];
     if (now == null) continue;
     const was = x.low;
     if (was == null || (now <= was * 0.97 && was - now >= 100)) {
@@ -133,7 +184,6 @@ async function checkWatches(feed) {
       changed = true;
       if (notify && chrome.notifications) {
         const cur = feed.currency[x.m] ?? "USD";
-        const it = feed.items[id];
         chrome.notifications.create(`w:${id}`, {
           type: "basic",
           iconUrl: "icons/128.png",
@@ -151,8 +201,8 @@ chrome.notifications?.onClicked?.addListener(async (nid) => {
   const id = nid.startsWith("w:") ? nid.slice(2) : null;
   if (!id) return;
   const feed = await loadFeed().catch(() => null);
-  const it = feed?.items[id];
-  if (it) chrome.tabs.create({ url: tagged(feed.home + it.u, "notification") });
+  const it = feed?.items[id] ?? (await cardPack(id))?.it;
+  if (it) chrome.tabs.create({ url: tagged((feed?.home ?? CONFIG.home) + it.u, "notification") });
   chrome.notifications.clear(nid);
 });
 
@@ -190,7 +240,7 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
       switch (msg?.type) {
         case "lookup": // 1.2.x content script
         case "item": {
-          const p = pack(feed, msg.id);
+          const p = await anyPack(feed, msg.id);
           return reply({ ok: true, ...base(feed), pack: p, item: p?.it ?? null, line: p?.line ?? null, stores: p?.stores ?? {} });
         }
         case "match": {
@@ -207,12 +257,16 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
           return reply({ ok: true, ...base(feed), count: Object.keys(feed.items).length, sites: feed.sites ?? [] });
         case "watched": {
           const w = await getWatch();
-          const rows = Object.entries(w).map(([id, x]) => ({ ...pack(feed, id), w: x })).filter((r) => r.it).sort((a, b) => (b.w.drop?.at ?? 0) - (a.w.drop?.at ?? 0) || b.w.at - a.w.at);
+          const rows = (await Promise.all(Object.entries(w).map(async ([id, x]) => ({ ...((x.card ? await cardPack(id) : pack(feed, id)) ?? {}), w: x })))).filter((r) => r.it).sort((a, b) => (b.w.drop?.at ?? 0) - (a.w.drop?.at ?? 0) || b.w.at - a.w.at);
           return reply({ ok: true, ...base(feed), rows });
         }
         case "watch": {
           const w = await getWatch();
-          if (msg.on) w[msg.id] = { m: msg.market, c: feed.items[msg.id]?.p?.[msg.market] ?? null, low: feed.items[msg.id]?.p?.[msg.market] ?? null, at: Date.now() };
+          if (msg.on) {
+            const p = await anyPack(feed, msg.id);
+            const now = p?.it?.p?.[msg.market] ?? null;
+            w[msg.id] = { m: msg.market, c: now, low: now, at: Date.now(), ...(p?.it?.card ? { card: 1 } : {}) };
+          }
           else delete w[msg.id];
           await setWatch(w);
           return reply({ ok: true, on: !!msg.on });

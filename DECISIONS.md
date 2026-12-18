@@ -3390,3 +3390,15 @@ Part of the "first place people check" pass (Bill). The Chrome zip is also the E
 writes an event-page build with a Gecko id and a no-data-collection declaration (`web-ext lint`: 0 errors, 0 warnings).
 background.js loads its helpers only where `importScripts` exists. Both accounts are free; Bill signs in and uploads
 (extension/sites/tcgprices/stores-edge-firefox.md). `EDGE_EXTENSION_URL` / `FIREFOX_EXTENSION_URL` switch on the /extension buttons.
+
+## 2026-12-18: The extension prices single cards too, and is renamed "TCG Prices: Card & Sealed Price Checker" (1.4.0)
+
+Owner (18 Dec): "the tcgprices extension shouldnt be called sealed price tracker because it should track anything tcg related,
+cards included". Renamed everywhere (manifest name and description, store copy in `extension/sites/tcgprices/listing.md`, the
+/extension page, privacy). On a TCGplayer page whose id is not a sealed product in extension.json, the extension now finds the
+card in TCG Prices Singles' bucket file `/singles/api/open/cards/<id % 512>` (tcgsinglesdb DECISIONS.md 2026-12-18): about 650
+priced cards from every game per file, so our server never learns which card a visitor opened (the extension's promise that
+nothing about browsing leaves the browser stands). Exact id only; a card is never matched by title on other shops (the matcher
+still calls a single card a single card, and the popup now links our card search instead). A card is weighed against
+TCGplayer's market price, never the page's lowest listing (any condition); store rows are Near Mint, US only, and link straight
+to the store (unpaid, nofollow: `it.d`). Watching a card re-reads its bucket at each check (at most 40 cards a run).
