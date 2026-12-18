@@ -10,6 +10,7 @@
 import { SITE } from "@/site.config";
 import { deals, priceOf, products } from "./data";
 import type { Market, Offer } from "./site-types";
+import { caseFor } from "./case-link";
 
 export function lowestByMarket(offers: Offer[]): Partial<Record<Market, number>> {
   const out: Partial<Record<Market, number>> = {};
@@ -25,7 +26,7 @@ export interface AlertFeed {
   v: 1;
   site: string;
   generatedAt: string;
-  items: Record<string, { n: string; u: string; p: Partial<Record<Market, number>> }>;
+  items: Record<string, { n: string; u: string; p: Partial<Record<Market, number>>; c?: string }>;
   deals: { n: string; u: string; r: Market; p: number; ref?: number; refLabel?: string }[];
 }
 
@@ -35,6 +36,15 @@ export function buildAlertFeed(now = new Date()): AlertFeed {
     const prices = lowestByMarket(priceOf(p.id).offers);
     if (!Object.keys(prices).length) continue;
     items[p.id] = { n: p.number ? `${p.name} ${p.number}` : p.name, u: `/card/${p.slug}`, p: prices };
+  }
+  // Boxes and cases W9 (owner, 2026-12-18): a box, ETB or bundle points at its own case (lib/case-link.ts, exact "<unit> Case" in
+  // the same set) when the case is itself a priced item here; RiftCompare's alert email adds one line with the case's store price.
+  const bySet = new Map<number, ReturnType<typeof products>>();
+  for (const p of products()) if (p.kind === "sealed") (bySet.get(p.setId) ?? bySet.set(p.setId, []).get(p.setId)!).push(p);
+  for (const p of products()) {
+    if (!items[p.id] || p.kind !== "sealed") continue;
+    const kase = caseFor(p, bySet.get(p.setId) ?? [], (id) => !!items[id]);
+    if (kase) items[p.id].c = String(kase.id);
   }
   const top = deals(40)
     .filter((d) => d.offer.source !== "ebay" && d.offer.source !== "tcgplayer")
