@@ -22,7 +22,7 @@
 // winner to everyone, otherwise the control stays (ops/ab-daily/RULES.md). Nothing about the visitor is sent.
 import { track as send } from "@vercel/analytics";
 
-export type XpStage = "seen" | "first" | "buy" | "paid" | "tcg" | "ebay" | "signup" | "back" | "deep";
+export type XpStage = "seen" | "first" | "buy" | "paid" | "tcg" | "ebay" | "signup" | "back" | "deep" | "switch";
 export interface XpTest {
   id: string;
   /** arms[0] is the control. */
@@ -61,6 +61,15 @@ export const XP_TESTS: readonly XpTest[] = [
   //    (PriceTable). Goal: paid clicks per visit, guard buy. The same test runs on DexCompare, MTG Compare, RiftCompare and OP Compare.
   //    SEQUENTIAL, first look 21 Dec.
   { id: "f1", arms: ["off", "fold"], start: "2026-12-18T00:00:00Z", end: "2027-01-01T00:00:00Z" },
+  // th1 GROWTH, the default theme (owner, 2026-12-18: "the default theme for … our compare sites except for TCG prices should be dark
+  //    theme. Actually, we should do some A/B testing on the theme … see which themes are better for users"). TCG Prices opens light
+  //    (SITE.theme.defaultMode, the shop-window look of 28 Nov) and stays light for everyone after the test unless dark wins clearly;
+  //    arm "dark" opens it dark instead, ONLY for a browser that had no saved theme of its own when it first met the test (lib/theme.ts
+  //    THEME_BOOT_SCRIPT reads data-xp-th1 and marks such a browser `xp-th1-in`). A saved choice always wins; a visitor who flips the
+  //    toggle keeps their pick and is still counted in their arm (`switch`, once a browser). The reverse of DexCompare's and MTG
+  //    Compare's th1 (dark control): read pooled as dark vs light. Exposure: every page for an `in` browser (layout.tsx, deep). Goals:
+  //    buy clicks per visit (decides), then deep, back, switch; guard: paid. Only the palette changes. SEQUENTIAL.
+  { id: "th1", arms: ["light", "dark"], start: "2026-12-19T00:00:00Z", end: "2027-01-02T00:00:00Z" },
 ];
 
 export const XP_BACK_DAYS = 14;
@@ -156,6 +165,24 @@ export function xpSeen(id: string, now: number = Date.now(), deep = false): void
     }
   } catch {
     /* no storage: no `first`, no `back` */
+  }
+}
+
+/** One stage for one test (not every test the visit saw): th1's `switch`, sent once a browser (localStorage), not once a visit. */
+export function xpOnce(id: string, stage: XpStage, now: number = Date.now()): void {
+  const arm = xpArm(id, now);
+  if (!arm) return;
+  try {
+    const key = `xp-${id}-${stage}`;
+    if (window.localStorage.getItem(key)) return;
+    window.localStorage.setItem(key, "1");
+  } catch {
+    return;
+  }
+  try {
+    send("xp", { k: `${id}:${arm}:${stage}` });
+  } catch {
+    /* analytics never gets in the way */
   }
 }
 
