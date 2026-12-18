@@ -5116,7 +5116,7 @@
   {
    "d": "2026-12-18",
    "all": {
-    "n": 3479,
+    "n": 3481,
     "median": 4995,
     "level": 100
    },
@@ -5202,7 +5202,7 @@
      "level": 100
     },
     "magic-the-gathering": {
-     "n": 1197,
+     "n": 1198,
      "median": 6499,
      "level": 100
     },
@@ -5213,12 +5213,12 @@
     },
     "palworld": {
      "n": 10,
-     "median": 1999,
+     "median": 1749,
      "level": 100
     },
     "pokemon": {
-     "n": 691,
-     "median": 5485,
+     "n": 692,
+     "median": 5497,
      "level": 100
     },
     "pokemon-japan": {

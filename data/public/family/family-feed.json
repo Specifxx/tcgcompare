@@ -1,7 +1,7 @@
 {
  "v": 1,
  "site": "sealed",
- "generatedAt": "2026-12-18T17:20:04.349Z",
+ "generatedAt": "2026-12-18T21:21:39.947Z",
  "links": {
   "US": {
    "deals": "https://tcgprices.app/black-friday",
@@ -89,9 +89,21 @@
    "currency": "USD",
    "store": "Primepull TCG",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/580708_200w.jpg",
-   "refCents": 184552,
+   "refCents": 183596,
    "refLabel": "TCGplayer market price",
    "savingPct": 27
+  },
+  {
+   "kind": "preorder",
+   "cluster": "cards",
+   "region": "US",
+   "title": "Persona 30th Anniversary Booster Box",
+   "url": "https://tcgprices.app/preorders/persona-30th-anniversary",
+   "cents": 4595,
+   "currency": "USD",
+   "store": "tcgguy",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/716031_200w.jpg",
+   "releaseDate": "2026-12-23"
   },
   {
    "kind": "preorder",
@@ -148,18 +160,6 @@
    "cents": 4099,
    "currency": "USD",
    "store": "cardboardfiat",
-   "releaseDate": "2027-01-29"
-  },
-  {
-   "kind": "preorder",
-   "cluster": "cards",
-   "region": "US",
-   "title": "Immortal Phoenix Booster Box",
-   "url": "https://tcgprices.app/preorders/immortal-phoenix",
-   "cents": 6000,
-   "currency": "USD",
-   "store": "Skybox Collectibles",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/736402_200w.jpg",
    "releaseDate": "2027-01-29"
   }
  ]
