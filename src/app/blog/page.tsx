@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { shortDate } from "@/lib/format";
 import { BlogThumb } from "@/components/BlogThumb";
+import { blogPhotoUrls } from "@/content/blog/photos";
 import Link from "@/components/Link";
 import { SITE } from "@/site.config";
 import { canon } from "@/lib/site";
@@ -20,10 +21,9 @@ export default function Blog() {
       <ul className="flex flex-col gap-4">
         {posts().map((p) => (
           <li key={p.slug} className="card-surface p-5">
-            {p.image && (
+            {(p.image || blogPhotoUrls(p.slug).length > 0) && (
               <Link href={`/blog/${p.slug}`} className="mb-4 block" tabIndex={-1}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <BlogThumb slug={p.slug} image={p.image} className="aspect-[1200/630] w-full rounded-lg object-cover" lazy />
+                <BlogThumb slug={p.slug} image={p.image ?? { src: "", alt: p.title }} className="aspect-[1200/630] w-full rounded-lg object-cover" lazy />
               </Link>
             )}
             <Link href={`/blog/${p.slug}`} className="text-lg font-semibold hover:underline">{p.title}</Link>

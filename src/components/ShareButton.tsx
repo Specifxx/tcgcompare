@@ -26,6 +26,7 @@ import { SITE } from "@/site.config";
 import { bragGap, gapBragFields, pickShareArm, priceGap, SHARE_ARM_KEY, shareText, shareUrl, type ShareArm, type ShareDeal, type ShareMedium } from "@/lib/share";
 import type { Offer } from "@/lib/site-types";
 import { useMarket } from "./ClientPrefs";
+import { myRef, withRef } from "@/lib/member-ref";
 
 function useShareArm(): ShareArm {
   const [arm, setArm] = useState<ShareArm>("plain");
@@ -108,7 +109,9 @@ export function ShareButton({ path, name, medium, offers, text, image, refUsd, l
   }
 
   async function share() {
-    const url = shareUrl(SITE_URL, path, medium);
+    // A signed-in member's link carries their invite code (lib/member-ref.ts).
+    const ref = myRef();
+    const url = withRef(shareUrl(SITE_URL, path, medium), ref);
     const message = text ?? shareText(name, offers ? priceGap(offers, market) : null, (c, cur) => money(c, cur));
     try {
       track("share", { medium, arm });
@@ -125,7 +128,7 @@ export function ShareButton({ path, name, medium, offers, text, image, refUsd, l
     }
     try {
       await navigator.clipboard.writeText(`${message} ${url}`);
-      say("Link copied");
+      say(ref ? "Link copied · with your invite" : "Link copied");
       void unlock();
     } catch {
       say("Couldn’t copy the link");

@@ -162,6 +162,14 @@ The `store` block at the end of `globals.css` draws it; `tests/minimal-look.test
 still hold: no glows, glass or gradient words, no layout shift, nothing that blurs or rises in on scroll, no row ever marked the
 cheapest, one prompt per visit, and check every change at phone width.
 
+## Guide and blog thumbnails: a real product photo, always (owner, 2026-12-18)
+
+"Make sure all the guides we output have an image thumbnail of an actual product or card or item ... a requirement for any guide
+or blog we write in the future." Every post gets one to three TCGplayer product ids in `src/content/blog/photos.ts` (boxes, packs,
+decks or cards it is about, hotlinked from TCGplayer's CDN, never copied); they are its card thumbnail, its header picture and its
+link preview (`blogOgPhoto`). Never a drawn text-only cover, a generic illustration or AI art as a post's picture.
+`tests/blog-photos.test.ts` fails a post without one.
+
 ## The site watches itself
 
 `ops-monitor.yml` runs every three hours (on since go-live, 2026-11-14). A new scheduled job, external
