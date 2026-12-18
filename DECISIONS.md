@@ -3408,4 +3408,4 @@ Bill asked that people's shares earn for us; the hub's `/share` (TCGEmpire) poin
 member (`lib/member-ref.ts`), with no call of its own: the code is cached whenever the giveaway API answers with `inviteUrl`
 (GiveawayEnter's `giveawayCall`, also used by the profile). A friend who lands on any page with `?ref=` keeps it in the giveaway's
 own key (`ShareArrival`), and it counts only when they make an account, confirm their email and enter, as before. Nothing is ever
-paid for a click, and the shared link opens our page, never a marketplace (EPN Exhibit A 2.1 and 3.4). Event `share` gains `invite`.
+paid for a click, and the shared link opens our page, never a marketplace (EPN Exhibit A 2.1 and 3.4).

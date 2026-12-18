@@ -17,7 +17,8 @@ export async function GET(req: Request, { params }: { params: { ref: string } })
     const evt = { surface: wrapSurface(u.searchParams.get("s")) ?? "other", from: wrapFrom(u.searchParams.get("f")) ?? "tcgp", matched };
     console.log(JSON.stringify({ evt: "wrap_visit", ...evt }));
     try {
-      await track("wrap_visit", evt);
+      // Two properties (Vercel keeps two per custom event); `matched` stays in the log line.
+      await track("wrap_visit", { surface: evt.surface, from: evt.from });
     } catch {}
   }
   const res = NextResponse.redirect(new URL(path, u.origin), 302);

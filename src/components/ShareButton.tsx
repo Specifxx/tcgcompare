@@ -114,7 +114,7 @@ export function ShareButton({ path, name, medium, offers, text, image, refUsd, l
     const url = withRef(shareUrl(SITE_URL, path, medium), ref);
     const message = text ?? shareText(name, offers ? priceGap(offers, market) : null, (c, cur) => money(c, cur));
     try {
-      track("share", { medium, arm, invite: !!ref });
+      track("share", { medium, arm });
     } catch {}
     if (card && (await shareCard(message))) return;
     if (typeof navigator.share === "function") {
