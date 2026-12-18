@@ -1,7 +1,7 @@
 {
  "v": 1,
  "site": "sealed",
- "generatedAt": "2026-12-18T02:15:18.281Z",
+ "generatedAt": "2026-12-18T11:18:02.787Z",
  "links": {
   "US": {
    "deals": "https://tcgprices.app/black-friday",
@@ -9,6 +9,20 @@
   }
  },
  "items": [
+  {
+   "kind": "deal",
+   "cluster": "cards",
+   "region": "US",
+   "title": "Mega Evolution Booster Box Case",
+   "url": "https://tcgprices.app/card/mega-evolution-booster-box-case",
+   "cents": 121469,
+   "currency": "USD",
+   "store": "Primepull TCG",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/644731_200w.jpg",
+   "refCents": 195319,
+   "refLabel": "TCGplayer market price",
+   "savingPct": 38
+  },
   {
    "kind": "deal",
    "cluster": "cards",
@@ -22,6 +36,34 @@
    "refCents": 224633,
    "refLabel": "TCGplayer market price",
    "savingPct": 36
+  },
+  {
+   "kind": "deal",
+   "cluster": "cards",
+   "region": "US",
+   "title": "Phantasmal Flames Booster Box Case",
+   "url": "https://tcgprices.app/card/phantasmal-flames-booster-box-case",
+   "cents": 144029,
+   "currency": "USD",
+   "store": "Primepull TCG",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/655281_200w.jpg",
+   "refCents": 212550,
+   "refLabel": "TCGplayer market price",
+   "savingPct": 32
+  },
+  {
+   "kind": "deal",
+   "cluster": "cards",
+   "region": "US",
+   "title": "Phantasmal Flames Elite Trainer Box Case",
+   "url": "https://tcgprices.app/card/phantasmal-flames-elite-trainer-box-case",
+   "cents": 105944,
+   "currency": "USD",
+   "store": "Primepull TCG",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/654170_200w.jpg",
+   "refCents": 150874,
+   "refLabel": "TCGplayer market price",
+   "savingPct": 30
   },
   {
    "kind": "deal",
@@ -50,48 +92,6 @@
    "refCents": 184552,
    "refLabel": "TCGplayer market price",
    "savingPct": 27
-  },
-  {
-   "kind": "deal",
-   "cluster": "cards",
-   "region": "US",
-   "title": "Ascended Heroes Elite Trainer Box Case",
-   "url": "https://tcgprices.app/card/ascended-heroes-elite-trainer-box-case",
-   "cents": 108000,
-   "currency": "USD",
-   "store": "Primepull TCG",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/679558_200w.jpg",
-   "refCents": 145122,
-   "refLabel": "TCGplayer market price",
-   "savingPct": 26
-  },
-  {
-   "kind": "deal",
-   "cluster": "cards",
-   "region": "US",
-   "title": "Romance Dawn - Booster Box (Wave 2 - White)",
-   "url": "https://tcgprices.app/card/romance-dawn-booster-box-wave-2-white",
-   "cents": 100875,
-   "currency": "USD",
-   "store": "Common Lands",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/557280_200w.jpg",
-   "refCents": 133046,
-   "refLabel": "TCGplayer market price",
-   "savingPct": 24
-  },
-  {
-   "kind": "deal",
-   "cluster": "cards",
-   "region": "US",
-   "title": "Romance Dawn - Booster Box (Wave 1 - Blue)",
-   "url": "https://tcgprices.app/card/romance-dawn-booster-box-wave-1-blue",
-   "cents": 369975,
-   "currency": "USD",
-   "store": "Common Lands",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/450086_200w.jpg",
-   "refCents": 405130,
-   "refLabel": "TCGplayer market price",
-   "savingPct": 9
   },
   {
    "kind": "preorder",
