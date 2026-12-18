@@ -3376,3 +3376,10 @@ Owner, 18 Dec: "ygocompare was earning us money before - can we please put it ba
 Compare has in stock whatever its age (`mergedSisterGroups`), so no Yu-Gi-Oh! product page gained in the merge is culled.
 The ten YGO guides copied here on 9 Dec stay up at the same URLs, with their canonical pointing at ygocompare.com and out of this
 sitemap (`Post.canonical`), so the two copies never compete. "Immortal Phoenix pre-order price" was written here and stays ours.
+## 2026-12-18: Booster boxes and cases lead the home page
+
+Owner, 18 Dec: "Lets just change it to boxes for now and see how it performs in 7 days" (for every card site, no 50/50), and "cases
+are important". The booster box row now comes first, straight under the hero, ahead of Best sellers, and each box is followed by its
+own case when a store sells it (`withSetCases` in `lib/sealed-hero.ts`: the box's name + " Case", so a Collector box never gets a
+Play case). Every visitor gets it; it is read as a before/after (buy and paid clicks per home visitor, 7 days after the release
+against the 7 before) on 25 Dec. `tests/home-box-cases.test.ts`, `tests/minimal-look.test.ts`.

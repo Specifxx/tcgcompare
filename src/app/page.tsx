@@ -203,15 +203,17 @@ export default function Home() {
       {/* Our other flagship card sites, one thin row (owner, 2026-12-17; components/home/FlagshipSisters.tsx). */}
       <FlagshipSisters className="mt-3" />
 
-      {popular.length > 0 && (
-        <Row id="best-h" kicker="Best sellers" title="What shoppers are buying" href="/sealed" linkLabel="All sealed products">
-          <SealedShelf items={popular} strip />
+      {/* Boxes and cases first, for every visitor (owner, 2026-12-18: "Lets just change it to boxes for now and see how it performs in
+          7 days"; "cases are important"): the most in-demand booster boxes, each followed by its set's case (lib/sealed-hero.ts). */}
+      {hero.featured.length > 0 && (
+        <Row id="boxes-h" kicker={boxes ? "Booster boxes and cases" : "Sealed"} title={boxes ? "The most in-demand booster boxes and cases" : `The newest ${SITE.gameShort} sealed products`} href={boxes ? "/sealed/booster-box" : "/sealed"} linkLabel={boxes ? "All booster boxes" : "All sealed products"}>
+          <SealedShelf items={hero.featured} strip />
         </Row>
       )}
 
-      {hero.featured.length > 0 && (
-        <Row id="boxes-h" kicker={boxes ? "Booster boxes" : "Sealed"} title={boxes ? "The most in-demand booster boxes" : `The newest ${SITE.gameShort} sealed products`} href={boxes ? "/sealed/booster-box" : "/sealed"} linkLabel={boxes ? "All booster boxes" : "All sealed products"}>
-          <SealedShelf items={hero.featured} strip />
+      {popular.length > 0 && (
+        <Row id="best-h" kicker="Best sellers" title="What shoppers are buying" href="/sealed" linkLabel="All sealed products">
+          <SealedShelf items={popular} strip />
         </Row>
       )}
 
