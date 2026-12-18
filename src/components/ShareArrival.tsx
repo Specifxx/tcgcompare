@@ -5,11 +5,15 @@
 // reads the totals per site from the Web Analytics API.
 import { useEffect } from "react";
 import { track } from "@vercel/analytics";
+import { FRIEND_REF_KEY, validRef } from "@/lib/member-ref";
 
 export function ShareArrival() {
   useEffect(() => {
     try {
       const q = new URLSearchParams(location.search);
+      // A member's shared link carries their invite code (lib/member-ref.ts): keep it until this browser enters the giveaway.
+      const ref = validRef(q.get("ref"));
+      if (ref) localStorage.setItem(FRIEND_REF_KEY, ref);
       // A wrapped shared link (lib/link-wrap.ts, /l/...): remember where it was shared for this tab, so the buy links add w=<surface>
       // (BuyClickTracker) and the network's sub id carries it to orders. The visit itself is counted by /l (wrap_visit).
       if (q.get("utm_source") === "wrap") sessionStorage.setItem("wrap_s", (q.get("utm_medium") || "other").slice(0, 12));

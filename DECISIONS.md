@@ -3400,3 +3400,12 @@ are important". The booster box row now comes first, straight under the hero, ah
 own case when a store sells it (`withSetCases` in `lib/sealed-hero.ts`: the box's name + " Case", so a Collector box never gets a
 Play case). Every visitor gets it; it is read as a before/after (buy and paid clicks per home visitor, 7 days after the release
 against the 7 before) on 25 Dec. `tests/home-box-cases.test.ts`, `tests/minimal-look.test.ts`.
+
+## 2026-12-18: Share links carry the member's invite code
+
+Bill asked that people's shares earn for us; the hub's `/share` (TCGEmpire) points members at the giveaway's invite link,
+`/giveaway?ref=<RiftCompare account id>`. The product pages' Share button now adds that same `ref` to its link for a signed-in
+member (`lib/member-ref.ts`), with no call of its own: the code is cached whenever the giveaway API answers with `inviteUrl`
+(GiveawayEnter's `giveawayCall`, also used by the profile). A friend who lands on any page with `?ref=` keeps it in the giveaway's
+own key (`ShareArrival`), and it counts only when they make an account, confirm their email and enter, as before. Nothing is ever
+paid for a click, and the shared link opens our page, never a marketplace (EPN Exhibit A 2.1 and 3.4). Event `share` gains `invite`.
