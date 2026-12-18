@@ -1,7 +1,7 @@
 import { SiteSponsorAds } from "@/components/advertise/SiteSponsorAds";
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
-import { Analytics } from "@vercel/analytics/react";
+import { SiteAnalytics } from "@/components/SiteAnalytics";
 import "./globals.css";
 // The cart list's styles (components/cart): imported here, never from a component, so node tests can load them.
 import "@/components/cart/cart.css";
@@ -163,7 +163,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           {(SITE.bottomNav ?? "off") !== "off" && <BottomNav mode={SITE.bottomNav ?? "off"} />}
           {SITE.ask && <AskSheet games={(SITE.lines ?? []).map((l) => ({ slug: l.slug, short: l.short, name: l.name }))} />}
         </PrefsProvider>
-        <Analytics />
+        <SiteAnalytics />
         <BuyClickTracker />
         <ReturnNudge />
         <SignInCorner />

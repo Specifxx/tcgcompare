@@ -54,11 +54,11 @@ module.exports = {
   },
   async redirects() {
     return [
-      // The Vercel project alias tcgcompare.vercel.app 308s to https://tcgprices.app (2026-12-14, AEO research: Google listed mtgcompare.vercel.app beside
+      // The Vercel project aliases tcgcompare.vercel.app and tcgprices-sand.vercel.app (the real one, AEO audit 18 Dec) 308 to https://tcgprices.app (2026-12-14, AEO research: Google listed mtgcompare.vercel.app beside
       // mtgcompare.app). Only the project's own alias: deployment URLs keep serving for the deploy probes, and /api/* is left
       // alone so a webhook or eBay POST is never sent through a redirect.
-      { source: "/", has: [{ type: "host", value: "tcgcompare.vercel.app" }], destination: "https://tcgprices.app/", permanent: true },
-      { source: "/:path((?!api/).+)", has: [{ type: "host", value: "tcgcompare.vercel.app" }], destination: "https://tcgprices.app/:path", permanent: true },
+      { source: "/", has: [{ type: "host", value: "(?:tcgcompare|tcgprices-sand)\\.vercel\\.app" }], destination: "https://tcgprices.app/", permanent: true },
+      { source: "/:path((?!api/).+)", has: [{ type: "host", value: "(?:tcgcompare|tcgprices-sand)\\.vercel\\.app" }], destination: "https://tcgprices.app/:path", permanent: true },
       { source: "/deals", destination: "/tools/deal-finder", permanent: true },
       ...RETIRED.map((r) => ({ ...r, statusCode: 301 })),
       // The old singles host (above): its home, its /singles paths and every other path but the open card API.
