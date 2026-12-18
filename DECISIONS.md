@@ -3376,6 +3376,23 @@ Owner, 18 Dec: "ygocompare was earning us money before - can we please put it ba
 Compare has in stock whatever its age (`mergedSisterGroups`), so no Yu-Gi-Oh! product page gained in the merge is culled.
 The ten YGO guides copied here on 9 Dec stay up at the same URLs, with their canonical pointing at ygocompare.com and out of this
 sitemap (`Post.canonical`), so the two copies never compete. "Immortal Phoenix pre-order price" was written here and stays ours.
+
+## 2026-12-18: Shared links open our page, not the marketplace (`/tools/share-link`, `/l/<id>`)
+
+Owner: "our websites shouldn't be our only channels for TCGplayer clicks … when people share a TCGplayer link it's wrapped into our
+affiliate." `lib/link-wrap.ts` reads a pasted TCGplayer, eBay or Amazon link; `/l/<tcgplayer id>?s=<surface>&f=<site>&w=<words>`
+302s to our `/card/<slug>` (our product ids are TCGplayer's) or, when we don't carry it, `/search?q=<words>`, tagged
+`utm_source=wrap&utm_medium=<surface>`. It never redirects to a marketplace and never off-site, so it is not an open redirect.
+- Why not wrap straight into our Impact/EPN link: eBay's Network Agreement needs written approval before others spread our tracking
+  links (3.C "Agents"), bans middle-server redirects that hide the referrer (Exhibit A 3.4) and bans rewards for a click (Exhibit A
+  2.1); TCGplayer's Partner Guidelines bar "ways not intended". A link to our own page is ours to share. Direct tagged links stay
+  only in posts we make ourselves. Coordinator took the recommended card option ("Our compare page"), 18 Dec.
+- Tracking: `/l` sends `wrap_visit { surface, from, matched }` (humans only: no bot UA, has Accept-Language; cross-site is
+  normal here so `suspectClick` is not used). ShareArrival keeps the surface for the tab; BuyClickTracker adds `w=<surface>` to the
+  /go link; /go appends `w<surface>` to the sub id (`tcgp-us-card-123-wdiscord`) and `wrap` to `buy_click_geo`, so Impact SubId1
+  and EPN customid split clicks and orders by surface. The tool sends `wrap_copy { surface, kind }`.
+- Giveaway points for shares may count only visits/sign-ups on our pages, never a click on a store, eBay or TCGplayer link.
+
 ## 2026-12-18: Booster boxes and cases lead the home page
 
 Owner, 18 Dec: "Lets just change it to boxes for now and see how it performs in 7 days" (for every card site, no 50/50), and "cases
@@ -3383,3 +3400,12 @@ are important". The booster box row now comes first, straight under the hero, ah
 own case when a store sells it (`withSetCases` in `lib/sealed-hero.ts`: the box's name + " Case", so a Collector box never gets a
 Play case). Every visitor gets it; it is read as a before/after (buy and paid clicks per home visitor, 7 days after the release
 against the 7 before) on 25 Dec. `tests/home-box-cases.test.ts`, `tests/minimal-look.test.ts`.
+
+## 2026-12-18: Share links carry the member's invite code
+
+Bill asked that people's shares earn for us; the hub's `/share` (TCGEmpire) points members at the giveaway's invite link,
+`/giveaway?ref=<RiftCompare account id>`. The product pages' Share button now adds that same `ref` to its link for a signed-in
+member (`lib/member-ref.ts`), with no call of its own: the code is cached whenever the giveaway API answers with `inviteUrl`
+(GiveawayEnter's `giveawayCall`, also used by the profile). A friend who lands on any page with `?ref=` keeps it in the giveaway's
+own key (`ShareArrival`), and it counts only when they make an account, confirm their email and enter, as before. Nothing is ever
+paid for a click, and the shared link opens our page, never a marketplace (EPN Exhibit A 2.1 and 3.4).

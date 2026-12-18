@@ -17,7 +17,7 @@ const BLOCKED_BOTS = [
 // A shared link (?utm_source=share, lib/share.ts) is allowed too, so X's and
 // Reddit's preview fetchers, which obey robots.txt, can draw its card; the page
 // canonicalises to its clean URL.
-const QUERY_ALLOWS = ["/_next/", "/*opengraph-image", "/*twitter-image", "/icon", "/apple-icon", "/*utm_source=share"];
+const QUERY_ALLOWS = ["/_next/", "/*opengraph-image", "/*twitter-image", "/icon", "/apple-icon", "/*utm_source=share", "/l/", "/*utm_source=wrap"];
 
 // META AI IS ALLOWED (owner, 2026-12-13: "we need to get visitors from gemini, claude, muse, grok, etc. as well"). Meta's crawler
 // (meta-externalagent) feeds Meta AI and its Muse agent, which already send us visitors (l.meta.ai in Vercel's referrers) while
