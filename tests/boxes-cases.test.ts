@@ -27,3 +27,11 @@ test("wiring: holdout in <head>, bx-only CSS, buy_tier beside buy_click, rails b
   assert.match(read("src/app/api/search/route.ts"), /\.\.\.\(lead\.length \? \{ lead \} : \{\}\)/);
   assert.match(read("src/components/SearchBox.tsx"), /bxArmNow\(\) === "on"/);
 });
+
+test("alert feed: a box points at its own case (RiftCompare's alert email adds the case line)", async () => {
+  const { buildAlertFeed } = await import("../src/lib/alert-feed");
+  const f = buildAlertFeed();
+  const linked = Object.values(f.items).filter((it) => it.c);
+  assert.ok(linked.length > 0);
+  for (const it of linked) assert.equal(f.items[it.c!].n.toLowerCase(), `${it.n.toLowerCase()} case`);
+});
