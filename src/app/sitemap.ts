@@ -41,7 +41,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...sealedSets().filter((s) => setIndexable(s.id)).map((s) => ({ url: `${SITE_URL}/sets/${s.slug}`, lastModified: at, priority: 0.7 })),
     // Store pages with enough in stock to say something of their own (lib/store-pages.ts, DECISIONS.md 2026-11-28).
     ...SITE.stores.filter((st) => storeIndexable(storeStats().get(st.key))).map((st) => ({ url: `${SITE_URL}${storePath(st.key)}`, lastModified: at, priority: 0.5 })),
-    ...posts().map((p) => ({ url: `${SITE_URL}/blog/${p.slug}`, lastModified: new Date(p.updated ?? p.date), priority: 0.6 })),
+    ...posts().filter((p) => !p.canonical).map((p) => ({ url: `${SITE_URL}/blog/${p.slug}`, lastModified: new Date(p.updated ?? p.date), priority: 0.6 })),
     ...rankForSitemap(
       products()
         .filter((p) => p.kind === "sealed")

@@ -19,7 +19,8 @@ import { lastMinuteChristmasGifts } from "./last-minute-christmas-gifts";
 import { post as unionArenaStars } from "./union-arena-stars";
 import { post as bandaiCardNumbers } from "./card-numbers";
 import { post as bandaiFakeCards } from "./fake-cards";
-// From YGO Compare, merged here on 2026-12-09 (owner): its guides keep their slugs (ygocompare.com 301s each to its twin).
+// From YGO Compare, merged here on 2026-12-09 (owner): its guides keep their slugs. YGO Compare is its own site again since
+// 2026-12-18 and serves them itself, so these copies name ygocompare.com as canonical and stay out of this sitemap (`atYgo`).
 import { post as ygoWhereToBuy } from "./ygo/where-to-buy";
 import { post as ygoCardValue } from "./ygo/card-value";
 import { post as ygoEditions } from "./ygo/editions";
@@ -33,5 +34,7 @@ import { post as ygoReleaseSchedule } from "./ygo/release-schedule";
 import { post as ygoImmortalPhoenix } from "./ygo/immortal-phoenix";
 import { reachTheGodBoxPrice } from "./reach-the-god-booster-box-price";
 
+const atYgo = (p: Post): Post => ({ ...p, canonical: `https://ygocompare.com/blog/${p.slug}` });
+
 // A post here answers one question the day's prices answer, written around real numbers (tokens, lib/game-study.ts).
-export const POSTS: Post[] = [...WHICH_PRODUCT_POSTS, reachTheGodBoxPrice, ygoImmortalPhoenix, lastMinuteChristmasGifts, digimonIgnitionOfXBoxPrice, newTcgReleasesJanuary2027, chromaticAscensionBoxPrice, swuHomeworldsPrices, newTcgReleasesDecember2026, heavyHittersPrice, pokemonFlowingFistsPreorderPrices, boosterBoxCost, tcgplayerVsStores, swuCarbonitePrice, fabBoosterBoxPrices, pokemonDeltaReignPrices, magicStarTrekPrices, lorcanaHyperiaCityPrices, bandaiFakeCards, unionArenaStars, bandaiCardNumbers, ygoWhereToBuy, ygoCardValue, ygoEditions, ygoRarities, ygoFakeCards, ygoGiftGuide, ygoGloriousVictors, ygoMaestros, ygoRarityCollection5, ygoReleaseSchedule];
+export const POSTS: Post[] = [...WHICH_PRODUCT_POSTS, reachTheGodBoxPrice, ygoImmortalPhoenix, lastMinuteChristmasGifts, digimonIgnitionOfXBoxPrice, newTcgReleasesJanuary2027, chromaticAscensionBoxPrice, swuHomeworldsPrices, newTcgReleasesDecember2026, heavyHittersPrice, pokemonFlowingFistsPreorderPrices, boosterBoxCost, tcgplayerVsStores, swuCarbonitePrice, fabBoosterBoxPrices, pokemonDeltaReignPrices, magicStarTrekPrices, lorcanaHyperiaCityPrices, bandaiFakeCards, unionArenaStars, bandaiCardNumbers, atYgo(ygoWhereToBuy), atYgo(ygoCardValue), atYgo(ygoEditions), atYgo(ygoRarities), atYgo(ygoFakeCards), atYgo(ygoGiftGuide), atYgo(ygoGloriousVictors), atYgo(ygoMaestros), atYgo(ygoRarityCollection5), atYgo(ygoReleaseSchedule)];
