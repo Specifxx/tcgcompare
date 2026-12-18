@@ -305,11 +305,13 @@ export const SITE: SiteConfig = {
     { name: "Rift Compare", url: "https://riftcompare.com", game: "Riftbound", anchor: "Riftbound card prices", search: "https://riftcompare.com/browse?q={q}" },
     { name: "Lorcana Compare", url: "https://lorcanacompare.com", game: "Disney Lorcana", anchor: "Disney Lorcana card prices", search: "https://lorcanacompare.com/cards?q={q}" },
     { name: "Gundam Compare", url: "https://gundamcompare.com", game: "Gundam", anchor: "Gundam Card Game prices", search: "https://gundamcompare.com/cards?q={q}" },
+    { name: "YGO Compare", url: "https://ygocompare.com", game: "Yu-Gi-Oh!", anchor: "Yu-Gi-Oh! sealed prices", search: "https://ygocompare.com/sealed?q={q}" },
     { name: "Cyberpunk Compare", url: "https://cyberpunkcompare.com", game: "Cyberpunk TCG", anchor: "Cyberpunk TCG prices", search: "https://cyberpunkcompare.com/cards?q={q}" },
     { name: "WargameCompare", url: "https://wargamecompare.com", game: "Wargames", anchor: "Miniature wargame prices" },
   ],
-  // BandaiCompare merged here (owner, 2026-11-26; DECISIONS.md): its three games are TCG Prices game hubs. YGO Compare
-  // too (owner, 2026-12-09): its products are Yu-Gi-Oh!'s here, its old sets' in-stock products included.
-  family: { id: "sealed", merged: ["bandai", "ygo"] },
+  // BandaiCompare merged here (owner, 2026-11-26; DECISIONS.md): its three games are TCG Prices game hubs. YGO Compare was
+  // merged too on 2026-12-09 and is its own site again since 2026-12-18 (owner): a sister once more, but every set it has in stock
+  // stays read here (`wideSisters`), so no Yu-Gi-Oh! product page this site gained in the merge is culled.
+  family: { id: "sealed", merged: ["bandai"], wideSisters: ["ygo"] },
   social: {},
 };

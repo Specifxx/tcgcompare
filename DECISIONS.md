@@ -3367,3 +3367,12 @@ checkout would refuse never gets a checkout button: their plan reads "Your curre
 (an in-place Stripe update through the same route, never a second subscription), anything else opens billing. A pass holder,
 whom checkout accepts, keeps the ordinary buttons and the price-rise note; nobody already paying sees that note. Passes a member
 cannot buy show as prices only. `tests/premium-member-plans.test.ts`; RiftCompare DECISIONS.md, 2026-12-17.
+
+## 2026-12-18: YGO Compare is a sister again (the 9 Dec merge is undone)
+
+Owner, 18 Dec: "ygocompare was earning us money before - can we please put it back up". ygocompare.com serves its own pages again
+(ygocompare: the frozen map and its 301s are reverted). Here `SITE.family.merged` is `["bandai"]`; YGO Compare is back in
+`sisterSites` (family search, /our-sites, the family feed). New `SITE.family.wideSisters: ["ygo"]` keeps reading every set YGO
+Compare has in stock whatever its age (`mergedSisterGroups`), so no Yu-Gi-Oh! product page gained in the merge is culled.
+The ten YGO guides copied here on 9 Dec stay up at the same URLs, with their canonical pointing at ygocompare.com and out of this
+sitemap (`Post.canonical`), so the two copies never compete. "Immortal Phoenix pre-order price" was written here and stays ours.
