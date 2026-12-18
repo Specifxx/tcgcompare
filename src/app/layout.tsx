@@ -43,6 +43,8 @@ import { adSearch, cardAds, sealedRailAds } from "@/lib/card-ads";
 import { ReturnBeacon } from "@/components/ReturnBeacon";
 import { XpRoot, XpSeen, XpSeenIf } from "@/components/Xp";
 import { XP_BOOT_SCRIPT } from "@/lib/xp";
+import { BX_BOOT_SCRIPT } from "@/lib/bx-boot";
+import { BxTracker } from "@/components/BxTracker";
 import { SinceLastVisit } from "@/components/SinceLastVisit";
 import { SiteBanner } from "@/components/SiteBanner";
 import { ImageFallback } from "@/components/ImageFallback";
@@ -108,6 +110,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT + SEASON_BOOT_SCRIPT }} />
         {/* The test kit (lib/xp.ts): each live test's coin, and the CSS that draws the visitor's arm, before first paint. */}
         <script dangerouslySetInnerHTML={{ __html: XP_BOOT_SCRIPT }} />
+        {/* Boxes and cases programme holdout (lib/bx-boot.ts): 80% on, 20% hold, from 22 Dec; `bx-only` blocks hide for the hold. */}
+        <script dangerouslySetInnerHTML={{ __html: BX_BOOT_SCRIPT }} />
         <link rel="preconnect" href="https://tcgplayer-cdn.tcgplayer.com" />
         {/* Impact's verifier reads the tag exactly as it issues it: `value`, not `content`. */}
         {SITE.impactSiteVerification && <meta name="impact-site-verification" {...{ value: SITE.impactSiteVerification }} />}
@@ -168,6 +172,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <ShareArrival />
         <EmbedArrival />
         <ReturnBeacon />
+        <BxTracker />
         <XpRoot />
         <XpSeen id="wt1" deep />
         <XpSeenIf id="v1" />

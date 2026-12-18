@@ -1,4 +1,5 @@
 "use client";
+import { bxArmNow } from "@/lib/bx";
 import { useEffect, useId, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { SITE } from "@/site.config";
@@ -28,7 +29,9 @@ export function SearchBox({ big = false, size, placeholder }: { big?: boolean; s
       try {
         // Lower-cased so "Dark Magician" and "dark magician" share one CDN entry.
         const r = await fetch(`/api/search?q=${encodeURIComponent(q.trim().toLowerCase())}`);
-        const d = (await r.json()) as { hits: Hit[]; corrected?: string; popular?: Hit[] };
+        const d = (await r.json()) as { hits: Hit[]; corrected?: string; popular?: Hit[]; lead?: Hit[] };
+        // Boxes and cases (api/search `lead`): the set's case and box first, for the programme's "on" arm only.
+        if (d.lead?.length && d.hits.length && bxArmNow() === "on") d.hits = [...d.lead, ...d.hits.filter((h) => !d.lead!.some((l) => l.slug === h.slug))].slice(0, Math.max(8, d.hits.length));
         // A typo finds its nearest words ("charizrd" → charizard); nothing at all shows the popular products (owner's UX review, P0 5).
         setHits(d.hits.length ? d.hits : d.popular ?? []);
         setCorrected(d.hits.length ? d.corrected ?? null : d.popular?.length ? "" : null);

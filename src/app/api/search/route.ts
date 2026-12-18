@@ -6,6 +6,8 @@ import { tokens } from "@/lib/slug";
 import { kitBestByMarket, kitImage, kits } from "@/lib/kits";
 import { expandWords, suggestQuery } from "@/lib/search-fuzzy";
 import { rankProducts } from "@/lib/home-demand";
+import { BX_START } from "@/lib/bx-boot";
+import { orderSealed } from "@/lib/sealed-rank";
 
 // A plain function on Vercel caches only through its CDN header (Rift Compare,
 // "Cached pages refresh every 6 to 24 hours"): six hours at the edge.
@@ -110,6 +112,19 @@ export function GET(req: Request) {
   const hits = scored.slice(0, limit).map(({ i }) => shape(all[i]));
   // Kits fill what the cards leave: "hg aerial" finds the kit, "aerial" the card first.
   const all2 = [...hits, ...kitHits(want, Math.max(0, limit - hits.length))];
+  // Boxes and cases W3 (owner, 2026-12-18; lib/sealed-rank.ts): a search about one set (the top three hits share it, or the query
+  // names a sealed type) also returns that set's case and box with a live TCGplayer price, at most two. The browser puts them first
+  // only for the programme's "on" arm (SearchBox.tsx), so the CDN copy is one for everyone.
+  const top = scored.slice(0, 3).map(({ i }) => all[i].setId);
+  const leadSet = Date.now() >= Date.parse(BX_START) && top.length ? (top.every((x) => x === top[0]) || /\b(box|boxes|case|cases|display|etb|bundle|sealed)\b/i.test(q) ? top[0] : null) : null;
+  const lead =
+    leadSet != null
+      ? orderSealed(
+          all.filter((p) => p.setId === leadSet && p.kind === "sealed"),
+          (p) => ({ set: String(p.setId), type: `${p.sealedType ?? ""} ${p.name}`, pop: refCents(p.id) ?? 0, live: refCents(p.id) != null }),
+          { limit: 2, tiers: [0, 1] },
+        ).map(shape)
+      : [];
   const popular = !all2.length && want.length ? rankProducts(all.filter((p) => p.kind === "sealed")).slice(0, Math.min(limit, 8)).map(shape) : [];
-  return NextResponse.json({ hits: all2, ...(corrected ? { corrected } : {}), ...(popular.length ? { popular } : {}) }, { headers: { "Cache-Control": "public, s-maxage=21600, stale-while-revalidate=86400" } });
+  return NextResponse.json({ hits: all2, ...(corrected ? { corrected } : {}), ...(popular.length ? { popular } : {}), ...(lead.length ? { lead } : {}) }, { headers: { "Cache-Control": "public, s-maxage=21600, stale-while-revalidate=86400" } });
 }

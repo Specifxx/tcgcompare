@@ -2531,3 +2531,6 @@ table .btn-primary, table .btn-tcg {
     radial-gradient(80% 90% at 85% 0%, rgb(86 142 222 / 0.35), transparent 65%),
     linear-gradient(165deg, rgb(22 46 92), rgb(14 28 58)) !important;
 }
+
+/* Boxes and cases programme (lib/bx-boot.ts): the 20% holdout never sees a bx-only block. */
+html:not([data-bx="on"]) .bx-only { display: none !important; }

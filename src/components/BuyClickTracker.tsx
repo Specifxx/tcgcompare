@@ -14,6 +14,8 @@ import { cartArmNow } from "@/lib/cart-list";
 import { dockArmNow } from "@/lib/dock-arm";
 import { adLookNow } from "@/lib/ad-look";
 import { xpBuy } from "@/lib/xp";
+import { bxClick } from "@/lib/bx";
+import { tierName } from "@/lib/sealed-rank";
 
 const NAMES: Record<string, string> = {
   tcgplayer: "TCGplayer",
@@ -59,6 +61,13 @@ export function BuyClickTracker() {
         });
         // The test kit (lib/xp.ts): this click's goals for every test the visit saw.
         xpBuy(source, isPaidSource(source));
+        // Boxes and cases programme (lib/bx.ts, lib/sealed-rank.ts): buy_click is at Vercel's 16-property cap, so the sealed tier
+        // and the placement go in their own event; the tier from a data-tier wrapper, else the product slug.
+        const tier = a.closest<HTMLElement>("[data-tier]")?.dataset.tier ?? (q.get("p") ? tierName((q.get("p") ?? "").replace(/-/g, " ")) : undefined);
+        const placeEl = a.closest<HTMLElement>("[data-place], [data-ad]");
+        const placement = placeEl?.dataset.place || placeEl?.dataset.ad || q.get("from") || "";
+        if (tier) track("buy_tier", { k: tier, placement });
+        bxClick((n, p) => track(n, p as Record<string, string | number | boolean | null>), { paid: isPaidSource(source), sealed: !!tier, tier });
       } catch {}
     };
     // Capture phase + auxclick: middle-clicks and new-tab opens count too.
