@@ -56,6 +56,8 @@ import { JumpLinks } from "@/components/JumpLinks";
 import { buyTiming } from "@/lib/buy-timing";
 import { productDescription, productStoreQuote } from "@/lib/hub-snippet";
 import { caseFor } from "@/lib/case-link";
+import { CaseLine } from "@/components/CaseLine";
+import { sealedTier } from "@/lib/sealed-rank";
 
 export const dynamic = "force-dynamic"; // one CDN copy per URL (next.config.js CDN_PAGES), never ISR
 
@@ -269,6 +271,9 @@ export default function CardPage({ params }: { params: { slug: string } }) {
               <CheckedAgo at={m?.updatedAt} />
             </div>
             <PriceTable ebayQuery={ebayQuery} tcgUrl={p.tcgUrl || undefined} offers={e.offers} fx={m?.fx ?? { USD: 1 }} productId={p.id} page="card" amazon={amazon} image={p.image ? imageAt(p.image, "200w") : null} product={`${name}${p.number ? ` ${p.number}` : ""}`} checked={checked} />
+              {sameSetCase && sealedTier(p.sealedType ?? "") === 1 && (
+                <CaseLine input={{ box: { priceCents: ref ?? null }, kase: { id: sameSetCase.id, name: sameSetCase.name, tcgUrl: sameSetCase.tcgUrl, priceCents: caseCents ?? null } }} />
+              )}
               {options.length > 0 && <SetOption options={options} />}
               {sameSetCase && (
                 <Link href={`/card/${sameSetCase.slug}`} prefetch={false} data-case-link=""

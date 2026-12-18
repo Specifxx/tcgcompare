@@ -3457,3 +3457,13 @@ Owner, 2026-12-18: "boxes and cases everywhere". The alert feed (`/alert-feed.js
 `c`: the id of its same-set case, itself an item of the feed (lib/case-link.ts pairing). RiftCompare's shared alert email then adds one
 line under a fired box alert: the case's own lowest in-stock store price in that region and a link to its page (utm `email-case`).
 No count or per-box figure is claimed; no extra email is sent.
+
+## 2026-12-18: The case line under a booster box's prices (boxes and cases programme, W2)
+
+Owner, 18 Dec: "boxes and cases everywhere". A booster box page whose set has its own case (`lib/case-link.ts`) gets ONE quiet line
+under the price table from 2 Jan 2027 (`components/CaseLine.tsx`): "Case of N: US$X at TCGplayer (≈ US$Y a box) · Ad", or the
+case's name when its title states no count (`caseCount`, never guessed). US$ because TCGplayer sells in US$ only; the server
+HTML is the same for every market. It is `bx-only`, so the programme's 20% holdout never sees it and the 16 Jan read
+(Rift Compare's `bx-tcgp` line) measures it; no separate A/B. A tracked /go link (placement `case-line`, tier `case`), never the
+cheapest, never JSON-LD, an alert or the feed. Remove rule (plan section 10): paid clicks per visitor not up in the on arm, or
+buy clicks down, by 16 Jan: remove.
