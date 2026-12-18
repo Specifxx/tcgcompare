@@ -3409,3 +3409,18 @@ member (`lib/member-ref.ts`), with no call of its own: the code is cached whenev
 (GiveawayEnter's `giveawayCall`, also used by the profile). A friend who lands on any page with `?ref=` keeps it in the giveaway's
 own key (`ShareArrival`), and it counts only when they make an account, confirm their email and enter, as before. Nothing is ever
 paid for a click, and the shared link opens our page, never a marketplace (EPN Exhibit A 2.1 and 3.4).
+
+## 2026-12-18: Boxes and cases everywhere (ranking, 80/20 holdout, tier tracking, rails, search)
+
+Owner, 18 Dec: "boxes and cases everywhere", planned by Fable, built in one pass; Rift Compare holds the reader and the shared files
+(TCGEmpire DECISIONS.md, same day).
+
+- `lib/sealed-rank.ts`, `lib/bx-boot.ts`, `lib/bx.ts`, `lib/ad-seen.ts` are byte copies of Rift's. A case's box count only from its
+  title (FaB cases are dearer per box: `caseMaths` never assumes a saving).
+- The programme holdout (`bx-arm`: 80% on, 20% hold, 22 Dec-16 Jan, then 5%) boots in `<head>`; `bx-only` blocks hide for the hold.
+  `buy_click` is at Vercel's 16-property cap, so the tier rides its own `buy_tier` {k, placement}.
+- Side rails (`sealedRailAds`): the popular SET first, then case, box, bundle, replacing strict popularity (2026-12-08) there. The
+  takeover keeps `popularSealed()` (another thread owns it).
+- Search: `/api/search` also returns `lead`, the top set's case and box with a live TCGplayer price (from 22 Dec); the search box
+  puts them first only for the "on" arm, so the CDN copy is one for everyone.
+- Not here yet: a guide box, the case line in price lists (2 Jan), last-viewed tile, case chip.
