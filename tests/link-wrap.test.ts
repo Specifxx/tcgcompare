@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { readSharedLink, wrapPath, wrapSubToken, wrapTarget } from "../src/lib/link-wrap";
+import { readSharedLink, withWrap, wrapPath, wrapSubToken, wrapTarget } from "../src/lib/link-wrap";
 
 test("a TCGplayer product link is read to its id (our product id) and its words", () => {
   const l = readSharedLink("look https://www.tcgplayer.com/product/593355/pokemon-sv-prismatic-evolutions-elite-trainer-box?page=1&Language=English");
@@ -34,7 +34,12 @@ test("a click a wrapped link brought carries its surface into the network sub id
   assert.equal(wrapSubToken("discord"), "wdiscord");
   assert.equal(wrapSubToken("nope"), null);
   const go = readFileSync("src/app/go/route.ts", "utf8");
-  assert.match(go, /subId\(market, page, pid, wrapSubToken\(u\.searchParams\.get\("w"\)\)\)/);
+  assert.match(go, /withWrap\(subId\(market, page, pid\), wrapSubToken\(u\.searchParams\.get\("w"\)\)\)/);
+  assert.equal(withWrap("tcgprices-us-card-1", "wdiscord"), "tcgprices-us-card-1-wdiscord");
+  const long = withWrap("x".repeat(60), "wreddit");
+  assert.equal(long.length, 60);
+  assert.ok(long.endsWith("-wreddit"));
+  assert.equal(withWrap("a-b", null), "a-b");
 });
 
 test("the /l route never redirects off-site and is never a marketplace link", () => {

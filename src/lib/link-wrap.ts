@@ -107,5 +107,10 @@ export function wrapSubToken(w: string | null | undefined): string | null {
   return s ? `w${s}` : null;
 }
 
+/** A sub id with the wrap token as its LAST part, kept inside subId()'s 60 characters (the token survives; the earnings read it from the end). */
+export function withWrap(sub: string, token: string | null): string {
+  return token ? `${sub.slice(0, 60 - token.length - 1).replace(/-+$/, "")}-${token}` : sub;
+}
+
 /** The disclosure every wrapped link is shared under (FTC; TCGplayer and EPN both ask for one). */
 export const WRAP_DISCLOSURE = "Opens TCG Prices' price comparison. If you buy through a store, eBay or TCGplayer link there, TCG Prices may earn a commission at no extra cost to you.";
