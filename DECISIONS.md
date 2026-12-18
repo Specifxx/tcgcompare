@@ -3450,3 +3450,10 @@ handle for the candidate, then the live `/products/<handle>.js` title must state
 beat the box (`boxCount`, `caseHolds`). One count only, 2 to 24; no number, no post. The case sits in its own TCGplayer band and
 its per-box price in the box's band, so a misread count is refused. At most one case post per game a day (the 8 Dec quality
 bar), a case and market once a week. `tests/sniper-cases.test.ts`.
+
+## 2026-12-18: Boxes and cases in price alert emails (W9)
+
+Owner, 2026-12-18: "boxes and cases everywhere". The alert feed (`/alert-feed.json`) gives a box, ETB or bundle item an optional
+`c`: the id of its same-set case, itself an item of the feed (lib/case-link.ts pairing). RiftCompare's shared alert email then adds one
+line under a fired box alert: the case's own lowest in-stock store price in that region and a link to its page (utm `email-case`).
+No count or per-box figure is claimed; no extra email is sent.
