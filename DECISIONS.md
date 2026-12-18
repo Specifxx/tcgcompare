@@ -3493,3 +3493,18 @@ product the visitor viewed is often not among them.
 The copy in `src/lib/advertise/` follows RiftCompare (TCGEmpire DECISIONS.md, same date): Bronze US$1.50 per 1,000 monthly
 visits, ending in 9, min US$19 (Silver 2x+1, Gold 3x+2, all nine 40% off); single listing US$19 a week; Store spotlight US$49;
 shops may pay on results through their own affiliate programme. Prices only change in RiftCompare first, then here byte-for-byte.
+
+## 2026-12-18 — TCGplayer leads: TCGplayer-first takeover, and tg1 (TCGplayer row glow)
+
+Owner, 18 Dec: "TCG player is our biggest lever … the pop-up ads should be more focused around TCG player … the price rows should be
+more focused on TCG player. Maybe TCG player can have a bit of a glow." The numbers behind it (RiftCompare /admin/earnings tags against
+Vercel buy_click, 1-17 Dec, Dex + MTG + Rift + OP + TCG Prices): TCGplayer A$968 tagged from 3,457 clicks (A$0.28 a click, A$7.20 an
+order) against eBay A$340 from 2,072 (A$0.16 a click, A$2.90 an order). Takeover tiles 12-18 Dec: TCGplayer A$191.56 (14 orders) against
+eBay A$29.98 (4). Caveat kept in view: eBay's untagged sales (phone app taps, about A$40 a day network-wide) are not in those eBay
+figures, so eBay is worth more per click than its tags say; that is why the row change is an A/B with a guard on paid clicks.
+- The takeover grid is TCGplayer-led: three TCGplayer tiles then one eBay, repeating (`mergeTiles`); the label and heading name TCGplayer
+  first. No Amazon, the Ad tag and the close rules are unchanged.
+- tg1 (lib/xp.ts): "glow" gives every TCGplayer row a soft brand wash, a left bar and a ring on its button (globals.css, CSS only, no
+  layout shift, no "cheapest" claim). The 28 Nov "no glows" design rule gives way here, for the TCGplayer row only, by the owner's own
+  ask. Goal TCGplayer clicks per visit, guard paid clicks; 19 Dec to 2 Jan, sequential. Ship if TCGplayer clicks rise and paid and buy
+  clicks do not fall.

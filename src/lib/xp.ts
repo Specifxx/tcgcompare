@@ -69,6 +69,15 @@ export const XP_TESTS: readonly XpTest[] = [
   //    toggle keeps their pick and is still counted in their arm (`switch`, once a browser). The reverse of DexCompare's and MTG
   //    Compare's th1 (dark control): read pooled as dark vs light. Exposure: every page for an `in` browser (layout.tsx, deep). Goals:
   //    buy clicks per visit (decides), then deep, back, switch; guard: paid. Only the palette changes. SEQUENTIAL.
+  // tg1 REVENUE (owner, 2026-12-18: "TCG player is our biggest lever … the price rows should be more focused on TCG player. Maybe
+  //    TCG player can have a bit of a glow"). 1-17 Dec tagged earnings per click: TCGplayer A$0.28 vs eBay A$0.16 pooled over Dex, MTG,
+  //    Rift, OP and TCG Prices (Impact/EPN tags against Vercel buy_click). "glow": every TCGplayer row (the priced row and the search
+  //    row, in tables and quick views) gets a soft blue wash, a brand bar on its left edge and a ring on its button; "off": today.
+  //    Nothing moves, no row is called the cheapest, the Ad tag stays. One tree: <html data-xp-tg1> and globals.css (tg1 block).
+  //    Exposure: a table with a TCGplayer row (PriceTable). Goal: TCGplayer clicks per visit (decides), guard paid and buy (a TCGplayer
+  //    gain that costs eBay or store clicks overall is not a win). The same test runs on DexCompare, MTG Compare and RiftCompare.
+  //    SEQUENTIAL, first look 22 Dec.
+  { id: "tg1", arms: ["off", "glow"], start: "2026-12-19T00:00:00Z", end: "2027-01-02T00:00:00Z" },
   { id: "th1", arms: ["light", "dark"], start: "2026-12-19T00:00:00Z", end: "2027-01-02T00:00:00Z" },
 ];
 

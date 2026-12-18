@@ -1,6 +1,6 @@
 "use client";
 // The takeover test (owner, 2026-12-12; every rule and the off switches are in lib/takeover.ts, the why in DECISIONS.md). A
-// full-screen pop-up of live eBay listings and TCGplayer listings picked for this visitor, eBay and TCGplayer taking turns. Same code
+// full-screen pop-up of live eBay listings and TCGplayer listings picked for this visitor, TCGplayer-led (three TCGplayer tiles to one eBay, 18 Dec). Same code
 // for every visitor and every crawler (no user-agent check: no cloaking). Never while typing, never over another dialog.
 //
 // Events (one Vercel event, `takeover`, every one carrying v; read in Vercel Web Analytics → Events → takeover, grouped by k):
@@ -233,7 +233,7 @@ function TakeoverShown() {
         {/* The label and the close button stay on screen while the tiles scroll under them (a phone shows two of the four rows). */}
         <div style={{ position: "sticky", top: -18, zIndex: 1, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, margin: "-18px -16px 0", padding: "10px 10px 8px 16px", background: "#fff", borderRadius: "18px 18px 0 0" }}>
           <p style={{ display: "flex", alignItems: "center", gap: 8, margin: 0, minWidth: 0 }}>
-            <span style={{ flex: "none", background: "#18181b", color: "#fff", borderRadius: 6, padding: "3px 9px", fontSize: 12, fontWeight: 900, letterSpacing: ".02em" }}>Ad · eBay & TCGplayer</span>
+            <span style={{ flex: "none", background: "#18181b", color: "#fff", borderRadius: 6, padding: "3px 9px", fontSize: 12, fontWeight: 900, letterSpacing: ".02em" }}>Ad · TCGplayer & eBay</span>
             <span style={{ color: "#71717a", fontSize: 12, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>Paid links: we may earn a commission</span>
           </p>
           <button
@@ -247,10 +247,10 @@ function TakeoverShown() {
           </button>
         </div>
         <h2 id="takeover-h" style={{ margin: "4px 0 2px", fontSize: "clamp(24px, 4.5vw, 34px)", lineHeight: 1.1, fontWeight: 900, letterSpacing: "-.01em" }}>
-          {mine ? "🔥 Picked for you on eBay and TCGplayer" : "🔥 Hot sealed on eBay and TCGplayer right now"}
+          {mine ? "🔥 Picked for you on TCGplayer and eBay" : "🔥 Hot sealed on TCGplayer and eBay right now"}
         </h2>
         <p style={{ margin: 0, color: "#52525b", fontSize: 13.5 }}>
-          Live listings from today&apos;s check. eBay prices are the listing&apos;s own; TCGplayer prices are its market price{us ? "" : ", ≈ converted from US$"}. Prices can change.
+          Live listings from today&apos;s check. TCGplayer prices are its market price{us ? "" : ", ≈ converted from US$"}; eBay prices are the listing&apos;s own. Prices can change.
         </p>
         <div className="tko-grid">
           {tiles.map((t, i) => (

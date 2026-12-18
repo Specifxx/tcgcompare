@@ -172,17 +172,22 @@ export interface TakeoverTile {
 }
 
 /**
- * The grid, eBay and TCGplayer taking turns (eBay first), each list already in its tailored order (the product, its set, then the
- * most popular sealed). Where one side runs short the other fills. One product appears once per partner.
+ * The grid, TCGplayer-led (owner, 2026-12-18: "the pop-up ads should be more focused around TCG player"; takeover tags 12-18 Dec:
+ * TCGplayer tiles A$191.56 from 14 orders across Dex/MTG/TCG Prices/Gundam vs eBay tiles A$29.98 from 4): three TCGplayer tiles,
+ * then one eBay, repeating (TCGplayer first), each list already in its tailored order (the product, its set, then the most popular
+ * sealed). Where one side runs short the other fills. One product appears once, on TCGplayer when both have it.
  */
 export function mergeTiles(ebay: readonly TakeoverTile[], tcg: readonly TakeoverTile[], max = MAX_TILES): TakeoverTile[] {
   const out: TakeoverTile[] = [];
   const seen = new Set<string>();
-  const e = ebay.filter((t) => !seen.has(t.key) && seen.add(t.key));
   const t = tcg.filter((x) => !seen.has(x.key) && seen.add(x.key));
-  for (let i = 0; out.length < max && (i < e.length || i < t.length); i++) {
-    if (i < e.length && out.length < max) out.push(e[i]);
-    if (i < t.length && out.length < max) out.push(t[i]);
+  const e = ebay.filter((x) => !seen.has(x.key) && seen.add(x.key));
+  let ti = 0;
+  let ei = 0;
+  while (out.length < max && (ti < t.length || ei < e.length)) {
+    const ebaySlot = out.length % 4 === 3;
+    if ((ebaySlot && ei < e.length) || ti >= t.length) out.push(e[ei++]);
+    else out.push(t[ti++]);
   }
   return out;
 }
