@@ -49,8 +49,9 @@ export function returnPick(list: readonly LastSeen[], now: number): LastSeen | n
 
 export function rememberSealed(item: Omit<LastSeen, "t">, now: number = Date.now()): void {
   try {
-    if (!ok({ ...item, t: now })) return;
-    const list = withSeen(parseLast(localStorage.getItem(BX_LAST_KEY)), { ...item, t: now });
+    const e: LastSeen = { ...item, img: item.img && item.img.startsWith("https://") ? item.img : null, t: now };
+    if (!ok(e)) return;
+    const list = withSeen(parseLast(localStorage.getItem(BX_LAST_KEY)), e);
     localStorage.setItem(BX_LAST_KEY, JSON.stringify(list));
   } catch {
     /* private mode, full storage: never in the page's way */
