@@ -28,7 +28,7 @@ export interface BoardRow {
   id: string;
   /** when the Sniper posted it (ISO) */
   at: string;
-  kind: "restock" | "drop" | "preorder";
+  kind: "restock" | "drop" | "preorder" | "case";
   slug: string;
   name: string;
   img: string | null;
@@ -101,7 +101,7 @@ export function sortHot<T extends Pick<BoardRow, "id" | "at" | "state">>(rows: r
     .map((x) => x.r);
 }
 
-export const KIND_LABEL: Record<BoardRow["kind"], string> = { drop: "Price drop", restock: "Back in stock", preorder: "First pre-order" };
+export const KIND_LABEL: Record<BoardRow["kind"], string> = { drop: "Price drop", restock: "Back in stock", preorder: "First pre-order", case: "Case beats the box" };
 
 // THE PRICE GAP (owner's COO, 2026-11-26; Cluely study, move 1): the board's banner and every shared drop lead with ONE real
 // number, the spread between the cheapest and the dearest in-stock STORE for the same product in one market today. Never eBay,

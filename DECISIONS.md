@@ -3440,6 +3440,16 @@ Owner, 18 Dec: "boxes and cases everywhere", planned by Fable, built in one pass
   puts them first only for the "on" arm, so the CDN copy is one for everyone.
 - Not here yet: a guide box, the case line in price lists (2 Jan), last-viewed tile, case chip.
 
+## 2026-12-18: The Sealed Sniper posts cases that beat the single box
+
+Owner, 18 Dec: "boxes and cases everywhere". The Sniper now also posts a case whose price per box is 5% or more under the
+cheapest in-stock single box of the same set in the same market (`caseEvents`, `lib/sniper.ts`). The box is the same set's one
+Booster Box whose name is the case's name without " Case" (`boxOfCase`), never a guess between a set's play and collector boxes.
+The box count comes only from a number the store's own title states ("Case of 6", "6 Booster Boxes", "4 Box Case"): the
+handle for the candidate, then the live `/products/<handle>.js` title must state the same count and the live price must still
+beat the box (`boxCount`, `caseHolds`). One count only, 2 to 24; no number, no post. The case sits in its own TCGplayer band and
+its per-box price in the box's band, so a misread count is refused. At most one case post per game a day (the 8 Dec quality
+bar), a case and market once a week. `tests/sniper-cases.test.ts`.
 
 ## 2026-12-18: Boxes and cases in price alert emails (W9)
 

@@ -33,7 +33,7 @@ export default function Restocks() {
     .map((d) => ({ d, p: productById(d.p), s: stores.get(d.s) }))
     .filter((r): r is { d: typeof r.d; p: NonNullable<typeof r.p>; s: NonNullable<typeof r.s> } => !!r.p && !!r.s)
     .slice(0, 20);
-  const label = (d: (typeof drops)[number]["d"]) => (d.kind === "drop" ? `${d.pct}% lower` : d.kind === "preorder" ? "First pre-order" : "Back in stock");
+  const label = (d: (typeof drops)[number]["d"]) => (d.kind === "drop" ? `${d.pct}% lower` : d.kind === "preorder" ? "First pre-order" : d.kind === "case" ? "Case beats the box" : "Back in stock");
   const list = (items: typeof rows) => (
     <ol className="card-surface divide-y divide-ink-800">
       {items.slice(0, 60).map((r) => (
