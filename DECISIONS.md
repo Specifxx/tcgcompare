@@ -3475,3 +3475,15 @@ its photo's bottom corner (`ProductTile.tsx`, `.pc-chip`), `bx-only`. The tile i
 a link is not valid HTML, so the chip is a span (`role="link"`, focusable) that `BxTracker` turns into a visit to the case page
 from a window-capture listener (before the quick view's own document listener). Event `case_chip` {from}. Never on a deal tile
 and never in the v1 "View deals" slot. Remove (plan W7): under 10 chip clicks a week after 14 days.
+
+## 2026-12-18: "Still looking at …?" return card (boxes and cases programme, W4 step 2)
+
+Bill's idea in the plan: remember what a visitor looked at and show it again. From 2 Jan 2027, for the programme's "on" arm only
+(`bx-only`), a sealed product page remembers itself in the browser (`lib/bx-last.ts`, localStorage `bx-last`, the last 5, product
+slug, name, own-page link and photo; no cookie, nothing sent anywhere). On a later visit (the newest entry 30 minutes old or more)
+the home page and the sealed type lists show ONE inline card above the grid: "Still looking at <product>?" linking its own page.
+No price is claimed (a stored price can be days old; today's is one click away). Inline, never a pop-up, so it is outside the
+one-prompt rule. An inline boot marks `<html data-bxl="1">` before paint so CSS reserves the card's height (CLS 0). Placement
+`return-card` (ad_seen), event `return_card` on click. Remove (plan W4): under 20 clicks a week network-wide after 14 days.
+The rail's last-viewed first tile (the other half of W4 step 2) is not built here: the rails draw TCGplayer's own tiles, and a
+product the visitor viewed is often not among them.
