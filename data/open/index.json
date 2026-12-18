@@ -5116,7 +5116,7 @@
   {
    "d": "2026-12-18",
    "all": {
-    "n": 3482,
+    "n": 3479,
     "median": 4995,
     "level": 100
    },
@@ -5152,8 +5152,8 @@
      "level": 100
     },
     "disney-lorcana": {
-     "n": 107,
-     "median": 2843,
+     "n": 106,
+     "median": 2849,
      "level": 100
     },
     "dragon-ball-super-fusion-world": {
@@ -5182,8 +5182,8 @@
      "level": 100
     },
     "godzilla-card-game": {
-     "n": 7,
-     "median": 3499,
+     "n": 6,
+     "median": 3149,
      "level": 100
     },
     "grand-archive": {
@@ -5202,7 +5202,7 @@
      "level": 100
     },
     "magic-the-gathering": {
-     "n": 1198,
+     "n": 1197,
      "median": 6499,
      "level": 100
     },
