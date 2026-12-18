@@ -105,6 +105,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     // The boot scripts stamp data-theme and data-season on this element before React hydrates; React must not report that.
     <html lang="en" className={`${display.variable} ${sans.variable} ${mono.variable}`} data-festive={CHRISTMAS_FESTIVE_LAYER ? "on" : undefined} suppressHydrationWarning>
       <head>
+        {/* Address-bar search: lets a browser add this site as a search engine (lib/opensearch.ts). */}
+        <link rel="search" type="application/opensearchdescription+xml" title="TCG Prices" href="/opensearch.xml" />
         <script dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT + SEASON_BOOT_SCRIPT }} />
         {/* The test kit (lib/xp.ts): each live test's coin, and the CSS that draws the visitor's arm, before first paint. */}
         <script dangerouslySetInnerHTML={{ __html: XP_BOOT_SCRIPT }} />
