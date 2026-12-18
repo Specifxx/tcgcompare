@@ -1,7 +1,7 @@
 {
  "v": 1,
  "site": "sealed",
- "generatedAt": "2026-12-17T21:15:02.891Z",
+ "generatedAt": "2026-12-18T02:15:18.281Z",
  "links": {
   "US": {
    "deals": "https://tcgprices.app/black-friday",
@@ -97,73 +97,70 @@
    "kind": "preorder",
    "cluster": "cards",
    "region": "US",
-   "title": "TD03: Eternal Ascent Red•Green Starter Deck",
-   "url": "https://tcgprices.app/preorders/td03-eternal-ascent-red-green",
-   "cents": 1400,
+   "title": "Starter Deck 13: The Saiyan Raised on Earth Starter Deck",
+   "url": "https://tcgprices.app/preorders/starter-deck-13-the-saiyan-raised-on-earth",
+   "cents": 1599,
    "currency": "USD",
-   "store": "Stomping Grounds",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/738001_200w.jpg",
-   "releaseDate": "2026-12-18"
+   "store": "Gamers Guild AZ",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/721534_200w.jpg",
+   "releaseDate": "2027-01-22"
   },
   {
    "kind": "preorder",
    "cluster": "cards",
    "region": "US",
-   "title": "TD04: Eternal Ascent Blue•Purple Starter Deck",
-   "url": "https://tcgprices.app/preorders/td04-eternal-ascent-blue-purple",
-   "cents": 1400,
+   "title": "Starter Deck 14: The Prince of Saiyan Starter Deck",
+   "url": "https://tcgprices.app/preorders/starter-deck-14-the-prince-of-saiyan",
+   "cents": 1599,
    "currency": "USD",
-   "store": "Stomping Grounds",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/738004_200w.jpg",
-   "releaseDate": "2026-12-18"
+   "store": "Gamers Guild AZ",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/721537_200w.jpg",
+   "releaseDate": "2027-01-22"
   },
   {
    "kind": "preorder",
    "cluster": "cards",
    "region": "US",
-   "title": "ST-37: Starter Deck 37 The Desert Princess and the Pirates Starter Deck",
-   "url": "https://tcgprices.app/preorders/st-37-starter-deck-37-the-desert-princess-and-the-pirates",
-   "cents": 1699,
+   "title": "Malevolent VII Booster Box",
+   "url": "https://tcgprices.app/preorders/malevolent-vii",
+   "cents": 11999,
    "currency": "USD",
-   "store": "Many Realms",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/735362_200w.jpg",
-   "releaseDate": "2026-12-18"
+   "store": "The Collection Realm",
+   "releaseDate": "2027-01-22"
   },
   {
    "kind": "preorder",
    "cluster": "cards",
    "region": "US",
-   "title": "ST-38: Starter Deck 38 Baroque Works Starter Deck",
-   "url": "https://tcgprices.app/preorders/st-38-starter-deck-38-baroque-works",
-   "cents": 1999,
+   "title": "BP03: Eternal Ascent Booster Box",
+   "url": "https://tcgprices.app/preorders/bp03-eternal-ascent",
+   "cents": 3999,
    "currency": "USD",
-   "store": "Double Infinity Gaming",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/735364_200w.jpg",
-   "releaseDate": "2026-12-18"
+   "store": "cardboardfiat",
+   "releaseDate": "2027-01-29"
   },
   {
    "kind": "preorder",
    "cluster": "cards",
    "region": "US",
-   "title": "Persona 30th Anniversary Booster Box",
-   "url": "https://tcgprices.app/preorders/persona-30th-anniversary",
-   "cents": 4595,
+   "title": "Bouncer Bound Booster Box",
+   "url": "https://tcgprices.app/preorders/bouncer-bound",
+   "cents": 4099,
    "currency": "USD",
-   "store": "tcgguy",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/716031_200w.jpg",
-   "releaseDate": "2026-12-18"
+   "store": "cardboardfiat",
+   "releaseDate": "2027-01-29"
   },
   {
    "kind": "preorder",
    "cluster": "cards",
    "region": "US",
-   "title": "Booster Set 5: Overlord Zero Booster Box",
-   "url": "https://tcgprices.app/preorders/booster-set-5-overlord-zero",
-   "cents": 5499,
+   "title": "Immortal Phoenix Booster Box",
+   "url": "https://tcgprices.app/preorders/immortal-phoenix",
+   "cents": 6000,
    "currency": "USD",
-   "store": "Holo Horse Games LLC",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/735932_200w.jpg",
-   "releaseDate": "2026-12-18"
+   "store": "Skybox Collectibles",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/736402_200w.jpg",
+   "releaseDate": "2027-01-29"
   }
  ]
 }
