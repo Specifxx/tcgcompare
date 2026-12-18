@@ -45,9 +45,10 @@ test("takeover: tailored query and page kinds", () => {
   assert.deepEqual(parseViewed("not json"), []);
 });
 
-test("takeover: eBay and TCGplayer take turns, one fills for the other", () => {
+test("takeover: TCGplayer-led (three TCGplayer, one eBay), one fills for the other", () => {
   const out = mergeTiles([t("e1", "ebay"), t("e2", "ebay")], [t("t1", "tcgplayer"), t("t2", "tcgplayer"), t("t3", "tcgplayer"), t("t4", "tcgplayer")]);
-  assert.deepEqual(out.map((x) => x.key), ["e1", "t1", "e2", "t2", "t3", "t4"]);
+  assert.deepEqual(out.map((x) => x.key), ["t1", "t2", "t3", "e1", "t4", "e2"]);
+  assert.deepEqual(mergeTiles([t("e1", "ebay"), t("e2", "ebay"), t("e3", "ebay")], [t("t1", "tcgplayer")]).map((x) => x.key), ["t1", "e1", "e2", "e3"]);
   assert.equal(mergeTiles(Array.from({ length: 9 }, (_, i) => t(`e${i}`, "ebay")), Array.from({ length: 9 }, (_, i) => t(`t${i}`, "tcgplayer"))).length, 8);
   assert.equal(closeBucket(5200), "5");
   assert.equal(closeBucket(40_000), "31+");

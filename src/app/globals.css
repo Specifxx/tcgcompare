@@ -2551,3 +2551,17 @@ html[data-bxl="1"] .bx-last-slot { display: block; height: 4.5rem; margin-bottom
 .bx-last-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
 .bx-last-go { flex: none; font-size: 0.875rem; font-weight: 600; white-space: nowrap; }
 @media (max-width: 480px) { .bx-last-go { display: none; } }
+
+/* tg1 (lib/xp.ts, 19 Dec 2026 to 2 Jan 2027; owner 18 Dec: "maybe TCG player can have a bit of a glow"): in the "glow" arm every
+   TCGplayer row ([data-tcg-row]) gets a soft brand wash, a bar on its left edge and a ring on its button. Colour and shadow only:
+   nothing moves (no layout shift), no row is called the cheapest, the Ad tag stays. <html data-xp-tg1> is set before the first paint. */
+html[data-xp-tg1="glow"] [data-tcg-row] > td {
+  background-color: rgba(36, 87, 224, 0.07);
+}
+html[data-xp-tg1="glow"] [data-tcg-row] > td:first-child {
+  box-shadow: inset 3px 0 0 #2457e0;
+}
+html[data-xp-tg1="glow"] [data-tcg-row] a.btn-soft,
+html[data-xp-tg1="glow"] [data-tcg-row] a.btn-primary {
+  box-shadow: 0 0 0 3px rgba(36, 87, 224, 0.22), 0 0 14px rgba(36, 87, 224, 0.35);
+}
