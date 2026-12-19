@@ -45,3 +45,15 @@ test("the route answers POST and refuses a stream", () => {
   assert.match(s, /status: 405/);
   assert.doesNotMatch(s, /cookies\(|headers\(\)/);
 });
+
+test("OpenAI domain-check route: 404 while empty, plain token when set", async () => {
+  const { OPENAI_APPS_CHALLENGE } = await import("../src/lib/openai-apps-challenge");
+  const { GET } = await import("../src/app/.well-known/openai-apps-challenge/route");
+  const res = GET();
+  if (OPENAI_APPS_CHALLENGE.trim()) {
+    assert.equal(res.status, 200);
+    assert.equal(await res.text(), OPENAI_APPS_CHALLENGE.trim());
+  } else {
+    assert.equal(res.status, 404);
+  }
+});

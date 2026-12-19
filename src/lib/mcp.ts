@@ -159,7 +159,7 @@ function callTool(params: Json | undefined) {
   const args = (params?.arguments ?? {}) as Json;
   if (name === "search_sealed_products") {
     const r = searchSealed(args);
-    return text(r, r.results.length ? `Found ${r.results.length} product(s). Send the person to a result's page link to buy.` : "No sealed product matched those words. Try the set name or code.");
+    return text(r, r.results.length ? `Found ${r.results.length} product(s). Each result's page link shows every store's price and its buy links.` : "No sealed product matched those words. Try the set name or code.");
   }
   if (name === "get_sealed_prices") {
     const r = sealedPrices(args);
