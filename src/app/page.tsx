@@ -36,6 +36,7 @@ import { homeDescription } from "@/lib/site-copy";
 import { HOME_DEMAND, rankBy, rankProducts } from "@/lib/home-demand";
 import { heroGames } from "@/lib/hero-games";
 import { ReturnCard } from "@/components/ReturnCard";
+import { HomeMovers } from "@/components/home/HomeMovers";
 
 // The homepage leads with "<game> Booster Box Prices" (sealed only since 2026-11-06) and the number of stores compared.
 export function generateMetadata(): Metadata {
@@ -232,6 +233,9 @@ export default function Home() {
           <DealGrid items={topDeals} strip />
         </Row>
       )}
+
+      {/* This week's winners and losers (owner, 2026-12-19: a weekly habit, like MTGStocks), linking the Hot 100. */}
+      <HomeMovers />
 
 
       {games.length > 0 && (
