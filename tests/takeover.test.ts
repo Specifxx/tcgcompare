@@ -15,7 +15,7 @@ test("takeover: window to 16 Jan 2027 (owner, 2026-12-16), off switches, core-up
   assert.equal(takeoverOn(mid, undefined, true), false, "CORE_QUIET switches it off");
   assert.equal(takeoverOn(TAKEOVER.end, undefined, false), false);
   assert.ok(TAKEOVER.end <= Date.UTC(2027, 0, 16, 0, 0) + 48 * 3600e3, "not open-ended");
-  assert.equal(CLOSE_LOCK_MS, 5000);
+  assert.equal(CLOSE_LOCK_MS, 3000);
 });
 
 test("takeover: timing and frequency", () => {
@@ -24,9 +24,10 @@ test("takeover: timing and frequency", () => {
   assert.equal(nextOpenIn(e, 3, 0), LATER_PAGE_MS);
   assert.equal(nextOpenIn({ shows: 1, lastPage: 1, closedAt: 0 }, 2, 0), null, "still open: wait");
   assert.equal(nextOpenIn({ shows: 1, lastPage: 1, closedAt: 1000 }, 2, 100_000), null, "the next page is skipped");
-  assert.equal(nextOpenIn({ shows: 1, lastPage: 1, closedAt: 1000 }, 3, 100_000), LATER_PAGE_MS, "every second page");
-  assert.equal(nextOpenIn({ shows: 1, lastPage: 1, closedAt: 1000 }, 3, 2000), 29_000, "never within 30 s of a close");
-  assert.ok((nextOpenIn({ shows: 1, lastPage: 4, closedAt: 1000 }, 4, 1000) ?? 0) >= 45_000, "same page waits after a close");
+  assert.equal(nextOpenIn({ shows: 1, lastPage: 1, closedAt: 1000 }, 3, 100_000), null, "two pages on is still free");
+  assert.equal(nextOpenIn({ shows: 1, lastPage: 1, closedAt: 1000 }, 4, 100_000), LATER_PAGE_MS, "every third page");
+  assert.equal(nextOpenIn({ shows: 1, lastPage: 1, closedAt: 1000 }, 4, 2000), 29_000, "never within 30 s of a close");
+  assert.equal(nextOpenIn({ shows: 1, lastPage: 4, closedAt: 1000 }, 4, 1e9), null, "a closed pop-up never comes back on the same page");
   assert.equal(nextOpenIn({ shows: MAX_PER_VISIT, lastPage: 1, closedAt: 1 }, 9, 1e9), null);
 });
 

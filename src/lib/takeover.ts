@@ -32,22 +32,29 @@ export const PAUSED_HOURS = 0;
 // show already carries both partners (eBay and TCGplayer taking turns), so the click's `src` is the split. Events v=2 from here.
 export const TAKEOVER = { start: Date.UTC(2026, 11, 12, 0, 0), end: Date.UTC(2027, 0, 16, 0, 0) + PAUSED_HOURS * 3600e3 };
 /** Every event carries v. */
-export const TAKEOVER_VERSION = 2;
+// SOFTER (owner, 2026-12-19: a visitor called one of our sites "really annoying with mandatory pop up ads, with countdown timers …
+// Avoid it"; "make the pop-ups less mandatory … like 3 seconds"; the same change as the shared takeover kit's "k2" on every other
+// site): the close lock 5 s -> 3 s, every third page instead of every second, at most 4 a visit, and a closed pop-up never comes back
+// on the same page (REOPEN_SAME_PAGE). Events carry the new version so the softer period reads apart.
+export const TAKEOVER_VERSION = 3;
 
 /** The close button (and Escape, and a tap outside) do nothing for this long after it opens. */
-export const CLOSE_LOCK_MS = 5000;
+export const CLOSE_LOCK_MS = 3000;
 /** A visit's first page: the page the visitor came for shows first. */
 export const FIRST_PAGE_MS = 4000;
 /** A later page of the visit that is due. */
 export const LATER_PAGE_MS = 1500;
 /** It shows again on every PAGE_EVERY-th page view after the last show. */
-export const PAGE_EVERY = 2;
-/** A visitor still on the same page this long after closing it sees it again. */
+export const PAGE_EVERY = 3;
+/** Off since the softer version: a closed pop-up stays closed on that page. On, a visitor still on the same page REPEAT_AFTER_MS
+ *  after closing it would see it again. */
+export const REOPEN_SAME_PAGE = false;
+/** Only read when REOPEN_SAME_PAGE is on. */
 export const REPEAT_AFTER_MS = 50_000;
 /** Never two shows closer than this, whatever the pages. */
 export const MIN_GAP_MS = 30_000;
 /** A ceiling a visit (one tab session). */
-export const MAX_PER_VISIT = 8;
+export const MAX_PER_VISIT = 4;
 /** At most this many tiles (2 columns on a phone, 4 on a desktop). */
 export const MAX_TILES = 8;
 /** Fewer tiles than this and it does not open (recorded "empty"). */
@@ -81,7 +88,7 @@ export function nextOpenIn(s: TakeoverState, page: number, now: number): number 
   if (!s.closedAt) return null;
   const gap = Math.max(0, s.closedAt + MIN_GAP_MS - now);
   if (page - s.lastPage >= PAGE_EVERY) return Math.max(LATER_PAGE_MS, gap);
-  if (page === s.lastPage) return Math.max(s.closedAt + REPEAT_AFTER_MS - now, gap, 0);
+  if (page === s.lastPage && REOPEN_SAME_PAGE) return Math.max(s.closedAt + REPEAT_AFTER_MS - now, gap, 0);
   return null;
 }
 
