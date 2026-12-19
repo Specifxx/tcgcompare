@@ -25,6 +25,11 @@ export default function Privacy() {
         Our Chrome extension collects nothing either: it downloads one public price file from this site without cookies, keeps it and your market choice in your
         browser, runs only on TCGplayer product pages, and sends nothing about you or the pages you visit anywhere. Details on <a href="/extension">the extension page</a>.
       </p>
+      <p>
+        Our price-check app for AI assistants (the MCP server at /mcp, used by ChatGPT, Claude and other assistants) stores nothing either: it answers each
+        question from our public price files, saves no record of what was asked, who asked or which assistant sent it, and uses no cookies (our host keeps its
+        usual short-lived request logs, as for every page).
+      </p>
       <p>Buy links are affiliate links: eBay, TCGplayer and Amazon may set their own cookies when you follow one, under their own privacy policies.</p>
       <p>Questions: <a href={`mailto:${SITE.supportEmail}`}>{SITE.supportEmail}</a>.</p>
     </StaticPage>
