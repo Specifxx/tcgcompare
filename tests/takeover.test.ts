@@ -15,7 +15,7 @@ test("takeover: window to 16 Jan 2027 (owner, 2026-12-16), off switches, core-up
   assert.equal(takeoverOn(mid, undefined, true), false, "CORE_QUIET switches it off");
   assert.equal(takeoverOn(TAKEOVER.end, undefined, false), false);
   assert.ok(TAKEOVER.end <= Date.UTC(2027, 0, 16, 0, 0) + 48 * 3600e3, "not open-ended");
-  assert.equal(CLOSE_LOCK_MS, 5000);
+  assert.equal(CLOSE_LOCK_MS, 3000);
 });
 
 test("takeover: timing and frequency", () => {

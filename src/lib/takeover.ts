@@ -35,7 +35,7 @@ export const TAKEOVER = { start: Date.UTC(2026, 11, 12, 0, 0), end: Date.UTC(202
 export const TAKEOVER_VERSION = 2;
 
 /** The close button (and Escape, and a tap outside) do nothing for this long after it opens. */
-export const CLOSE_LOCK_MS = 5000;
+export const CLOSE_LOCK_MS = 3000; // owner 2026-12-19: 3 s
 /** A visit's first page: the page the visitor came for shows first. */
 export const FIRST_PAGE_MS = 4000;
 /** A later page of the visit that is due. */
