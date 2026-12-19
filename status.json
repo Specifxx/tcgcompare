@@ -1,0 +1,93 @@
+{
+ "v": 1,
+ "site": "tcgprices.app",
+ "at": "2026-12-19T15:10:30.219Z",
+ "overall": "warn",
+ "checks": [
+  {
+   "name": "Live site",
+   "status": "warn",
+   "detail": "SITE_URL repository variable not set — live checks skipped"
+  },
+  {
+   "name": "The sealed hub",
+   "status": "warn",
+   "detail": "SITE_URL repository variable not set — live checks skipped"
+  },
+  {
+   "name": "Retired card URLs redirect",
+   "status": "warn",
+   "detail": "SITE_URL repository variable not set — live checks skipped"
+  },
+  {
+   "name": "eBay account-deletion endpoint",
+   "status": "warn",
+   "detail": "SITE_URL repository variable not set — live checks skipped"
+  },
+  {
+   "name": "Best Basket shipping",
+   "status": "ok",
+   "detail": "983 of 1372 stores measured, 4h old"
+  },
+  {
+   "name": "New games on TCGplayer",
+   "status": "warn",
+   "detail": "New on TCGplayer and not listed here: Hellbreak (category 95, since 2026-12-14, 2 sets). Add it to SITE.lines if it has a market, or to NEW_GAMES_IGNORED with a reason."
+  },
+  {
+   "name": "Daily price import",
+   "status": "ok",
+   "detail": "4.4h old"
+  },
+  {
+   "name": "Restock tracker",
+   "status": "ok",
+   "detail": "800 restocks kept, 4.3h old"
+  },
+  {
+   "name": "Sealed Sniper",
+   "status": "ok",
+   "detail": "5 posted of 23 new candidates, 4.3h ago"
+  },
+  {
+   "name": "Store imports",
+   "status": "ok",
+   "detail": "1372 stores"
+  },
+  {
+   "name": "eBay prices",
+   "status": "ok",
+   "detail": "2869 eBay prices on 2869 products; 1610/4600 calls on 2026-12-19 (Pacific)"
+  },
+  {
+   "name": "Own store crawl",
+   "status": "ok",
+   "detail": "1027 of 1044 stores read, 7913/12000 requests, 12437 of 262004 listings taken, 12139 offers, 130 carried, stopped {\"currency-unknown\":6,\"robots-unreachable\":2,\"blocked\":3,\"currency-mismatch\":6}, 4.4h old"
+  },
+  {
+   "name": "Feed shops",
+   "status": "ok",
+   "detail": "1 feed shops read within 54h"
+  },
+  {
+   "name": "Search Console weekly",
+   "status": "ok",
+   "detail": "last week recorded 2026-12-15, 5452 impressions in 28 days"
+  },
+  {
+   "name": "Index gate",
+   "status": "ok",
+   "detail": "1185 of 5079 sealed product pages qualify for the index and sitemap"
+  },
+  {
+   "name": "Family feed",
+   "status": "ok",
+   "detail": "12 items, 4.3h old; 8 sister feeds (rift, op, dex, mtg, gundam, lorcana, ygo, cyberpunk)"
+  },
+  {
+   "name": "Amazon ASIN finder",
+   "status": "ok",
+   "detail": "AU: off, 4h ago; CA: off, 4h ago; EU: off, 4h ago; UK: off, 4h ago; US: off, 4h ago"
+  }
+ ]
+}
