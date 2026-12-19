@@ -3539,3 +3539,19 @@ websites ... make sure like it's pretty beautiful."
   (Rift, own coin `pb1-arm`, event `rift_pb1`). Bubble events: `bubble` {k: shown|open|close|click|dismiss|empty, v}.
 - **Ship rule.** Bubble wins if paid clicks per exposed visitor hold or rise and buy, deep and back do not fall: then the bubble
   replaces the pop-up on phones. Otherwise the pop-up stays and the bubble is removed.
+
+## 2026-12-19: a price-check app for ChatGPT, Claude and other assistants at /mcp (owner)
+
+Bill (19 Dec): "people are going to start getting AI to do their shopping for them … it goes to [our site] and they still have a tracked
+link", then tapped "Build it and list it" (a free read-only app in the ChatGPT and Claude directories, under the company account).
+
+- **What.** `/mcp` (`src/app/mcp/route.ts`, `src/lib/mcp.ts`): a stateless MCP server over Streamable HTTP (JSON-RPC POST, no SSE,
+  GET 405, no sign-in). Two read-only tools: `search_sealed_products` (query, market, game, limit) and `get_sealed_prices` (slug, URL
+  or id, market). Every answer carries the product's page here (`/card/<slug>`) and the time prices were read.
+- **Store prices only, no outside links.** Answers name stores and their own prices in the market's currency (`topStoreOffers` /
+  `cheapestStoreOffers`, which already drop TCGplayer, eBay and Amazon and other currencies). No store URL, no eBay, TCGplayer market
+  or Amazon number (the 17 Dec licensing audit: those are not ours to hand to another product). The buyer reaches the tagged buy links
+  only on our page, so an assistant passes on our page, never a bare or tagged store link (the 18 Dec shared-link rule; EPN 3.C).
+- **No state.** Nothing is stored per request, no cookies, `no-store` and `noindex`; privacy page says so. It reads the same files as
+  the pages, so it costs one function call per question.
+- `tests/mcp.test.ts` pins the protocol, the store-only answers and that no marketplace link leaves the server.
