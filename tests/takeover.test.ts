@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
-  CLOSE_LOCK_MS, FIRST_PAGE_MS, LATER_PAGE_MS, MAX_PER_VISIT, TAKEOVER, closeBucket, mergeTiles, nextOpenIn, pageKind, parseViewed,
+  CLOSE_LOCK_MS, LATER_PAGE_MS, MAX_PER_VISIT, TAKEOVER, closeBucket, mergeTiles, nextOpenIn, pageKind, parseViewed,
   rememberViewed, takeoverOn, takeoverPathAllowed, takeoverQuery, type TakeoverTile,
 } from "../src/lib/takeover";
 
@@ -15,12 +15,14 @@ test("takeover: window to 16 Jan 2027 (owner, 2026-12-16), off switches, core-up
   assert.equal(takeoverOn(mid, undefined, true), false, "CORE_QUIET switches it off");
   assert.equal(takeoverOn(TAKEOVER.end, undefined, false), false);
   assert.ok(TAKEOVER.end <= Date.UTC(2027, 0, 16, 0, 0) + 48 * 3600e3, "not open-ended");
-  assert.equal(CLOSE_LOCK_MS, 3000, "owner 19 Dec: 3 s");
+  assert.equal(CLOSE_LOCK_MS, 2000, "owner 19 Dec: under 5 s, toned down to 2 s");
+  assert.equal(MAX_PER_VISIT, 2);
 });
 
 test("takeover: timing and frequency", () => {
   const e = { shows: 0, lastPage: 0, closedAt: 0 };
-  assert.equal(nextOpenIn(e, 1, 0), FIRST_PAGE_MS);
+  assert.equal(nextOpenIn(e, 1, 0), null, "never the landing page (v4)");
+  assert.equal(nextOpenIn(e, 2, 0), LATER_PAGE_MS);
   assert.equal(nextOpenIn(e, 3, 0), LATER_PAGE_MS);
   assert.equal(nextOpenIn({ shows: 1, lastPage: 1, closedAt: 0 }, 2, 0), null, "still open: wait");
   assert.equal(nextOpenIn({ shows: 1, lastPage: 1, closedAt: 1000 }, 2, 100_000), null, "the next page is skipped");
@@ -45,10 +47,10 @@ test("takeover: tailored query and page kinds", () => {
   assert.deepEqual(parseViewed("not json"), []);
 });
 
-test("takeover: TCGplayer-led (three TCGplayer, one eBay), one fills for the other", () => {
+test("takeover: TCGplayer only, eBay just fills a short grid", () => {
   const out = mergeTiles([t("e1", "ebay"), t("e2", "ebay")], [t("t1", "tcgplayer"), t("t2", "tcgplayer"), t("t3", "tcgplayer"), t("t4", "tcgplayer")]);
-  assert.deepEqual(out.map((x) => x.key), ["t1", "t2", "t3", "e1", "t4", "e2"]);
-  assert.deepEqual(mergeTiles([t("e1", "ebay"), t("e2", "ebay"), t("e3", "ebay")], [t("t1", "tcgplayer")]).map((x) => x.key), ["t1", "e1", "e2", "e3"]);
+  assert.deepEqual(out.map((x) => x.key), ["t1", "t2", "t3", "t4", "e1", "e2"]);
+  assert.deepEqual(mergeTiles([t("e1", "ebay")], Array.from({ length: 9 }, (_, i) => t(`t${i}`, "tcgplayer"))).map((x) => x.key).includes("e1"), false);
   assert.equal(mergeTiles(Array.from({ length: 9 }, (_, i) => t(`e${i}`, "ebay")), Array.from({ length: 9 }, (_, i) => t(`t${i}`, "tcgplayer"))).length, 8);
   assert.equal(closeBucket(5200), "5");
   assert.equal(closeBucket(40_000), "31+");

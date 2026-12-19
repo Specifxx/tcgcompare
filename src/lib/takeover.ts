@@ -35,10 +35,13 @@ export const TAKEOVER = { start: Date.UTC(2026, 11, 12, 0, 0), end: Date.UTC(202
 // CALMER from 19 Dec 2026 (owner, after a visitor wrote "a really annoying site with mandatory pop up ads, with countdown timers …
 // avoid it": "make the pop-ups less mandatory … like 3 seconds"): the close lock is 3 s (was 5), a close stays closed on that page
 // (the same-page repeat is off: SAME_PAGE_REPEAT), and at most 6 a visit (was 8). Events carry the next version from here.
-export const TAKEOVER_VERSION = 3;
+// TONED DOWN from 19 Dec 2026 (owner, after the pop-up retention read: "Tone it down then please. And also reduce the time - make it
+// less than 5 seconds"): never on the visit's first (landing) page, then the 2nd and 4th page, at most 2 a visit, lock 2 s, TCGplayer
+// tiles only. Events carry v=4 from here.
+export const TAKEOVER_VERSION = 4;
 
 /** The close button (and Escape, and a tap outside) do nothing for this long after it opens. */
-export const CLOSE_LOCK_MS = 3000;
+export const CLOSE_LOCK_MS = 2000;
 /** A visit's first page: the page the visitor came for shows first. */
 export const FIRST_PAGE_MS = 4000;
 /** A later page of the visit that is due. */
@@ -52,7 +55,7 @@ export const SAME_PAGE_REPEAT = false;
 /** Never two shows closer than this, whatever the pages. */
 export const MIN_GAP_MS = 30_000;
 /** A ceiling a visit (one tab session). */
-export const MAX_PER_VISIT = 6;
+export const MAX_PER_VISIT = 2;
 /** At most this many tiles (2 columns on a phone, 4 on a desktop). */
 export const MAX_TILES = 8;
 /** Fewer tiles than this and it does not open (recorded "empty"). */
@@ -77,12 +80,12 @@ export function parseState(raw: string | null): TakeoverState {
 
 /**
  * When it next opens on this page (ms from now), or null for not on this page. `page` is the visit's page number (1 = the first).
- * First show: on the visit's first page it is on. After that: every PAGE_EVERY-th page after the last show, or the same page
+ * First show: on the visit's first page it is on after the landing page (never the landing page, v4). After that: every PAGE_EVERY-th page after the last show, or the same page
  * REPEAT_AFTER_MS after it was closed; never within MIN_GAP_MS of the last close, never more than MAX_PER_VISIT a visit.
  */
 export function nextOpenIn(s: TakeoverState, page: number, now: number): number | null {
   if (s.shows >= MAX_PER_VISIT) return null;
-  if (s.shows === 0) return page <= 1 ? FIRST_PAGE_MS : LATER_PAGE_MS;
+  if (s.shows === 0) return page <= 1 ? null : LATER_PAGE_MS;
   if (!s.closedAt) return null;
   const gap = Math.max(0, s.closedAt + MIN_GAP_MS - now);
   if (page - s.lastPage >= PAGE_EVERY) return Math.max(LATER_PAGE_MS, gap);
@@ -177,24 +180,15 @@ export interface TakeoverTile {
 }
 
 /**
- * The grid, TCGplayer-led (owner, 2026-12-18: "the pop-up ads should be more focused around TCG player"; takeover tags 12-18 Dec:
- * TCGplayer tiles A$191.56 from 14 orders across Dex/MTG/TCG Prices/Gundam vs eBay tiles A$29.98 from 4): three TCGplayer tiles,
- * then one eBay, repeating (TCGplayer first), each list already in its tailored order (the product, its set, then the most popular
- * sealed). Where one side runs short the other fills. One product appears once, on TCGplayer when both have it.
+ * The grid, TCGplayer only (owner, 2026-12-19: "Tone it down then please", after the pop-up retention read: TCGplayer tiles earned
+ * about six times what eBay tiles did, 12-18 Dec): the TCGplayer tiles in their tailored order (the product, its set, then the most
+ * popular sealed); eBay tiles only fill the grid when TCGplayer has too few. One product appears once, on TCGplayer when both have it.
  */
 export function mergeTiles(ebay: readonly TakeoverTile[], tcg: readonly TakeoverTile[], max = MAX_TILES): TakeoverTile[] {
-  const out: TakeoverTile[] = [];
   const seen = new Set<string>();
   const t = tcg.filter((x) => !seen.has(x.key) && seen.add(x.key));
   const e = ebay.filter((x) => !seen.has(x.key) && seen.add(x.key));
-  let ti = 0;
-  let ei = 0;
-  while (out.length < max && (ti < t.length || ei < e.length)) {
-    const ebaySlot = out.length % 4 === 3;
-    if ((ebaySlot && ei < e.length) || ti >= t.length) out.push(e[ei++]);
-    else out.push(t[ti++]);
-  }
-  return out;
+  return [...t, ...e].slice(0, max);
 }
 
 /** Seconds open before it was closed, in buckets: 5, 6-10, 11-30, 31+. */
