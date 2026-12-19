@@ -1,7 +1,7 @@
 {
  "v": 1,
  "site": "sealed",
- "generatedAt": "2026-12-19T16:27:57.961Z",
+ "generatedAt": "2026-12-19T20:36:39.758Z",
  "links": {
   "US": {
    "deals": "https://tcgprices.app/black-friday",
@@ -61,7 +61,7 @@
    "currency": "USD",
    "store": "Primepull TCG",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/654170_200w.jpg",
-   "refCents": 150874,
+   "refCents": 150872,
    "refLabel": "TCGplayer market price",
    "savingPct": 30
   },
@@ -89,9 +89,9 @@
    "currency": "USD",
    "store": "Primepull TCG",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/580708_200w.jpg",
-   "refCents": 183596,
+   "refCents": 182536,
    "refLabel": "TCGplayer market price",
-   "savingPct": 27
+   "savingPct": 26
   },
   {
    "kind": "preorder",

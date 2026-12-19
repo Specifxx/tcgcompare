@@ -5276,14 +5276,14 @@
   {
    "d": "2026-12-19",
    "all": {
-    "n": 3495,
+    "n": 3492,
     "median": 4995,
     "level": 100
    },
    "games": {
     "alpha-clash": {
-     "n": 9,
-     "median": 2124,
+     "n": 8,
+     "median": 2060,
      "level": 100
     },
     "battle-spirits-saga": {
@@ -5337,7 +5337,7 @@
      "level": 100
     },
     "flesh-and-blood": {
-     "n": 121,
+     "n": 120,
      "median": 1990,
      "level": 100
     },
@@ -5362,7 +5362,7 @@
      "level": 100
     },
     "magic-the-gathering": {
-     "n": 1197,
+     "n": 1196,
      "median": 6499,
      "level": 100
     },
@@ -5377,7 +5377,7 @@
      "level": 100
     },
     "pokemon": {
-     "n": 702,
+     "n": 701,
      "median": 5499,
      "level": 100
     },
@@ -5417,7 +5417,7 @@
      "level": 100
     },
     "weiss-schwarz": {
-     "n": 154,
+     "n": 155,
      "median": 2000,
      "level": 100
     },
