@@ -3539,3 +3539,13 @@ websites ... make sure like it's pretty beautiful."
   (Rift, own coin `pb1-arm`, event `rift_pb1`). Bubble events: `bubble` {k: shown|open|close|click|dismiss|empty, v}.
 - **Ship rule.** Bubble wins if paid clicks per exposed visitor hold or rise and buy, deep and back do not fall: then the bubble
   replaces the pop-up on phones. Otherwise the pop-up stays and the bubble is removed.
+
+## 2026-12-19: This week's winners and losers on the home page
+
+Owner, 19 Dec 2026 (picked "Hubs + weekly movers + Reddit" after the "have we peaked?" read): copy MTGStocks' habit loop, a
+movers box people check and a named weekly post. TCG Prices already has the weekly post: the Hot 100 (`/hot-100`, risers and the
+week's biggest drops, posted to Reddit weekly), so no second dated post was added here (two pages ranking the same week would be
+duplicate content under the core update). The home page gets a "This week's winners and losers" row after Today's top deals
+(`components/home/HomeMovers.tsx`): the Hot 100's top five risers and five biggest drops from the same history and rules, products
+at the featuring floor or US$3 and up, linking to `/hot-100`; left out when either side has fewer than three moves. The Friday
+email and Discord roundup link `/hot-100` for this site.
