@@ -1,0 +1,87 @@
+{
+  "at": "2026-12-19T09:46:19.785Z",
+  "clips": [
+    {
+      "id": "rift-giveaway",
+      "ok": true,
+      "frames": 608,
+      "seconds": 17.356,
+      "steps": [
+        {
+          "i": 0,
+          "ok": true
+        },
+        {
+          "i": 1,
+          "ok": true
+        },
+        {
+          "i": 2,
+          "ok": true
+        },
+        {
+          "i": 3,
+          "ok": true
+        },
+        {
+          "i": 4,
+          "ok": true
+        },
+        {
+          "i": 5,
+          "ok": true
+        },
+        {
+          "i": 6,
+          "ok": true
+        },
+        {
+          "i": 7,
+          "ok": true
+        },
+        {
+          "i": 8,
+          "ok": true
+        },
+        {
+          "i": 9,
+          "ok": true
+        }
+      ],
+      "file": "rift-giveaway.mp4"
+    },
+    {
+      "id": "tcgp-takeover",
+      "ok": true,
+      "frames": 366,
+      "seconds": 15.158,
+      "steps": [
+        {
+          "i": 0,
+          "ok": true
+        },
+        {
+          "i": 1,
+          "ok": true
+        },
+        {
+          "i": 2,
+          "ok": true
+        },
+        {
+          "i": 3,
+          "ok": true
+        },
+        {
+          "i": 4,
+          "ok": true
+        },
+        {
+          "i": 5,
+          "ok": true
+        }
+      ],
+      "file": "tcgp-takeover.mp4"
+    }
+  ]
+}
