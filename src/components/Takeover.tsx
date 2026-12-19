@@ -41,6 +41,12 @@ import {
 import { NoPopupsForPremium } from "@/components/premium/NoPopupsForPremium";
 import { POPUP_UPSELL_TEXT, notePopupUpsellClick } from "@/lib/popup-upsell";
 import { trackPremium } from "@/lib/premium-member";
+import { DealsBubble, type BubbleTile } from "./DealsBubble";
+import { PB1, bubbleDue, bubblePathAllowed, countBubbleView, isPhoneWidth, pb1Live } from "@/lib/deals-bubble";
+import { xpArm, xpSeen } from "@/lib/xp";
+import { sealedTier } from "@/lib/sealed-rank";
+import { goHref } from "@/lib/affiliate";
+import type { Market } from "@/lib/site-types";
 
 function send(props: Record<string, string | number>): void {
   try {
@@ -295,11 +301,91 @@ function TakeoverShown() {
   );
 }
 
+/** TCGplayer's tiles from the takeover's own route (CDN-cached), cases first, then boxes, each in the route's order; /go links re-tagged bubble-tcg. */
+async function bubbleTiles(url: string, market: Market, fx: Record<string, number> | undefined): Promise<BubbleTile[]> {
+  try {
+    const r = await fetch(url, { headers: { Accept: "application/json" } });
+    if (!r.ok) return [];
+    const j = (await r.json()) as { tcg?: TakeoverTile[] };
+    const tcg = (Array.isArray(j.tcg) ? j.tcg : []).filter((t) => t.src === "tcgplayer");
+    return tcg
+      .map((t, i) => ({ t, i, tier: sealedTier(t.name) }))
+      .sort((a, b) => a.tier - b.tier || a.i - b.i)
+      .map(({ t }) => ({
+        key: t.key,
+        href: t.href.replace("from=takeover-tcg", "from=bubble-tcg"),
+        image: t.image || null,
+        name: t.name,
+        price: tcgAdPrice(t.cents, market, fx),
+      }));
+  } catch {
+    return [];
+  }
+}
+
+const BUBBLE_ALL = goHref({ url: "https://www.tcgplayer.com/search/all/product?view=grid", source: "tcgplayer", market: "US" }, undefined, "bubble-tcg-all");
+
+/**
+ * pb1 (lib/deals-bubble.ts, lib/xp.ts pb1; owner, 2026-12-19): on a phone, the browsers in arm "bubble" get the deals bubble INSTEAD
+ * of the pop-up; arm "popup" (the control) and desktop are exactly as before. TCG Prices' takeover has no holdout. The visit's pages
+ * are counted for both arms here: the exposure is its 2nd page, `deep` its 3rd. Events: `bubble` {k, v}.
+ */
+function TakeoverOrBubble() {
+  const pathname = usePathname() ?? "/";
+  const { market, fx } = useMarket();
+  const [mode, setMode] = useState<"kit" | "bubble" | null>(null);
+  const [view, setView] = useState(0);
+  const [phoneTest, setPhoneTest] = useState(false);
+
+  useEffect(() => {
+    const now = Date.now();
+    if (!takeoverOn() || !pb1Live(now) || !isPhoneWidth(window.innerWidth) || document.documentElement.matches(".capacitor-native")) {
+      setMode("kit");
+      return;
+    }
+    const arm = xpArm(PB1.id, now);
+    if (!arm) return setMode("kit");
+    setPhoneTest(true);
+    if (arm === "bubble") document.documentElement.dataset.tko = "bubble";
+    setMode(arm === "bubble" ? "bubble" : "kit");
+  }, []);
+
+  useEffect(() => {
+    if (!phoneTest) return;
+    const v = countBubbleView();
+    if (bubbleDue(v)) xpSeen(PB1.id, Date.now(), true);
+    setView(v);
+  }, [phoneTest, pathname]);
+
+  if (mode === null) return null;
+  if (mode === "kit") return <TakeoverShown />;
+  if (!view || !takeoverPathAllowed(pathname) || !bubblePathAllowed(pathname)) return null;
+  return (
+    <DealsBubble
+      key={pathname}
+      site="tcgp"
+      siteName="TCG Prices"
+      what="sealed"
+      converted={market !== "US"}
+      allHref={BUBBLE_ALL}
+      view={view}
+      load={() => bubbleTiles(takeoverQuery(pathname, [], market), market, fx)}
+      onEvent={(k, v) => {
+        try {
+          track("bubble", { k, v });
+        } catch {
+          /* analytics never gets in the way */
+        }
+      }}
+    />
+  );
+}
+
 /** Never for Premium members (owner, 2026-12-13): see NoPopupsForPremium. */
 export function Takeover() {
   return (
     <NoPopupsForPremium>
-      <TakeoverShown />
+      <TakeoverOrBubble />
     </NoPopupsForPremium>
   );
 }

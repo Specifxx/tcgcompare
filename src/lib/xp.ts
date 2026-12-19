@@ -79,6 +79,13 @@ export const XP_TESTS: readonly XpTest[] = [
   //    SEQUENTIAL, first look 22 Dec.
   { id: "tg1", arms: ["off", "glow"], start: "2026-12-19T00:00:00Z", end: "2027-01-02T00:00:00Z" },
   { id: "th1", arms: ["light", "dark"], start: "2026-12-19T00:00:00Z", end: "2027-01-02T00:00:00Z" },
+  // pb1 REVENUE + RETENTION, PHONES ONLY (owner, 2026-12-19: "a little bubble in the bottom left ... TCG player deals ... the three
+  //    dots and you can just dismiss that ... It's either the pop-up ads or that"). Phones (<768px) only, while the takeover runs.
+  //    "popup" (control): the toned-down takeover as it is. "bubble": no pop-up; from the visit's 2nd page a "TCGplayer deals" pill
+  //    bottom-left opens a sheet of TCGplayer's sealed deals, cases first (components/DealsBubble.tsx). Exposed: a phone on its visit's
+  //    2nd page (components/Takeover.tsx), `deep` on its 3rd. Goal paid; guard buy; deep and back are the retention answer.
+  //    SEQUENTIAL (TCGEmpire experiments.ts pb1, pooled with DexCompare and MTG Compare).
+  { id: "pb1", arms: ["popup", "bubble"], start: "2026-12-20T00:00:00Z", end: "2027-01-03T00:00:00Z" },
 ];
 
 export const XP_BACK_DAYS = 14;
