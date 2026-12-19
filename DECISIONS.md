@@ -3555,3 +3555,11 @@ link", then tapped "Build it and list it" (a free read-only app in the ChatGPT a
 - **No state.** Nothing is stored per request, no cookies, `no-store` and `noindex`; privacy page says so. It reads the same files as
   the pages, so it costs one function call per question.
 - `tests/mcp.test.ts` pins the protocol, the store-only answers and that no marketplace link leaves the server.
+
+## 2026-12-20: ChatGPT app domain check, and a neutral search line
+
+- `/.well-known/openai-apps-challenge` serves OpenAI's plugin-portal token as plain text from `src/lib/openai-apps-challenge.ts`
+  (404 while empty). The portal shows the token after the MCP server is connected; paste it there and it rides the next release.
+- The game filter also takes a game name ("Lorcana"), and an unknown game is an error listing the ids, not an empty answer.
+- The search tool's lead line no longer tells the assistant what to do ("Send the person to …"); it states what the page link
+  holds. Both directories reject tool text that steers model behaviour.

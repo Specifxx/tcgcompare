@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { handleRpc, searchSealed, sealedPrices, TOOLS } from "../src/lib/mcp";
+import { handleRpc, resolveGame, searchSealed, sealedPrices, TOOLS } from "../src/lib/mcp";
 import { SITE_URL } from "../src/lib/site";
 
 // The ChatGPT / Claude app (owner, 19 Dec 2026): read-only, store prices only, every link our own page.
@@ -44,4 +44,26 @@ test("the route answers POST and refuses a stream", () => {
   assert.match(s, /export async function POST/);
   assert.match(s, /status: 405/);
   assert.doesNotMatch(s, /cookies\(|headers\(\)/);
+});
+
+test("OpenAI domain-check route: 404 while empty, plain token when set", async () => {
+  const { OPENAI_APPS_CHALLENGE } = await import("../src/lib/openai-apps-challenge");
+  const { GET } = await import("../src/app/.well-known/openai-apps-challenge/route");
+  const res = GET();
+  if (OPENAI_APPS_CHALLENGE.trim()) {
+    assert.equal(res.status, 200);
+    assert.equal(await res.text(), OPENAI_APPS_CHALLENGE.trim());
+  } else {
+    assert.equal(res.status, 404);
+  }
+});
+
+test("game filter takes an id or a name, and refuses an unknown one", () => {
+  assert.equal(resolveGame("lor"), "lor");
+  assert.equal(resolveGame("Lorcana"), "lor");
+  assert.equal(resolveGame("Disney Lorcana"), "lor");
+  assert.equal(resolveGame(undefined), null);
+  assert.equal(resolveGame("zorblax"), undefined);
+  const bad = handleRpc({ jsonrpc: "2.0", id: 9, method: "tools/call", params: { name: "search_sealed_products", arguments: { query: "box", game: "zorblax" } } }) as { result: { isError?: boolean } };
+  assert.equal(bad.result.isError, true);
 });

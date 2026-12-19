@@ -43,7 +43,7 @@ export const TOOLS = [
       properties: {
         query: { type: "string", description: 'Words to find, e.g. "destined rivals booster box" or "OP-13 case".' },
         market: MARKET_SCHEMA,
-        game: { type: "string", enum: GAMES, description: "Optional game id to narrow the search." },
+        game: { type: "string", enum: GAMES, description: "Optional game to narrow the search, by id (pkm Pokémon, mtg Magic, op One Piece, lor Lorcana, rb Riftbound, ygo Yu-Gi-Oh!, …)." },
         limit: { type: "integer", minimum: 1, maximum: 20, description: "How many products (default 8)." },
       },
       required: ["query"],
@@ -74,6 +74,15 @@ const amount = (cents: number) => Math.round(cents) / 100;
 const storeName = (key: string) => SITE.stores.find((s) => s.key === key)?.name ?? key;
 const pageOf = (p: Product) => `${SITE_URL}/card/${p.slug}`;
 const gameName = (id: string | undefined) => (SITE.lines ?? []).find((l) => l.id === id)?.name ?? null;
+const norm = (v: string) => v.toLowerCase().normalize("NFD").replace(/[^a-z0-9]/g, "");
+/** A game by its id, slug, short name or full name ("lor", "lorcana", "Disney Lorcana"); undefined if none. */
+export function resolveGame(v: unknown): string | null | undefined {
+  if (typeof v !== "string" || !v.trim()) return null;
+  const n = norm(v);
+  const line = (SITE.lines ?? []).find((l) => [l.id, l.slug, l.short, l.name].some((x) => x && norm(x) === n))
+    ?? (SITE.lines ?? []).find((l) => [l.short, l.name].some((x) => x && norm(x).includes(n) && n.length >= 4));
+  return line ? line.id : undefined;
+}
 
 let index: { p: Product; hay: string[] }[] | null = null;
 function sealedIndex() {
@@ -90,7 +99,8 @@ export function searchSealed(args: Json) {
   const market = marketOf(args.market);
   const limit = Math.min(20, Math.max(1, Number(args.limit) || 8));
   const want = tokens(String(args.query ?? "").slice(0, 100));
-  const game = typeof args.game === "string" ? args.game : null;
+  const game = resolveGame(args.game);
+  if (game === undefined) return { market, results: [], unknownGame: true };
   if (!want.length) return { market, results: [] };
   const hits: { p: Product; score: number }[] = [];
   for (const { p, hay } of sealedIndex()) {
@@ -159,7 +169,8 @@ function callTool(params: Json | undefined) {
   const args = (params?.arguments ?? {}) as Json;
   if (name === "search_sealed_products") {
     const r = searchSealed(args);
-    return text(r, r.results.length ? `Found ${r.results.length} product(s). Send the person to a result's page link to buy.` : "No sealed product matched those words. Try the set name or code.");
+    if ("unknownGame" in r) return { content: [{ type: "text", text: `Unknown game. Use one of: ${GAMES.join(", ")}.` }], isError: true };
+    return text(r, r.results.length ? `Found ${r.results.length} product(s). Each result's page link shows every store's price and its buy links.` : "No sealed product matched those words. Try the set name or code.");
   }
   if (name === "get_sealed_prices") {
     const r = sealedPrices(args);
