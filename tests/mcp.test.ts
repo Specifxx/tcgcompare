@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { handleRpc, searchSealed, sealedPrices, TOOLS } from "../src/lib/mcp";
+import { handleRpc, resolveGame, searchSealed, sealedPrices, TOOLS } from "../src/lib/mcp";
 import { SITE_URL } from "../src/lib/site";
 
 // The ChatGPT / Claude app (owner, 19 Dec 2026): read-only, store prices only, every link our own page.
@@ -56,4 +56,14 @@ test("OpenAI domain-check route: 404 while empty, plain token when set", async (
   } else {
     assert.equal(res.status, 404);
   }
+});
+
+test("game filter takes an id or a name, and refuses an unknown one", () => {
+  assert.equal(resolveGame("lor"), "lor");
+  assert.equal(resolveGame("Lorcana"), "lor");
+  assert.equal(resolveGame("Disney Lorcana"), "lor");
+  assert.equal(resolveGame(undefined), null);
+  assert.equal(resolveGame("zorblax"), undefined);
+  const bad = handleRpc({ jsonrpc: "2.0", id: 9, method: "tools/call", params: { name: "search_sealed_products", arguments: { query: "box", game: "zorblax" } } }) as { result: { isError?: boolean } };
+  assert.equal(bad.result.isError, true);
 });

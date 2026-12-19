@@ -3560,5 +3560,6 @@ link", then tapped "Build it and list it" (a free read-only app in the ChatGPT a
 
 - `/.well-known/openai-apps-challenge` serves OpenAI's plugin-portal token as plain text from `src/lib/openai-apps-challenge.ts`
   (404 while empty). The portal shows the token after the MCP server is connected; paste it there and it rides the next release.
+- The game filter also takes a game name ("Lorcana"), and an unknown game is an error listing the ids, not an empty answer.
 - The search tool's lead line no longer tells the assistant what to do ("Send the person to …"); it states what the page link
   holds. Both directories reject tool text that steers model behaviour.
