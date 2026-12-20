@@ -3563,3 +3563,11 @@ link", then tapped "Build it and list it" (a free read-only app in the ChatGPT a
 - The game filter also takes a game name ("Lorcana"), and an unknown game is an error listing the ids, not an empty answer.
 - The search tool's lead line no longer tells the assistant what to do ("Send the person to …"); it states what the page link
   holds. Both directories reject tool text that steers model behaviour.
+
+## 2026-12-20: The guides get a row of their own on the home page (owner)
+
+Owner, 20 Dec: guides are "our biggest lever to get visitors … I see a lot of sites putting it on the homepage … very easily
+accessible". The folded "Guides" line at the foot of the home page (three text cards, behind a click) is replaced by `HomeGuides`
+(components/home/HomeGuides.tsx): a store row right after the two product rows (boxes and cases, then best sellers), the four newest
+guides this site is the home of (a post with a sister-site canonical is left out), each with a real product photo (content/blog/
+photos.ts). A swipe row on phones, four across from lg. Products keep the first rows; plain links; no new data read.

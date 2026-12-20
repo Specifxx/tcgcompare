@@ -157,7 +157,7 @@ test("Fold: reading matter stays in the HTML as a closed <details>, its heading 
 
 test("the home page as a shop window (owner, 2026-11-28): banner hero, feature banners, rows of products, the games, one ad block, the fold, the questions", () => {
   const page = src("app/page.tsx");
-  const order = ["<StoreHero", "</StoreHero>", 'id="boxes-h"', 'id="best-h"', 'id="deals-h"', "<GameRows", "<InlineAds", "<Folds", '<Fold id="guides-h"', "Frequently asked questions"];
+  const order = ["<StoreHero", "</StoreHero>", 'id="boxes-h"', 'id="best-h"', "<HomeGuides", 'id="deals-h"', "<GameRows", "<InlineAds", "Frequently asked questions"];
   let at = -1;
   for (const k of order) {
     const i = page.indexOf(k, at + 1);
@@ -210,7 +210,9 @@ test("the home page as a crawler reads it: one h1, every row's products in the H
   assert.ok(h2.includes("Pick your game"));
   assert.equal(h2.at(-1), "Frequently asked questions");
   assert.ok(h2.length <= 10, `${h2.length} headings`);
-  if (html.includes("guides-h")) assert.match(html, /<details class="fold" data-fold="guides-h"><summary><h2 id="guides-h">Guides<\/h2>/, "the guides are folded, their heading still an h2");
+  // The guides: a row of their own after the two product rows (owner, 2026-12-20), no longer a folded line at the foot.
+  assert.equal(h2[2], "Buying guides and price analysis", "the guides row comes third");
+  assert.match(html, /data-home-guides=""[\s\S]*?href="\/blog\//, "the guides row links guides");
   assert.doesNotMatch(html, /<details class="fold"[^>]* open/, "folds start closed");
   assert.ok(count(html, /<details class="faq">/g) >= 2, "the questions open one by one");
   const docs = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]) as { "@type"?: string });
