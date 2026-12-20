@@ -3571,3 +3571,11 @@ accessible". The folded "Guides" line at the foot of the home page (three text c
 (components/home/HomeGuides.tsx): a store row right after the two product rows (boxes and cases, then best sellers), the four newest
 guides this site is the home of (a post with a sister-site canonical is left out), each with a real product photo (content/blog/
 photos.ts). A swipe row on phones, four across from lg. Products keep the first rows; plain links; no new data read.
+
+## The store fold test (f1) ended: every store shows (owner, 2026-12-20)
+
+The owner, 20 Dec: a price comparison site must show every store, not only eBay and TCGplayer; people should be able to click
+the other store prices without pressing "show more". f1's fold arm (18 Dec) hid every store but the cheapest behind "Compare N
+more stores" for half of visitors; its end in `lib/xp.ts` is now 2026-12-20T06:00:00Z, so the boot sets no `data-xp-f1` and the
+full list shows. Released at once on the owner's "Deploy anything urgently" ([owner-now]). Never hide store rows behind a click
+to raise the paid share again.
