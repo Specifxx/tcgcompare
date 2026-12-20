@@ -24,7 +24,7 @@
 // build); or the clock: it ends by itself at TAKEOVER.end (17 Dec 2026 02:00 UTC, five days, plus PAUSED_HOURS).
 import { CORE_QUIET } from "./core-quiet";
 
-export const TAKEOVER_ON = true;
+export const TAKEOVER_ON = false; // OFF (owner, 2026-12-20: pop-ups hurt the sites; reversible)
 /** Hours it was switched off during the test (a core-update pause): the end moves later by these, so it keeps its five days. */
 export const PAUSED_HOURS = 0;
 // KEPT ON to 16 Jan 2027 (owner, 2026-12-16: "apply the optimal recommendation to all our other sites too … All sites should have
