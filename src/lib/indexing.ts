@@ -31,10 +31,13 @@ export interface IndexSignals {
   fresh: boolean;
 }
 
-// Games a sister site still ranks for in Google (MTG Compare, DexCompare for both Pokémon lines, OP Compare, Lorcana Compare,
-// Rift Compare): their product pages here are live and noindex, so two of our hosts never compete for one product
-// (November 2026 core update, DECISIONS.md 2026-11-18). YGO, Gundam, Bandai and Cyberpunk Compare already lost Google.
-export const SISTER_RANKED_LINES: ReadonlySet<string> = new Set(["mtg", "pkm", "pkj", "op", "lor", "rb"]);
+// Games that have their own dedicated site of ours (MTG Compare, DexCompare for both Pokémon lines, OP Compare, Lorcana
+// Compare, Rift Compare, YGO Compare, Gundam Compare, Cyberpunk Compare, SWUCompare, FabCompare): their product and set
+// pages here are live and noindex, so two of our hosts never compete for one product (November 2026 core update,
+// DECISIONS.md 2026-11-18). Since 2026-12-20 (owner's card, "Noindex copies, keep engines") every game with its own site
+// is on the list, not only the ones still ranking: SWUCompare and FabCompare copy this site's swu/fab pages one for one,
+// and YGO, Gundam and Cyberpunk Compare carry the same sealed products. Bandai's games (ua, dg, fw) merged INTO this site.
+export const SISTER_RANKED_LINES: ReadonlySet<string> = new Set(["mtg", "pkm", "pkj", "op", "lor", "rb", "ygo", "gun", "cp", "swu", "fab"]);
 
 export function cardIndexable(p: { kind: "card" | "sealed"; sealedType: string | null }, s: IndexSignals, set: { upcoming: boolean; line?: string } | null | undefined): boolean {
   if (set?.line && SISTER_RANKED_LINES.has(set.line)) return false;

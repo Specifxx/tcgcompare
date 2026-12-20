@@ -3571,3 +3571,17 @@ accessible". The folded "Guides" line at the foot of the home page (three text c
 (components/home/HomeGuides.tsx): a store row right after the two product rows (boxes and cases, then best sellers), the four newest
 guides this site is the home of (a post with a sister-site canonical is left out), each with a real product photo (content/blog/
 photos.ts). A swipe row on phones, four across from lg. Products keep the first rows; plain links; no new data read.
+
+## 2026-12-20: Every game with its own site of ours is noindex here (owner's card)
+
+Owner, 20 Dec, asked whether sharing engines hurts the flagships; the read (Search Console to 18 Dec, code) found no sign of that,
+but found pages two of our hosts ask Google to index for the same product: SWUCompare and FabCompare copy this site's swu and fab
+lines one for one (101 of 101 and 149 of 149 product slugs, same store prices), and YGO, Gundam and Cyberpunk Compare carry the same
+sealed products as this site's ygo, gun and cp lines. The owner tapped "Noindex copies, keep engines".
+
+- `SISTER_RANKED_LINES` (lib/indexing.ts) now holds every game with its own dedicated site: mtg, pkm, pkj, op, lor, rb (since
+  2026-11-18) plus ygo, gun, cp, swu, fab. Their product and set pages stay live and followed, noindex, and out of the sitemap; the
+  impression guard does not restore them. Game hubs are unchanged.
+- The rule is now "a game with its own site", not "a sister that still ranks": a duplicate is filtered whichever host Google picks,
+  and the dedicated site is the one with that game's guides. Bandai's games (ua, dg, fw) merged into this site and stay indexable.
+- Merged after the December core update's rollout ends. `tests/set-index.test.ts` pins the list.

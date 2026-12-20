@@ -28,3 +28,10 @@ test("the sitemap lists only indexable sets", () => {
   for (const s of sealedSets()) assert.equal(paths.has(`/sets/${s.slug}`), setIndexable(s.id), s.slug);
   assert.match(fs.readFileSync("src/app/sets/[slug]/page.tsx", "utf8"), /setIndexable\(s\.id\) \? \{\} : \{ robots: \{ index: false, follow: true \} \}/);
 });
+
+test("every game with its own site of ours is noindex here (owner's card, 2026-12-20)", () => {
+  // SWUCompare and FabCompare copy this site's swu/fab pages one for one; YGO, Gundam and Cyberpunk Compare carry the same
+  // sealed products. Two of our hosts never ask Google to index one product.
+  for (const line of ["mtg", "pkm", "pkj", "op", "lor", "rb", "ygo", "gun", "cp", "swu", "fab"]) assert.ok(SISTER_RANKED_LINES.has(line), line);
+  for (const line of ["ua", "dg", "fw"]) assert.ok(!SISTER_RANKED_LINES.has(line), `${line} merged into this site and stays indexable`);
+});

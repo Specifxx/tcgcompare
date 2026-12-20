@@ -8,7 +8,8 @@
 // never fired, so the top-impression set page sat noindex): every noindexed product page AND set page that had more than 10
 // impressions in the last 28 days goes in restore.json, every week. restore.json is read by indexSignals and setIndexable
 // (lib/data.ts); a slug on it is indexable whatever the gate says, until the next run drops it. The sister-site rule
-// (SISTER_RANKED_LINES) still wins: a Pokémon, Magic, One Piece, Lorcana or Riftbound page stays with its own site.
+// (SISTER_RANKED_LINES) still wins: a page of any game with its own site of ours (Pokémon, Magic, One Piece, Lorcana, Riftbound, Yu-Gi-Oh!, Gundam,
+// Cyberpunk, Star Wars: Unlimited, Flesh and Blood) stays with that site.
 //
 // CREDENTIAL: needs the secret GSC_SERVICE_ACCOUNT_JSON (a Google service account key) and that account added as a USER of the
 // Search Console property (Settings > Users and permissions), plus the repository variable GSC_PROPERTY ("sc-domain:tcgprices.app"
