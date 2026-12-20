@@ -60,7 +60,9 @@ export const XP_TESTS: readonly XpTest[] = [
   //    script marks <html data-xp-f1> and globals.css hides `.f1-rest` (no layout shift). Exposure: a table with stores to fold
   //    (PriceTable). Goal: paid clicks per visit, guard buy. The same test runs on DexCompare, MTG Compare, RiftCompare and OP Compare.
   //    SEQUENTIAL, first look 21 Dec.
-  { id: "f1", arms: ["off", "fold"], start: "2026-12-18T00:00:00Z", end: "2027-01-01T00:00:00Z" },
+  // f1 ENDED 2026-12-20 (owner: a price comparison site must show every store, not only eBay and TCGplayer;
+  // the fold arm hid all but the cheapest store behind "Compare N more"). Past its end the boot sets no data-xp-f1.
+  { id: "f1", arms: ["off", "fold"], start: "2026-12-18T00:00:00Z", end: "2026-12-20T06:00:00Z" },
   // th1 GROWTH, the default theme (owner, 2026-12-18: "the default theme for … our compare sites except for TCG prices should be dark
   //    theme. Actually, we should do some A/B testing on the theme … see which themes are better for users"). TCG Prices opens light
   //    (SITE.theme.defaultMode, the shop-window look of 28 Nov) and stays light for everyone after the test unless dark wins clearly;
