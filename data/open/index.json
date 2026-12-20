@@ -5436,7 +5436,7 @@
   {
    "d": "2026-12-20",
    "all": {
-    "n": 3494,
+    "n": 3487,
     "median": 4995,
     "level": 100
    },
@@ -5457,7 +5457,7 @@
      "level": 100
     },
     "cookierun-braverse": {
-     "n": 24,
+     "n": 23,
      "median": 999,
      "level": 100
     },
@@ -5502,13 +5502,13 @@
      "level": 100
     },
     "godzilla-card-game": {
-     "n": 7,
-     "median": 4599,
+     "n": 8,
+     "median": 5049,
      "level": 100
     },
     "grand-archive": {
-     "n": 48,
-     "median": 4085,
+     "n": 46,
+     "median": 4284,
      "level": 100
     },
     "gundam-card-game": {
@@ -5522,7 +5522,7 @@
      "level": 100
     },
     "magic-the-gathering": {
-     "n": 1192,
+     "n": 1190,
      "median": 6497,
      "level": 100
     },
@@ -5537,8 +5537,8 @@
      "level": 100
     },
     "pokemon": {
-     "n": 703,
-     "median": 5495,
+     "n": 700,
+     "median": 5490,
      "level": 100
     },
     "pokemon-japan": {
@@ -5577,8 +5577,8 @@
      "level": 100
     },
     "weiss-schwarz": {
-     "n": 155,
-     "median": 2000,
+     "n": 156,
+     "median": 2100,
      "level": 100
     },
     "wixoss": {
@@ -5587,7 +5587,7 @@
      "level": 100
     },
     "yugioh": {
-     "n": 275,
+     "n": 274,
      "median": 1600,
      "level": 100
     }

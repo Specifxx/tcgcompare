@@ -1,7 +1,7 @@
 {
  "v": 1,
  "site": "sealed",
- "generatedAt": "2026-12-20T16:43:50.499Z",
+ "generatedAt": "2026-12-20T20:53:14.831Z",
  "links": {
   "US": {
    "deals": "https://tcgprices.app/black-friday",
@@ -33,9 +33,9 @@
    "currency": "USD",
    "store": "Primepull TCG",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/544384_200w.jpg",
-   "refCents": 224633,
+   "refCents": 222587,
    "refLabel": "TCGplayer market price",
-   "savingPct": 36
+   "savingPct": 35
   },
   {
    "kind": "deal",
@@ -47,23 +47,9 @@
    "currency": "USD",
    "store": "Primepull TCG",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/655281_200w.jpg",
-   "refCents": 212550,
+   "refCents": 211804,
    "refLabel": "TCGplayer market price",
    "savingPct": 32
-  },
-  {
-   "kind": "deal",
-   "cluster": "cards",
-   "region": "US",
-   "title": "Phantasmal Flames Elite Trainer Box Case",
-   "url": "https://tcgprices.app/card/phantasmal-flames-elite-trainer-box-case",
-   "cents": 105944,
-   "currency": "USD",
-   "store": "Primepull TCG",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/654170_200w.jpg",
-   "refCents": 150872,
-   "refLabel": "TCGplayer market price",
-   "savingPct": 30
   },
   {
    "kind": "deal",
@@ -75,7 +61,7 @@
    "currency": "USD",
    "store": "Primepull TCG",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/496905_200w.jpg",
-   "refCents": 279486,
+   "refCents": 279146,
    "refLabel": "TCGplayer market price",
    "savingPct": 28
   },
@@ -89,9 +75,23 @@
    "currency": "USD",
    "store": "Primepull TCG",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/580708_200w.jpg",
-   "refCents": 182536,
+   "refCents": 180596,
    "refLabel": "TCGplayer market price",
    "savingPct": 26
+  },
+  {
+   "kind": "deal",
+   "cluster": "cards",
+   "region": "US",
+   "title": "A Fist of Divine Speed Booster Box Case",
+   "url": "https://tcgprices.app/card/a-fist-of-divine-speed-booster-box-case",
+   "cents": 629999,
+   "currency": "USD",
+   "store": "Burbank Sportscards",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/620181_200w.jpg",
+   "refCents": 684315,
+   "refLabel": "TCGplayer market price",
+   "savingPct": 8
   },
   {
    "kind": "preorder",
