@@ -6,7 +6,7 @@
 // lib/prompt-slot.ts, DECISIONS.md 2026-12-12) for THIS test only. What still holds:
 //   • never while the visitor is typing (lib/visitor-busy.ts), never over another open dialog, never in a background tab;
 //   • never on the pages where a visitor pays us, signs in or writes to us (takeoverPathAllowed);
-//   • it can always be closed once the CLOSE_LOCK_MS countdown ends (✕, Escape, a tap outside, "No thanks"); nothing makes a visitor
+//   • it can always be closed at once (no countdown since v5) (✕, Escape, a tap outside, "No thanks"); nothing makes a visitor
 //     click an ad by accident, no redirects, the back button is left alone;
 //   • eBay and TCGplayer only, never Amazon; every tile goes through /go (EPN campaign 5339155912, customid tcgprices-<mkt>-takeover-ebay-…;
 //     Impact subId tcgprices-<mkt>-takeover-tcg-…), labelled Ad, rel sponsored. eBay prices are the listing's own; TCGplayer's are
@@ -38,10 +38,13 @@ export const TAKEOVER = { start: Date.UTC(2026, 11, 12, 0, 0), end: Date.UTC(202
 // TONED DOWN from 19 Dec 2026 (owner, after the pop-up retention read: "Tone it down then please. And also reduce the time - make it
 // less than 5 seconds"): never on the visit's first (landing) page, then the 2nd and 4th page, at most 2 a visit, lock 2 s, TCGplayer
 // tiles only. Events carry v=4 from here.
-export const TAKEOVER_VERSION = 4;
+// NO TIMER from 20 Dec 2026 (owner: "I think it's scaring a lot of people away … make it more subtle … maybe we even just get rid of
+// the timer altogether"): no lock at all, ✕/Escape/a tap outside/"No thanks" close it at once, the dim is lighter (50%). Timing is
+// v4's. Events carry v=5. Never put a countdown back without the owner.
+export const TAKEOVER_VERSION = 5;
 
-/** The close button (and Escape, and a tap outside) do nothing for this long after it opens. */
-export const CLOSE_LOCK_MS = 2000;
+/** The close button (and Escape, and a tap outside) do nothing for this long after it opens. 0 since v5 (no timer). */
+export const CLOSE_LOCK_MS = 0;
 /** A visit's first page: the page the visitor came for shows first. */
 export const FIRST_PAGE_MS = 4000;
 /** A later page of the visit that is due. */
