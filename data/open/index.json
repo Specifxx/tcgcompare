@@ -5436,7 +5436,7 @@
   {
    "d": "2026-12-20",
    "all": {
-    "n": 3490,
+    "n": 3494,
     "median": 4995,
     "level": 100
    },
@@ -5472,8 +5472,8 @@
      "level": 100
     },
     "disney-lorcana": {
-     "n": 107,
-     "median": 2899,
+     "n": 108,
+     "median": 2924,
      "level": 100
     },
     "dragon-ball-super-fusion-world": {
@@ -5502,8 +5502,8 @@
      "level": 100
     },
     "godzilla-card-game": {
-     "n": 6,
-     "median": 3149,
+     "n": 7,
+     "median": 4599,
      "level": 100
     },
     "grand-archive": {
@@ -5527,8 +5527,8 @@
      "level": 100
     },
     "one-piece": {
-     "n": 118,
-     "median": 4200,
+     "n": 117,
+     "median": 4100,
      "level": 100
     },
     "palworld": {
@@ -5558,7 +5558,7 @@
     },
     "sorcery-contested-realm": {
      "n": 10,
-     "median": 8997,
+     "median": 9499,
      "level": 100
     },
     "star-wars-unlimited": {
@@ -5572,8 +5572,8 @@
      "level": 100
     },
     "universus": {
-     "n": 42,
-     "median": 1312,
+     "n": 45,
+     "median": 1499,
      "level": 100
     },
     "weiss-schwarz": {
