@@ -157,7 +157,7 @@ test("Fold: reading matter stays in the HTML as a closed <details>, its heading 
 
 test("the home page as a shop window (owner, 2026-11-28): banner hero, feature banners, rows of products, the games, one ad block, the fold, the questions", () => {
   const page = src("app/page.tsx");
-  const order = ["<StoreHero", "</StoreHero>", 'id="boxes-h"', 'id="best-h"', "<HomeGuides", 'id="deals-h"', "<GameRows", "<InlineAds", "Frequently asked questions"];
+  const order = ["<StoreHero", "</StoreHero>", 'id="boxes-h"', "<HomeGuides", 'id="deals-h"', "<GameRows", "<InlineAds", "Frequently asked questions"];
   let at = -1;
   for (const k of order) {
     const i = page.indexOf(k, at + 1);
@@ -196,7 +196,7 @@ test("the home page as a crawler reads it: one h1, every row's products in the H
   for (const w of chips) assert.match(w, /^\/games(\/[a-z0-9-]+)?$/, w);
   assert.ok(chips.includes("/games"), "every game is one tap away");
   // The rows: boxes and cases first (owner, 2026-12-18), each with its products in the HTML.
-  for (const id of ["boxes-h", "best-h", "deals-h"]) {
+  for (const id of ["boxes-h", "deals-h"]) {
     const at = html.indexOf(`id="${id}"`);
     assert.ok(at > heroEnd, `${id} is a row under the hero`);
     const row = html.slice(at, html.indexOf("</section>", at));
@@ -205,13 +205,14 @@ test("the home page as a crawler reads it: one h1, every row's products in the H
   // Every product link the quick view can open: the row cards and the hero's three.
   assert.equal(count(html, /data-qv="[a-z0-9-]+"/g), count(html, /class="group pc-link"/g) + count(html, /class="showcase-link"/g));
   const h2 = [...html.matchAll(/<h2[^>]*>([\s\S]*?)<\/h2>/g)].map((m) => text(m[1]));
-  assert.equal(h2[0], "The most in-demand booster boxes and cases", "boxes and cases first (owner, 2026-12-18), best sellers next");
-  assert.equal(h2[1], "What shoppers are buying");
+  // ONE product row (owner, 2026-12-21): boxes and cases first (owner, 2026-12-18), then the best sellers it lacks.
+  assert.equal(h2[0], "The most in-demand booster boxes and cases", "boxes and cases first (owner, 2026-12-18)");
+  assert.ok(!h2.includes("What shoppers are buying"), "best sellers are merged into the one row");
   assert.ok(h2.includes("Pick your game"));
   assert.equal(h2.at(-1), "Frequently asked questions");
   assert.ok(h2.length <= 10, `${h2.length} headings`);
   // The guides: a row of their own after the two product rows (owner, 2026-12-20), no longer a folded line at the foot.
-  assert.equal(h2[2], "Buying guides and price analysis", "the guides row comes third");
+  assert.equal(h2[1], "Buying guides and price analysis", "the guides row comes right after the product row");
   assert.match(html, /data-home-guides=""[\s\S]*?href="\/blog\//, "the guides row links guides");
   assert.doesNotMatch(html, /<details class="fold"[^>]* open/, "folds start closed");
   assert.ok(count(html, /<details class="faq">/g) >= 2, "the questions open one by one");
