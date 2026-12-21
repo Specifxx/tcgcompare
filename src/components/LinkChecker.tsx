@@ -10,6 +10,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { ago, money } from "@/lib/format";
 import { article, findOffer, marketplaceName, parseLink, priceVerdict, type CheckProduct, type StoreCheck, type Verdict } from "@/lib/link-check";
 import { MARKET_LABEL, type Market } from "@/lib/site-types";
+import { parsePrice } from "@/lib/good-price";
 
 type Hit = { slug: string; href: string; name: string; set: string };
 
@@ -48,14 +49,6 @@ function loadStore(host: string): Promise<StoreCheck | null> {
     storeCache.set(host, p);
   }
   return p;
-}
-
-function parsePrice(input: string): number | null {
-  const s = input.trim().replace(/[^\d.,]/g, "");
-  if (!s) return null;
-  const decimalComma = s.includes(",") && (s.includes(".") ? s.lastIndexOf(",") > s.lastIndexOf(".") : /,\d{2}$/.test(s));
-  const n = Number(decimalComma ? s.replace(/\./g, "").replace(",", ".") : s.replace(/,/g, ""));
-  return Number.isFinite(n) && n > 0 ? Math.round(n * 100) : null;
 }
 
 function Figure({ label, value, sub, tone = "" }: { label: string; value: string; sub?: string; tone?: string }) {

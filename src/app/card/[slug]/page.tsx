@@ -59,6 +59,7 @@ import { caseFor } from "@/lib/case-link";
 import { CaseLine } from "@/components/CaseLine";
 import { sealedTier } from "@/lib/sealed-rank";
 import { RememberSealed } from "@/components/ReturnCard";
+import { goodPricePath } from "@/lib/good-price";
 
 export const dynamic = "force-dynamic"; // one CDN copy per URL (next.config.js CDN_PAGES), never ISR
 
@@ -295,6 +296,17 @@ export default function CardPage({ params }: { params: { slug: string } }) {
             <p className="mt-2 text-xs text-muted">
               Every store we track is listed, whether it pays us or not, sorted by total with delivery. <Link className="link" href="/methodology">How we compare</Link>
             </p>
+            {/* gp1 (lib/xp.ts): the price checker's entry line, held out for half the visitors until buy clicks are proven safe. */}
+            {p.kind === "sealed" && (
+              <>
+                <XpSeen id="gp1" />
+                <XpShow id="gp1" arm="on">
+                  <p className="mt-2 text-sm">
+                    <Link className="link" href={goodPricePath(p.slug)} data-place="gp1">Quoted a different price? Check if it’s a good deal</Link>
+                  </p>
+                </XpShow>
+              </>
+            )}
           </section>
           {/* The alert and the promos: after the price history on a phone, under the prices on a desktop. */}
           <div className="order-4 min-w-0 md:order-none">
