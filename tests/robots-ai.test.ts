@@ -22,3 +22,15 @@ test("every assistant's referrer is counted", () => {
   ];
   for (const [ref, want] of cases) assert.equal(aiSourceOf(ref, null), want, ref);
 });
+
+// Vercel cost pass, 21 Dec 2026: the heaviest crawlers keep off the singles card tail only, never the sealed pages.
+test("the heavy crawlers keep off the singles card tail, and only that", () => {
+  const rules = [robots().rules].flat();
+  for (const bot of ["ExaSearchBot", "meta-webindexer", "meta-externalagent"]) {
+    const r = rules.find((x) => [x.userAgent].flat().includes(bot));
+    assert.ok(r, bot);
+    const dis = [r!.disallow ?? []].flat();
+    assert.ok(dis.includes("/singles/"), bot);
+    assert.ok(!dis.includes("/") && !dis.includes("/card/") && !dis.includes("/sets/"), bot);
+  }
+});

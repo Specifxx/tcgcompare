@@ -26,11 +26,18 @@ const QUERY_ALLOWS = ["/_next/", "/*opengraph-image", "/*twitter-image", "/icon"
 // meta-externalfetcher (a page fetched because a person asked Meta AI) is not named, so it reads every page under "*".
 export const META_BOTS = ["meta-externalagent", "Meta-ExternalAgent"];
 
+// The same long-tail rule for the two heaviest crawlers of the singles (Vercel cost pass, 21 Dec 2026): in 24 hours ExaSearchBot
+// made 75k of tcgprices.app's ~234k requests and meta-webindexer 18k in 12 hours (745 MB), almost all on
+// /singles/<game>/<set>/<card>, whose renders were most of this project's CPU (74k of 88k function calls in 12 h). Both keep every
+// sealed, product, set and guide page, so they can still answer with our prices; only the card tail is off. The owner's rule for
+// Meta (2026-12-18): "Allow it, card pages excluded".
+export const LONG_TAIL_BOTS = [...META_BOTS, "meta-webindexer", "ExaSearchBot"];
+
 export default function robots(): MetadataRoute.Robots {
   return {
     rules: [
       { userAgent: "*", allow: ["/", ...QUERY_ALLOWS], disallow: ["/api/", "/go", "/*?", "/singles/api/", "/singles/out/", "/singles/search"] },
-      { userAgent: META_BOTS, allow: ["/", ...QUERY_ALLOWS], disallow: ["/api/", "/go", "/*?", "/singles/api/", "/singles/out/", "/singles/search", "/singles/"] },
+      { userAgent: LONG_TAIL_BOTS, allow: ["/", ...QUERY_ALLOWS], disallow: ["/api/", "/go", "/*?", "/singles/api/", "/singles/out/", "/singles/search", "/singles/"] },
       { userAgent: BLOCKED_BOTS, disallow: "/" },
     ],
     // The singles (tcgprices.app/singles, owner 2026-12-01) keep their own sitemap index, served here since 2026-12-08.
