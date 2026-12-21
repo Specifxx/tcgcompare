@@ -3594,3 +3594,21 @@ sentence and each country's bands (good / fair / typical / pay less), so an answ
 - The hub page gains a product picker (the 200, shipped with the page) and a plain-link list of all 200.
 - The entry line on product pages ("Quoted a different price? Check if it's a good deal") is A/B test gp1 (lib/xp.ts, 22 Dec-5 Jan,
   sequential, goal buy, guard paid): half the visitors see it. If it costs buy clicks the 20 Dec early-cut rule ends it.
+
+## 2026-12-21: Technical SEO audit: pre-order pages, hub and store titles (owner's audit brief)
+
+Owner, 21 Dec: a three-phase technical SEO audit (indexing and crawl, rendering and structured data, links and thin pages) with safe
+fixes. Crawled on a local production build (the container cannot reach tcgprices.app): all 2,221 sitemap URLs answer 200, name
+themselves as canonical and carry no noindex; robots.txt blocks only `/api/`, `/go`, query strings and the singles API; h1, prices
+and links are in the server HTML; Product JSON-LD is an AggregateOffer of US store offers only, no ratings. Changes:
+- A released set's `/preorders/<slug>` page repeats its `/sets/<slug>` page (same products, prices and "<set> Booster Box Prices"
+  title; 16 of 53). Once the set page is indexed the pre-order page is `noindex, follow` and leaves the sitemap
+  (`preorderDuplicatesSet`, lib/preorders.ts). Upcoming releases keep theirs. Live for visitors; no URL changes.
+- Pre-order pages of games a sister site ranks for (`SISTER_RANKED_LINES`: OP18, ME06, Into the Inkdark, Legacy…) were indexable while
+  those sets' product and set pages are not: they follow the same rule now (`preorderIndexable`). Sitemap pre-orders 53 -> about 30.
+- Pre-order titles name the set's own game ("Palworld TCG Eternal Ascent Booster Box Pre-Order Prices", was "TCG BP03: ...").
+- Sealed hub titles: "Lorcana Illumineer's Troves: Prices by Set" (the game that owns 80%+ of the type), else "TCG Booster Boxes:
+  Prices by Set"; they read "TCG illumineer's troves by set and price".
+- Store page titles printed the site name twice ("... (Canada) | TCG Prices | TCG Prices"): the layout's template already adds it.
+- The singles sitemap listed `/singles/about`, a 301 to `/about`; removed.
+Held until the core-update freeze ends (25 Dec): titles and indexing changes, merged with the shared-engine PRs (#456).

@@ -1,5 +1,7 @@
 import { SITE } from "@/site.config";
 import type { SetInfo } from "./site-types";
+import { seoSet } from "./game-seo";
+import { SISTER_RANKED_LINES } from "./indexing";
 
 // One pre-order landing page per release (/preorders/<set slug>), the way Rift
 // Compare's /radiance-preorders became its most visited page: a release-specific
@@ -58,18 +60,38 @@ export function preorderSets(all: SetInfo[], sealed: (s: SetInfo) => { products:
 
 export const preorderPath = (s: Pick<SetInfo, "slug">) => `/preorders/${s.slug}`;
 
-/** The set's name with the game in front unless it already says it. */
-function named(setName: string): string {
+/** A released set's pre-order page, once its own set page is indexed, repeats it (same products, same prices, the same
+ *  "<set> Booster Box Prices" title): it stays live for visitors and links, but noindex and out of the sitemap, so one URL
+ *  per set competes in Google (SEO audit 2026-12-21). Upcoming releases keep their pre-order page in the index. */
+export const preorderDuplicatesSet = (s: SetInfo, setIndexed: (id: number) => boolean, today?: string): boolean => !isPreorder(s, today) && setIndexed(s.id);
+
+/** Whether a pre-order page asks to be indexed: not when a sister site owns its game in Google (SISTER_RANKED_LINES, the rule
+ *  the product and set pages already follow, DECISIONS.md 2026-11-18), and not when it repeats an indexed set page. */
+export const preorderIndexable = (s: SetInfo, setIndexed: (id: number) => boolean, today?: string): boolean =>
+  !(s.line && SISTER_RANKED_LINES.has(s.line)) && !preorderDuplicatesSet(s, setIndexed, today);
+
+/** The set's name with its game in front unless it already says it: "Shadowverse Evolve BP03: Eternal Ascent", never the
+ *  site's generic "TCG BP03: ..." (SEO audit 2026-12-21). `short` drops a leading set code ("Shadowverse Evolve Eternal
+ *  Ascent") so a long name still fits 60 characters with its game. A bare name (no set row) keeps the site's own word. */
+function named(set: string | Pick<SetInfo, "name" | "code" | "line">): { full: string; short: string } {
+  if (typeof set !== "string" && set.line) {
+    const { game, name } = seoSet(set);
+    return game ? { full: `${game} ${set.name}`, short: `${game} ${name}` } : { full: set.name, short: name };
+  }
+  const setName = typeof set === "string" ? set : set.name;
   const g = SITE.gameShort;
-  return setName.toLowerCase().includes(g.toLowerCase()) ? setName : `${g} ${setName}`;
+  const n = setName.toLowerCase().includes(g.toLowerCase()) ? setName : `${g} ${setName}`;
+  return { full: n, short: n };
 }
 
 /** Title ladder for seo-title.ts fitTitle: "booster box" and "pre-order" are the words people search before a release. */
-export function preorderTitleCandidates(setName: string, pre: boolean): string[] {
-  const n = named(setName);
-  return pre
-    ? [`${n} Pre-Order Prices: Booster Box Compared`, `${n} Booster Box Pre-Order Prices`, `${setName} Booster Box Pre-Order Prices`, `${setName} Pre-Order Prices`, `${setName} Pre-Orders`]
-    : [`${n} Booster Box Prices: Every Store Compared`, `${n} Booster Box Prices`, `${setName} Booster Box Prices`, `${setName} Prices`];
+export function preorderTitleCandidates(set: string | Pick<SetInfo, "name" | "code" | "line">, pre: boolean): string[] {
+  const { full: n, short } = named(set);
+  const setName = typeof set === "string" ? set : set.name;
+  const ladder = pre
+    ? [`${n} Pre-Order Prices: Booster Box Compared`, `${n} Booster Box Pre-Order Prices`, `${short} Booster Box Pre-Order Prices`, `${n} Pre-Order Prices`, `${short} Pre-Order Prices`, `${setName} Booster Box Pre-Order Prices`, `${setName} Pre-Order Prices`, `${setName} Pre-Orders`]
+    : [`${n} Booster Box Prices: Every Store Compared`, `${n} Booster Box Prices`, `${short} Booster Box Prices`, `${setName} Booster Box Prices`, `${setName} Prices`];
+  return [...new Set(ladder)];
 }
 
 /** "13 November 2026" from an ISO date. */
