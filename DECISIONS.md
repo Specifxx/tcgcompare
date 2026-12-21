@@ -3594,3 +3594,11 @@ sentence and each country's bands (good / fair / typical / pay less), so an answ
 - The hub page gains a product picker (the 200, shipped with the page) and a plain-link list of all 200.
 - The entry line on product pages ("Quoted a different price? Check if it's a good deal") is A/B test gp1 (lib/xp.ts, 22 Dec-5 Jan,
   sequential, goal buy, guard paid): half the visitors see it. If it costs buy clicks the 20 Dec early-cut rule ends it.
+
+## 2026-12-21: Losing A/B arms cut early (owner, 2026-12-20)
+
+Owner, 20 Dec: "if they're significantly underperforming, we need to cut them early ... the one that fucked everything up is not
+the answer." Under the cut rule (a variant 20%+ under the control on paid or buy clicks at p < 0.01, TCGEmpire experiments.ts
+`harmOf`), two tests end now and everyone gets the control: wt1, the winter look (buy clicks per visitor 48% lower pooled, 64% on
+Dex, a second page 37% lower) and tt1, the "or TCGplayer $…" tile line (buy clicks 49% lower, paid 38% lower; Dex and MTG only).
+Their `end` in `lib/xp.ts` is 2026-12-21T02:00Z; past it no boot draws an arm.
