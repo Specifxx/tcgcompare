@@ -3594,3 +3594,13 @@ sentence and each country's bands (good / fair / typical / pay less), so an answ
 - The hub page gains a product picker (the 200, shipped with the page) and a plain-link list of all 200.
 - The entry line on product pages ("Quoted a different price? Check if it's a good deal") is A/B test gp1 (lib/xp.ts, 22 Dec-5 Jan,
   sequential, goal buy, guard paid): half the visitors see it. If it costs buy clicks the 20 Dec early-cut rule ends it.
+
+## 2026-12-19: This week's winners and losers on the home page
+
+Owner, 19 Dec 2026 (picked "Hubs + weekly movers + Reddit" after the "have we peaked?" read): copy MTGStocks' habit loop, a
+movers box people check and a named weekly post. TCG Prices already has the weekly post: the Hot 100 (`/hot-100`, risers and the
+week's biggest drops, posted to Reddit weekly), so no second dated post was added here (two pages ranking the same week would be
+duplicate content under the core update). The home page gets a "This week's winners and losers" row after Today's top deals
+(`components/home/HomeMovers.tsx`): the Hot 100's top five risers and five biggest drops from the same history and rules, products
+at the featuring floor or US$3 and up, linking to `/hot-100`; left out when either side has fewer than three moves. The Friday
+email and Discord roundup link `/hot-100` for this site.
