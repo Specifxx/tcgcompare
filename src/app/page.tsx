@@ -36,6 +36,8 @@ import { homeDescription } from "@/lib/site-copy";
 import { HOME_DEMAND, rankBy, rankProducts } from "@/lib/home-demand";
 import { heroGames } from "@/lib/hero-games";
 import { ReturnCard } from "@/components/ReturnCard";
+import { HomeLayoutBeacon } from "@/components/home/HomeLayoutBeacon";
+import { HOME_LAYOUT, mergeShopRow, PREORDER_ROW_MIN } from "@/lib/home-layout";
 
 // The homepage leads with "<game> Booster Box Prices" (sealed only since 2026-11-06) and the number of stores compared.
 export function generateMetadata(): Metadata {
@@ -140,9 +142,13 @@ export default function Home() {
   const boxes = hubs.some((h) => h.slug === "booster-box");
   // The hero's product window: the three most-opened products with a photo.
   const showcase = popular.filter((i) => i.image).slice(0, 3);
+  // The one product row: boxes and cases, then best sellers it lacks (lib/home-layout.ts).
+  const shopRow = mergeShopRow(hero.featured, popular);
+  const preorderItems = hero.preorders.flatMap((s) => s.items);
 
   return (
     <div className="home-tidy">
+      <HomeLayoutBeacon layout={HOME_LAYOUT} />
       <JsonLd data={{ "@context": "https://schema.org", "@type": "Organization", "@id": `${SITE_URL}/#org`, name: SITE.name, url: SITE_URL, logo: `${SITE_URL}${LOGO_SRC}`, ...(SAME_AS.length ? { sameAs: SAME_AS } : {}) }} />
       <JsonLd data={{ "@context": "https://schema.org", "@type": "WebSite", name: SITE.name, url: SITE_URL, publisher: { "@id": `${SITE_URL}/#org` } }} />
       {/* The products on this page, by their own URLs: the shelf and the newest set's sealed (SEO audit, 2026-11-03). */}
@@ -171,7 +177,7 @@ export default function Home() {
           <SearchBox big />
         </div>
         {/* Penny suggests a first search (owner, 2026-11-27: "a little mascot saying, hey, search this term here"). */}
-        <MascotGuide examples={["Prismatic Evolutions", "Elite Trainer Box", "OP-13"]} />
+        <MascotGuide examples={["Prismatic Evolutions", "Elite Trainer Box", "OP-13"]} compact />
         <p className="hero-meta rise" style={riseAt(5)}>
           {m ? (
             <>
@@ -208,24 +214,23 @@ export default function Home() {
 
       {/* Boxes and cases first, for every visitor (owner, 2026-12-18: "Lets just change it to boxes for now and see how it performs in
           7 days"; "cases are important"): the most in-demand booster boxes, each followed by its set's case (lib/sealed-hero.ts). */}
-      {hero.featured.length > 0 && (
-        <Row id="boxes-h" kicker={boxes ? "Booster boxes and cases" : "Sealed"} title={boxes ? "The most in-demand booster boxes and cases" : `The newest ${SITE.gameShort} sealed products`} href={boxes ? "/sealed/booster-box" : "/sealed"} linkLabel={boxes ? "All booster boxes" : "All sealed products"}>
-          <SealedShelf items={hero.featured} strip />
-        </Row>
-      )}
-
-      {popular.length > 0 && (
-        <Row id="best-h" kicker="Best sellers" title="What shoppers are buying" href="/sealed" linkLabel="All sealed products">
-          <SealedShelf items={popular} strip />
+      {/* ONE product row (owner, 2026-12-21: "lets do some cutting", the homepage review): the most in-demand booster boxes and cases
+          first (owner, 2026-12-18: "cases are important"), then the best sellers that row does not already show, never a product twice.
+          Until 21 Dec this was two rows, "Booster boxes and cases" and "Best sellers", which repeated the same boxes. */}
+      {shopRow.length > 0 && (
+        <Row id="boxes-h" kicker={boxes ? "Boxes, cases and best sellers" : "Best sellers"} title={boxes ? "The most in-demand booster boxes and cases" : "What shoppers are buying"} href={boxes ? "/sealed/booster-box" : "/sealed"} linkLabel={boxes ? "All booster boxes" : "All sealed products"}>
+          <SealedShelf items={shopRow} strip />
         </Row>
       )}
 
       {/* Guides and price analysis, right after the two product rows (owner, 2026-12-20: "very easily accessible"). */}
       <HomeGuides />
 
-      {hero.preorders.length > 0 && (
+      {/* A pre-order row with fewer than three products is left out (owner, 2026-12-21): the hero's pill and the strip under the
+          header already link the release on pre-order. */}
+      {preorderItems.length >= PREORDER_ROW_MIN && (
         <Row id="pre-h" kicker="Pre-orders" title={`${SITE.gameShort} sets open for pre-order`} href="/preorders" linkLabel="All pre-orders">
-          <SealedShelf items={hero.preorders.flatMap((s) => s.items)} sub={hero.preorders.map((s) => `${s.name} is out ${shortDate(s.releasesOn)}`).join(", ")} strip />
+          <SealedShelf items={preorderItems} sub={hero.preorders.map((s) => `${s.name} is out ${shortDate(s.releasesOn)}`).join(", ")} strip />
         </Row>
       )}
 

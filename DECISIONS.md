@@ -3627,3 +3627,17 @@ nothing about browsing leaves the browser stands). Exact id only; a card is neve
 still calls a single card a single card, and the popup now links our card search instead). A card is weighed against
 TCGplayer's market price, never the page's lowest listing (any condition); store rows are Near Mint, US only, and link straight
 to the store (unpaid, nofollow: `it.d`). Watching a card re-reads its bucket at each check (at most 40 cards a run).
+
+## 2026-12-21 — A leaner home page (owner: "yes pls lets do some cutting ill take all your reccs and just deploy it urgently")
+
+The homepage review found the page stacking a dozen blocks before the game list. Cut, all in `src/app/page.tsx`:
+- ONE product row: the most in-demand boxes and cases first (owner, 2026-12-18), then the best sellers it lacks, never a product
+  twice (`mergeShopRow`, `lib/home-layout.ts`, 14 products). The separate "Best sellers" row repeated the same boxes.
+- "Pick your game" lists the first eight games (site.config order) and one "All N games" link on every width (`HOME_GAMES`); the
+  game bar under the header still lists them all.
+- A pre-order row with fewer than three products is left out (`PREORDER_ROW_MIN`): the hero pill and the strip already link it.
+- Penny is one line inside the hero (`MascotGuide compact`: a small Penny and "Try:" with the examples, no speech bubble), here and
+  on Rift and Dex. The flagship sister row (2026-12-17), ad rails, deals, guides row and every price list are unchanged.
+- The read: `home_layout` {v: "lean-2026-12-21", k: "seen" | "buy"} (once a visit on the home page, and each buy click in a visit
+  that saw it; buy_click is at Vercel's 16-property cap). Compare buys per seen visit, and buy clicks per home visitor 14-20 Dec vs
+  22-28 Dec, on 29 Dec. Released urgently on the owner's word.

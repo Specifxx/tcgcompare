@@ -1,14 +1,19 @@
 import Link from "@/components/Link";
 import { GAME_TYPE_MIN, gameTypeHubs, gameViews } from "@/lib/game-hubs";
 
+/** The games the home page lists before "All N games" (owner, 2026-12-21: the 30-game list was the longest block on the page). */
+export const HOME_GAMES = 8;
+
 /**
  * The homepage's game picker since 2026-11-10 (the cost-cut redesign: bare-bones, more exploring): one plain row per game with
  * its product-type hubs as links, so a visitor is one tap from "Fusion World booster boxes" instead of scrolling past three
  * illustrated panels. Server HTML, no images.
  */
 export function GameRows() {
-  const views = gameViews();
-  if (!views.length) return null;
+  const all = gameViews();
+  if (!all.length) return null;
+  // The biggest games (site.config.ts lists them by market), then one link to every game; the game bar under the header lists them all.
+  const views = all.slice(0, HOME_GAMES);
   return (
     <section aria-labelledby="games-h">
       <h2 id="games-h" className="mb-3 text-xl font-bold">Pick your game</h2>
@@ -41,12 +46,11 @@ export function GameRows() {
           );
         })}
       </ul>
-      {/* A phone shows the first ten games (globals.css, "The phone's home page, tidied", 2026-11-26); this is the way to the rest.
-          From sm up every game is in the list above, so the button is not drawn. */}
-      {views.length > 10 && (
-        <p className="mt-6 flex justify-center sm:hidden">
+      {/* Every game is one tap away, on every width: the list above shows the first eight (owner, 2026-12-21). */}
+      {all.length > views.length && (
+        <p className="mt-6 flex justify-center">
           <Link href="/games" className="btn-ghost min-h-11 px-5">
-            All {views.length} games <span aria-hidden="true">→</span>
+            All {all.length} games <span aria-hidden="true">→</span>
           </Link>
         </p>
       )}
