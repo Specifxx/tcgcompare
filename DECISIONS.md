@@ -3540,6 +3540,61 @@ websites ... make sure like it's pretty beautiful."
 - **Ship rule.** Bubble wins if paid clicks per exposed visitor hold or rise and buy, deep and back do not fall: then the bubble
   replaces the pop-up on phones. Otherwise the pop-up stays and the bubble is removed.
 
+## 2026-12-19: a price-check app for ChatGPT, Claude and other assistants at /mcp (owner)
+
+Bill (19 Dec): "people are going to start getting AI to do their shopping for them … it goes to [our site] and they still have a tracked
+link", then tapped "Build it and list it" (a free read-only app in the ChatGPT and Claude directories, under the company account).
+
+- **What.** `/mcp` (`src/app/mcp/route.ts`, `src/lib/mcp.ts`): a stateless MCP server over Streamable HTTP (JSON-RPC POST, no SSE,
+  GET 405, no sign-in). Two read-only tools: `search_sealed_products` (query, market, game, limit) and `get_sealed_prices` (slug, URL
+  or id, market). Every answer carries the product's page here (`/card/<slug>`) and the time prices were read.
+- **Store prices only, no outside links.** Answers name stores and their own prices in the market's currency (`topStoreOffers` /
+  `cheapestStoreOffers`, which already drop TCGplayer, eBay and Amazon and other currencies). No store URL, no eBay, TCGplayer market
+  or Amazon number (the 17 Dec licensing audit: those are not ours to hand to another product). The buyer reaches the tagged buy links
+  only on our page, so an assistant passes on our page, never a bare or tagged store link (the 18 Dec shared-link rule; EPN 3.C).
+- **No state.** Nothing is stored per request, no cookies, `no-store` and `noindex`; privacy page says so. It reads the same files as
+  the pages, so it costs one function call per question.
+- `tests/mcp.test.ts` pins the protocol, the store-only answers and that no marketplace link leaves the server.
+
+## 2026-12-20: ChatGPT app domain check, and a neutral search line
+
+- `/.well-known/openai-apps-challenge` serves OpenAI's plugin-portal token as plain text from `src/lib/openai-apps-challenge.ts`
+  (404 while empty). The portal shows the token after the MCP server is connected; paste it there and it rides the next release.
+- The game filter also takes a game name ("Lorcana"), and an unknown game is an error listing the ids, not an empty answer.
+- The search tool's lead line no longer tells the assistant what to do ("Send the person to …"); it states what the page link
+  holds. Both directories reject tool text that steers model behaviour.
+
+## 2026-12-20: The guides get a row of their own on the home page (owner)
+
+Owner, 20 Dec: guides are "our biggest lever to get visitors … I see a lot of sites putting it on the homepage … very easily
+accessible". The folded "Guides" line at the foot of the home page (three text cards, behind a click) is replaced by `HomeGuides`
+(components/home/HomeGuides.tsx): a store row right after the two product rows (boxes and cases, then best sellers), the four newest
+guides this site is the home of (a post with a sister-site canonical is left out), each with a real product photo (content/blog/
+photos.ts). A swipe row on phones, four across from lg. Products keep the first rows; plain links; no new data read.
+
+## The store fold test (f1) ended: every store shows (owner, 2026-12-20)
+
+The owner, 20 Dec: a price comparison site must show every store, not only eBay and TCGplayer; people should be able to click
+the other store prices without pressing "show more". f1's fold arm (18 Dec) hid every store but the cheapest behind "Compare N
+more stores" for half of visitors; its end in `lib/xp.ts` is now 2026-12-20T06:00:00Z, so the boot sets no `data-xp-f1` and the
+full list shows. Released at once on the owner's "Deploy anything urgently" ([owner-now]). Never hide store rows behind a click
+to raise the paid share again.
+
+## 2026-12-21: "Is this a good price?" for one product: pick it, type a price (owner)
+
+Owner, 21 Dec, approved the top growth ideas; this one is a sealed price checker that needs no link. `/tools/is-this-a-good-price/<slug>`
+for every sealed product: the visitor types the price they were quoted and picks their country; the verdict is `priceVerdict`
+(lib/link-check.ts, the link checker's own words) against the cheapest in-stock STORE; under it, every row that beats the price, eBay
+and TCGplayer first with an Ad tag, then every store cheapest first (lib/good-price.ts `cheaperRows`), then the full price table.
+Nothing fetched, nothing stored, no eBay call; the one event is `gp_check` {v, m}, no price. The server HTML carries the answer
+sentence and each country's bands (good / fair / typical / pay less), so an answer engine can quote it.
+- Indexable and in the sitemap only for the top 200 (lib/good-price-list.ts: sealed products ranked by the home page's demand ranking,
+  product page indexable, 2+ stores in stock). Every other sealed product's checker is `noindex, follow`, so a URL that leaves the
+  top 200 never 404s; a culled product's checker 301s to the hub. One CDN copy a day (CDN_PAGES).
+- The hub page gains a product picker (the 200, shipped with the page) and a plain-link list of all 200.
+- The entry line on product pages ("Quoted a different price? Check if it's a good deal") is A/B test gp1 (lib/xp.ts, 22 Dec-5 Jan,
+  sequential, goal buy, guard paid): half the visitors see it. If it costs buy clicks the 20 Dec early-cut rule ends it.
+
 ## 2026-12-19: This week's winners and losers on the home page
 
 Owner, 19 Dec 2026 (picked "Hubs + weekly movers + Reddit" after the "have we peaked?" read): copy MTGStocks' habit loop, a

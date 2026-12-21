@@ -3,19 +3,19 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
   CLOSE_LOCK_MS, LATER_PAGE_MS, MAX_PER_VISIT, TAKEOVER, closeBucket, mergeTiles, nextOpenIn, pageKind, parseViewed,
-  rememberViewed, takeoverOn, takeoverPathAllowed, takeoverQuery, type TakeoverTile,
+  rememberViewed, TAKEOVER_ON, takeoverOn, takeoverPathAllowed, takeoverQuery, type TakeoverTile,
 } from "../src/lib/takeover";
 
 const t = (key: string, src: "ebay" | "tcgplayer"): TakeoverTile => ({ key, src, from: "hot", href: "/go?x", image: "i", name: key, cents: 100, currency: "USD" });
 
 test("takeover: window to 16 Jan 2027 (owner, 2026-12-16), off switches, core-update quiet", () => {
   const mid = Date.UTC(2026, 11, 14);
-  assert.equal(takeoverOn(mid, undefined, false), true);
+  assert.equal(takeoverOn(mid, undefined, false), TAKEOVER_ON, "follows the switch (OFF since 20 Dec 2026, owner)");
   assert.equal(takeoverOn(mid, "off", false), false);
   assert.equal(takeoverOn(mid, undefined, true), false, "CORE_QUIET switches it off");
   assert.equal(takeoverOn(TAKEOVER.end, undefined, false), false);
   assert.ok(TAKEOVER.end <= Date.UTC(2027, 0, 16, 0, 0) + 48 * 3600e3, "not open-ended");
-  assert.equal(CLOSE_LOCK_MS, 2000, "owner 19 Dec: under 5 s, toned down to 2 s");
+  assert.equal(CLOSE_LOCK_MS, 0, "owner 20 Dec: no timer at all");
   assert.equal(MAX_PER_VISIT, 2);
 });
 
