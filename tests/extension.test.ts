@@ -189,3 +189,31 @@ test("the feed lists the next cheapest stores, one row per store, never eBay, Am
   ]);
   assert.deepEqual(t.US!.map((x) => [x.source, x.cents]), [["a", 900], ["b", 950], ["d", 990]]);
 });
+
+test("the Firefox build is the same extension as an event page, with an add-on id and no data collection", () => {
+  const site = JSON.parse(fs.readFileSync("extension/sites/tcgprices.json", "utf8"));
+  const c = manifestFor(site);
+  const f = manifestFor(site, "firefox");
+  assert.deepEqual(c.background, { service_worker: "background.js" });
+  assert.deepEqual(f.background, { scripts: ["config.js", "shared.js", "match.js", "background.js"] });
+  assert.equal(f.browser_specific_settings.gecko.id, "extension@tcgprices.app");
+  assert.deepEqual(f.browser_specific_settings.gecko.data_collection_permissions, { required: ["none"] });
+  for (const k of ["permissions", "host_permissions", "optional_host_permissions", "optional_permissions", "content_scripts", "action"]) assert.deepEqual(f[k], c[k], k);
+  // background.js loads its helpers only where importScripts exists (Chrome's service worker), never in Firefox's event page.
+  assert.match(fs.readFileSync("extension/src/background.js", "utf8"), /if \(typeof importScripts === "function"\) importScripts\(/);
+});
+
+// Single cards (owner, 2026-12-18: "track anything tcg related, cards included"): found in a bucket of ~650 cards by exact
+// id, so our server never learns which card the visitor opened; the name says cards and sealed.
+test("single cards come from a bucket file by exact id, never one request per card", () => {
+  const site = JSON.parse(fs.readFileSync("extension/sites/tcgprices.json", "utf8"));
+  assert.equal(site.name, "TCG Prices: Card & Sealed Price Checker");
+  assert.match(site.description, /card and sealed/);
+  assert.equal(site.cards, "https://tcgprices.app/singles/api/open/cards/{bucket}");
+  assert.equal(site.cardBuckets, 512);
+  const bg = fs.readFileSync("extension/src/background.js", "utf8");
+  assert.match(bg, /CONFIG\.cards\.replace\("\{bucket\}", String\(bucket\)\)/);
+  assert.match(bg, /n % CONFIG\.cardBuckets/);
+  assert.doesNotMatch(bg, /cards[^\n]*replace\("\{id\}"/);
+  assert.doesNotMatch(fs.readFileSync("src/lib/extension.ts", "utf8"), /TCG Prices: Sealed Price Checker/);
+});
