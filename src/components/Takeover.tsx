@@ -42,7 +42,7 @@ import { NoPopupsForPremium } from "@/components/premium/NoPopupsForPremium";
 import { POPUP_UPSELL_TEXT, notePopupUpsellClick } from "@/lib/popup-upsell";
 import { trackPremium } from "@/lib/premium-member";
 import { DealsBubble, type BubbleTile } from "./DealsBubble";
-import { PB1, bubbleDue, bubblePathAllowed, countBubbleView, isPhoneWidth, pb1Live } from "@/lib/deals-bubble";
+import { PB1, bubbleDue, bubblePathAllowed, countBubbleView, db1Id, db1Live, isPhoneWidth, pb1Live } from "@/lib/deals-bubble";
 import { xpArm, xpSeen } from "@/lib/xp";
 import { sealedTier } from "@/lib/sealed-rank";
 import { goHref } from "@/lib/affiliate";
@@ -329,6 +329,10 @@ const BUBBLE_ALL = goHref({ url: "https://www.tcgplayer.com/search/all/product?v
  * pb1 (lib/deals-bubble.ts, lib/xp.ts pb1; owner, 2026-12-19): on a phone, the browsers in arm "bubble" get the deals bubble INSTEAD
  * of the pop-up; arm "popup" (the control) and desktop are exactly as before. TCG Prices' takeover has no holdout. The visit's pages
  * are counted for both arms here: the exposure is its 2nd page, `deep` its 3rd. Events: `bubble` {k, v}.
+ *
+ * db1 (lib/deals-bubble.ts, lib/xp.ts db1p/db1d; owner, 2026-12-21): while NO takeover runs, the bubble on its own, phones and desktop,
+ * against nothing: arm "bubble" gets it from the visit's 2nd page, arm "hold" (the control) gets nothing. A coin per device (db1p under
+ * 768px, db1d from 768px), so the two read apart. Both arms count the visit's pages; outside the app only.
  */
 function TakeoverOrBubble() {
   const pathname = usePathname() ?? "/";
@@ -336,9 +340,20 @@ function TakeoverOrBubble() {
   const [mode, setMode] = useState<"kit" | "bubble" | null>(null);
   const [view, setView] = useState(0);
   const [phoneTest, setPhoneTest] = useState(false);
+  const [db1, setDb1] = useState<string | null>(null);
 
   useEffect(() => {
     const now = Date.now();
+    if (!takeoverOn(now)) {
+      if (!db1Live(now) || document.documentElement.matches(".capacitor-native")) return setMode("kit");
+      const id = db1Id(window.innerWidth);
+      const arm = xpArm(id, now);
+      if (!arm) return setMode("kit");
+      setDb1(id);
+      setPhoneTest(true);
+      setMode(arm === "bubble" ? "bubble" : "kit");
+      return;
+    }
     if (!takeoverOn() || !pb1Live(now) || !isPhoneWidth(window.innerWidth) || document.documentElement.matches(".capacitor-native")) {
       setMode("kit");
       return;
@@ -353,9 +368,9 @@ function TakeoverOrBubble() {
   useEffect(() => {
     if (!phoneTest) return;
     const v = countBubbleView();
-    if (bubbleDue(v)) xpSeen(PB1.id, Date.now(), true);
+    if (bubbleDue(v) && (!db1 || (takeoverPathAllowed(pathname) && bubblePathAllowed(pathname)))) xpSeen(db1 ?? PB1.id, Date.now(), true);
     setView(v);
-  }, [phoneTest, pathname]);
+  }, [phoneTest, db1, pathname]);
 
   if (mode === null) return null;
   if (mode === "kit") return <TakeoverShown />;
@@ -372,7 +387,7 @@ function TakeoverOrBubble() {
       load={() => bubbleTiles(takeoverQuery(pathname, [], market), market, fx)}
       onEvent={(k, v) => {
         try {
-          track("bubble", { k, v });
+          track("bubble", { k, v: db1 ? `${v}:${db1}` : v });
         } catch {
           /* analytics never gets in the way */
         }
