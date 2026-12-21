@@ -7,6 +7,7 @@ import { NextResponse } from "next/server";
 import { SITE } from "@/site.config";
 import { isPaidSource, subId, tagged } from "@/lib/affiliate";
 import { track } from "@vercel/analytics/server";
+import { withWrap, wrapSubToken } from "@/lib/link-wrap";
 import { logClickVerdict, stripAffiliateParams, untagReason, untaggedDest, suspectClick } from "@/lib/bot-click";
 
 export const dynamic = "force-dynamic";
@@ -33,7 +34,7 @@ export async function GET(req: Request) {
   // A bot (HEAD, no User-Agent, a crawler UA, no Accept-Language) still reaches the shop, untagged, so the affiliate network never counts it as our click (lib/bot-click.ts).
   const why = untagReason(req);
   logClickVerdict("go", why, host);
-  const target = why ? stripAffiliateParams(untaggedDest(dest)) : tagged(dest, subId(market, page, pid), { checkout: u.searchParams.get("c") === "1" });
+  const target = why ? stripAffiliateParams(untaggedDest(dest)) : tagged(dest, withWrap(subId(market, page, pid), wrapSubToken(u.searchParams.get("w"))), { checkout: u.searchParams.get("c") === "1" });
   // The click log's server half (DECISIONS.md, 2026-11-17): the visitor's country, which the browser does not know. No database:
   // a Vercel Analytics event and one runtime-log line (scripts/paid-click-share.ts reads either). Bots are not logged.
   // Only the server-side log skips a suspect click; its link stays tagged (owner, 2026-11-22: never untag a real person).
@@ -50,6 +51,8 @@ export async function GET(req: Request) {
       page,
       product: pid ?? 0,
       link_type: u.searchParams.get("c") === "1" ? "checkout" : "product",
+      // A visit a shared (wrapped) link brought (lib/link-wrap.ts): where it was shared, so clicks and orders split by surface.
+      wrap: wrapSubToken(u.searchParams.get("w")) ?? "",
     };
     console.log(JSON.stringify({ evt: "buy_click_geo", ...evt }));
     try {

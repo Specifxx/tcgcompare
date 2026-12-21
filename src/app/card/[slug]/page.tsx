@@ -13,7 +13,7 @@ import { SITE } from "@/site.config";
 import { relatedPicks } from "@/lib/related-picks";
 import { byValue, summaryOf, historyOf, indexSignals, looseSingleSetId, meta, priceOf, productBySlug, productsInSet, refCents, setById, setBySlug } from "@/lib/data";
 import { imageAt } from "@/lib/image";
-import { money, pct, shortDate } from "@/lib/format";
+import { money, pct } from "@/lib/format";
 import { buyerRead } from "@/lib/buyer-read";
 import { sourceNameServer } from "@/lib/sources";
 import { MARKETS, MARKET_LABEL, type Market, type Offer } from "@/lib/site-types";
@@ -56,6 +56,10 @@ import { JumpLinks } from "@/components/JumpLinks";
 import { buyTiming } from "@/lib/buy-timing";
 import { productDescription, productStoreQuote } from "@/lib/hub-snippet";
 import { caseFor } from "@/lib/case-link";
+import { CaseLine } from "@/components/CaseLine";
+import { sealedTier } from "@/lib/sealed-rank";
+import { RememberSealed } from "@/components/ReturnCard";
+import { goodPricePath } from "@/lib/good-price";
 
 export const dynamic = "force-dynamic"; // one CDN copy per URL (next.config.js CDN_PAGES), never ISR
 
@@ -160,6 +164,8 @@ export default function CardPage({ params }: { params: { slug: string } }) {
   const amazon = p.kind === "sealed" && amazonCarries(p) ? amazonCells(p.id, amazonSearchUrls(`${SITE.game} ${name}`)) : null;
   return (
     <article className="flex flex-col gap-8">
+      {/* Boxes and cases W4 step 2: a sealed product is remembered in this browser for the return card (lib/bx-last.ts). */}
+      {p.kind === "sealed" && <RememberSealed slug={p.slug} name={name} href={`/card/${p.slug}`} img={p.image ? imageAt(p.image, "200w") : null} />}
       {/* Product markup only when a real in-stock US offer backs it (2026-11-04,
           DECISIONS.md): Google treats a Product with none of offers, review or
           aggregateRating as an error, so a card with only a reference price
@@ -236,9 +242,12 @@ export default function CardPage({ params }: { params: { slug: string } }) {
               </p>
             </div>
             {quote && (
-              <p className="mt-2 hidden text-sm sm:block" data-store-quote="">
-                {quote.preorder ? "US pre-orders" : "In stock in the US"} from <strong className="tabular">{marketPrice(quote.cents)}</strong> at {sourceNameServer(quote).trim()} before shipping.
-                {checked[quote.source] && <span className="text-muted"> Checked {shortDate(checked[quote.source])} UTC.</span>}
+              // One quotable sentence (GEO, Bill 18 Dec 2026): price, store and the full day of the check in ONE sentence, so an answer
+              // engine can lift it whole ("Cheapest in-stock price ... (checked 18 December 2026): $X at Store").
+              <p className="mt-2 hidden text-sm sm:block" data-store-quote="" data-answer="">
+                Cheapest {quote.preorder ? "pre-order" : "in-stock"} price for {name} in the US
+                {checked[quote.source] ? ` (checked ${new Date(checked[quote.source]).toLocaleDateString("en-US", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })})` : ""}:{" "}
+                <strong className="tabular">{marketPrice(quote.cents)}</strong> at {sourceNameServer(quote).trim()}, before shipping.
               </p>
             )}
             {pack && packCents != null && (
@@ -269,6 +278,9 @@ export default function CardPage({ params }: { params: { slug: string } }) {
               <CheckedAgo at={m?.updatedAt} />
             </div>
             <PriceTable ebayQuery={ebayQuery} tcgUrl={p.tcgUrl || undefined} offers={e.offers} fx={m?.fx ?? { USD: 1 }} productId={p.id} page="card" amazon={amazon} image={p.image ? imageAt(p.image, "200w") : null} product={`${name}${p.number ? ` ${p.number}` : ""}`} checked={checked} />
+              {sameSetCase && sealedTier(p.sealedType ?? "") === 1 && (
+                <CaseLine input={{ box: { priceCents: ref ?? null }, kase: { id: sameSetCase.id, name: sameSetCase.name, tcgUrl: sameSetCase.tcgUrl, priceCents: caseCents ?? null } }} />
+              )}
               {options.length > 0 && <SetOption options={options} />}
               {sameSetCase && (
                 <Link href={`/card/${sameSetCase.slug}`} prefetch={false} data-case-link=""
@@ -284,6 +296,17 @@ export default function CardPage({ params }: { params: { slug: string } }) {
             <p className="mt-2 text-xs text-muted">
               Every store we track is listed, whether it pays us or not, sorted by total with delivery. <Link className="link" href="/methodology">How we compare</Link>
             </p>
+            {/* gp1 (lib/xp.ts): the price checker's entry line, held out for half the visitors until buy clicks are proven safe. */}
+            {p.kind === "sealed" && (
+              <>
+                <XpSeen id="gp1" />
+                <XpShow id="gp1" arm="on">
+                  <p className="mt-2 text-sm">
+                    <Link className="link" href={goodPricePath(p.slug)} data-place="gp1">Quoted a different price? Check if it’s a good deal</Link>
+                  </p>
+                </XpShow>
+              </>
+            )}
           </section>
           {/* The alert and the promos: after the price history on a phone, under the prices on a desktop. */}
           <div className="order-4 min-w-0 md:order-none">

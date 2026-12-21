@@ -21,10 +21,10 @@ import { heroItem, sealedHero } from "@/lib/sealed-hero";
 import { SealedShelf } from "@/components/home/SealedShelf";
 import { HeroPill, riseAt, WaysIn, type Way, type WayShape } from "@/components/home/Hero";
 import { Row, StoreHero } from "@/components/home/Store";
+import { HomeGuides } from "@/components/home/HomeGuides";
 import { Showcase } from "@/components/home/Showcase";
 import { FlagshipSisters } from "@/components/home/FlagshipSisters";
 import { GameBar } from "@/components/GameBar";
-import { Fold, Folds } from "@/components/Fold";
 import { InlineAds } from "@/components/InlineAds";
 import { inlineReady } from "@/lib/inline-ads";
 import { Section } from "@/components/Section";
@@ -35,6 +35,7 @@ import { gameViews } from "@/lib/game-hubs";
 import { homeDescription } from "@/lib/site-copy";
 import { HOME_DEMAND, rankBy, rankProducts } from "@/lib/home-demand";
 import { heroGames } from "@/lib/hero-games";
+import { ReturnCard } from "@/components/ReturnCard";
 
 // The homepage leads with "<game> Booster Box Prices" (sealed only since 2026-11-06) and the number of stores compared.
 export function generateMetadata(): Metadata {
@@ -202,6 +203,8 @@ export default function Home() {
       )}
       {/* Our other flagship card sites, one thin row (owner, 2026-12-17; components/home/FlagshipSisters.tsx). */}
       <FlagshipSisters className="mt-3" />
+      {/* Boxes and cases W4 step 2: "Still looking at …?" for a returning visitor, from 2 Jan, bx-only (components/ReturnCard.tsx). */}
+      <ReturnCard className="mt-4" />
 
       {/* Boxes and cases first, for every visitor (owner, 2026-12-18: "Lets just change it to boxes for now and see how it performs in
           7 days"; "cases are important"): the most in-demand booster boxes, each followed by its set's case (lib/sealed-hero.ts). */}
@@ -216,6 +219,9 @@ export default function Home() {
           <SealedShelf items={popular} strip />
         </Row>
       )}
+
+      {/* Guides and price analysis, right after the two product rows (owner, 2026-12-20: "very easily accessible"). */}
+      <HomeGuides />
 
       {hero.preorders.length > 0 && (
         <Row id="pre-h" kicker="Pre-orders" title={`${SITE.gameShort} sets open for pre-order`} href="/preorders" linkLabel="All pre-orders">
@@ -255,30 +261,6 @@ export default function Home() {
         <div className="reveal mt-16 sm:mt-24">
           <InlineAds ads={ads} search={adSearch()} page="home" />
         </div>
-      )}
-
-      {/* The reading matter: in the HTML for a crawler and for find-in-page, one line until opened (components/Fold.tsx). */}
-      {posts().length > 0 && (
-        <Folds label={`More about ${SITE.gameShort} prices`}>
-          <Fold id="guides-h" title="Guides">
-            <p className="mb-4 text-sm text-muted">Buying guides and price explainers for {SITE.gameShort}.</p>
-            <div className="grid gap-3 md:grid-cols-3">
-              {posts()
-                .slice(0, 3)
-                .map((p) => (
-                  <Link key={p.slug} href={`/blog/${p.slug}`} className="card group p-5 transition-colors hover:border-ink/40">
-                    <p className="font-semibold group-hover:text-brand">{p.title}</p>
-                    <p className="mt-1 line-clamp-3 text-sm text-muted">{p.description}</p>
-                  </Link>
-                ))}
-            </div>
-            <p className="mt-4 text-sm">
-              <Link href="/blog" className="font-semibold text-muted transition-colors hover:text-ink">
-                See all guides →
-              </Link>
-            </p>
-          </Fold>
-        </Folds>
       )}
 
       <section className="mx-auto mt-16 max-w-3xl sm:mt-24" aria-labelledby="faq-h">

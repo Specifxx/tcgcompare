@@ -15,6 +15,7 @@ import { FilterGrid } from "@/components/FilterGrid";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { JsonLd } from "@/components/JsonLd";
 import { typeAnswer } from "@/lib/game-answers";
+import { ReturnCard } from "@/components/ReturnCard";
 
 export const dynamic = "force-dynamic"; // one CDN copy per URL (next.config.js CDN_PAGES), never ISR
 
@@ -55,6 +56,7 @@ export default function GameTypeHub({ params }: { params: { slug: string; type: 
         <p className="mt-2 text-sm text-muted">{h.items.length} products, most popular first. <Link className="link" href="/methodology">How it works</Link></p>
         <HubOffer products={h.items} />
       </header>
+      <ReturnCard />
       <FilterGrid items={items} noun={h.label.toLowerCase()} />
       {qa && (
         <section aria-labelledby="quick-answer" className="max-w-3xl">

@@ -79,7 +79,10 @@ export type SniperEvent =
   | { kind: "restock"; product: SniperProduct; store: SniperStore; cents: number; ref: string }
   | { kind: "drop"; product: SniperProduct; store: SniperStore; cents: number; ref: string; was: number; pct: number }
   /** the first pre-order in a market: no store we track there listed the product at all on the previous commit */
-  | { kind: "preorder"; product: SniperProduct; store: SniperStore; cents: number; ref: string };
+  | { kind: "preorder"; product: SniperProduct; store: SniperStore; cents: number; ref: string }
+  /** a case whose price per box is CASE_MIN_PCT+ under the cheapest in-stock single box of the same set (boxes: from the
+   * store's own title, never guessed) */
+  | { kind: "case"; product: SniperProduct; store: SniperStore; cents: number; ref: string; boxes: number; box: SniperProduct; boxCents: number; boxStore: SniperStore; pct: number };
 
 /** USD cents of a price in a market's own currency (fx: units per USD), for the sanity band only. */
 export const toUsd = (cents: number, market: Market, fx: Record<string, number>): number | null => {
@@ -209,6 +212,100 @@ export function preorderEvents(o: {
   return out;
 }
 
+// ── case drops (owner, 2026-12-18: "boxes and cases everywhere") ─────────
+/** A case is posted when its price per box is at least this much under the cheapest in-stock single box of its set. */
+export const CASE_MIN_PCT = 5;
+/** At most one case post per game a day (the 8 Dec quality bar). */
+export const CASE_GAME_GAP_HOURS = 24;
+
+/**
+ * How many boxes a store's case title (or its URL handle, the same title in dashes) says it holds: "Case of 6",
+ * "6 Booster Boxes", "(12 Boxes)", "6-Box Case". Exactly one stated count from 2 to 24, or null: never guessed from the
+ * product type, the game or a usual case size.
+ */
+export function boxCount(title: string | null | undefined): number | null {
+  if (!title) return null;
+  const t = title.toLowerCase().replace(/[-_]+/g, " ");
+  const found = new Set<number>();
+  for (const re of [/\bcase of (\d{1,2})\b/g, /\b(\d{1,2})\s*x?\s*(?:booster\s+|play\s+booster\s+|collector\s+booster\s+|draft\s+booster\s+)?(?:boxes|displays)\b/g, /\b(\d{1,2})\s*(?:booster\s+)?(?:box|display)\s+case\b/g]) {
+    for (const m of t.matchAll(re)) found.add(Number(m[1]));
+  }
+  if (found.size !== 1) return null;
+  const n = [...found][0]!;
+  return n >= 2 && n <= 24 ? n : null;
+}
+
+/** The single box a case holds: the same set's one Booster Box product whose name is the case's name without " Case". */
+export function boxOfCase(c: SniperProduct, setOf: (id: number) => number | undefined, boxesInSet: (setId: number) => readonly SniperProduct[]): SniperProduct | null {
+  if (c.sealedType !== "Case" || !/ Case$/.test(c.name)) return null;
+  const set = setOf(c.id);
+  if (set == null) return null;
+  const want = c.name.replace(/ Case$/, "");
+  const hits = boxesInSet(set).filter((b) => b.sealedType === "Booster Box" && b.name === want);
+  return hits.length === 1 ? hits[0]! : null;
+}
+
+/**
+ * Case candidates in each market: the cheapest in-stock case offer whose handle states its box count, its price in the
+ * case's band of TCGplayer's market, its price per box in the box's band and CASE_MIN_PCT+ under the cheapest in-stock
+ * single box of the same market. The live check (scripts/sniper.ts) then needs the store's own title to state the same
+ * count and recomputes with the live price (caseHolds).
+ */
+export function caseEvents(o: {
+  cur: Record<string, { o: Tuple[] }>;
+  products: ReadonlyMap<number, SniperProduct>;
+  stores: ReadonlyMap<string, SniperStore>;
+  fx: Record<string, number>;
+  boxOf: (c: SniperProduct) => SniperProduct | null;
+}): SniperEvent[] {
+  const out: SniperEvent[] = [];
+  for (const [pid, entry] of Object.entries(o.cur)) {
+    const product = o.products.get(Number(pid));
+    if (!eligible(product) || product.sealedType !== "Case") continue;
+    const box = o.boxOf(product);
+    if (!box || !box.marketCents) continue;
+    const boxBest = cheapestByMarket(o.cur[String(box.id)]?.o ?? [], o.stores);
+    const caseBest = new Map<Market, { t: Tuple; store: SniperStore; boxes: number }>();
+    for (const t of entry.o) {
+      if (t[2] !== 1 || !(t[1] > 0)) continue;
+      const store = o.stores.get(t[0]);
+      if (!store) continue;
+      const boxes = boxCount(String(t[3]).split("?")[0]);
+      if (!boxes) continue;
+      const cur = caseBest.get(store.market);
+      if (!cur || t[1] < cur.t[1]) caseBest.set(store.market, { t, store, boxes });
+    }
+    for (const [market, c] of caseBest) {
+      const single = boxBest.get(market);
+      if (!single) continue;
+      if (!inBand(c.t[1], market, product, DROP_BAND, o.fx)) continue;
+      const perBox = c.t[1] / c.boxes;
+      if (!inBand(perBox, market, box, DROP_BAND, o.fx)) continue; // a misread count lands far outside the box's market
+      const pct = Math.floor((1 - perBox / single.t[1]) * 100);
+      if (pct < CASE_MIN_PCT) continue;
+      out.push({ kind: "case", product, store: c.store, cents: c.t[1], ref: plainRef(String(c.t[3])), boxes: c.boxes, box, boxCents: single.t[1], boxStore: single.store, pct });
+    }
+  }
+  return out;
+}
+
+/** After the live check: the store's own title states the same count, and the live price still beats the box by CASE_MIN_PCT. */
+export function caseHolds(e: SniperEvent, liveTitle: string | null | undefined, liveCents: number): boolean {
+  if (e.kind !== "case") return true;
+  if (boxCount(liveTitle) !== e.boxes) return false;
+  return liveCents / e.boxes <= e.boxCents * (1 - CASE_MIN_PCT / 100);
+}
+
+/** Games that had a case post within CASE_GAME_GAP_HOURS (from the posted keys "case|<line>|…"). */
+export function recentCaseGames(state: SniperState, now: number): Set<string> {
+  const out = new Set<string>();
+  for (const [k, v] of Object.entries(state.posted)) {
+    if (!k.startsWith("case|")) continue;
+    if (now - Date.parse(v.at) < CASE_GAME_GAP_HOURS * 3_600_000) out.add(k.split("|")[1]!);
+  }
+  return out;
+}
+
 // ── dedupe ─────────────────────────────────────────────────────────────────
 
 export interface SniperState {
@@ -220,7 +317,9 @@ export interface SniperState {
 }
 export const emptySniperState = (): SniperState => ({ v: 1, posted: {} });
 export const sniperKey = (e: SniperEvent): string =>
-  e.kind === "restock" ? `restock|${e.product.id}|${e.store.key}` : `${e.kind}|${e.product.id}|${e.store.market}`;
+  e.kind === "restock"
+    ? `restock|${e.product.id}|${e.store.key}`
+    : e.kind === "case" ? `case|${e.product.line}|${e.product.id}|${e.store.market}` : `${e.kind}|${e.product.id}|${e.store.market}`;
 
 const DAY = 86_400_000;
 
@@ -231,12 +330,13 @@ export function isNew(e: SniperEvent, state: SniperState, now: number): boolean 
   const age = now - Date.parse(last.at);
   if (e.kind === "restock") return age >= RESTOCK_COOLDOWN_DAYS * DAY;
   if (e.kind === "preorder") return false; // the first pre-order in a market is news once
+  if (e.kind === "case") return age >= DROP_COOLDOWN_DAYS * DAY;
   return age >= DROP_COOLDOWN_DAYS * DAY || e.cents <= last.cents * (1 - DROP_REPOST_PCT / 100);
 }
 
 /** One post per product a run (its best event), new pre-orders first, then restocks, then drops, the most viewed and valued first; new events only. */
 export function rankEvents(events: readonly SniperEvent[], state: SniperState, now: number, demand: (id: number) => number = () => 0): SniperEvent[] {
-  const score = (e: SniperEvent) => (e.kind === "preorder" ? 2e9 : e.kind === "restock" ? 1e9 : 0) + demand(e.product.id) * 1e4 + (e.kind === "drop" ? e.pct * 100 : 0) + (e.product.marketCents ?? 0) / 100;
+  const score = (e: SniperEvent) => (e.kind === "preorder" ? 2e9 : e.kind === "restock" ? 1e9 : e.kind === "case" ? 5e8 : 0) + demand(e.product.id) * 1e4 + (e.kind === "drop" ? e.pct * 100 : 0) + (e.product.marketCents ?? 0) / 100;
   const seen = new Set<string>();
   const ranked = events
     .filter((e) => isNew(e, state, now))
@@ -293,6 +393,7 @@ export function productPath(ref: string, base: string): { handle: string; varian
 
 /** Shopify's /products/<handle>.js: prices in the shop's cents. */
 export interface ShopifyJs {
+  title?: string;
   available?: boolean;
   variants?: { id: number; available?: boolean; price?: number }[];
 }
@@ -467,7 +568,9 @@ export function embedFor(e: SniperEvent, liveCents: number, checkedAt: number, s
   const links = dropLinks(e);
   const lines = [
     `${FLAG[e.store.market]} **${money(liveCents, cur)}** at **${e.store.name}**`,
-    e.kind === "preorder"
+    e.kind === "case"
+      ? `${e.boxes} boxes, so **${money(Math.round(liveCents / e.boxes), cur)} a box**. The cheapest single box in stock was ${money(e.boxCents, cur)} at ${e.boxStore.name} at our previous check (${Math.round((1 - liveCents / e.boxes / e.boxCents) * 100)}% less a box in the case).`
+      : e.kind === "preorder"
       ? `The first ${MARKET_NAME[e.store.market]} store we track to take pre-orders for it.`
       : e.kind === "restock" ? "Sold out at our previous check, in stock now." : `Cheapest ${e.store.market} store price was ${money(e.was, cur)} at our previous check (${e.pct}% lower now).`,
     // the market price is always US dollars: say so beside a price in another currency (a C$259.99 box read as dearer than "$174.71")
@@ -479,10 +582,10 @@ export function embedFor(e: SniperEvent, liveCents: number, checkedAt: number, s
     e.product.line === "rb" ? `Every Riftbound price, every day, on [RiftCompare](${riftCompareUrl(checkedAt, drop)})` : null,
   ].filter(Boolean);
   return {
-    title: `${e.kind === "preorder" ? `${FLAG[e.store.market]} First pre-order` : e.kind === "restock" ? "Back in stock" : "Price drop"}: ${e.product.name}`.slice(0, 250),
+    title: `${e.kind === "preorder" ? `${FLAG[e.store.market]} First pre-order` : e.kind === "restock" ? "Back in stock" : e.kind === "case" ? "Case beats the box" : "Price drop"}: ${e.product.name}`.slice(0, 250),
     url: productUrl(siteUrl, e.product.slug, drop, checkedAt),
     description: lines.join("\n"),
-    color: e.kind === "preorder" ? 0xf59e0b : e.kind === "restock" ? 0x22c55e : 0x3b82f6,
+    color: e.kind === "preorder" ? 0xf59e0b : e.kind === "restock" ? 0x22c55e : e.kind === "case" ? 0x8b5cf6 : 0x3b82f6,
     ...(e.product.image ? { thumbnail: { url: e.product.image } } : {}),
     footer: { text: `Sealed Sniper · ${game}${e.product.sealedType ? ` · ${e.product.sealedType}` : ""} · tcgprices.app` },
   };

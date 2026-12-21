@@ -44,6 +44,7 @@ export function appendDrops(log: DropLog | null, posted: readonly SniperEvent[],
     s: e.store.key,
     c: e.cents,
     ...(e.kind === "drop" ? { was: e.was, pct: e.pct } : {}),
+    ...(e.kind === "case" ? { pct: e.pct } : {}),
   }));
   const cut = now - DROP_LOG_DAYS * 86_400_000;
   const seen = new Set<string>();

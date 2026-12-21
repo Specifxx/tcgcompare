@@ -2,6 +2,7 @@ import { LOGO_SRC } from "@/lib/logo-src";
 import type { Metadata } from "next";
 import { shortDate } from "@/lib/format";
 import { BlogThumb } from "@/components/BlogThumb";
+import { blogOgPhoto, blogPhotoUrls } from "@/content/blog/photos";
 import Link from "@/components/Link";
 import { notFound } from "next/navigation";
 import { SITE } from "@/site.config";
@@ -21,8 +22,11 @@ export const generateStaticParams = () => posts().map((p) => ({ slug: p.slug }))
 export function generateMetadata({ params }: { params: { slug: string } }): Metadata {
   const p = postBySlug(params.slug);
   if (!p) return {};
-  const image = p.image?.src ?? "/opengraph-image.jpg";
-  return { title: p.title, description: p.description, keywords: p.keywords, alternates: { canonical: p.canonical ?? `/blog/${p.slug}` }, openGraph: { type: "article", siteName: SITE.name, url: `/blog/${p.slug}`, title: p.title, description: p.description, publishedTime: p.date, images: [{ url: image, width: 1200, height: 630, alt: p.image?.alt ?? p.title }] }, twitter: { card: "summary_large_image", images: [image] } };
+  // A real product photo first (owner, 2026-12-18), the drawn cover or the site's image only for a post without one.
+  const photo = blogOgPhoto(p.slug);
+  const image = photo ?? p.image?.src ?? "/opengraph-image.jpg";
+  const size = photo ? { width: 1000, height: 1000 } : { width: 1200, height: 630 };
+  return { title: p.title, description: p.description, keywords: p.keywords, alternates: { canonical: p.canonical ?? `/blog/${p.slug}` }, openGraph: { type: "article", siteName: SITE.name, url: `/blog/${p.slug}`, title: p.title, description: p.description, publishedTime: p.date, images: [{ url: image, ...size, alt: p.image?.alt ?? p.title }] }, twitter: { card: "summary_large_image", images: [image] } };
 }
 
 export default function PostPage({ params }: { params: { slug: string } }) {
@@ -30,7 +34,7 @@ export default function PostPage({ params }: { params: { slug: string } }) {
   if (!p) notFound();
   return (
     <article className="mx-auto max-w-3xl">
-      <JsonLd data={{ "@context": "https://schema.org", "@type": "Article", headline: p.title, description: p.description, datePublished: p.date, dateModified: p.updated ?? p.date, image: abs(p.image?.src ?? "/opengraph-image.jpg"), author: { "@type": "Organization", name: SITE.name, url: abs("/about") }, publisher: { "@type": "Organization", name: SITE.name, url: abs("/"), logo: { "@type": "ImageObject", url: abs(LOGO_SRC) } }, mainEntityOfPage: abs(`/blog/${p.slug}`) }} />
+      <JsonLd data={{ "@context": "https://schema.org", "@type": "Article", headline: p.title, description: p.description, datePublished: p.date, dateModified: p.updated ?? p.date, image: blogOgPhoto(p.slug) ?? abs(p.image?.src ?? "/opengraph-image.jpg"), author: { "@type": "Organization", name: SITE.name, url: abs("/about") }, publisher: { "@type": "Organization", name: SITE.name, url: abs("/"), logo: { "@type": "ImageObject", url: abs(LOGO_SRC) } }, mainEntityOfPage: abs(`/blog/${p.slug}`) }} />
       {p.faq && <JsonLd data={{ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: p.faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: renderPost(f.a) } })) }} />}
       <Breadcrumbs items={[{ name: "Guides", href: "/blog" }, { name: p.title }]} />
       {/* Who stands behind it, in the page (Google's core update guidance asks who made the content; the founders are named on /about). */}
@@ -44,10 +48,9 @@ export default function PostPage({ params }: { params: { slug: string } }) {
       <h1 className="mt-2 font-display text-3xl font-black md:text-4xl">{p.title}</h1>
       <p className="mt-3 text-lg text-muted">{p.description}</p>
       <ShareButton path={`/blog/${p.slug}`} name={p.title} medium="guide" text={`${p.title}, on ${SITE.name}`} className="mt-3" />
-      {p.image && (
-        // The post's own thumbnail, a static file in public/blog: no optimiser, no function.
-        // eslint-disable-next-line @next/next/no-img-element
-        <BlogThumb slug={p.slug} image={p.image} className="mt-6 aspect-[1200/630] w-full rounded-xl border border-ink-800 object-cover" />
+      {(p.image || blogPhotoUrls(p.slug).length > 0) && (
+        // The post's real product photos (hotlinked), else its drawn cover in public/blog: no optimiser, no function.
+        <BlogThumb slug={p.slug} image={p.image ?? { src: "", alt: p.title }} className="mt-6 aspect-[1200/630] w-full rounded-xl border border-ink-800 object-cover" />
       )}
       <div className="prose-site mt-6 overflow-x-auto" dangerouslySetInnerHTML={{ __html: renderPost(p.html) }} />
       <AdSlot slot={process.env.NEXT_PUBLIC_ADSENSE_SLOT_ARTICLE} className="my-6" />
