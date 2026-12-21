@@ -3641,3 +3641,5 @@ The homepage review found the page stacking a dozen blocks before the game list.
 - The read: `home_layout` {v: "lean-2026-12-21", k: "seen" | "buy"} (once a visit on the home page, and each buy click in a visit
   that saw it; buy_click is at Vercel's 16-property cap). Compare buys per seen visit, and buy clicks per home visitor 14-20 Dec vs
   22-28 Dec, on 29 Dec. Released urgently on the owner's word.
+
+- 2026-12-21: the leaner home release went out with [owner-now] (the owner said "just deploy it urgently"; the 12-hour code gap had skipped the merge).
