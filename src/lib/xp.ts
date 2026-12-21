@@ -88,6 +88,12 @@ export const XP_TESTS: readonly XpTest[] = [
   //    2nd page (components/Takeover.tsx), `deep` on its 3rd. Goal paid; guard buy; deep and back are the retention answer.
   //    SEQUENTIAL (TCGEmpire experiments.ts pb1, pooled with DexCompare and MTG Compare).
   { id: "pb1", arms: ["popup", "bubble"], start: "2026-12-20T00:00:00Z", end: "2027-01-03T00:00:00Z" },
+  // gp1 GROWTH, guarded (owner, 2026-12-21: build the "is this a good price?" checker; brief: guard buy clicks and earnings per
+  //    visitor). "on": one quiet line under a sealed product page's price table, "Quoted a different price? Check if it's a good
+  //    deal", to that product's checker page (lib/good-price.ts); "off": no line. Exposure: a sealed product page. Goals: buy clicks
+  //    per visit (decides; a line that takes buy clicks off the page is cut early by the 20 Dec rule), guard paid. How many checks it
+  //    brings is the `gp_check` event. SEQUENTIAL.
+  { id: "gp1", arms: ["off", "on"], start: "2026-12-22T00:00:00Z", end: "2027-01-05T00:00:00Z" },
 ];
 
 export const XP_BACK_DAYS = 14;
