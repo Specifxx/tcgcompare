@@ -3672,3 +3672,9 @@ the product page, the quick view and the good-price page (`lib/store-shipping.ts
 - Over the rows: "Lowest delivered $X · median $Y across N stores · lowest is Z% under the median · M more with shipping unknown"
   (`priceSummary`), on the item basis in "Item price" mode. Under the rows: where the figures were measured to, when, before tax.
 - No "good deal" tag from the table alone: the lowest of a long list is nearly always 10%+ under its median, so it would say nothing.
+
+## 2026-12-21: A shared link can name its region (?m=)
+
+Reddit feedback: a link shared with UK prices opened in the reader's own region. `PrefsProvider` now honours `?m=US|UK|CA|AU|EU|SG`
+for that visit only (read in the browser, never on the server, so cached pages and canonicals are unchanged) and never overwrites the
+visitor's saved choice. Post kits can add `&m=UK` to a UK post's link.
