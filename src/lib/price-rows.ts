@@ -19,7 +19,10 @@
 // ebay-prices.ts), pinned on top as a labelled Ad row, and /methodology
 // promises no affiliate row is ever called the cheapest. Amazon stays
 // excluded: its table row is a pinned estimate, not a live offer.
-import type { Market, Offer } from "./site-types";
+import { CURRENCY, type Market, type Offer } from "./site-types";
+
+/** How the table ranks: "total" = item + known shipping (the default), "price" = item price alone (the visitor's choice). */
+export type ShipMode = "price" | "total";
 
 export interface PriceRows {
   inStock: Offer[];
@@ -29,6 +32,11 @@ export interface PriceRows {
   stale: Offer[];
   /** The market's cheapest in-stock offer by delivered total, or null. Never a reference row, never Amazon, never eBay (an Ad row, lib/ebay-prices.ts). */
   cheapest: Offer | null;
+  /**
+   * What `cheapest` was decided on: "delivered" when its shipping is known and the rows rank by total, else "item" (no row has a
+   * known total, or the visitor ranks by item price). A row whose shipping is unknown is never called the cheapest delivered.
+   */
+  cheapestBasis: "delivered" | "item";
   /**
    * When `cheapest` is a store (whose link pays nothing), the market's cheapest
    * in-stock eBay or TCGplayer offer if it is within PAID_ALTERNATIVE_BAND of
@@ -59,7 +67,7 @@ export const deliveredTotalOf = (o: Pick<Offer, "cents" | "shippingCents">): num
   o.shippingCents == null ? null : o.cents + o.shippingCents;
 
 /** Known totals first by total, then unknown-postage rows by item price. */
-const byTotal = (a: Offer, b: Offer) => {
+const byTotalThenPrice = (a: Offer, b: Offer) => {
   const ta = deliveredTotalOf(a);
   const tb = deliveredTotalOf(b);
   if (ta != null && tb != null) return ta - tb;
@@ -70,8 +78,9 @@ const byTotal = (a: Offer, b: Offer) => {
 
 const byPrice = (a: Offer, b: Offer) => a.cents - b.cents;
 
-export function priceRows(offers: Offer[], market: Market): PriceRows {
+export function priceRows(offers: Offer[], market: Market, mode: ShipMode = "total"): PriceRows {
   const local = offers.filter((o) => o.market === market);
+  const byTotal = mode === "price" ? byPrice : byTotalThenPrice;
   const inStock = local.filter((o) => o.inStock).sort(byTotal);
   // Stale marketplace rows are neither live nor out of stock: they keep showing with their last price and last-checked time.
   // TCGplayer only: an eBay result past its 26-hour bound is left out by the import (lib/ebay-prices.ts).
@@ -82,6 +91,7 @@ export function priceRows(offers: Offer[], market: Market): PriceRows {
   // its tagged search, stands instead.
   const refs = market === "US" ? [] : offers.filter((o) => o.market === "US" && o.source === "tcgplayer").sort(byPrice);
   const cheapest = inStock.find((o) => o.source !== "amazon" && o.source !== "ebay") ?? null;
+  const cheapestBasis: PriceRows["cheapestBasis"] = mode === "total" && cheapest && deliveredTotalOf(cheapest) != null ? "delivered" : "item";
   let paidAlternative: PriceRows["paidAlternative"] = null;
   if (cheapest && !isPaidSource(cheapest)) {
     const alt = inStock.find(isPaidSource);
@@ -98,7 +108,50 @@ export function priceRows(offers: Offer[], market: Market): PriceRows {
   // stock. A stale US TCGplayer row in a non-US market rides in refs (its usual reference spot), labelled stale; the
   // !live filter keeps it showing exactly once.
   const display = [...pinned, ...live.filter((o) => !pinned.includes(o)), ...stale.filter((o) => !live.includes(o)), ...outOfStock];
-  return { inStock, refs, outOfStock, stale, cheapest, paidAlternative, display, pinned };
+  return { inStock, refs, outOfStock, stale, cheapest, cheapestBasis, paidAlternative, display, pinned };
+}
+
+/**
+ * The line over the table (Reddit feedback, 2026-12-21: "show the median alongside the low on the same cost basis"): the lowest and
+ * the median of the market's in-stock rows that can be the cheapest (stores and TCGplayer; never eBay, an Ad row, or Amazon), in the
+ * market's own currency, on ONE basis. "delivered": item + known shipping, over the rows whose shipping is known only; the rows whose
+ * shipping is unknown are counted, never priced into it. "item": item prices. The median needs 3 rows; "under the median" too.
+ */
+export interface PriceSummary {
+  basis: "delivered" | "item";
+  lowest: number;
+  median: number | null;
+  /** Rows on the basis (priced into lowest and median). */
+  count: number;
+  /** Delivered basis: in-stock rows left out because their shipping is unknown. */
+  unknown: number;
+  /** How far the lowest is under the median, whole percent (null under 3 rows). */
+  pctUnderMedian: number | null;
+}
+
+const medianOf = (xs: number[]): number => {
+  const s = [...xs].sort((a, b) => a - b);
+  const m = s.length >> 1;
+  return s.length % 2 ? s[m] : Math.round((s[m - 1] + s[m]) / 2);
+};
+
+export function priceSummary(rows: Pick<PriceRows, "inStock">, market: Market, mode: ShipMode = "total"): PriceSummary | null {
+  const eligible = rows.inStock.filter((o) => o.source !== "amazon" && o.source !== "ebay" && o.currency === CURRENCY[market] && o.cents > 0);
+  const totals = eligible.map((o) => deliveredTotalOf(o)).filter((c): c is number => c != null);
+  const delivered = mode === "total" && totals.length > 0;
+  const values = delivered ? totals : eligible.map((o) => o.cents);
+  if (!values.length) return null;
+  const lowest = Math.min(...values);
+  const median = values.length >= 3 ? medianOf(values) : null;
+  const pctUnderMedian = median != null && median > 0 ? Math.max(0, Math.round(((median - lowest) / median) * 100)) : null;
+  return {
+    basis: delivered ? "delivered" : "item",
+    lowest,
+    median,
+    count: values.length,
+    unknown: delivered ? eligible.length - totals.length : 0,
+    pctUnderMedian,
+  };
 }
 
 /**

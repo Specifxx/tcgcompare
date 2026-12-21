@@ -3651,3 +3651,24 @@ The accessory picks (strip above the price table, quick-view row, the older card
 in the 6-20 Dec non-row ads read, while every pick took space beside the prices. `AMAZON_PICKS_ON = false` in
 `lib/amazon-accessories.ts` turns every one off through `showsAccessories`; `accessoryEligible` keeps the old market rule and
 the render tests skip while it is off. Set it true to restore. Amazon rows in the price table are unchanged.
+
+## 2026-12-21: Measured shipping on the store rows; "Price + shipping" or "Item price"; the low and median on one basis
+
+Reddit feedback (owner's reddit-feedback.md, item 3): a buyer found US$20 shipping on boxes a post listed at item price, enough to
+change which deal wins. The table already ranked by delivered total, but only eBay rows carried postage: every store ranked by item
+price. The sisters' measured shipping (data/shipping/borrowed.json, 983 stores, used only by Best Basket since 2026-11-25) now reaches
+the product page, the quick view and the good-price page (`lib/store-shipping.ts`, `tests/store-shipping.test.ts`):
+
+- A store row gets the figure for ONE item at its own price (`quoteAt`): matched by host and market, in the market's currency,
+  measured within 30 days. A free-over-$X threshold counts only when the measured cart at or under this price was quoted free; under
+  the store's cheapest measured cart there is no figure. Across addresses it is a range: ranking and "from" totals use the cheapest
+  address, the row shows the range. A row with its own postage (eBay) is never re-priced; TCGplayer, eBay and Amazon get nothing.
+  Added when the page renders from the bundled file: no fetch, nothing stored. Tiles, alerts, the feed and JSON-LD are unchanged
+  (item price).
+- "Price + shipping" (default) / "Item price" switch over the rows (`lib/ship-mode.ts`, localStorage `ship-mode1`, event
+  `ship_mode`), shown only where a row is measured. The paid rows stay pinned on top in both orders.
+- A store with no measurement says "Shipping unknown", ranks after every known total, is left out of the delivered low and median,
+  and is never called the cheapest delivered (the pill reads "Lowest price" when the cheapest is not on a delivered basis).
+- Over the rows: "Lowest delivered $X · median $Y across N stores · lowest is Z% under the median · M more with shipping unknown"
+  (`priceSummary`), on the item basis in "Item price" mode. Under the rows: where the figures were measured to, when, before tax.
+- No "good deal" tag from the table alone: the lowest of a long list is nearly always 10%+ under its median, so it would say nothing.
