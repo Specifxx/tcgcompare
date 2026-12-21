@@ -42,10 +42,10 @@ import { NoPopupsForPremium } from "@/components/premium/NoPopupsForPremium";
 import { POPUP_UPSELL_TEXT, notePopupUpsellClick } from "@/lib/popup-upsell";
 import { trackPremium } from "@/lib/premium-member";
 import { DealsBubble, type BubbleTile } from "./DealsBubble";
-import { PB1, bubbleDue, bubblePathAllowed, countBubbleView, db1Id, db1Live, isPhoneWidth, pb1Live } from "@/lib/deals-bubble";
+import { PB1, bubbleDue, bubblePathAllowed, bubbleStore, countBubbleView, db1Id, db1Live, isPhoneWidth, pb1Live, type BubbleStore } from "@/lib/deals-bubble";
 import { xpArm, xpSeen } from "@/lib/xp";
 import { sealedTier } from "@/lib/sealed-rank";
-import { goHref } from "@/lib/affiliate";
+import { ebaySearchUrl, goHref } from "@/lib/affiliate";
 import type { Market } from "@/lib/site-types";
 
 function send(props: Record<string, string | number>): void {
@@ -302,7 +302,7 @@ function TakeoverShown() {
 }
 
 /** TCGplayer's tiles from the takeover's own route (CDN-cached), cases first, then boxes, each in the route's order; /go links re-tagged bubble-tcg. */
-async function bubbleTiles(url: string, market: Market, fx: Record<string, number> | undefined): Promise<BubbleTile[]> {
+async function bubbleTiles(url: string, market: Market, fx: Record<string, number> | undefined, store: BubbleStore = "tcgplayer"): Promise<BubbleTile[]> {
   try {
     const r = await fetch(url, { headers: { Accept: "application/json" } });
     if (!r.ok) return [];
@@ -313,14 +313,26 @@ async function bubbleTiles(url: string, market: Market, fx: Record<string, numbe
       .sort((a, b) => a.tier - b.tier || a.i - b.i)
       .map(({ t }) => ({
         key: t.key,
-        href: t.href.replace("from=takeover-tcg", "from=bubble-tcg"),
+        // eBay half (owner, 2026-12-21: "Yes, 50/50 eBay and TCGplayer"): the same sealed product, a tagged eBay search through /go
+        // (EPN customid tcgprices-<mkt>-bubble-ebay-…), no eBay price of ours.
+        href: store === "ebay" ? goHref({ url: ebaySearchUrl(t.name, ebayMarketFor(market)), source: "ebay", market: ebayMarketFor(market) }, productIdOf(t.key), "bubble-ebay") : t.href.replace("from=takeover-tcg", "from=bubble-tcg"),
         image: t.image || null,
         name: t.name,
-        price: tcgAdPrice(t.cents, market, fx),
+        price: store === "ebay" ? null : tcgAdPrice(t.cents, market, fx),
       }));
   } catch {
     return [];
   }
+}
+
+/** eBay's own sites: US, UK, Australia, Canada; the other markets search eBay US. Pure. */
+function ebayMarketFor(market: Market): "US" | "UK" | "AU" | "CA" {
+  return market === "UK" || market === "AU" || market === "CA" ? market : "US";
+}
+/** A TCGplayer tile's key is `t<product id>`. */
+function productIdOf(key: string): number | undefined {
+  const n = Number(key.replace(/^t/, ""));
+  return Number.isFinite(n) && n > 0 ? n : undefined;
 }
 
 const BUBBLE_ALL = goHref({ url: "https://www.tcgplayer.com/search/all/product?view=grid", source: "tcgplayer", market: "US" }, undefined, "bubble-tcg-all");
@@ -341,6 +353,7 @@ function TakeoverOrBubble() {
   const [view, setView] = useState(0);
   const [phoneTest, setPhoneTest] = useState(false);
   const [db1, setDb1] = useState<string | null>(null);
+  const [store, setStore] = useState<BubbleStore>("tcgplayer");
 
   useEffect(() => {
     const now = Date.now();
@@ -351,6 +364,8 @@ function TakeoverOrBubble() {
       if (!arm) return setMode("kit");
       setDb1(id);
       setPhoneTest(true);
+      // Which store fills the bubble: half eBay, half TCGplayer (owner, 2026-12-21), drawn only for a browser that gets one.
+      if (arm === "bubble") setStore(bubbleStore());
       setMode(arm === "bubble" ? "bubble" : "kit");
       return;
     }
@@ -377,14 +392,15 @@ function TakeoverOrBubble() {
   if (!view || !takeoverPathAllowed(pathname) || !bubblePathAllowed(pathname)) return null;
   return (
     <DealsBubble
-      key={pathname}
+      key={`${pathname}:${store}`}
       site="tcgp"
       siteName="TCG Prices"
       what="sealed"
+      store={store}
       converted={market !== "US"}
-      allHref={BUBBLE_ALL}
+      allHref={store === "ebay" ? goHref({ url: ebaySearchUrl("sealed trading cards", ebayMarketFor(market)), source: "ebay", market: ebayMarketFor(market) }, undefined, "bubble-ebay-all") : BUBBLE_ALL}
       view={view}
-      load={() => bubbleTiles(takeoverQuery(pathname, [], market), market, fx)}
+      load={() => bubbleTiles(takeoverQuery(pathname, [], market), market, fx, store)}
       onEvent={(k, v) => {
         try {
           track("bubble", { k, v: db1 ? `${v}:${db1}` : v });
