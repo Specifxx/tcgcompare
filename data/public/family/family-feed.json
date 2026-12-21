@@ -1,7 +1,7 @@
 {
  "v": 1,
  "site": "sealed",
- "generatedAt": "2026-12-21T12:27:28.385Z",
+ "generatedAt": "2026-12-21T20:47:49.028Z",
  "links": {
   "US": {
    "deals": "https://tcgprices.app/black-friday",
@@ -99,7 +99,7 @@
    "region": "US",
    "title": "Persona 30th Anniversary Booster Box",
    "url": "https://tcgprices.app/preorders/persona-30th-anniversary",
-   "cents": 4595,
+   "cents": 4695,
    "currency": "USD",
    "store": "tcgguy",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/716031_200w.jpg",
