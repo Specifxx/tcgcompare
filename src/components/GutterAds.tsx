@@ -24,7 +24,8 @@ export const GUTTER_TILES = 10;
 export const PER_SIDE = 5;
 
 /** ON since 2026-12-06 (owner: side rails on the empty wide-screen sides, two TCGplayer cards each side). */
-export const GUTTER_ADS_ON = true;
+// Side rails OFF (owner, 2026-12-21: "too much of us, repels people"; 6-20 Dec they earned A$128 tagged). Flip to true to restore.
+export const GUTTER_ADS_ON = false;
 
 export function GutterAds(props: { ads: CardAds; search?: { ebayQuery: string; tcgplayerUrl: string }; sides?: "both" | "right" }) {
   if (!GUTTER_ADS_ON) return null;
