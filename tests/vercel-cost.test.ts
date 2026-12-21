@@ -27,6 +27,7 @@ const CDN_PAGES: [string, string][] = [
   ["src/app/games/[slug]/[type]/page.tsx", "/games/:slug/:type"],
   ["src/app/preorders/[slug]/page.tsx", "/preorders/:slug"],
   ["src/app/data/reports/[id]/page.tsx", "/data/reports/:id"],
+  ["src/app/tools/is-this-a-good-price/[slug]/page.tsx", "/tools/is-this-a-good-price/:slug"],
 ];
 
 test("pages with one URL per product or set are one CDN copy a day each, never ISR and never prerendered", () => {

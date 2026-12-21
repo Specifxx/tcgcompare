@@ -12,7 +12,7 @@ import "@/components/site-reviews/site-reviews.css";
 import "@/content/site.css";
 import { SITE } from "@/site.config";
 import { SITE_URL } from "@/lib/site";
-import { THEME_BOOT_SCRIPT } from "@/lib/theme";
+import { THEME_BOOT_SCRIPT, TH1_IN } from "@/lib/theme";
 import { Neo } from "@/components/Neo";
 import { CHRISTMAS_FESTIVE_LAYER, SEASON_BOOT_SCRIPT } from "@/lib/season";
 import { Header } from "@/components/Header";
@@ -107,9 +107,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     // The boot scripts stamp data-theme and data-season on this element before React hydrates; React must not report that.
     <html lang="en" className={`${display.variable} ${sans.variable} ${mono.variable}`} data-festive={CHRISTMAS_FESTIVE_LAYER ? "on" : undefined} suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT + SEASON_BOOT_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: SEASON_BOOT_SCRIPT }} />
         {/* The test kit (lib/xp.ts): each live test's coin, and the CSS that draws the visitor's arm, before first paint. */}
         <script dangerouslySetInnerHTML={{ __html: XP_BOOT_SCRIPT }} />
+        {/* Theme (lib/theme.ts): the saved choice, else th1's arm, else light. After the kit's script, which marks data-xp-th1. */}
+        <script dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT }} />
         {/* Boxes and cases programme holdout (lib/bx-boot.ts): 80% on, 20% hold, from 22 Dec; `bx-only` blocks hide for the hold. */}
         <script dangerouslySetInnerHTML={{ __html: BX_BOOT_SCRIPT }} />
         <link rel="preconnect" href="https://tcgplayer-cdn.tcgplayer.com" />
@@ -175,6 +177,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <BxTracker />
         <XpRoot />
         <XpSeen id="wt1" deep />
+        {/* th1, the default theme: only browsers that met it with no saved theme (lib/theme.ts). */}
+        <XpSeen id="th1" deep gate={TH1_IN} />
         <XpSeenIf id="v1" />
         <ImageFallback />
       </body>

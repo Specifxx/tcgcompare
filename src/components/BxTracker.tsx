@@ -16,7 +16,29 @@ const send = (name: string, params: Record<string, string | number | boolean | u
   }
 };
 
+// "Case available" chips (ProductTile.tsx, W7): a span inside the tile's link. Window capture runs before the quick view's
+// document listener, so a chip click opens the case page, not the box's quick view.
+function onChip(e: Event) {
+  const el = (e.target as Element | null)?.closest?.("[data-case-chip]") as HTMLElement | null;
+  if (!el) return;
+  if (e instanceof KeyboardEvent && e.key !== "Enter") return;
+  e.preventDefault();
+  e.stopPropagation();
+  const href = el.dataset.caseChip;
+  if (!href || !href.startsWith("/")) return;
+  send("case_chip", { from: location.pathname.split("/")[1] || "home" });
+  location.assign(href);
+}
+
 export function BxTracker() {
+  useEffect(() => {
+    window.addEventListener("click", onChip, true);
+    window.addEventListener("keydown", onChip, true);
+    return () => {
+      window.removeEventListener("click", onChip, true);
+      window.removeEventListener("keydown", onChip, true);
+    };
+  }, []);
   const pathname = usePathname();
   useEffect(() => {
     bxSeen(send);

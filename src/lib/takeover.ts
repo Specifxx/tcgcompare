@@ -6,7 +6,7 @@
 // lib/prompt-slot.ts, DECISIONS.md 2026-12-12) for THIS test only. What still holds:
 //   • never while the visitor is typing (lib/visitor-busy.ts), never over another open dialog, never in a background tab;
 //   • never on the pages where a visitor pays us, signs in or writes to us (takeoverPathAllowed);
-//   • it can always be closed once the CLOSE_LOCK_MS countdown ends (✕, Escape, a tap outside, "No thanks"); nothing makes a visitor
+//   • it can always be closed at once (no countdown since v5) (✕, Escape, a tap outside, "No thanks"); nothing makes a visitor
 //     click an ad by accident, no redirects, the back button is left alone;
 //   • eBay and TCGplayer only, never Amazon; every tile goes through /go (EPN campaign 5339155912, customid tcgprices-<mkt>-takeover-ebay-…;
 //     Impact subId tcgprices-<mkt>-takeover-tcg-…), labelled Ad, rel sponsored. eBay prices are the listing's own; TCGplayer's are
@@ -24,7 +24,7 @@
 // build); or the clock: it ends by itself at TAKEOVER.end (17 Dec 2026 02:00 UTC, five days, plus PAUSED_HOURS).
 import { CORE_QUIET } from "./core-quiet";
 
-export const TAKEOVER_ON = true;
+export const TAKEOVER_ON = false; // OFF (owner, 2026-12-20: pop-ups hurt the sites; reversible)
 /** Hours it was switched off during the test (a core-update pause): the end moves later by these, so it keeps its five days. */
 export const PAUSED_HOURS = 0;
 // KEPT ON to 16 Jan 2027 (owner, 2026-12-16: "apply the optimal recommendation to all our other sites too … All sites should have
@@ -32,10 +32,19 @@ export const PAUSED_HOURS = 0;
 // show already carries both partners (eBay and TCGplayer taking turns), so the click's `src` is the split. Events v=2 from here.
 export const TAKEOVER = { start: Date.UTC(2026, 11, 12, 0, 0), end: Date.UTC(2027, 0, 16, 0, 0) + PAUSED_HOURS * 3600e3 };
 /** Every event carries v. */
-export const TAKEOVER_VERSION = 2;
+// CALMER from 19 Dec 2026 (owner, after a visitor wrote "a really annoying site with mandatory pop up ads, with countdown timers …
+// avoid it": "make the pop-ups less mandatory … like 3 seconds"): the close lock is 3 s (was 5), a close stays closed on that page
+// (the same-page repeat is off: SAME_PAGE_REPEAT), and at most 6 a visit (was 8). Events carry the next version from here.
+// TONED DOWN from 19 Dec 2026 (owner, after the pop-up retention read: "Tone it down then please. And also reduce the time - make it
+// less than 5 seconds"): never on the visit's first (landing) page, then the 2nd and 4th page, at most 2 a visit, lock 2 s, TCGplayer
+// tiles only. Events carry v=4 from here.
+// NO TIMER from 20 Dec 2026 (owner: "I think it's scaring a lot of people away … make it more subtle … maybe we even just get rid of
+// the timer altogether"): no lock at all, ✕/Escape/a tap outside/"No thanks" close it at once, the dim is lighter (50%). Timing is
+// v4's. Events carry v=5. Never put a countdown back without the owner.
+export const TAKEOVER_VERSION = 5;
 
-/** The close button (and Escape, and a tap outside) do nothing for this long after it opens. */
-export const CLOSE_LOCK_MS = 5000;
+/** The close button (and Escape, and a tap outside) do nothing for this long after it opens. 0 since v5 (no timer). */
+export const CLOSE_LOCK_MS = 0;
 /** A visit's first page: the page the visitor came for shows first. */
 export const FIRST_PAGE_MS = 4000;
 /** A later page of the visit that is due. */
@@ -44,10 +53,12 @@ export const LATER_PAGE_MS = 1500;
 export const PAGE_EVERY = 2;
 /** A visitor still on the same page this long after closing it sees it again. */
 export const REPEAT_AFTER_MS = 50_000;
+/** Off since 19 Dec 2026: once closed, it never comes back on the same page. */
+export const SAME_PAGE_REPEAT = false;
 /** Never two shows closer than this, whatever the pages. */
 export const MIN_GAP_MS = 30_000;
 /** A ceiling a visit (one tab session). */
-export const MAX_PER_VISIT = 8;
+export const MAX_PER_VISIT = 2;
 /** At most this many tiles (2 columns on a phone, 4 on a desktop). */
 export const MAX_TILES = 8;
 /** Fewer tiles than this and it does not open (recorded "empty"). */
@@ -72,16 +83,16 @@ export function parseState(raw: string | null): TakeoverState {
 
 /**
  * When it next opens on this page (ms from now), or null for not on this page. `page` is the visit's page number (1 = the first).
- * First show: on the visit's first page it is on. After that: every PAGE_EVERY-th page after the last show, or the same page
+ * First show: on the visit's first page it is on after the landing page (never the landing page, v4). After that: every PAGE_EVERY-th page after the last show, or the same page
  * REPEAT_AFTER_MS after it was closed; never within MIN_GAP_MS of the last close, never more than MAX_PER_VISIT a visit.
  */
 export function nextOpenIn(s: TakeoverState, page: number, now: number): number | null {
   if (s.shows >= MAX_PER_VISIT) return null;
-  if (s.shows === 0) return page <= 1 ? FIRST_PAGE_MS : LATER_PAGE_MS;
+  if (s.shows === 0) return page <= 1 ? null : LATER_PAGE_MS;
   if (!s.closedAt) return null;
   const gap = Math.max(0, s.closedAt + MIN_GAP_MS - now);
   if (page - s.lastPage >= PAGE_EVERY) return Math.max(LATER_PAGE_MS, gap);
-  if (page === s.lastPage) return Math.max(s.closedAt + REPEAT_AFTER_MS - now, gap, 0);
+  if (SAME_PAGE_REPEAT && page === s.lastPage) return Math.max(s.closedAt + REPEAT_AFTER_MS - now, gap, 0);
   return null;
 }
 
@@ -172,19 +183,15 @@ export interface TakeoverTile {
 }
 
 /**
- * The grid, eBay and TCGplayer taking turns (eBay first), each list already in its tailored order (the product, its set, then the
- * most popular sealed). Where one side runs short the other fills. One product appears once per partner.
+ * The grid, TCGplayer only (owner, 2026-12-19: "Tone it down then please", after the pop-up retention read: TCGplayer tiles earned
+ * about six times what eBay tiles did, 12-18 Dec): the TCGplayer tiles in their tailored order (the product, its set, then the most
+ * popular sealed); eBay tiles only fill the grid when TCGplayer has too few. One product appears once, on TCGplayer when both have it.
  */
 export function mergeTiles(ebay: readonly TakeoverTile[], tcg: readonly TakeoverTile[], max = MAX_TILES): TakeoverTile[] {
-  const out: TakeoverTile[] = [];
   const seen = new Set<string>();
-  const e = ebay.filter((t) => !seen.has(t.key) && seen.add(t.key));
   const t = tcg.filter((x) => !seen.has(x.key) && seen.add(x.key));
-  for (let i = 0; out.length < max && (i < e.length || i < t.length); i++) {
-    if (i < e.length && out.length < max) out.push(e[i]);
-    if (i < t.length && out.length < max) out.push(t[i]);
-  }
-  return out;
+  const e = ebay.filter((x) => !seen.has(x.key) && seen.add(x.key));
+  return [...t, ...e].slice(0, max);
 }
 
 /** Seconds open before it was closed, in buckets: 5, 6-10, 11-30, 31+. */

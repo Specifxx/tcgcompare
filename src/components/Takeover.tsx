@@ -1,6 +1,6 @@
 "use client";
 // The takeover test (owner, 2026-12-12; every rule and the off switches are in lib/takeover.ts, the why in DECISIONS.md). A
-// full-screen pop-up of live eBay listings and TCGplayer listings picked for this visitor, eBay and TCGplayer taking turns. Same code
+// full-screen pop-up of live eBay listings and TCGplayer listings picked for this visitor, TCGplayer-led (three TCGplayer tiles to one eBay, 18 Dec). Same code
 // for every visitor and every crawler (no user-agent check: no cloaking). Never while typing, never over another dialog.
 //
 // Events (one Vercel event, `takeover`, every one carrying v; read in Vercel Web Analytics → Events → takeover, grouped by k):
@@ -41,6 +41,12 @@ import {
 import { NoPopupsForPremium } from "@/components/premium/NoPopupsForPremium";
 import { POPUP_UPSELL_TEXT, notePopupUpsellClick } from "@/lib/popup-upsell";
 import { trackPremium } from "@/lib/premium-member";
+import { DealsBubble, type BubbleTile } from "./DealsBubble";
+import { PB1, bubbleDue, bubblePathAllowed, countBubbleView, db1Id, db1Live, isPhoneWidth, pb1Live } from "@/lib/deals-bubble";
+import { xpArm, xpSeen } from "@/lib/xp";
+import { sealedTier } from "@/lib/sealed-rank";
+import { goHref } from "@/lib/affiliate";
+import type { Market } from "@/lib/site-types";
 
 function send(props: Record<string, string | number>): void {
   try {
@@ -220,7 +226,7 @@ function TakeoverShown() {
       onClick={(e) => {
         if (e.target === e.currentTarget) close("outside");
       }}
-      style={{ position: "fixed", inset: 0, zIndex: 90, background: "rgba(9,9,11,.85)", display: "flex", alignItems: "center", justifyContent: "center", padding: "max(10px, env(safe-area-inset-top)) 10px max(10px, env(safe-area-inset-bottom))" }}
+      style={{ position: "fixed", inset: 0, zIndex: 90, background: "rgba(9,9,11,.5)", display: "flex", alignItems: "center", justifyContent: "center", padding: "max(10px, env(safe-area-inset-top)) 10px max(10px, env(safe-area-inset-bottom))" }}
     >
       <div
         ref={panel}
@@ -233,7 +239,7 @@ function TakeoverShown() {
         {/* The label and the close button stay on screen while the tiles scroll under them (a phone shows two of the four rows). */}
         <div style={{ position: "sticky", top: -18, zIndex: 1, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, margin: "-18px -16px 0", padding: "10px 10px 8px 16px", background: "#fff", borderRadius: "18px 18px 0 0" }}>
           <p style={{ display: "flex", alignItems: "center", gap: 8, margin: 0, minWidth: 0 }}>
-            <span style={{ flex: "none", background: "#18181b", color: "#fff", borderRadius: 6, padding: "3px 9px", fontSize: 12, fontWeight: 900, letterSpacing: ".02em" }}>Ad · eBay & TCGplayer</span>
+            <span style={{ flex: "none", background: "#18181b", color: "#fff", borderRadius: 6, padding: "3px 9px", fontSize: 12, fontWeight: 900, letterSpacing: ".02em" }}>Ad · TCGplayer & eBay</span>
             <span style={{ color: "#71717a", fontSize: 12, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>Paid links: we may earn a commission</span>
           </p>
           <button
@@ -247,10 +253,10 @@ function TakeoverShown() {
           </button>
         </div>
         <h2 id="takeover-h" style={{ margin: "4px 0 2px", fontSize: "clamp(24px, 4.5vw, 34px)", lineHeight: 1.1, fontWeight: 900, letterSpacing: "-.01em" }}>
-          {mine ? "🔥 Picked for you on eBay and TCGplayer" : "🔥 Hot sealed on eBay and TCGplayer right now"}
+          {mine ? "🔥 Picked for you on TCGplayer and eBay" : "🔥 Hot sealed on TCGplayer and eBay right now"}
         </h2>
         <p style={{ margin: 0, color: "#52525b", fontSize: 13.5 }}>
-          Live listings from today&apos;s check. eBay prices are the listing&apos;s own; TCGplayer prices are its market price{us ? "" : ", ≈ converted from US$"}. Prices can change.
+          Live listings from today&apos;s check. TCGplayer prices are its market price{us ? "" : ", ≈ converted from US$"}; eBay prices are the listing&apos;s own. Prices can change.
         </p>
         <div className="tko-grid">
           {tiles.map((t, i) => (
@@ -295,11 +301,106 @@ function TakeoverShown() {
   );
 }
 
+/** TCGplayer's tiles from the takeover's own route (CDN-cached), cases first, then boxes, each in the route's order; /go links re-tagged bubble-tcg. */
+async function bubbleTiles(url: string, market: Market, fx: Record<string, number> | undefined): Promise<BubbleTile[]> {
+  try {
+    const r = await fetch(url, { headers: { Accept: "application/json" } });
+    if (!r.ok) return [];
+    const j = (await r.json()) as { tcg?: TakeoverTile[] };
+    const tcg = (Array.isArray(j.tcg) ? j.tcg : []).filter((t) => t.src === "tcgplayer");
+    return tcg
+      .map((t, i) => ({ t, i, tier: sealedTier(t.name) }))
+      .sort((a, b) => a.tier - b.tier || a.i - b.i)
+      .map(({ t }) => ({
+        key: t.key,
+        href: t.href.replace("from=takeover-tcg", "from=bubble-tcg"),
+        image: t.image || null,
+        name: t.name,
+        price: tcgAdPrice(t.cents, market, fx),
+      }));
+  } catch {
+    return [];
+  }
+}
+
+const BUBBLE_ALL = goHref({ url: "https://www.tcgplayer.com/search/all/product?view=grid", source: "tcgplayer", market: "US" }, undefined, "bubble-tcg-all");
+
+/**
+ * pb1 (lib/deals-bubble.ts, lib/xp.ts pb1; owner, 2026-12-19): on a phone, the browsers in arm "bubble" get the deals bubble INSTEAD
+ * of the pop-up; arm "popup" (the control) and desktop are exactly as before. TCG Prices' takeover has no holdout. The visit's pages
+ * are counted for both arms here: the exposure is its 2nd page, `deep` its 3rd. Events: `bubble` {k, v}.
+ *
+ * db1 (lib/deals-bubble.ts, lib/xp.ts db1p/db1d; owner, 2026-12-21): while NO takeover runs, the bubble on its own, phones and desktop,
+ * against nothing: arm "bubble" gets it from the visit's 2nd page, arm "hold" (the control) gets nothing. A coin per device (db1p under
+ * 768px, db1d from 768px), so the two read apart. Both arms count the visit's pages; outside the app only.
+ */
+function TakeoverOrBubble() {
+  const pathname = usePathname() ?? "/";
+  const { market, fx } = useMarket();
+  const [mode, setMode] = useState<"kit" | "bubble" | null>(null);
+  const [view, setView] = useState(0);
+  const [phoneTest, setPhoneTest] = useState(false);
+  const [db1, setDb1] = useState<string | null>(null);
+
+  useEffect(() => {
+    const now = Date.now();
+    if (!takeoverOn(now)) {
+      if (!db1Live(now) || document.documentElement.matches(".capacitor-native")) return setMode("kit");
+      const id = db1Id(window.innerWidth);
+      const arm = xpArm(id, now);
+      if (!arm) return setMode("kit");
+      setDb1(id);
+      setPhoneTest(true);
+      setMode(arm === "bubble" ? "bubble" : "kit");
+      return;
+    }
+    if (!takeoverOn() || !pb1Live(now) || !isPhoneWidth(window.innerWidth) || document.documentElement.matches(".capacitor-native")) {
+      setMode("kit");
+      return;
+    }
+    const arm = xpArm(PB1.id, now);
+    if (!arm) return setMode("kit");
+    setPhoneTest(true);
+    if (arm === "bubble") document.documentElement.dataset.tko = "bubble";
+    setMode(arm === "bubble" ? "bubble" : "kit");
+  }, []);
+
+  useEffect(() => {
+    if (!phoneTest) return;
+    const v = countBubbleView();
+    if (bubbleDue(v) && (!db1 || (takeoverPathAllowed(pathname) && bubblePathAllowed(pathname)))) xpSeen(db1 ?? PB1.id, Date.now(), true);
+    setView(v);
+  }, [phoneTest, db1, pathname]);
+
+  if (mode === null) return null;
+  if (mode === "kit") return <TakeoverShown />;
+  if (!view || !takeoverPathAllowed(pathname) || !bubblePathAllowed(pathname)) return null;
+  return (
+    <DealsBubble
+      key={pathname}
+      site="tcgp"
+      siteName="TCG Prices"
+      what="sealed"
+      converted={market !== "US"}
+      allHref={BUBBLE_ALL}
+      view={view}
+      load={() => bubbleTiles(takeoverQuery(pathname, [], market), market, fx)}
+      onEvent={(k, v) => {
+        try {
+          track("bubble", { k, v: db1 ? `${v}:${db1}` : v });
+        } catch {
+          /* analytics never gets in the way */
+        }
+      }}
+    />
+  );
+}
+
 /** Never for Premium members (owner, 2026-12-13): see NoPopupsForPremium. */
 export function Takeover() {
   return (
     <NoPopupsForPremium>
-      <TakeoverShown />
+      <TakeoverOrBubble />
     </NoPopupsForPremium>
   );
 }

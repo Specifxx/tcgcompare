@@ -16,6 +16,10 @@ import { SITE_URL } from "../src/lib/site";
 import { RequestBudget, StopStore, StoreSession } from "../src/lib/import/polite-http";
 import { DROP_LOG_FILE, appendDrops, type DropLog } from "../src/lib/sniper-board";
 import {
+  boxOfCase,
+  caseEvents,
+  caseHolds,
+  recentCaseGames,
   dropEvents,
   preorderEvents,
   dropId,
@@ -120,6 +124,13 @@ async function main() {
     if (p.kind !== "sealed") continue;
     products.set(p.id, { id: p.id, slug: p.slug, name: p.name, sealedType: p.sealedType ?? null, image: p.image ?? null, line: lineOf.get(p.setId) ?? null, marketCents: summary[String(p.id)]?.t?.Normal?.market ?? null, tcgUrl: p.tcgUrl ?? null });
   }
+  const setOfProduct = new Map(catalog.products.map((p) => [p.id, p.setId]));
+  const boxesBySet = new Map<number, SniperProduct[]>();
+  for (const p of products.values()) if (p.sealedType === "Booster Box") {
+    const set = setOfProduct.get(p.id)!;
+    boxesBySet.set(set, [...(boxesBySet.get(set) ?? []), p]);
+  }
+  const boxOf = (c: SniperProduct) => boxOfCase(c, (id) => setOfProduct.get(id), (set) => boxesBySet.get(set) ?? []);
   const stores = new Map<string, SniperStore>(SITE.stores.map((s) => [s.key, { key: s.key, name: s.name, base: s.base, market: s.market }]));
   const demand = readJson<{ views?: Record<string, [number, number]> }>(DEMAND_FILE)?.views ?? {};
   const views = (id: number) => {
@@ -143,6 +154,8 @@ async function main() {
     events.push(...dropEvents({ prev, cur: now, products, stores, fx: meta.fx }));
     events.push(...preorderEvents({ prev, cur: now, products, stores, fx: meta.fx }));
   }
+  // cases that beat the single box (one pass over every shard: a case and its box can sit in different shards)
+  events.push(...caseEvents({ cur, products, stores, fx: meta.fx, boxOf }));
   // only this run's restocks: a Restocks step that failed leaves an old file, never re-posted
   const fresh = restocks && (dry || Date.now() - Date.parse(restocks.updatedAt) < 3 * 3_600_000);
   if (restocks && fresh) events.push(...restockEvents({ events: restocks.events, at: restocks.updatedAt, products, stores, fx: meta.fx, offers: (id) => cur[String(id)]?.o ?? [] }));
@@ -161,10 +174,16 @@ async function main() {
   const gaps: (PriceGap | null)[] = [];
   // restocks first, but a few slots kept for drops: at most MAX_RESTOCKS restocks, the rest drops (or restocks, when no drop)
   const drops = ranked.filter((e) => e.kind === "drop").length;
+  // at most one case post per game a day (quality bar, 2026-12-08): games with one in the last 24 h, and this run's
+  const caseGames = recentCaseGames(state, Date.now());
   const restockCap = Math.max(MAX_RESTOCKS, MAX_POSTS - drops);
   for (const e of ranked) {
     if (posted.length >= MAX_POSTS || budget.left < 2) break;
     if (e.kind === "restock" && posted.filter((x) => x.kind === "restock").length >= restockCap) continue;
+    if (e.kind === "case" && caseGames.has(e.product.line ?? "")) {
+      why["case: game had one today"] = (why["case: game had one today"] ?? 0) + 1;
+      continue;
+    }
     const at = productPath(e.ref, e.store.base);
     if (!at) {
       if (dry) console.log(`[dry] no product path: ${e.store.key} ${e.ref}`);
@@ -175,7 +194,7 @@ async function main() {
     if (!s) sessions.set(e.store.base, (s = new StoreSession(e.store.base, { budget, perStoreCap: 4, deadline: Date.now() + 10 * 60_000 })));
     let js: ShopifyJs | null = null;
     // SNIPER_NOCHECK=1 (dry runs only, where stores cannot be reached): pretend the store agreed, to read the posts
-    if (dry && process.env.SNIPER_NOCHECK === "1") js = { variants: [{ id: Number(at.variant) || 0, available: true, price: e.cents }] };
+    if (dry && process.env.SNIPER_NOCHECK === "1") js = { title: at.handle, variants: [{ id: Number(at.variant) || 0, available: true, price: e.cents }] };
     else try {
       js = await s.getJson<ShopifyJs>(`/products/${encodeURIComponent(at.handle)}.js`);
     } catch (err) {
@@ -187,6 +206,11 @@ async function main() {
       why[v.why.replace(/ \(.*/, "")] = (why[v.why.replace(/ \(.*/, "")] ?? 0) + 1;
       continue;
     }
+    if (!caseHolds(e, js?.title, v.cents)) {
+      why["case: title count or price"] = (why["case: title count or price"] ?? 0) + 1;
+      continue;
+    }
+    if (e.kind === "case") caseGames.add(e.product.line ?? "");
     const embed = embedFor(e, v.cents, checkedAt, SITE_URL, drop);
     if (dry) console.log(`[dry] ${embed.title}\n${embed.description}\n`);
     embeds.push(embed);

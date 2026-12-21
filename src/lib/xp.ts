@@ -22,7 +22,7 @@
 // winner to everyone, otherwise the control stays (ops/ab-daily/RULES.md). Nothing about the visitor is sent.
 import { track as send } from "@vercel/analytics";
 
-export type XpStage = "seen" | "first" | "buy" | "paid" | "tcg" | "ebay" | "signup" | "back" | "deep";
+export type XpStage = "seen" | "first" | "buy" | "paid" | "tcg" | "ebay" | "signup" | "back" | "deep" | "switch";
 export interface XpTest {
   id: string;
   /** arms[0] is the control. */
@@ -52,7 +52,9 @@ export const XP_TESTS: readonly XpTest[] = [
   //    light snowfall in the top band and Penny in a hat and scarf. Prices, buttons, paid rows and the layout never change. Against
   //    today's look (off). Exposure: every page (layout.tsx). Goals: buy clicks per visit, then a second page in the visit (`deep`,
   //    the opposite of a bounce), sign-ups and coming back. SEQUENTIAL. It ends on 1 January, and the winter look with it.
-  { id: "wt1", arms: ["off", "on"], start: "2026-12-18T00:00:00Z", end: "2027-01-01T00:00:00Z" },
+  // wt1 CUT 21 Dec 2026 under the cut rule (owner, 20 Dec: "if they're significantly underperforming, we need to cut them early"):
+  //    buy clicks per visitor 48% lower on the winter look (Dex 64% lower), a second page 37% lower, p < 0.01 (TCGEmpire experiments.ts harmOf). Everyone gets "off", today's site.
+  { id: "wt1", arms: ["off", "on"], start: "2026-12-18T00:00:00Z", end: "2026-12-21T02:00:00Z" },
   // f1 REVENUE (owner, 2026-12-17: "80% of the buy clicks to be on eBay or TCG Player or Amazon ... we're giving the other ones too
   //    much room"): 3-16 Dec 53% of this site's buy clicks reached a paid row, the stores from the table's third row down took the
   //    rest. "fold": a price table shows the paid rows, then ONLY the first store (its price and button untouched: the cheapest price
@@ -60,7 +62,48 @@ export const XP_TESTS: readonly XpTest[] = [
   //    script marks <html data-xp-f1> and globals.css hides `.f1-rest` (no layout shift). Exposure: a table with stores to fold
   //    (PriceTable). Goal: paid clicks per visit, guard buy. The same test runs on DexCompare, MTG Compare, RiftCompare and OP Compare.
   //    SEQUENTIAL, first look 21 Dec.
-  { id: "f1", arms: ["off", "fold"], start: "2026-12-18T00:00:00Z", end: "2027-01-01T00:00:00Z" },
+  // f1 ENDED 2026-12-20 (owner: a price comparison site must show every store, not only eBay and TCGplayer;
+  // the fold arm hid all but the cheapest store behind "Compare N more"). Past its end the boot sets no data-xp-f1.
+  { id: "f1", arms: ["off", "fold"], start: "2026-12-18T00:00:00Z", end: "2026-12-20T06:00:00Z" },
+  // th1 GROWTH, the default theme (owner, 2026-12-18: "the default theme for … our compare sites except for TCG prices should be dark
+  //    theme. Actually, we should do some A/B testing on the theme … see which themes are better for users"). TCG Prices opens light
+  //    (SITE.theme.defaultMode, the shop-window look of 28 Nov) and stays light for everyone after the test unless dark wins clearly;
+  //    arm "dark" opens it dark instead, ONLY for a browser that had no saved theme of its own when it first met the test (lib/theme.ts
+  //    THEME_BOOT_SCRIPT reads data-xp-th1 and marks such a browser `xp-th1-in`). A saved choice always wins; a visitor who flips the
+  //    toggle keeps their pick and is still counted in their arm (`switch`, once a browser). The reverse of DexCompare's and MTG
+  //    Compare's th1 (dark control): read pooled as dark vs light. Exposure: every page for an `in` browser (layout.tsx, deep). Goals:
+  //    buy clicks per visit (decides), then deep, back, switch; guard: paid. Only the palette changes. SEQUENTIAL.
+  // tg1 REVENUE (owner, 2026-12-18: "TCG player is our biggest lever … the price rows should be more focused on TCG player. Maybe
+  //    TCG player can have a bit of a glow"). 1-17 Dec tagged earnings per click: TCGplayer A$0.28 vs eBay A$0.16 pooled over Dex, MTG,
+  //    Rift, OP and TCG Prices (Impact/EPN tags against Vercel buy_click). "glow": every TCGplayer row (the priced row and the search
+  //    row, in tables and quick views) gets a soft blue wash, a brand bar on its left edge and a ring on its button; "off": today.
+  //    Nothing moves, no row is called the cheapest, the Ad tag stays. One tree: <html data-xp-tg1> and globals.css (tg1 block).
+  //    Exposure: a table with a TCGplayer row (PriceTable). Goal: TCGplayer clicks per visit (decides), guard paid and buy (a TCGplayer
+  //    gain that costs eBay or store clicks overall is not a win). The same test runs on DexCompare, MTG Compare and RiftCompare.
+  //    SEQUENTIAL, first look 22 Dec.
+  { id: "tg1", arms: ["off", "glow"], start: "2026-12-19T00:00:00Z", end: "2027-01-02T00:00:00Z" },
+  { id: "th1", arms: ["light", "dark"], start: "2026-12-19T00:00:00Z", end: "2027-01-02T00:00:00Z" },
+  // pb1 REVENUE + RETENTION, PHONES ONLY (owner, 2026-12-19: "a little bubble in the bottom left ... TCG player deals ... the three
+  //    dots and you can just dismiss that ... It's either the pop-up ads or that"). Phones (<768px) only, while the takeover runs.
+  //    "popup" (control): the toned-down takeover as it is. "bubble": no pop-up; from the visit's 2nd page a "TCGplayer deals" pill
+  //    bottom-left opens a sheet of TCGplayer's sealed deals, cases first (components/DealsBubble.tsx). Exposed: a phone on its visit's
+  //    2nd page (components/Takeover.tsx), `deep` on its 3rd. Goal paid; guard buy; deep and back are the retention answer.
+  //    SEQUENTIAL (TCGEmpire experiments.ts pb1, pooled with DexCompare and MTG Compare).
+  { id: "pb1", arms: ["popup", "bubble"], start: "2026-12-20T00:00:00Z", end: "2027-01-03T00:00:00Z" },
+  // gp1 GROWTH, guarded (owner, 2026-12-21: build the "is this a good price?" checker; brief: guard buy clicks and earnings per
+  //    visitor). "on": one quiet line under a sealed product page's price table, "Quoted a different price? Check if it's a good
+  //    deal", to that product's checker page (lib/good-price.ts); "off": no line. Exposure: a sealed product page. Goals: buy clicks
+  //    per visit (decides; a line that takes buy clicks off the page is cut early by the 20 Dec rule), guard paid. How many checks it
+  //    brings is the `gp_check` event. SEQUENTIAL.
+  { id: "gp1", arms: ["off", "on"], start: "2026-12-22T00:00:00Z", end: "2027-01-05T00:00:00Z" },
+  // db1p / db1d REVENUE + RETENTION (owner, 2026-12-21, pop-ups off since 20 Dec: "Yes let's do that and we can also have something
+  //    similar on the desktops websites"): the deals bubble on its own, against nothing. "hold" (the control) gets no bubble; "bubble"
+  //    gets the bottom-left "TCGplayer deals" pill from the visit's 2nd page (phone: a sheet; desktop: a small panel above the pill, no
+  //    backdrop). db1p is read on phones (under 768px), db1d on desktops; a browser is exposed only to its own device's test. Never while
+  //    a takeover runs, never for Premium. Exposure: the visit's 2nd page on an allowed path (Takeover.tsx). Goal: paid clicks per
+  //    visit, guard buy, then tcg, deep and back. SEQUENTIAL (TCGEmpire experiments.ts db1p, db1d, pooled with Dex and MTG).
+  { id: "db1p", arms: ["hold", "bubble"], start: "2026-12-21T00:00:00Z", end: "2027-01-04T00:00:00Z" },
+  { id: "db1d", arms: ["hold", "bubble"], start: "2026-12-21T00:00:00Z", end: "2027-01-04T00:00:00Z" },
 ];
 
 export const XP_BACK_DAYS = 14;
@@ -156,6 +199,24 @@ export function xpSeen(id: string, now: number = Date.now(), deep = false): void
     }
   } catch {
     /* no storage: no `first`, no `back` */
+  }
+}
+
+/** One stage for one test (not every test the visit saw): th1's `switch`, sent once a browser (localStorage), not once a visit. */
+export function xpOnce(id: string, stage: XpStage, now: number = Date.now()): void {
+  const arm = xpArm(id, now);
+  if (!arm) return;
+  try {
+    const key = `xp-${id}-${stage}`;
+    if (window.localStorage.getItem(key)) return;
+    window.localStorage.setItem(key, "1");
+  } catch {
+    return;
+  }
+  try {
+    send("xp", { k: `${id}:${arm}:${stage}` });
+  } catch {
+    /* analytics never gets in the way */
   }
 }
 

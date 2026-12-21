@@ -96,6 +96,12 @@ export function StaleAge({ at }: { at: string | null | undefined }) {
   );
 }
 
+/** tg1's exposure (lib/xp.ts): a table with a TCGplayer row was drawn. */
+function Tg1Seen() {
+  useEffect(() => xpSeen("tg1"), []);
+  return null;
+}
+
 /** f1's exposure (lib/xp.ts): a table with stores to fold was drawn. */
 function F1Seen() {
   useEffect(() => xpSeen("f1"), []);
@@ -190,7 +196,7 @@ export function PriceTable({ ebayQuery, tcgUrl, offers, fx, productId, page, com
   // with no price claimed (owner, 2026-11-14: "Same for tcgplayer"). A stale TCGplayer row counts as a price: the search
   // row stays hidden while the last-known price shows (owner, 2026-12-02).
   const tcgSearchRow = tcgUrl && !pinned.some((o) => o.source === "tcgplayer") && !offers.some((o) => o.source === "tcgplayer" && o.stale) ? (
-    <tr data-tcg-search-row className="border-t border-line">
+    <tr data-tcg-search-row data-tcg-row className="border-t border-line">
       <td className="px-2 py-2.5 sm:px-3">
         <span className="font-medium text-ink [overflow-wrap:anywhere]">TCGplayer</span>
         <TcgSaleChip className="ml-2" />
@@ -306,7 +312,7 @@ export function PriceTable({ ebayQuery, tcgUrl, offers, fx, productId, page, com
             const total = deliveredTotalOf(o);
             return (
               <Fragment key={i}>
-                <tr data-open={f1Open || undefined} className={`border-t border-line ${o.inStock || o.stale ? "" : "opacity-60"} ${o.source === "ebay" && pinned.includes(o) ? PIN_OUTLINE.ebay : ""}${i > f1Lead && f1Lead >= 0 && isStore(o) ? " f1-rest" : ""}`}>
+                <tr data-open={f1Open || undefined} data-tcg-row={o.source === "tcgplayer" || undefined} className={`border-t border-line ${o.inStock || o.stale ? "" : "opacity-60"} ${o.source === "ebay" && pinned.includes(o) ? PIN_OUTLINE.ebay : ""}${i > f1Lead && f1Lead >= 0 && isStore(o) ? " f1-rest" : ""}`}>
                   <td className="px-2 py-2.5 sm:px-3">
                     <span className="font-medium text-ink [overflow-wrap:anywhere]">{sourceName(o)}</span>
                     {o.market === "EU" && euCountry(o) && <FromTag c={euCountry(o)!} />}
@@ -372,6 +378,7 @@ export function PriceTable({ ebayQuery, tcgUrl, offers, fx, productId, page, com
     ) : null;
   return (
     <>
+      {(tcgSearchRow || shown.some((o) => o.source === "tcgplayer")) && <Tg1Seen />}
     <div id={tableId ?? undefined} className="card overflow-hidden">
       {picker}
       <table data-store-prices="" className="w-full text-sm">
