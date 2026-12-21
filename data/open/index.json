@@ -5596,7 +5596,7 @@
   {
    "d": "2026-12-21",
    "all": {
-    "n": 3491,
+    "n": 3490,
     "median": 4995,
     "level": 100
    },
@@ -5627,7 +5627,7 @@
      "level": 100
     },
     "digimon-card-game": {
-     "n": 93,
+     "n": 94,
      "median": 1200,
      "level": 100
     },
@@ -5683,7 +5683,7 @@
     },
     "magic-the-gathering": {
      "n": 1188,
-     "median": 6497,
+     "median": 6499,
      "level": 100
     },
     "one-piece": {
@@ -5697,8 +5697,8 @@
      "level": 100
     },
     "pokemon": {
-     "n": 702,
-     "median": 5388,
+     "n": 701,
+     "median": 5475,
      "level": 100
     },
     "pokemon-japan": {
@@ -5747,7 +5747,7 @@
      "level": 100
     },
     "yugioh": {
-     "n": 275,
+     "n": 274,
      "median": 1600,
      "level": 100
     }
