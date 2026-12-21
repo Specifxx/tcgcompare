@@ -176,8 +176,11 @@ export default function Home() {
         <div className="hero-search rise" style={riseAt(2)}>
           <SearchBox big />
         </div>
-        {/* Penny suggests a first search (owner, 2026-11-27: "a little mascot saying, hey, search this term here"). */}
-        <MascotGuide examples={["Prismatic Evolutions", "Elite Trainer Box", "OP-13"]} compact />
+        {/* Penny suggests a first search (owner, 2026-11-27: "a little mascot saying, hey, search this term here"). Not on phones
+            (owner, 2026-12-21: "a search bar and 21 things I could click" before any product): the title and the search only there. */}
+        <div className="max-md:hidden">
+          <MascotGuide examples={["Prismatic Evolutions", "Elite Trainer Box", "OP-13"]} compact />
+        </div>
         <p className="hero-meta rise" style={riseAt(5)}>
           {m ? (
             <>
@@ -208,7 +211,8 @@ export default function Home() {
         </div>
       )}
       {/* Our other flagship card sites, one thin row (owner, 2026-12-17; components/home/FlagshipSisters.tsx). */}
-      <FlagshipSisters className="mt-3" />
+      {/* Not on phones (owner, 2026-12-21): the first products come straight after the game chips there. */}
+      <FlagshipSisters className="mt-3 max-md:hidden" />
       {/* Boxes and cases W4 step 2: "Still looking at …?" for a returning visitor, from 2 Jan, bx-only (components/ReturnCard.tsx). */}
       <ReturnCard className="mt-4" />
 

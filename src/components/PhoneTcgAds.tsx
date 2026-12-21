@@ -103,8 +103,9 @@ export function PhoneTcgAds({ page, allUrl }: { page: string; allUrl?: string })
 //   • Small "Ad" label; rel sponsored through /go under `<page>-phone-tcg-top` (and `-phone-tcg-top-all`), read on their own.
 //   • Not a pop-up, not fixed, no prompt, TCGplayer only. Known on the server (the layout's tiles), so the server HTML holds an empty box
 //     of its exact height, hidden from md up by CSS (CLS 0, no content: no SEO change). Never in the app (.capacitor-native).
-/** Off while the core update rolls out (lib/core-quiet.ts); phones get the below-content strip back meanwhile. */
-export const PHONE_TOP_ON = !CORE_QUIET;
+/** OFF for good (owner, 2026-12-21: "The top banner ad … adds nothing … we probably should just get rid of it completely"; a visitor's
+ *  phone showed a search bar and 21 things to tap before any product). Not moved either: phones keep the price rows' paid links. */
+export const PHONE_TOP_ON = false;
 /** The strip's height: padding 16 + head 20 + gap 6 + row 74. */
 export const PHONE_TOP_H = 116;
 
