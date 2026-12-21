@@ -48,7 +48,10 @@ module.exports = {
       // data/amazon: ASINs from the daily refresh; data/amazon-live: the prices this build fetched (lib/amazon-live.ts).
       // The singles pages and the quick view read singles-data (scripts/fetch-singles.sh); no other function carries it. It sits outside data/ on purpose: every route that reads data/ traces the whole folder, and 100 MB of cards in sixty functions is waste.
       "/singles/**": ["./singles-data/**/*"],
-      "/*/quick/**": ["./singles-data/**/*"], // the quick view route; the key avoids a quoted api path (tests/vercel-cost.test.ts)
+      "/*/quick/**": ["./singles-data/**/*", "./data/shipping/borrowed.json"], // the quick view route; the key avoids a quoted api path (tests/vercel-cost.test.ts)
+      // The stores' measured shipping (lib/store-shipping.ts), only where a price table draws it (Best Basket's route already traces it).
+      "/card/**": ["./data/shipping/borrowed.json"],
+      "/tools/is-this-a-good-price/**": ["./data/shipping/borrowed.json"],
       "/**": ["./data/public/**/*", "./data/history/**/*", "./data/store-lows/**/*", "./data/open/index.json", "./data/spread/*.json", "./data/amazon/*.json", "./data/amazon-live/*.json", "./data/redirects/*.json"],
     },
   },
