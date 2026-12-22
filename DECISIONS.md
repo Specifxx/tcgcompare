@@ -3759,3 +3759,24 @@ that ends on the shop's page names and links the shop, not us.
   no search result changes. A person's click is unchanged. To undo it, delete the `isAiReader` line in `app/go/route.ts`.
 - MTG Compare links straight to its stores and is left as the comparison. Read about 5 January: ChatGPT visitors for each page it
   opened (before: DexCompare 2.9%, MTG Compare 2.9%, TCG Prices 3.7%). `tests/ai-reader.test.ts`.
+
+## 2026-12-22: The first line under a heading is the answer
+
+Owner: "we need to focus" on AEO. Free ChatGPT answers mostly from its own index, which keeps a page's address, its title and about 200
+characters from the heading on, and opens no page in nine of ten of those answers (Peec and RESONEO studies, 2026). Our set, pre-order
+and game pages spent those characters on "Every TCG store we track with a … listing, cheapest first". They now open with today's answer:
+"Cheapest Pokémon Flowing Fists pre-orders in the US, checked by TCG Prices on 21 December 2026: Booster Box US$149.97 at Larry's Game
+Store, Elite Trainer Box US$55.24 at Primepull TCG. Out 6 February 2027."
+
+- Where: `/preorders` and its releases, `/sets/<set>`, `/games/<game>` and its types, `/card/<product>` (the same sentence as before, moved
+  to straight after the name, from 640px up as before) and the singles' game, set and card pages. Titles, headings and links are unchanged
+  (the core update freeze to 25 Dec).
+- `lib/answer-lines.ts` writes them from what the page already shows. Never a TCGplayer, eBay or Amazon price as a store's, never a stale or
+  converted one, never a pre-order as in stock; no store with it says so and gives TCGplayer's market price, named as that. Our name stands
+  in the line because those pages' titles do not carry it, and an answer can only credit a name it was given.
+- The HTML carries the US line; a visitor elsewhere sees their own market's (`components/AnswerLine.tsx`). The longest of the six versions
+  holds the height and a changed line is a new element: without that the pre-order page jumped 0.17 on a UK phone (0.002 now).
+- The pre-order page's "booster box on TCGplayer" read the first box filed in the set, the US$420 Collector Booster on Nauctis; it is
+  the plain booster box now (US$122).
+- Read about 5 January against MTG Compare and DexCompare, which got the same lines today: ChatGPT visitors for each page it opened (3.7%
+  here before). `tests/answer-lines.test.ts`.

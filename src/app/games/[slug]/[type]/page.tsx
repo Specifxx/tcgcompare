@@ -9,12 +9,14 @@ import { GAME_TYPE_MIN, typeHubIndexable, gameTypeHub, gameTypeHubs, hubItem } f
 import { typeHubDescription, typeHubTitleLadder } from "@/lib/hub-snippet";
 import { fitTitle } from "@/lib/seo-title";
 import { storeName } from "@/lib/share";
-import { longDate, todayIso } from "@/lib/preorders";
+import { todayIso } from "@/lib/preorders";
 import { meta, setById } from "@/lib/data";
 import { FilterGrid } from "@/components/FilterGrid";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { JsonLd } from "@/components/JsonLd";
 import { typeAnswer } from "@/lib/game-answers";
+import { byMarket, dayOf, gameAnswer } from "@/lib/answer-lines";
+import { AnswerLine } from "@/components/AnswerLine";
 import { ReturnCard } from "@/components/ReturnCard";
 
 export const dynamic = "force-dynamic"; // one CDN copy per URL (next.config.js CDN_PAGES), never ISR
@@ -40,9 +42,8 @@ export default function GameTypeHub({ params }: { params: { slug: string; type: 
   if (!line || !h) notFound();
   // One real-data answer for "how much is a <game> <type>" (lib/game-answers.ts, DECISIONS.md 2026-11-28).
   const proper = /[A-Z].*'/.test(h.type); // "Illumineer's Trove" keeps its capitals
-  const qa = typeAnswer({ short: line.seo?.name ?? line.short, items: h.items.map(hubItem), today: todayIso(), storeName }, { type: h.type, one: proper ? h.type : h.type.toLowerCase(), many: proper ? h.label : h.label.toLowerCase() });
-  const at = meta()?.updatedAt;
-  const checked = at && Number.isFinite(Date.parse(at)) ? longDate(at.slice(0, 10)) : null;
+  const short = line.seo?.name ?? line.short;
+  const qa = typeAnswer({ short, items: h.items.map(hubItem), today: todayIso(), storeName }, { type: h.type, one: proper ? h.type : h.type.toLowerCase(), many: proper ? h.label : h.label.toLowerCase() });
   const items = h.items.slice().sort((a, b) => (setById(b.setId)?.releasedOn ?? "").localeCompare(setById(a.setId)?.releasedOn ?? ""));
   return (
     <div className="flex flex-col gap-6" style={{ ["--game" as string]: line.color }}>
@@ -50,9 +51,8 @@ export default function GameTypeHub({ params }: { params: { slug: string; type: 
       <JsonLd data={{ "@context": "https://schema.org", "@type": "ItemList", name: `${line.name} ${h.label.toLowerCase()}`, numberOfItems: items.length, itemListElement: items.slice(0, 30).map((p, i) => ({ "@type": "ListItem", position: i + 1, name: p.name, url: abs(`/card/${p.slug}`) })) }} />
       <header>
         <h1 className="font-display text-3xl font-black">{line.name} {h.label.toLowerCase()}</h1>
-        {/* AEO (2026-12-16): AI assistants land on these hubs and quote the first dated sentence with a price and a store.
-            The in-stock range from the quick answer below, with the day the import read it; store prices only (lib/game-answers.ts). */}
-        {qa?.lead && <p data-answer className="mt-2 max-w-3xl">{checked ? `Prices checked ${checked}. ` : ""}{qa.lead.replace(/^Today (\w)/, (_, c: string) => c.toUpperCase())}</p>}
+        {/* The first line answers "cheapest <game> <type>" (AEO, 2026-12-16; in the visitor's market since 2026-12-22): store prices only. */}
+        <AnswerLine lines={byMarket((mk) => gameAnswer({ short, items: h.items.map(hubItem), type: h.type, day: dayOf(meta()?.updatedAt), today: todayIso(), storeName }, mk))} className="mt-2 max-w-3xl" />
         <p className="mt-2 text-sm text-muted">{h.items.length} products, most popular first. <Link className="link" href="/methodology">How it works</Link></p>
         <HubOffer products={h.items} />
       </header>

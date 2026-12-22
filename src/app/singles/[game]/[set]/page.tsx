@@ -15,6 +15,8 @@ import { summaryOf } from "@/lib/data";
 import { shortName } from "@/lib/names";
 import { imageAt } from "@/lib/image";
 import { chaseOf, setSealedPicks } from "@/lib/singles/set-sealed";
+import { dayOf, singlesSetAnswer } from "@/lib/answer-lines";
+import { AnswerLine } from "@/components/AnswerLine";
 
 // One set's cards in collector-number order, PER_PAGE a page (a set of thousands would be a multi-megabyte page), as TCG Prices
 // tiles that open the quick view. Page 1 is indexable while a store has one of its released cards in stock (2026-12-14); ?page=N is noindex.
@@ -61,11 +63,11 @@ export default function SinglesSet({ params, searchParams }: { params: { game: s
       <header className="flex flex-col gap-3">
         <Breadcrumbs items={[{ name: "Singles", href: "/singles" }, { name: g.name, href: gamePath(g.slug) }, { name: set.name }]} />
         <h1 className="font-display text-3xl font-black">{set.name} card prices</h1>
-        <p className="max-w-2xl text-muted">
-          All {cards.length} {g.name} cards in {set.name}
-          {set.released ? `, released ${shortDate(set.released)}` : ""}, with TCGplayer&rsquo;s market price for the most valuable printing of each.
-          {generatedAt ? ` Updated ${shortDate(generatedAt)}.` : ""}
-        </p>
+        <AnswerLine
+          lines={{ US: singlesSetAnswer({ game: g.name, set: set.name, top: top && best(top) ? { name: top.n, cents: best(top)! } : null, over20, cards: cards.length, day: dayOf(generatedAt) }) }}
+          tail={set.released ? `Released ${shortDate(set.released)}.` : undefined}
+          className="max-w-3xl"
+        />
       </header>
       {sealed.length > 0 && (
         <SealedQuickBuy
@@ -78,9 +80,7 @@ export default function SinglesSet({ params, searchParams }: { params: { game: s
         <section data-chase>
           <h2 className="mb-1 text-lg font-bold">{set.name} chase cards</h2>
           <p className="mb-3 max-w-2xl text-sm text-muted">
-            The most valuable pulls in {set.name} by TCGplayer&rsquo;s market price
-            {top && best(top) ? <>: {top.n} leads at {usd(best(top)!)}</> : null}
-            {over20 > 1 ? <>, and {over20} cards are worth $20 or more</> : null}.
+            The most valuable pulls in {set.name} by TCGplayer&rsquo;s market price, each at its most valuable printing.
           </p>
           <SingleGrid items={chase.map(tile)} eager={8} />
         </section>
