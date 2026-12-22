@@ -6,6 +6,8 @@ import { money, pct } from "@/lib/format";
 import { shortName } from "@/lib/names";
 import { MoversTable, type MoverTableRow } from "@/components/MoversTable";
 import { ShareButton } from "@/components/ShareButton";
+import { AnswerParts } from "@/components/AnswerLine";
+import { moversLine } from "@/lib/home-line";
 
 export const revalidate = 86400; // data only changes with a release (DECISIONS.md, "Vercel cost")
 export const metadata: Metadata = {
@@ -22,11 +24,14 @@ export default function Movers() {
   const mo = movers(30, 300);
   return (
     <div className="flex flex-col gap-8">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <header className="flex flex-col gap-3">
         <h1 className="font-display text-3xl font-black">{SITE.gameShort} price movers</h1>
-        <p className="mt-1 text-sm"><Link className="link" href="/hot-100">This week&apos;s {SITE.gameShort} Hot 100 →</Link></p>
-        <ShareButton path="/movers" name={`${SITE.gameShort} price movers`} medium="movers" text={`This week's biggest ${SITE.gameShort} price moves, from daily TCGplayer market prices`} />
-      </div>
+        {w.up.length > 0 && <p className="max-w-3xl text-muted" data-answer=""><AnswerParts parts={moversLine(w)} /></p>}
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p className="text-sm"><Link className="link" href="/hot-100">This week&apos;s {SITE.gameShort} Hot 100 →</Link></p>
+          <ShareButton path="/movers" name={`${SITE.gameShort} price movers`} medium="movers" text={`This week's biggest ${SITE.gameShort} price moves, from daily TCGplayer market prices`} />
+        </div>
+      </header>
       <MoversTable rows={tableRows(w, mo)} noun="products" />
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <List title="Risers this week" rows={w.up} />
@@ -34,7 +39,7 @@ export default function Movers() {
         <List title="Risers this month" rows={mo.up} />
         <List title="Fallers this month" rows={mo.down} />
       </div>
-      <p className="text-xs text-muted">Cards worth $3 or more. Based on TCGplayer market price, recorded daily.</p>
+      <p className="text-xs text-muted">Products worth $3 or more. Based on TCGplayer market price, recorded daily.</p>
     </div>
   );
 }

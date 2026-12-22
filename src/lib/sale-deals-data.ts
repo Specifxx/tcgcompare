@@ -29,7 +29,8 @@ function cheapestStoreOffer(p: Product, m: Market): Offer | null {
   return best;
 }
 
-export function saleDealRows(page: string): SaleDealRow[] {
+/** `always`: rows ("US:706154") the list keeps whatever their percentage, because the page's first line names them. */
+export function saleDealRows(page: string, always: ReadonlySet<string> = new Set()): SaleDealRow[] {
   const kind = SITE.sealedOnly ? "sealed" : undefined;
   const tcgBy = new Map<number, { p: Product; market: number }>();
   for (const d of deals(400)) if (d.offer.source !== "ebay" && d.offer.source !== "amazon" && !tcgBy.has(d.p.id)) tcgBy.set(d.p.id, { p: d.p, market: d.market });
@@ -102,5 +103,5 @@ export function saleDealRows(page: string): SaleDealRow[] {
         .forEach((r) => keep.add(r.key));
     }
   }
-  return out.filter((r) => keep.has(r.key));
+  return out.filter((r) => keep.has(r.key) || always.has(r.key));
 }

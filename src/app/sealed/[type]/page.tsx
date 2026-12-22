@@ -9,6 +9,8 @@ import { InlineAds } from "@/components/InlineAds";
 import { adSearch, cardAds } from "@/lib/card-ads";
 import { sealedHubs, sealedHubIndexable } from "@/lib/hubs";
 import { rankProducts } from "@/lib/home-demand";
+import { typeLine } from "@/lib/home-line";
+import { AnswerLine } from "@/components/AnswerLine";
 import { FilterGrid } from "@/components/FilterGrid";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { ReturnCard } from "@/components/ReturnCard";
@@ -28,8 +30,8 @@ export function generateMetadata({ params }: { params: { type: string } }): Meta
   };
 }
 
-// The minimal look (2026-11-13): the headline, one line, the other product types as a row of chips (the page's filters; they were
-// a section under the grid), then every product of the type.
+// The minimal look (2026-11-13): the headline, today's prices (2026-12-22, lib/home-line.ts), one line, the other product types as a row
+// of chips (the page's filters; they were a section under the grid), then every product of the type.
 export default function SealedHub({ params }: { params: { type: string } }) {
   const h = hub(params.type);
   if (!h) notFound();
@@ -40,7 +42,8 @@ export default function SealedHub({ params }: { params: { type: string } }) {
       <header>
         <Breadcrumbs items={[{ name: "Sealed", href: "/sealed" }, { name: h.label }]} />
         <h1 className="font-display text-3xl font-bold tracking-tight sm:text-5xl">{SITE.gameShort} {h.label.toLowerCase()}</h1>
-        <p className="mt-3 text-sm text-muted">{h.items.length.toLocaleString()} products, most popular first. Filter by stock or sort by price. <Link className="link" href="/methodology">How it works</Link></p>
+        <AnswerLine lines={typeLine(items)} className="mt-3 max-w-3xl text-muted" />
+        <p className="mt-2 text-sm text-muted">{h.items.length.toLocaleString()} products, most popular first. Filter by stock or sort by price. <Link className="link" href="/methodology">How it works</Link></p>
         {others.length > 0 && (
           <nav aria-label="Other product types" className="mt-5">
             {/* One row that scrolls sideways at every width: a wrapping row changes its line count when the web font arrives. */}

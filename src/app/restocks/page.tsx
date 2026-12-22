@@ -10,6 +10,8 @@ import { shortName } from "@/lib/names";
 import { TELEGRAM_URL } from "@/components/DiscordCta";
 import { readDropLog } from "@/lib/sniper-board";
 import { DropVotes, DropViewBeacon } from "@/components/DropVotes";
+import { AnswerLine } from "@/components/AnswerLine";
+import { restocksLine } from "@/lib/home-line";
 
 export const revalidate = 86400;
 export const metadata: Metadata = {
@@ -50,6 +52,7 @@ export default function Restocks() {
       <header>
         <p className="text-xs uppercase tracking-wide text-brand-400">Restock tracker · checked twice a day</p>
         <h1 className="font-display text-3xl font-black">Back in stock</h1>
+        <AnswerLine lines={restocksLine()} className="mt-2 max-w-3xl text-muted" />
         <p className="mt-2 max-w-3xl text-sm text-muted" title="A row is a store, not a ranking: open the product to compare every store and the TCGplayer price. Stock can sell out between checks.">Sealed product a store had sold out and now lists in stock again. <Link className="link" href="/methodology">How it works</Link></p>
       </header>
       <section aria-label="Restock alerts" className="card-surface flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">

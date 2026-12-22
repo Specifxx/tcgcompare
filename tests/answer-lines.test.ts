@@ -6,10 +6,13 @@ import { readFileSync } from "node:fs";
 import * as React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { AnswerLine, AnswerParts } from "@/components/AnswerLine";
-import { byMarket, dayOf, gameAnswer, plainBox, preordersAnswer, productAnswer, saleAnswer, setAnswer, singlesGameAnswer, singlesSetAnswer, singleStoreAnswer, wantedAnswer, withoutSet, type AnswerProduct, type SetInput, type WantedBox } from "@/lib/answer-lines";
+import { byMarket, dayOf, dealAnswer, gameAnswer, hotAnswer, lowest, moversAnswer, plainBox, preordersAnswer, productAnswer, restocksAnswer, saleAnswer, setAnswer, singlesGameAnswer, singlesHomeAnswer, singlesSetAnswer, singleStoreAnswer, wantedAnswer, withoutSet, type AnswerProduct, type SetInput, type WantedBox } from "@/lib/answer-lines";
 import { partsText } from "@/lib/answer-parts";
 import type { HubItem } from "@/lib/hub-snippet";
-import { homeLine, saleLine } from "@/lib/home-line";
+import { movers, priceOf } from "@/lib/data";
+import { dealLine, homeLine, moversLine, restocksLine, saleDeals, saleLine, typeLine } from "@/lib/home-line";
+import { sealedHubs } from "@/lib/hubs";
+import { saleDealRows } from "@/lib/sale-deals-data";
 import { CURRENCY, type Market, type Offer } from "@/lib/site-types";
 
 (globalThis as Record<string, unknown>).React = React; // the components' JSX, under tsx's classic runtime
@@ -148,8 +151,37 @@ test("the home page opens with the box people open most in each of three games, 
   assert.equal(wanted(games, "UK"), "", "a market with no box in stock says nothing, it borrows no other market's");
 });
 
-test("a site of one game names the store too", () => {
-  assert.equal(wanted([[box("Riftbound Radiance", "Booster Display", o("a", 8495))]], "US", null), "Cheapest Riftbound Radiance Booster Display in US stores, checked by TCG Prices today: US$84.95 at Shop A.");
+test("where there is one product to name, its store is named too", () => {
+  const radiance = [box("Riftbound Radiance", "Booster Display", o("a", 8495))];
+  const said = "Cheapest Riftbound Radiance Booster Display in US stores, checked by TCG Prices today: US$84.95 at Shop A.";
+  assert.equal(wanted([radiance], "US", null), said);
+  assert.equal(wanted([[box("MTG Star Trek", "Bundle", ...NEVER)], radiance], "US", null), said);
+});
+
+test("a price no other store comes near is not named, and one a second store backs goes first", () => {
+  // US$104.95 with the next shop at US$190: the likeliest reading is a pack filed as the box.
+  assert.equal(lowest([...NEVER, o("a", 10495), o("b", 19000)], "US"), null);
+  assert.deepEqual(lowest([...NEVER, o("a", 10495), o("b", 12594)], "US"), { o: o("a", 10495), sure: true });
+  assert.deepEqual(lowest([o("a", 10495), o("a", 19000)], "US"), { o: o("a", 10495), sure: false }, "a second listing of the same shop backs nothing");
+  assert.equal(lowest(NEVER, "US"), null);
+  const lone = box("Pokémon Delta Reign", "Booster Box", o("a", 9000)), backed = box("Pokémon Chaos Rising", "Booster Box", o("a", 14900), o("b", 14999)), odd = box("Pokémon Perfect Order", "Booster Box", o("a", 2000), o("b", 14999));
+  assert.match(wanted([[odd, lone, backed]]), /^Cheapest Pokémon Chaos Rising Booster Box in US stores, .*: US\$149\.00 at Shop A\.$/);
+  assert.match(wanted([[odd, lone]]), /^Cheapest Pokémon Delta Reign Booster Box in US stores, /);
+  assert.equal(wanted([[odd]]), "");
+});
+
+test("the list pages open with their own first answer", () => {
+  const back = [{ name: "MTG Star Trek Bundle", cents: 5499, store: "Shop A" }, { name: "Pokémon Perfect Order Booster Box", cents: 13999, store: "Shop B" }, { name: "X", cents: 1, store: "Shop C" }];
+  assert.equal(partsText(restocksAnswer(back, "US", DAY)), "Back in stock in US stores, checked by TCG Prices on 21 December 2026: MTG Star Trek Bundle US$54.99 at Shop A, Pokémon Perfect Order Booster Box US$139.99 at Shop B.");
+  assert.equal(partsText(restocksAnswer(back.slice(0, 1), "UK", null)), "Back in stock in UK stores, checked by TCG Prices today: MTG Star Trek Bundle £54.99 at Shop A.");
+  assert.equal(partsText(dealAnswer({ name: "Yu-Gi-Oh! Rarity Collection 5 Booster Box", cents: 4099, store: "Shop A", pct: 22 }, DAY)), "Top US deal, checked by TCG Prices on 21 December 2026: Yu-Gi-Oh! Rarity Collection 5 Booster Box, US$40.99 at Shop A, 22% under TCGplayer's market price.");
+  const up = { name: "Digimon Booster 5.0 Box", cents: 9546, change: 128 }, down = { name: "Pokémon Moon Pack", cents: 5473, change: -64.44 };
+  assert.equal(partsText(moversAnswer(up, down, DAY)), "Biggest riser this week, checked by TCG Prices on 21 December 2026: Digimon Booster 5.0 Box, up 128.0% to US$95.46; biggest faller, Pokémon Moon Pack, down 64.4% to US$54.73 (TCGplayer market price).");
+  assert.match(partsText(moversAnswer(up, null, DAY)), /up 128\.0% to US\$95\.46 \(TCGplayer market price\)\.$/);
+  assert.equal(partsText(hotAnswer(up, DAY)), "Week to 21 December 2026. Biggest price rise: Digimon Booster 5.0 Box, up 128.0% to US$95.46.");
+  assert.equal(partsText(singlesHomeAnswer([{ game: "Pokémon", name: "Mewtwo Star", set: "EX Holon Phantoms", cents: 920000 }, { game: "Yu-Gi-Oh!", name: "Relinquished", set: "Magic Ruler", cents: 250000 }], DAY)),
+    "Most valuable card by game on 21 December 2026, at TCGplayer's market price: Pokémon, Mewtwo Star (EX Holon Phantoms) US$9,200; Yu-Gi-Oh!, Relinquished (Magic Ruler) US$2,500.");
+  for (const none of [restocksAnswer([], "US", DAY), dealAnswer(null, DAY), moversAnswer(null, down, DAY), singlesHomeAnswer([], DAY)]) assert.deepEqual(none, []);
 });
 
 test("a sale page opens with a deal in each of its first three countries, in that country's money", () => {
@@ -166,12 +198,27 @@ test("today's own lines hold a price and a day in the first 200 characters, and 
     assert.match(first, /checked by TCG Prices on \d{1,2} \w+ 20\d\d: .*[$£€]\d/, m);
     assert.doesNotMatch(partsText(parts!), /TCGplayer|eBay|Amazon/);
   }
-  // Every sale page's line, and no product that says its set twice ("Armory Deck: Boltyn Armory Deck: Boltyn").
-  for (const order of [["AU", "UK", "CA"], ["UK", "US", "AU"], ["SG", "AU", "CA"], ["EU"]] as Market[][]) {
-    const sale = partsText(saleLine(order));
-    if (sale) assert.match(sale, /^Top deals, checked by TCG Prices on \d{1,2} \w+ 20\d\d: in [\w ]+, .*\d% under/);
-    assert.doesNotMatch(sale, /(\S.{8,}\S) \1/);
+  // Every other list's line, and no product that says its set twice ("Armory Deck: Boltyn Armory Deck: Boltyn").
+  const week = movers(7, 300);
+  const lines = [dealLine(), week.up.length ? moversLine(week) : [], ...Object.values(restocksLine()), ...sealedHubs().flatMap((h) => Object.values(typeLine(h.items)))].map((l) => partsText(l!));
+  for (const line of lines.filter(Boolean)) {
+    assert.match(line.slice(0, 160), /checked by TCG Prices on \d{1,2} \w+ 20\d\d: .*\S/);
+    assert.match(line, /[$£€]\d/);
   }
+  for (const order of [["US", "UK", "CA"], ["AU", "UK", "CA"], ["UK", "US", "AU"], ["SG", "AU", "CA"], ["EU"]] as Market[][]) {
+    const top = saleDeals(order), sale = partsText(saleLine(top));
+    if (sale) assert.match(sale, /^Top deals, checked by TCG Prices on \d{1,2} \w+ 20\d\d: in [\w ]+, .*\d% under/);
+    lines.push(sale);
+    // A deal is one only where TCGplayer's own row, in the same table, does not ask less (Glorious Victors, 2026-12-22).
+    for (const d of top) assert.ok(!priceOf(Number(d.key.split(":")[1])).offers.some((x) => x.source === "tcgplayer" && x.market === d.market && x.inStock && x.currency === CURRENCY[d.market] && x.cents < d.cents), d.name);
+  }
+  for (const line of lines) assert.doesNotMatch(line, /(\S.{8,}\S) \1/);
+});
+
+test("Black Friday's list keeps the deals its first line names, whatever their percentage", () => {
+  const plain = saleDealRows("black-friday").map((r) => r.key), named = saleDeals(["US", "UK", "CA", "AU", "EU", "SG"]).map((d) => d.key);
+  const rows = new Set(saleDealRows("black-friday", new Set(named)).map((r) => r.key));
+  assert.ok(plain.every((k) => rows.has(k)) && rows.size <= plain.length + named.length);
 });
 
 test("a shop whose own name ends in a full stop ends the sentence with it, never two", () => {
@@ -202,10 +249,15 @@ test("the line is plain text in the HTML, the US one first, and the longest of t
 });
 
 test("on every page that has one, nothing but the share button stands between the heading and the line", () => {
-  for (const page of ["preorders/page", "preorders/[slug]/page", "sets/[slug]/page", "games/[slug]/page", "games/[slug]/[type]/page", "singles/[game]/page", "singles/[game]/[set]/page", "card/[slug]/page", "sealed/page", "page"]) {
+  for (const page of ["preorders/page", "preorders/[slug]/page", "sets/[slug]/page", "games/[slug]/page", "games/[slug]/[type]/page", "singles/[game]/page", "singles/[game]/[set]/page", "card/[slug]/page", "sealed/page", "sealed/[type]/page", "compare-trading-card-game-prices/page", "restocks/page", "singles/page", "page"]) {
     const src = readFileSync(`src/app/${page}.tsx`, "utf8");
     const between = src.slice(src.indexOf("</h1>") + 5, src.indexOf("<AnswerLine"));
     assert.ok(src.includes("</h1>") && between.length > 0, `${page} has both`);
     assert.doesNotMatch(between.replace(/\{\/\*[\s\S]*?\*\/\}/g, ""), /<(p|h2|ul|dl|section|Link)\b/, page);
+  }
+  // The pages whose line is the same in every market: the sentence is the first thing after the heading.
+  for (const file of ["app/movers/page", "app/hot-100/page", "app/tools/deal-finder/page", "components/HolidayDealsPage", "components/SaleSeasonPage"]) {
+    const src = readFileSync(`src/${file}.tsx`, "utf8");
+    assert.match(src.replace(/\{\/\*[\s\S]*?\*\/\}/g, ""), /<\/h1>\s*(\{[\w.> 0&]+ && )?<p className="[^"]+" data-answer="">\s*(\{[\w &]+ \? )?<AnswerParts/, file);
   }
 });

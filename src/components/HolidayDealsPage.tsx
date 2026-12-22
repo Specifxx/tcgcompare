@@ -8,6 +8,8 @@ import { TcgplayerCyberBanner } from "@/components/TcgplayerCyberBanner";
 import { goHref } from "@/lib/affiliate";
 import { SaleDeals } from "@/components/SaleDeals";
 import { SaleNav } from "@/components/SaleNav";
+import { AnswerParts } from "@/components/AnswerLine";
+import { saleDeals, saleLine } from "@/lib/home-line";
 import { saleDealRows } from "@/lib/sale-deals-data";
 import { cyberWeekendState } from "@/lib/cyber-weekend";
 import { DaysUntil } from "@/components/DaysUntil";
@@ -65,10 +67,13 @@ export function HolidayDealsPage({ event }: { event: HolidayEvent }) {
   const page = event;
   // ONE deal list (owner's review, 2026-11-24): the cheapest in-stock store price per product and country, with its saving under
   // TCGplayer's market price (US) and under the middle of the stores (every country); lib/sale-deals*.ts, components/SaleDeals.tsx.
-  const rows = saleDealRows(page);
+  // The three the page opens with (2026-12-22, lib/home-line.ts) are always in the list, whatever their percentage.
+  const top = saleDeals(["US", ...others]);
+  const rows = saleDealRows(page, new Set(top.map((d) => d.key)));
   const us = rows.filter((r) => r.market === "US");
   const best = Math.max(0, ...us.map((r) => Math.max(r.tcg?.pct ?? 0, r.median?.pct ?? 0)));
   const nowDay = new Date().toISOString().slice(0, 10);
+  const line = saleLine(top.filter((d) => rows.some((r) => r.key === d.key && r.priceCents === d.cents)));
 
   return (
     <article className="flex max-w-5xl flex-col gap-6">
@@ -78,8 +83,9 @@ export function HolidayDealsPage({ event }: { event: HolidayEvent }) {
           <span className="tag">Cyber Monday · {longDate(cm)} · <DaysUntil target={cm} initial={daysLabel(daysUntil(nowDay, cm))} /></span>
         </p>
         <h1 className="mt-3 font-display text-3xl font-black sm:text-4xl">{SITE.gameShort} {EVENT_NAME[event]} deals {year}</h1>
+        {line.length > 0 && <p className="mt-2 max-w-3xl text-muted" data-answer=""><AnswerParts parts={line} /></p>}
         <p className="mt-2 max-w-3xl text-muted">
-          {us.length ? `${us.length} US deals today, up to ${best}% off` : "Store prices under the going price"}, from {SITE.stores.length.toLocaleString("en-US")} stores{asOf ? `, updated ${asOf}` : ""}.
+          {us.length ? `${us.length} US deals today, up to ${best}% off` : "Store prices under the going price"}, from {SITE.stores.length.toLocaleString("en-US")} stores{asOf && !line.length ? `, updated ${asOf}` : ""}.
           {before ? " Stores often start their sales early, so the deals show up here first." : ""}{" "}
           <a href="#how-we-calculate" className="link">How we calculate</a>
         </p>
