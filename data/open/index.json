@@ -5756,8 +5756,8 @@
   {
    "d": "2026-12-22",
    "all": {
-    "n": 3488,
-    "median": 4995,
+    "n": 3409,
+    "median": 4999,
     "level": 100
    },
    "games": {
@@ -5772,8 +5772,8 @@
      "level": 100
     },
     "cardfight-vanguard": {
-     "n": 87,
-     "median": 4000,
+     "n": 83,
+     "median": 4999,
      "level": 100
     },
     "cookierun-braverse": {
@@ -5788,12 +5788,12 @@
     },
     "digimon-card-game": {
      "n": 94,
-     "median": 1200,
+     "median": 1278,
      "level": 100
     },
     "disney-lorcana": {
-     "n": 108,
-     "median": 2924,
+     "n": 107,
+     "median": 2899,
      "level": 100
     },
     "dragon-ball-super-fusion-world": {
@@ -5802,8 +5802,8 @@
      "level": 100
     },
     "dragon-ball-super-masters": {
-     "n": 13,
-     "median": 15999,
+     "n": 14,
+     "median": 13047,
      "level": 100
     },
     "elestrals": {
@@ -5817,7 +5817,7 @@
      "level": 100
     },
     "flesh-and-blood": {
-     "n": 120,
+     "n": 119,
      "median": 1990,
      "level": 100
     },
@@ -5842,13 +5842,13 @@
      "level": 100
     },
     "magic-the-gathering": {
-     "n": 1189,
+     "n": 1167,
      "median": 6499,
      "level": 100
     },
     "one-piece": {
-     "n": 117,
-     "median": 4100,
+     "n": 116,
+     "median": 4150,
      "level": 100
     },
     "palworld": {
@@ -5857,13 +5857,13 @@
      "level": 100
     },
     "pokemon": {
-     "n": 700,
-     "median": 5497,
+     "n": 690,
+     "median": 5499,
      "level": 100
     },
     "pokemon-japan": {
-     "n": 89,
-     "median": 5799,
+     "n": 90,
+     "median": 4149,
      "level": 100
     },
     "riftbound": {
@@ -5887,8 +5887,8 @@
      "level": 95.59
     },
     "union-arena": {
-     "n": 62,
-     "median": 1150,
+     "n": 59,
+     "median": 1499,
      "level": 100
     },
     "universus": {
@@ -5897,8 +5897,8 @@
      "level": 100
     },
     "weiss-schwarz": {
-     "n": 156,
-     "median": 2100,
+     "n": 131,
+     "median": 2799,
      "level": 100
     },
     "wixoss": {
@@ -5907,7 +5907,7 @@
      "level": 100
     },
     "yugioh": {
-     "n": 272,
+     "n": 258,
      "median": 1648,
      "level": 100
     }

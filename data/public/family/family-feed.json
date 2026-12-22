@@ -1,7 +1,7 @@
 {
  "v": 1,
  "site": "sealed",
- "generatedAt": "2026-12-22T04:08:42.792Z",
+ "generatedAt": "2026-12-22T11:59:42.533Z",
  "links": {
   "US": {
    "deals": "https://tcgprices.app/black-friday",
@@ -22,20 +22,6 @@
    "refCents": 61932,
    "refLabel": "TCGplayer market price",
    "savingPct": 50
-  },
-  {
-   "kind": "deal",
-   "cluster": "cards",
-   "region": "US",
-   "title": "Sword & Shield Ultra-Premium Collection: Charizard",
-   "url": "https://tcgprices.app/card/sword-and-shield-ultra-premium-collection-charizard",
-   "cents": 40000,
-   "currency": "USD",
-   "store": "CardsHQ",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/282401_200w.jpg",
-   "refCents": 56912,
-   "refLabel": "TCGplayer market price",
-   "savingPct": 30
   },
   {
    "kind": "deal",
@@ -64,6 +50,20 @@
    "refCents": 111498,
    "refLabel": "TCGplayer market price",
    "savingPct": 15
+  },
+  {
+   "kind": "deal",
+   "cluster": "cards",
+   "region": "US",
+   "title": "Nauctis: The Sunken Realm - Collector Booster Display Case",
+   "url": "https://tcgprices.app/card/nauctis-the-sunken-realm-collector-booster-display-case",
+   "cents": 239995,
+   "currency": "USD",
+   "store": "Lazarus Games",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/733555_200w.jpg",
+   "refCents": 272775,
+   "refLabel": "TCGplayer market price",
+   "savingPct": 12
   },
   {
    "kind": "deal",
