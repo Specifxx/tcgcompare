@@ -3896,3 +3896,23 @@ phones up to 360px.
   and a row's word column `minmax(0,1fr)`: both shrink.
 - `/data`'s credit line is one long piece of code; it breaks now.
 - `tests/fits-the-window.test.ts`. No words, links or addresses changed.
+
+## 2026-12-22 — The home page opens with prices
+
+We counted which pages ChatGPT opens for its users (Vercel's own request counts, 24 hours to 07:00 UTC, 988 on this site). `/` was the
+page it opened most, 55 times, and the first-line change of the same day had not reached it: it said how many stores we read, and an
+assistant's index keeps about 200 characters from the heading on. The same is true of `/sealed` and the sale pages, four days before
+Boxing Day.
+
+- **`/` and `/sealed`** (`lib/home-line.ts`, `wantedAnswer`): "Cheapest in US stores, checked by TCG Prices on 22 December 2026: MTG Star
+  Trek Play Booster Display US$104.95, Pokémon Delta Reign Booster Box US$149.99, One Piece The Dominance of God (OP18) Booster Box
+  US$149.99." Three games, in the order the hero links them, each with the box people open most that a store in the visitor's market
+  has in stock (the plain box of its three most opened, not the Collector one). Never "the cheapest box": that is often a listing filed
+  as the wrong product. The owner's "Every price. One look." stays first and "Every store we track is listed, paid or not" stays last.
+- **The sale pages** (`saleAnswer`) name one deal in each of the page's first three countries, for Boxing Day Australia, the UK and
+  Canada: the deal people want most, against the middle of five or more stores. Never the widest gap, the likeliest wrong listing. The
+  page then says when the sale is; what the day is and how the page is made moved to "How to read this" at its end.
+- A site of one game (SWUCompare, FabCompare) names its one box and the store.
+- `/` is a static page: the HTML carries the US line and the browser swaps in the visitor's market, with the longest line's height held.
+- Titles, headings, descriptions and links are unchanged (the core-update freeze ends 25 Dec). `tests/answer-lines.test.ts`. Read about
+  5 January: `ai-reads.json` (TCGEmpire, branch `ai-reads`) counts the opens a day.

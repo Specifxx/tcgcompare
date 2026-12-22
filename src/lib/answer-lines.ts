@@ -184,6 +184,42 @@ export function productAnswer(i: ProductInput, market: Market): Part[] {
   return [none(""), ...onDay(i.day), i.offers.some(orderable) ? ", only marketplace sellers." : "."];
 }
 
+/** A booster box as the home page and /sealed weigh it (lib/home-line.ts): its set in the game's words, its name without the set, and the
+ *  cheapest store of each market (lib/sealed-hero.ts heroItem). */
+export interface WantedBox {
+  phrase: string;
+  label: string;
+  prices: Partial<Record<Market, { cents: number; store: string; preorder: boolean }>>;
+}
+
+/**
+ * The home page and /sealed: the box people open most that a store in the market has in stock, one for each of three games. A site of one
+ * game names its box's store instead. Of a game's three most opened boxes the plain one speaks for it. Never "the cheapest box": that is
+ * often a listing filed as the wrong product.
+ */
+export function wantedAnswer(games: readonly (readonly WantedBox[])[], market: Market, day: string | null): Part[] {
+  const here = (b: WantedBox) => (b.prices[market]?.preorder ? undefined : b.prices[market]);
+  const top = games
+    .flatMap((boxes) => {
+      const open = boxes.filter(here).slice(0, 3);
+      const box = open.find((b) => PLAIN.test(b.label)) ?? open[0];
+      return box ? [{ name: `${box.phrase} ${box.label}`.trim(), ...here(box)! }] : [];
+    })
+    .slice(0, 3);
+  if (!top.length) return [];
+  const where = `in ${PLACE[market].adjective} stores`;
+  if (games.length === 1) return [`Cheapest ${top[0].name} ${where}`, ...checkedBy(day), price(top[0].cents, CURRENCY[market]), ` at ${top[0].store.trim()}.`];
+  return [`Cheapest ${where}`, ...checkedBy(day), ...list(top.map((x) => [`${x.name} `, price(x.cents, CURRENCY[market])])), "."];
+}
+
+export interface SaleDeal { market: Market; name: string; cents: number; pct: number }
+/** /boxing-day, /january-sales and /lunar-new-year: the deal people want most in each of the page's first three countries, in the page's order. */
+export function saleAnswer(deals: readonly SaleDeal[], day: string | null): Part[] {
+  if (!deals.length) return [];
+  const each = deals.map((d, i): Part[] => [`${i ? "; " : ""}in ${PLACE[d.market].place}, ${d.name} `, price(d.cents, CURRENCY[d.market]), ` (${d.pct}% under${i ? "" : " the store median"})`]);
+  return ["Top deals", ...checkedBy(day), ...each.flat(), "."];
+}
+
 /** A shop whose own name ends in a full stop ("Geek & Co.") ends the sentence with it: one, never two. */
 function oneStop(parts: readonly Part[]): Part[] {
   const joined: Part[] = [];

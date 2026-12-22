@@ -22,6 +22,8 @@ import { SealedShelf } from "@/components/home/SealedShelf";
 import { HeroPill, riseAt, WaysIn, type Way, type WayShape } from "@/components/home/Hero";
 import { Row, StoreHero } from "@/components/home/Store";
 import { HomeGuides } from "@/components/home/HomeGuides";
+import { AnswerLine } from "@/components/AnswerLine";
+import { homeLine } from "@/lib/home-line";
 import { Showcase } from "@/components/home/Showcase";
 import { FlagshipSisters } from "@/components/home/FlagshipSisters";
 import { GameBar } from "@/components/GameBar";
@@ -106,6 +108,7 @@ export default function Home() {
     (d) => d.p,
   ).slice(0, 8);
   const storeCount = SITE.stores.length;
+  const line = homeLine();
   // The hero's one pill: the Christmas gift guide in its season (owner, 2026-11-12), else the release on pre-order.
   const preorder = openPreorder();
   const ads = cardAds({ limit: 10 });
@@ -170,9 +173,16 @@ export default function Home() {
         <h1 className="hero-h1 rise-solid">
           <span className="text-brand">{SITE.gameShort}</span> Booster Box Prices
         </h1>
-        <p className="hero-sub rise" style={riseAt(1)}>
-          Every price. One look. Buy {SITE.gameShort} sealed at the best price: today&rsquo;s prices from TCGplayer, eBay and {storeCount.toLocaleString("en")} stores, in your own currency. Every store we track is listed, paid or not, in price order.
-        </p>
+        {/* Prices first (2026-12-22, lib/home-line.ts): this is the page ChatGPT opens most, and it keeps about 200 characters from the h1. */}
+        <div className="rise" style={riseAt(1)}>
+          {line.US ? (
+            <AnswerLine lines={line} lead="Every price. One look." tail="Every store we track is listed, paid or not." className="hero-sub" />
+          ) : (
+            <p className="hero-sub">
+              Every price. One look. Buy {SITE.gameShort} sealed at the best price: today&rsquo;s prices from TCGplayer, eBay and {storeCount.toLocaleString("en")} stores, in your own currency. Every store we track is listed, paid or not, in price order.
+            </p>
+          )}
+        </div>
         <div className="hero-search rise" style={riseAt(2)}>
           <SearchBox big />
         </div>

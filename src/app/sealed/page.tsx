@@ -7,10 +7,12 @@ import { InlineAds } from "@/components/InlineAds";
 import { adSearch, cardAds } from "@/lib/card-ads";
 import { SEALED_ORDER as ORDER, SEALED_PLURAL as PLURAL, sealedHref } from "@/lib/hubs";
 import Link from "@/components/Link";
+import { AnswerLine } from "@/components/AnswerLine";
 import { TileGrid } from "@/components/ProductTile";
 import { SealedSearch } from "@/components/SealedSearch";
 import { fitTitle } from "@/lib/seo-title";
 import { gameViews, hubItem } from "@/lib/game-hubs";
+import { homeLine } from "@/lib/home-line";
 import { sealedIndexDescription, sealedIndexTitleLadder } from "@/lib/hub-snippet";
 import { storeName } from "@/lib/share";
 import { todayIso } from "@/lib/preorders";
@@ -39,7 +41,8 @@ export default function Sealed() {
     <div className="flex flex-col gap-12 sm:gap-16">
       <header>
         <h1 className="font-display text-3xl font-bold tracking-tight sm:text-5xl">{SITE.gameShort} booster box and sealed prices</h1>
-        <p className="mt-3 text-sm text-muted">The most popular products of each type, from every game. Open any product to compare every store, or a type for all of it. Upcoming sets are on the <Link href="/preorders" className="underline">pre-orders</Link> page.</p>
+        <AnswerLine lines={homeLine()} className="mt-3 max-w-3xl text-muted" />
+        <p className="mt-2 text-sm text-muted">The most popular products of each type, from every game. Upcoming sets are on the <Link href="/preorders" className="underline">pre-orders</Link> page.</p>
         {types.length > 1 && (
           <nav aria-label="Product types" className="mt-5">
             {/* One row that scrolls sideways at every width: a wrapping row changes its line count when the web font arrives. */}
