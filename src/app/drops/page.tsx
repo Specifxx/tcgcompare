@@ -70,7 +70,7 @@ export default function Drops() {
           <p className="mt-1 max-w-xl text-sm text-muted">The same drops, sent to Discord and Telegram as they are found. Free, at most three a day.</p>
         </div>
         <div className="flex shrink-0 flex-wrap gap-2">
-          {SITE.discordInvite && <a href={SITE.discordInvite} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-10 items-center rounded-full bg-[#5865F2] px-4 py-2 text-sm font-semibold text-white hover:bg-[#4752C4]">Join the Discord</a>}
+          {SITE.discordInvite && <a href={SITE.discordInvite} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-10 items-center rounded-full bg-[#4752C4] px-4 py-2 text-sm font-semibold text-[#ffffff] hover:bg-[#3C45A5]">Join the Discord</a>}
           <a href={TELEGRAM_URL} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-10 items-center rounded-full bg-[#1c7fb0] px-4 py-2 text-sm font-semibold text-white hover:bg-[#176a93]">Telegram</a>
         </div>
       </section>

@@ -5,12 +5,10 @@
 // page's canonical URL plus utm_source=share (lib/share.ts), and the message
 // names the real price gap in the visitor's market when there is one.
 //
-// Share-for-a-deal (owner, 2026-11-18): in the "reward" arm the button says
-// "Share · get a deal" and, once a share completes, opens a small card under
+// Share-for-a-deal (owner, 2026-11-18): once a share completes, the button opens a small card under
 // itself with today's best store deal in the visitor's market and a link to
 // Deal Finder, from the static /share-deal.json (fetched only then). It opens
-// only on the visitor's own tap and closes with ✕. The "plain" arm is the
-// control. Events: share { medium, arm }, share_unlock { medium }.
+// only on the visitor's own tap and closes with ✕. Events: share { medium, arm }, share_unlock { medium }.
 //
 // Brag card (2026-11-26, community plan move 4): on a phone that can share files, a product with a real gap between stores
 // in the visitor's market is shared as a 1080x1350 picture ("Found it cheaper", lib/brag-card.ts, `gapBragFields`) with
@@ -23,26 +21,17 @@ import { money } from "@/lib/format";
 import { SITE_URL } from "@/lib/site";
 import { bragLink, bragModel, prepareBrag, shareBrag, whenIdle } from "@/lib/brag-card";
 import { SITE } from "@/site.config";
-import { bragGap, gapBragFields, pickShareArm, priceGap, SHARE_ARM_KEY, shareText, shareUrl, type ShareArm, type ShareDeal, type ShareMedium } from "@/lib/share";
+import { bragGap, gapBragFields, priceGap, shareText, shareUrl, type ShareArm, type ShareDeal, type ShareMedium } from "@/lib/share";
 import type { Offer } from "@/lib/site-types";
 import { useMarket } from "./ClientPrefs";
 import { myRef, withRef } from "@/lib/member-ref";
 
-function useShareArm(): ShareArm {
-  const [arm, setArm] = useState<ShareArm>("plain");
-  useEffect(() => {
-    try {
-      const a = pickShareArm(localStorage.getItem(SHARE_ARM_KEY), Math.random());
-      localStorage.setItem(SHARE_ARM_KEY, a);
-      setArm(a);
-    } catch {}
-  }, []);
-  return arm;
-}
+// The label test ended 22 Dec 2026: "Share" grew into "Share · get a deal" after the page had drawn and pushed the price
+// table about on phones. Everyone sees the one steady label, and everyone gets the thank-you deal after a share.
+const arm: ShareArm = "reward";
 
 export function ShareButton({ path, name, medium, offers, text, image, refUsd, label = "Share", compact = false, className = "" }: { path: string; name: string; medium: ShareMedium; offers?: Offer[]; /** overrides the price-gap message */ text?: string; /** the product photo the brag card draws, when it loads cleanly */ image?: string | null; /** TCGplayer market, US cents: the yardstick of the brag card in the US */ refUsd?: number | null; label?: string; /** icon only on phones */ compact?: boolean; className?: string }) {
   const { market } = useMarket();
-  const arm = useShareArm();
   const [note, setNote] = useState("");
   const [deal, setDeal] = useState<ShareDeal | null | undefined>(undefined);
   const timer = useRef<ReturnType<typeof setTimeout>>();
@@ -54,7 +43,6 @@ export function ShareButton({ path, name, medium, offers, text, image, refUsd, l
   };
 
   async function unlock() {
-    if (arm !== "reward") return;
     try {
       track("share_unlock", { medium });
     } catch {}
@@ -135,8 +123,6 @@ export function ShareButton({ path, name, medium, offers, text, image, refUsd, l
     }
   }
 
-  const reward = arm === "reward";
-  const shown = reward ? "Share · get a deal" : label;
   return (
     <span className={`relative inline-flex shrink-0 ${className}`}>
       <button type="button" onClick={share} className="btn-ghost px-3 py-1.5" aria-label={`Share ${name}`} title="Share">
@@ -145,7 +131,7 @@ export function ShareButton({ path, name, medium, offers, text, image, refUsd, l
           <path d="M16 6l-4-4-4 4" />
           <path d="M12 2v13" />
         </svg>
-        <span className={compact && !reward ? "hidden sm:inline" : reward ? "text-xs sm:text-sm" : undefined}>{shown}</span>
+        <span className={compact ? "hidden sm:inline" : undefined}>{label}</span>
       </button>
       <span role="status" aria-live="polite" className={`pointer-events-none absolute right-0 top-full z-10 mt-1.5 whitespace-nowrap rounded-md bg-fg px-2.5 py-1 text-xs font-semibold text-ink-950 transition-opacity ${note && deal === undefined ? "opacity-100" : "opacity-0"}`}>
         {note}

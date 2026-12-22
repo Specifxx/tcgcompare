@@ -2,22 +2,16 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { pickWatchArm, seenToday } from "../src/lib/watch-price";
-
-test("half the visitors are the control arm", () => {
-  assert.equal(pickWatchArm(0.1), "on");
-  assert.equal(pickWatchArm(0.5), "off");
-  assert.equal(pickWatchArm(0.99), "off");
-});
+import { seenToday } from "../src/lib/watch-price";
 
 test("eligibility counts once a visitor-day", () => {
   assert.equal(seenToday("Wed Nov 18 2026", "Wed Nov 18 2026"), true);
   assert.equal(seenToday(null, "Wed Nov 18 2026"), false);
 });
 
-test("the button is in the page, never a pop-up, and the control arm sees nothing", () => {
+test("the button is in the page, never a pop-up, and everyone sees it from the first paint (2026-12-22)", () => {
   const src = readFileSync("src/components/WatchPrice.tsx", "utf8");
-  assert.match(src, /if \(arm !== "on"\) return null;/);
+  assert.doesNotMatch(src, /return null/);
   assert.doesNotMatch(src, /position:\s*["']fixed|<dialog|showModal|window\.open/);
 });
 
