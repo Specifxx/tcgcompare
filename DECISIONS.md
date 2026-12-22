@@ -3759,3 +3759,13 @@ that ends on the shop's page names and links the shop, not us.
   no search result changes. A person's click is unchanged. To undo it, delete the `isAiReader` line in `app/go/route.ts`.
 - MTG Compare links straight to its stores and is left as the comparison. Read about 5 January: ChatGPT visitors for each page it
   opened (before: DexCompare 2.9%, MTG Compare 2.9%, TCG Prices 3.7%). `tests/ai-reader.test.ts`.
+
+## 2026-12-22: Primepull TCG removed and blocked
+
+Owner, on the decision card: "Remove and block it". It takes only Zelle, Chime, Revolut, Apple Pay, Wise, bank transfer or crypto, with payment instructions sent after the order; it names no address or
+owner; it has a US$350 minimum order our rows never showed; and it sat at a median 70% of the other US stores on the 59 products we
+could compare. No buyer complaint was found, so no page calls it a scam: it is simply absent.
+
+It is in `data/store-blocklist.json` (the import, the vetting and the probe all read it) and out of `data/crawl/own-stores.json`.
+DexCompare drops it the same day, so no sister feeds its prices here. Its rows leave with the next import.
+- `/stores/primepulltcg` redirects to `/stores` (`RETIRED_STORES`, `lib/store-pages.ts`): a page we published never 404s.
