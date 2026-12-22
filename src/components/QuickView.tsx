@@ -16,6 +16,7 @@ import type { CardAds } from "@/lib/card-ads";
 import { ShareButton } from "./ShareButton";
 import { AmazonAccessories } from "./AmazonAccessories";
 import { closeQuickViewUrl, onQuickViewHistory, openQuickViewUrl } from "@/lib/quick-view-url";
+import { visitStep } from "@/lib/visit-signals";
 
 interface Head {
   slug: string;
@@ -124,6 +125,7 @@ export function QuickView() {
       show(h);
       // The product's own link in the address bar while it is open (owner, 2026-11-03), so it can be copied, shared or bookmarked.
       openQuickViewUrl(qvHref(h.slug), h);
+      visitStep("qv");
     }
     function show(h: Head | null) {
       setHead(h);
