@@ -8,7 +8,7 @@ import { shortName } from "@/lib/names";
 import { sourceNameServer } from "@/lib/sources";
 import { splitDeals } from "@/lib/black-friday";
 import { AnswerParts } from "@/components/AnswerLine";
-import { saleLine } from "@/lib/home-line";
+import { saleDeals, saleLine } from "@/lib/home-line";
 import { listRegions, saleHeading, saleIntro, saleWhen, saleYear, SALE_SEASONS, type SaleSlug, saleIndexable } from "@/lib/sale-seasons";
 import type { Market } from "@/lib/site-types";
 
@@ -62,7 +62,7 @@ export function SaleSeasonPage({ slug }: { slug: SaleSlug }) {
         <h1 className="font-display text-3xl font-black">{SITE.gameShort} {saleHeading(slug, year)}</h1>
         {/* Today's best first; what the day is stands at the end of the page (2026-12-22, lib/home-line.ts saleLine). */}
         <p className="max-w-3xl text-muted" data-answer="">
-          <AnswerParts parts={saleLine(markets)} /> {saleWhen(slug, year)} Updated every day through the sales.
+          <AnswerParts parts={saleLine(saleDeals(markets))} /> {saleWhen(slug, year)} Updated every day through the sales.
         </p>
         {markets.length > 1 && (
           <p className="flex flex-wrap gap-2 text-sm">

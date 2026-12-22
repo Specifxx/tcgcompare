@@ -4117,3 +4117,28 @@ The first eBay row of 115 products of 12 games was read the evening after the ti
 - A booster pack's page refuses the set's other packs (power up, hanger, event, promo, winner, topper) unless its own name says the word. "Structure Decks x 3" and "Promo Pack x 2" are several.
 - Three more of the 2,873 saved rows go; no other row changes, and no product's name passes as another's that did not before (`scripts/ebay-title-audit.ts --pairs`). The number of calls is the same.
 - `tests/ebay-title.test.ts`, `tests/ebay-local.test.ts`. OP Compare asks eBay the same way since the same day, for single cards too, where it mattered far more (44 of 111 cheap first rows were a Japanese or Chinese copy, or a proxy).
+
+## 2026-12-23: The list pages open with their answer
+
+We opened the 25 list and landing pages an assistant's index reads most here: 10 gave a price and a day in their first 200 characters. The
+others said how the page works. Nine kinds of page now start with their own answer, right under the heading (`lib/home-line.ts` picks the
+products from the day's data, `lib/answer-lines.ts` has the words), and the sentence that stood there got shorter, so no page grew:
+
+- **`/sealed/<type>` and `/compare-trading-card-game-prices`**: the cheapest in-stock price of what people open most in three games.
+- **`/movers`**, **`/hot-100`**: the first riser and the first faller of the lists below; the chart's number one. The Hot 100's line takes
+  the two lines of the sentence it replaces, because the chart has to start on a phone's first screen.
+- **`/tools/deal-finder`**: the US store deal people want most. **`/black-friday`, `/cyber-monday`**: the deal people want most in the US,
+  the UK and Canada, as the other sale pages have since the 22nd. `saleDealRows` keeps those three in the list whatever their percentage.
+- **`/restocks`**: two products back in stock in the last two days that the same store still has at the same price.
+- **`/singles`**: the most valuable card of the first three games whose dearest cards we list, each game named.
+
+Reading every line against the product's own page changed three rules, for the lines of the 22nd as well:
+
+- **A deal is not one where TCGplayer asks less.** The "top US deal" was a Glorious Victors box at US$40.99, 39% under the middle of the
+  stores, with TCGplayer's own row at US$31.32 in the same table (`worthNaming`).
+- **A price no second store comes near is not named** (`lowest`: the next store asks at most a fifth more), and a product only one store has
+  gives way to one a second store backs. The home page's line is the same as before in all six markets.
+- **A name that does not open with its set stands alone behind its game** (`named`): "Pokémon Unova Heavy Hitters Premium Collection", not
+  "Pokémon SV: Black Bolt Unova Heavy Hitters ...". Read over all 5,061 products.
+
+`tests/answer-lines.test.ts`. To undo one page, take its `AnswerLine` or `AnswerParts` off.

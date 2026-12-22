@@ -4,9 +4,11 @@ import { SingleGrid } from "@/components/singles/SingleTile";
 import { SinglesSearchForm } from "@/components/singles/SinglesSearchForm";
 import { readMeta, readStoreNames, readTop, shownGames } from "@/lib/singles/store";
 import { tileOf } from "@/lib/singles/model";
-import { gamePath, shortDate } from "@/lib/singles/format";
+import { gameChip, gamePath, shortDate } from "@/lib/singles/format";
 import { readSets } from "@/lib/singles/store";
 import { canon } from "@/lib/site";
+import { dayOf, singlesHomeAnswer } from "@/lib/answer-lines";
+import { AnswerLine } from "@/components/AnswerLine";
 
 // Single cards on TCG Prices (owner, 2026-12-07: singles "all in tcgprices.app using its own design"): every game's cards priced
 // by TCGplayer's market price, in the site's own tiles and quick view. Data: lib/singles/store.ts.
@@ -32,15 +34,23 @@ export default function SinglesHome() {
   };
   const leadTop = lead ? readTop(lead.slug) : null;
   const leadName = lead ? setName(lead.slug) : null;
+  // The first three games whose dearest cards we list (Magic's and One Piece's are their own sites' to show).
+  const tops: Parameters<typeof singlesHomeAnswer>[0][number][] = [];
+  for (const g of games) {
+    const c = readTop(g.slug).top[0];
+    if (c) tops.push({ game: gameChip(g.name), name: c.n, set: setName(g.slug)(c.set), cents: c.v });
+    if (tops.length === 3) break;
+  }
   const byCards = [...games].sort((a, b) => (meta.games[b.slug]?.cards ?? 0) - (meta.games[a.slug]?.cards ?? 0));
   return (
     <div className="flex flex-col gap-10">
       <header className="flex flex-col gap-4">
         <p className="eyebrow">Single cards</p>
         <h1 className="font-display text-3xl font-black sm:text-4xl">Single card prices for every game</h1>
+        <AnswerLine lines={{ US: singlesHomeAnswer(tops, dayOf(meta.generatedAt)) }} className="max-w-3xl" />
         <p className="max-w-2xl text-muted">
           {n(cards)} cards across {games.length} games, each with TCGplayer&apos;s market price per printing (what copies recently sold for, in US$), its price history
-          {stores ? ` and the ${n(stores)} US stores we check for it in stock` : ""}.{meta.generatedAt ? ` Updated ${shortDate(meta.generatedAt)}.` : ""}
+          {stores ? ` and the ${n(stores)} US stores we check for it in stock` : ""}.{meta.generatedAt && !tops.length ? ` Updated ${shortDate(meta.generatedAt)}.` : ""}
         </p>
         <SinglesSearchForm big />
       </header>

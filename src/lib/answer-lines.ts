@@ -224,27 +224,59 @@ export function productAnswer(i: ProductInput, market: Market): Part[] {
   return [none(""), ...onDay(i.day), i.offers.some(orderable) ? ", only marketplace sellers." : "."];
 }
 
-/** A booster box as the home page and /sealed weigh it (lib/home-line.ts): its set in the game's words, its name without the set, its offers. */
+/** A product as the lists weigh it (lib/home-line.ts): its set in the game's words, its name without the set, its offers. */
 export interface WantedBox { phrase: string; label: string; offers: readonly Offer[] }
+const nameOf = (b: Pick<WantedBox, "phrase" | "label">): string => `${b.phrase} ${b.label}`.trim();
+
+/** The next store asks at most a fifth more: a price far under every other store's is the likeliest to be a misread listing. */
+const BACKED = 1.2;
+/** The market's cheapest store row in stock and whether a second store asks about the same; null when it stands far below the next one. */
+export function lowest(offers: readonly Offer[], market: Market): { o: Offer; sure: boolean } | null {
+  const [o, next] = storeRows(offers, market, false).filter((x, k, all) => all.findIndex((y) => y.source === x.source) === k);
+  return !o || (next && next.cents > o.cents * BACKED) ? null : { o, sure: !!next };
+}
 
 /**
- * The home page and /sealed: the box people open most that a store in the market has in stock, one for each of three games. A site of one
- * game names its box's store instead. Of a game's three most opened boxes the plain one speaks for it. Never "the cheapest box": that is
- * often a listing filed as the wrong product.
+ * The home page, /sealed, /sealed/<type> and the compare page: the product people open most that a store in the market has in stock, one for
+ * each of three games. Where there is only one to name, its store too. Of a game's three most opened the plain one speaks for it, and one
+ * that a second store backs goes before one a single store has. Never "the cheapest box": that is often a listing filed as the wrong product.
  */
 export function wantedAnswer(games: readonly (readonly WantedBox[])[], market: Market, day: string | null, storeName: NameOf): Part[] {
   const top = games
     .flatMap((boxes) => {
-      const open = boxes.flatMap((b) => storeRows(b.offers, market, false).slice(0, 1).map((o) => ({ ...b, o }))).slice(0, 3);
-      return open.find((b) => PLAIN.test(b.label)) ?? open[0] ?? [];
+      const open = boxes.flatMap((b) => { const low = lowest(b.offers, market); return low ? [{ ...b, ...low }] : []; });
+      const sure = open.filter((b) => b.sure);
+      const first = (sure.length ? sure : open).slice(0, 3);
+      return first.find((b) => PLAIN.test(b.label)) ?? first[0] ?? [];
     })
     .slice(0, 3)
-    .map((b) => ({ name: `${b.phrase} ${b.label}`.trim(), cents: b.o.cents, store: storeName(b.o).trim() }));
+    .map((b) => ({ name: nameOf(b), cents: b.o.cents, store: storeName(b.o).trim() }));
   if (!top.length) return [];
   const where = `in ${PLACE[market].adjective} stores`;
-  if (games.length === 1) return [`Cheapest ${top[0].name} ${where}`, ...checkedBy(day), price(top[0].cents, CURRENCY[market]), ` at ${top[0].store}.`];
+  if (top.length === 1) return [`Cheapest ${top[0].name} ${where}`, ...checkedBy(day), price(top[0].cents, CURRENCY[market]), ` at ${top[0].store}.`];
   return [`Cheapest ${where}`, ...checkedBy(day), ...list(top.map((x) => [`${x.name} `, price(x.cents, CURRENCY[market])])), "."];
 }
+
+/** /restocks: what people open most of what came back to a store in the last days and is still there, each with its store. */
+export function restocksAnswer(back: readonly { name: string; cents: number; store: string }[], market: Market, day: string | null): Part[] {
+  if (!back.length) return [];
+  return [`Back in stock in ${PLACE[market].adjective} stores`, ...checkedBy(day), ...list(back.slice(0, 2).map((x) => [`${x.name} `, price(x.cents, CURRENCY[market]), ` at ${x.store}`])), "."];
+}
+
+/** /tools/deal-finder: the US store deal people want most, under TCGplayer's market price like every row of the tool. */
+export function dealAnswer(d: { name: string; cents: number; store: string; pct: number } | null, day: string | null): Part[] {
+  return d ? ["Top US deal", ...checkedBy(day), `${d.name}, `, price(d.cents), ` at ${d.store}, ${d.pct}% under TCGplayer's market price.`] : [];
+}
+
+export interface Moved { name: string; cents: number; change: number }
+const moved = (m: Moved): Part[] => [`${m.name}, ${m.change < 0 ? "down" : "up"} ${Math.abs(m.change).toFixed(1)}% to `, price(m.cents)];
+/** /movers: what TCGplayer's market price rose and fell most in seven days, as the page's first rows show it. */
+export function moversAnswer(up: Moved | null, down: Moved | null, day: string | null): Part[] {
+  if (!up) return [];
+  return ["Biggest riser this week", ...checkedBy(day), ...moved(up), ...(down ? ["; biggest faller, ", ...moved(down)] : []), " (TCGplayer market price)."];
+}
+/** /hot-100: the chart's number one. Short: the chart itself starts on a phone's first screen. */
+export const hotAnswer = (top: Moved, day: string): Part[] => ["Week to ", { date: day }, ". Biggest price rise: ", ...moved(top), "."];
 
 export interface SaleDeal { market: Market; name: string; cents: number; pct: number }
 /** /boxing-day, /january-sales and /lunar-new-year: the deal people want most in each of the page's first three countries, in the page's order. */
@@ -281,6 +313,12 @@ export function singlesSetAnswer(i: { set: string; game: string; top: { name: st
     " at TCGplayer's market price.",
     i.over20 > 1 ? ` ${count(i.over20)} of its ${count(i.cards)} cards are worth US$20 or more.` : "",
   ].filter((p) => p !== "");
+}
+
+/** /singles: the most valuable card of each of the first three games, each game named: the three are no ranking of every game's cards. */
+export function singlesHomeAnswer(tops: readonly { game: string; name: string; set: string; cents: number }[], day: string | null): Part[] {
+  if (!tops.length) return [];
+  return ["Most valuable card by game", ...onDay(day), ", at TCGplayer's market price: ", ...tops.flatMap((t, i): Part[] => [`${i ? "; " : ""}${t.game}, ${t.name} (${t.set}) `, price(t.cents)]), "."];
 }
 
 /** /singles/<game>: the game's most valuable card, and how many cards are priced. */

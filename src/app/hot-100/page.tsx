@@ -12,6 +12,8 @@ import { ShareButton } from "@/components/ShareButton";
 import { SealedQuickBuy } from "@/components/SealedQuickBuy";
 import { HotBuy } from "@/components/HotBuy";
 import { KeepUpStrip } from "@/components/KeepUpStrip";
+import { AnswerParts } from "@/components/AnswerLine";
+import { hotLine } from "@/lib/home-line";
 import type { Product } from "@/lib/site-types";
 
 // The weekly Hot 100 (owner, 2026-11-18): RiftCompare's chart idea for this site, one stable URL that is
@@ -70,8 +72,9 @@ export default function Hot100() {
     <div className="flex flex-col gap-6">
       <div>
         <h1 className="font-display text-3xl font-black">{name}</h1>
-        <p className="mt-1 text-sm text-muted">
-          {c ? `Week to ${dayLabel(c.day)}. ` : ""}The {SITE.game} products whose price rose most, biggest rise first.
+        {/* Two lines on a phone, like the sentence it replaced: the chart starts on the first screen. */}
+        <p className="mt-1 text-sm text-muted" data-answer="">
+          {c && top ? <AnswerParts parts={hotLine(top, dayLabel(c.day))} /> : `The ${SITE.game} products whose price rose most, biggest rise first.`}
         </p>
       </div>
       {n > 0 && (

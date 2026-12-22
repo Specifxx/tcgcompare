@@ -10,6 +10,8 @@ import { JsonLd } from "@/components/JsonLd";
 import Link from "@/components/Link";
 import { DealGrid, TileGrid } from "@/components/ProductTile";
 import { InlineAds } from "@/components/InlineAds";
+import { AnswerLine } from "@/components/AnswerLine";
+import { homeLine } from "@/lib/home-line";
 import { adSearch, cardAds } from "@/lib/card-ads";
 
 export const revalidate = 86400; // data only changes with a release (DECISIONS.md, "Vercel cost")
@@ -82,10 +84,10 @@ export default function CompareTradingCardGamePrices() {
       <JsonLd data={{ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: FAQ.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) }} />
       <header>
         <h1 className="font-display text-3xl font-bold tracking-tight sm:text-5xl">Compare trading card game prices</h1>
-        <p className="mt-3 text-sm text-muted">
-          Compare {sealed.length.toLocaleString("en-US")} sealed products from {games} card games across {SITE.stores.length.toLocaleString("en-US")}{" "}
-          stores and TCGplayer: booster boxes, cases, ETBs, decks and pre-orders, updated twice a day. Every price is a store&apos;s own listed
-          price for the same sealed product.
+        <AnswerLine lines={homeLine()} className="mt-3 max-w-3xl text-muted" />
+        <p className="mt-2 text-sm text-muted">
+          {sealed.length.toLocaleString("en-US")} sealed products from {games} card games across {SITE.stores.length.toLocaleString("en-US")} stores and TCGplayer,
+          updated twice a day. Every price is a store&apos;s own.
         </p>
       </header>
 
