@@ -3,12 +3,13 @@
 // those answers open no page at all. So whatever stands here is what an assistant knows of the page. On the pre-order, set, game and
 // singles pages it was "Every TCG store we track with a … listing"; now it is what is cheapest, where, on which day, and who checked.
 //
-// Every number is one the page already shows. A store is a store: never TCGplayer, eBay or Amazon (NOT_A_STORE, lib/hub-snippet.ts). A
-// price is in its market's own currency, never converted. A single card's figure is TCGplayer's market price and says so. Our name
-// stands early in the lines of pages whose title does not carry it: an answer can only credit a name it was given.
+// Every number is one the page already shows. A store is a store: never TCGplayer, eBay or Amazon (NOT_A_STORE, lib/hub-snippet.ts), and
+// "cheapest" is always "in US stores", never "in the US": a TCGplayer seller often asks less, and the same page's table says so. TCGplayer's
+// own price is named as TCGplayer's. A price is in its market's own currency, never converted. A single card's figure is TCGplayer's market
+// price and says so. Our name stands early in the lines of pages whose title does not carry it: an answer can only credit a name it was given.
 // Pure (tests/answer-lines.test.ts); drawn, in the visitor's own market, by components/AnswerLine.tsx.
 import { SITE } from "@/site.config";
-import type { MarketLines, Part } from "@/lib/answer-parts";
+import { partsText, type MarketLines, type Part } from "@/lib/answer-parts";
 import { money } from "@/lib/format";
 import { NOT_A_STORE, type HubItem } from "@/lib/hub-snippet";
 import { orderable } from "@/lib/product-page";
@@ -37,6 +38,9 @@ const count = (n: number) => n.toLocaleString("en-US");
 /** The market's orderable store rows, cheapest first: `pre` false = in stock only, true = pre-orders (an unreleased set's every row is one). */
 const storeRows = (offers: readonly Offer[], market: Market, pre: boolean): Offer[] =>
   offers.filter((o) => o.market === market && o.currency === CURRENCY[market] && orderable(o) && !!o.preorder === pre && !NOT_A_STORE.has(o.source)).sort((a, b) => a.cents - b.cents);
+/** TCGplayer's own row in the market, as the price table shows it: a marketplace, so it is only ever "on TCGplayer". */
+const tcgplayerRow = (offers: readonly Offer[], market: Market): Offer | undefined =>
+  offers.find((o) => o.source === "tcgplayer" && o.market === market && o.currency === CURRENCY[market] && orderable(o));
 
 /** What people ask for first; every other type (loose packs among them) after these. */
 const ASKED_FOR = ["Booster Box", "Elite Trainer Box", "Bundle", "Starter Deck", "Structure Deck", "Commander Deck", "Collection", "Tin", "Deck", "Deck Display", "Case"];
@@ -102,7 +106,7 @@ export function setAnswer(i: SetInput, market: Market): Part[] {
       return o ? [{ type: p.type, label: labelOf(p), cents: o.cents, store: i.storeName(o).trim() }] : [];
     }),
   );
-  if (top.length) return [`Cheapest ${i.phrase} ${i.upcoming ? "pre-orders" : "prices"} in ${m.place}`, ...checkedBy(i.day), ...list(top.map((x) => [`${x.label} `, price(x.cents, CURRENCY[market]), ` at ${x.store}`])), "."];
+  if (top.length) return [`Cheapest ${i.phrase} ${i.upcoming ? "pre-orders" : "prices"} in ${m.adjective} stores`, ...checkedBy(i.day), ...list(top.map((x) => [`${x.label} `, price(x.cents, CURRENCY[market]), ` at ${x.store}`])), "."];
   const ref = askedFirst(typed.flatMap((p) => (p.tcgCents ? [{ type: p.type, label: labelOf(p), cents: p.tcgCents }] : [])), 1)[0];
   return [`${SITE.name} found no ${m.adjective} store with ${i.phrase} ${i.upcoming ? "open for pre-order" : "in stock"}`, ...onDay(i.day), ".", ...(ref ? [` TCGplayer's market price: ${ref.label} `, price(ref.cents), "."] : [])];
 }
@@ -117,7 +121,7 @@ export function preordersAnswer(sets: readonly SetInput[], market: Market): Part
   });
   const top = rows.sort((a, b) => b.stores - a.stores).slice(0, 3);
   if (!top.length) return [];
-  return [`Cheapest booster box pre-orders in ${PLACE[market].place}`, ...checkedBy(sets[0].day), ...list(top.map((r) => [`${r.phrase} `, price(r.cents, CURRENCY[market])])), "."];
+  return [`Cheapest booster box pre-orders in ${PLACE[market].adjective} stores`, ...checkedBy(sets[0].day), ...list(top.map((r) => [`${r.phrase} `, price(r.cents, CURRENCY[market])])), "."];
 }
 
 export interface GameInput {
@@ -154,7 +158,7 @@ export function gameAnswer(i: GameInput, market: Market): Part[] {
   const same = open.filter((x) => x.type === first.type).sort((a, b) => a.cents - b.cents);
   const low = same[0];
   return [
-    `Cheapest ${i.short} ${typeWord(low.type)} in stock in ${m.place}`,
+    `Cheapest ${i.short} ${typeWord(low.type)} in stock in ${m.adjective} stores`,
     ...checkedBy(i.day),
     `${low.label}, `,
     price(low.cents, CURRENCY[market]),
@@ -173,14 +177,36 @@ export interface ProductInput {
   storeName: NameOf;
 }
 
-/** /card/<product>: the cheapest store that can send it now (else its cheapest pre-order), on the day that store was read. */
+/** What an assistant's index keeps of a page, counted from its heading (the note at the top). */
+const KEPT = 200;
+
+/**
+ * /card/<product>: the cheapest store that can send it now (else its cheapest pre-order), on the day that store was read, with TCGplayer's
+ * price beside it when that is lower: the table below calls that row the best price, and one page never says two things. With no store in
+ * the market it is TCGplayer's price that answers, and only then a store abroad.
+ *
+ * The heading ("<name> price") stands right above and the line says the name again, to be quotable alone. A long name said twice pushes
+ * the price out of what an index keeps (1,180 of 5,051 products, 2026-12-22), so then the heading's is enough.
+ */
 export function productAnswer(i: ProductInput, market: Market): Part[] {
   const best = (m: Market) => storeRows(i.offers, m, false)[0] ?? storeRows(i.offers, m, true)[0];
+  const fitted = (named: string, bare: string, rest: Part[]): Part[] => {
+    const upToPrice = rest.slice(0, rest.findIndex((x) => typeof x !== "string" && "price" in x) + 1);
+    return [`${i.name} price ${named}${partsText(upToPrice)}`.length <= KEPT ? named : bare, ...rest];
+  };
   const o = best(market);
-  if (o) return [`Cheapest ${o.preorder ? "pre-order" : "in-stock"} price for ${i.name} in ${PLACE[market].place}`, ...checkedBy(i.dayRead(o) ?? i.day), price(o.cents, o.currency), ` at ${i.storeName(o).trim()}, before shipping.`];
-  const none = (whose: string) => `${SITE.name} found no ${whose}store with ${i.name} ${i.upcoming ? "open for pre-order" : "in stock"}`;
+  const tcg = tcgplayerRow(i.offers, market);
+  if (o) {
+    const cheapest = `Cheapest ${o.preorder ? "pre-order" : "in-stock"} price`;
+    const under: Part[] = tcg && tcg.cents < o.cents ? [" (", price(tcg.cents, tcg.currency), " on TCGplayer)"] : [];
+    return fitted(`${cheapest} for ${i.name}`, cheapest, [` in ${PLACE[market].adjective} stores`, ...checkedBy(i.dayRead(o) ?? i.day), price(o.cents, o.currency), ` at ${i.storeName(o).trim()}`, ...under, ", before shipping."]);
+  }
+  const state = i.upcoming ? "open for pre-order" : "in stock";
   const other = MARKETS.flatMap((m) => best(m) ?? [])[0];
-  if (other) return [none(`${PLACE[market].adjective} `), ...onDay(i.day), `. In ${PLACE[other.market].place}: `, price(other.cents, other.currency), ` at ${i.storeName(other).trim()}.`];
+  const abroad: Part[] = other ? [` In ${PLACE[other.market].place}: `, price(other.cents, other.currency), ` at ${i.storeName(other).trim()}.`] : [];
+  if (tcg) return fitted(`${i.name} on TCGplayer`, "On TCGplayer", [...checkedBy(i.dayRead(tcg) ?? i.day), price(tcg.cents, tcg.currency), `, before shipping. No ${PLACE[market].adjective} store we check has it ${state}.`, ...abroad]);
+  const none = (whose: string) => `${SITE.name} found no ${whose}store with ${i.name} ${state}`;
+  if (other) return [none(`${PLACE[market].adjective} `), ...onDay(i.day), ".", ...abroad];
   return [none(""), ...onDay(i.day), i.offers.some(orderable) ? ", only marketplace sellers." : "."];
 }
 
