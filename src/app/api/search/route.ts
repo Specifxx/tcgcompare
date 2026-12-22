@@ -3,6 +3,7 @@ import { products, refCents, setById } from "@/lib/data";
 import { money } from "@/lib/format";
 import { shortName } from "@/lib/names";
 import { tokens } from "@/lib/slug";
+import { lineById } from "@/lib/lines";
 import { kitBestByMarket, kitImage, kits } from "@/lib/kits";
 import { expandWords, suggestQuery } from "@/lib/search-fuzzy";
 import { rankProducts } from "@/lib/home-demand";
@@ -15,12 +16,34 @@ export const dynamic = "force-dynamic";
 
 // Each product's search tokens, built once per server instance: tokenising all
 // ~17,000 names on every query cost ~40 ms of CPU per keystroke.
+/** A game's name as people type it: "Yu-Gi-Oh!" is also "yugioh". */
+const gameWords = (line: string | null | undefined) => {
+  const l = lineById(line);
+  return l ? `${l.name} ${l.short} ${l.name.replace(/[^a-z0-9 ]/gi, "")}` : "";
+};
 let index: { hay: string[]; set: Set<string> }[] | null = null;
 function haystacks() {
   return (index ??= products().map((p) => {
-    const hay = tokens(`${p.name} ${setById(p.setId)?.name ?? ""} ${setById(p.setId)?.code ?? ""} ${p.number ?? ""}`);
+    // The game's own name too (2026-12-22): "one piece booster box" found only the two sets with "One Piece" in their name.
+    const hay = tokens(`${p.name} ${setById(p.setId)?.name ?? ""} ${setById(p.setId)?.code ?? ""} ${p.number ?? ""} ${gameWords(setById(p.setId)?.line)}`);
     return { hay, set: new Set(hay) };
   }));
+}
+
+// What breaks a tie between products that match the words equally (2026-12-22): how wanted the product is (lib/home-rank.ts:
+// page views, buy clicks, stores in stock, how new), from 0 to 3. It was the price, so "booster box" opened with a US$4,051
+// box from 2022 and the newest sets' boxes, the ones people come for, were not on the list at all.
+let wanted: Float32Array | null = null;
+function wantedness() {
+  if (wanted) return wanted;
+  const all = products();
+  const at = new Map(all.map((p, i) => [p.id, i]));
+  wanted = new Float32Array(all.length);
+  rankProducts(all).forEach((p, pos) => {
+    const i = at.get(p.id);
+    if (i != null) wanted![i] = 3 * (1 - pos / all.length);
+  });
+  return wanted;
 }
 
 let vocab: Map<string, number> | null = null;
@@ -70,6 +93,7 @@ export function GET(req: Request) {
   const idQ = /^\s*\d{5,14}\s*$/.test(q) ? q.trim() : null;
   const all = products();
   const idx = want.length ? haystacks() : [];
+  const pop = want.length ? wantedness() : new Float32Array(0);
   const run = (ws: string[]) => {
     const scored: { s: number; i: number }[] = [];
     if (!ws.length) return scored;
@@ -82,8 +106,7 @@ export function GET(req: Request) {
       // A barcode or TCGplayer id typed whole finds its product (lib/gtin.ts): exact only, so "2025" matches no id.
       if (idQ && (p.upc === idQ || (p.upc && p.upc.replace(/^0/, "") === idQ.replace(/^0/, "")) || String(p.id) === idQ)) hit = ws.length + 2;
       if (hit < ws.length) return;
-      const ref = refCents(p.id) ?? 0;
-      scored.push({ s: hit * 10 + Math.log10(1 + ref) + (p.kind === "card" ? 0.5 : 0) - (bulkUnwanted && isBulk(p.name) ? 3 : 0), i });
+      scored.push({ s: hit * 10 + pop[i] + (p.kind === "card" ? 0.5 : 0) - (bulkUnwanted && isBulk(p.name) ? 3 : 0), i });
     });
     return scored;
   };

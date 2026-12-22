@@ -3777,6 +3777,19 @@ Bill: "I want fully optimised for crawling", and visitors first. From a crawl of
 - **Google can fetch "the cards worth pulling".** The browser asks `/singles/api/open/group/<id>` for it and robots.txt blocked that path, so Google drew product and set pages without the list. That one path is now allowed under `*` (noindex, a day in the CDN); the long-tail bots' rule is unchanged.
 - **No link to a type hub that does not exist.** `sealedHref` answers null for a type outside `SEALED_ORDER` ("Bundle" linked /sealed/bundle, a 404).
 
+## 2026-12-22: Search puts what people want first, and the desktop home page no longer scrolls sideways
+
+Live pass, 22 Dec. Two things a visitor meets in the first ten seconds:
+
+- **Search.** Products that matched the words equally were ordered by price, so "booster box" opened with a US$4,051 box from
+  2022, then six more four-figure boxes; the newest sets' boxes were not on the list. The tie-break is now how wanted a
+  product is (`rankProducts`, lib/home-rank.ts: views, buy clicks, stores in stock, how new), built once per instance. The
+  words still decide first; cases still rank under the box unless asked for. The game's name is part of a product's search
+  words too ("one piece booster box", "yugioh tin", "mtg bundle" found little or nothing before).
+- **Home, desktop.** The page scrolled 199px sideways into empty space. The cause was `.hero::after`, a rotated ring pattern
+  hanging 19% past the hero's right edge, on a panel whose overflow is visible. The home panel no longer draws it; any other
+  hero clips it (`overflow-x: clip`).
+
 ## 2026-12-22: Primepull TCG removed and blocked
 
 Owner, on the decision card: "Remove and block it". It takes only Zelle, Chime, Revolut, Apple Pay, Wise, bank transfer or crypto, with payment instructions sent after the order; it names no address or
