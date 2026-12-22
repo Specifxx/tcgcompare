@@ -39,6 +39,9 @@ over 72 hours old is skipped and reported in `meta.json`, and so is every store 
 for 72 hours (its `meta.json` `seen` time). eBay, TCGplayer, Amazon and Cardmarket rows of a sister are left behind, the sister's own eBay listing too
 (eBay prices here come only from this site's own pass, below).
 
+A shop on DexCompare's or MTG Compare's `data/public/closed-shops.json` (its own pages say no online orders, or in-store pickup only) is
+sold out here for every game (`sellOutClosedShops`, 2026-12-22): never quote one as the cheapest.
+
 ## Our own crawl (games no sister covers)
 
 For the games no sister prices (the `crawl` words in `site.config.ts`; never a game in a sister's `lines` in

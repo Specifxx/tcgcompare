@@ -3798,3 +3798,17 @@ Store, …. Out 6 February 2027."
   the plain booster box now (US$122).
 - Read about 5 January against MTG Compare and DexCompare, which got the same lines today: ChatGPT visitors for each page it opened (3.7%
   here before). `tests/answer-lines.test.ts`.
+
+## 2026-12-22: A shop that posts nothing is not the cheapest shop
+
+Larry's Game Store was the cheapest shop here on 150 products and named in the first line of the Flowing Fists pre-order page. Its banner
+says "We are currently doing in-store pickup only. We are not shipping any orders." Gamer's Gauntlet (55), Cosmic Games (29), Columbus Card
+Shop (25) and Game Realm (8) are the same: a feed and a cart that look normal, and no way for a visitor to buy. DexCompare and MTG Compare
+found them the same day (their DECISIONS.md) by opening a page of every shop they read.
+
+- Both now publish the shops whose own words say no online orders, or in-store pickup only: `data/public/closed-shops.json`, shop key and
+  when it last said so. `closedShopHosts` reads the two lists by host and `sellOutClosedShops` writes every row of those shops as sold out,
+  whichever sister or crawl it came from (`lib/import/sisters.ts`, called by `scripts/import-all.ts` before the vetting). No shop is
+  visited from here for it. An entry over 72 hours old is forgotten, and a missing file closes nobody.
+- Their Magic and Pokémon rows arrive sold out from the sisters anyway; the list is for the other games: 108 of the 285 products and
+  markets these shops led. `tests/closed-shops.test.ts`.

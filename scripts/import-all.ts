@@ -20,7 +20,7 @@ import { readDemandSlugs } from "@/lib/import/demand";
 import { dailyCapFromEnv, pacificDay, runBudget, wargameDue } from "@/lib/import/ebay-budget";
 import { demandScores, readWargameDays, type DemandFile } from "@/lib/import/ebay-demand";
 import { focusCatalog, marketCents } from "@/lib/import/focus";
-import { loadSisterOffers, mergedSisterGroups, MAX_AGE_H as SISTER_MAX_AGE_H } from "@/lib/import/sisters";
+import { closedShopHosts, loadSisterOffers, MAX_AGE_H as SISTER_MAX_AGE_H, mergedSisterGroups, sellOutClosedShops } from "@/lib/import/sisters";
 import { carryDownSisters, groupsToKeep, heldForDownSisters, updateCulled, type CulledMap, type SisterMemo } from "@/lib/import/continuity";
 import { OFFER_FLOOR, vetStores, type Refusal } from "@/lib/import/vet";
 import { NATIVE_LANGUAGE_LINES } from "@/lib/import/wrong-product";
@@ -208,6 +208,9 @@ async function main() {
         held: (id, stores) => heldCentsFor(prevLaunch.get(id), stores, now),
       },
     });
+    // A shop whose own pages say it takes no orders, or posts none, is sold out here for every game (lib/import/sisters.ts).
+    const closedShops = sellOutClosedShops(res, closedShopHosts(process.env.SISTER_DIR, now));
+    if (closedShops.length) console.log(`[sister] written as sold out (no online orders, or nothing posted): ${closedShops.join(", ")}`);
     sisterStores = res.stores;
     // Store vetting (lib/import/vet.ts): a blocked, domain-less or too-cheap-to-be-true store shows no row at all.
     const blocklist = JSON.parse(fs.readFileSync(path.join(process.cwd(), "data", "store-blocklist.json"), "utf8")) as Record<string, string>;
