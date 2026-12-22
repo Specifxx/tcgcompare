@@ -4019,3 +4019,17 @@ the table, so today it told a Pokémon buyer about hololive and Fusion World.
   linked, with the check day. The guide names the games; the engine never does. It is also the first FAQ answer.
 - A game is left out when no US store has a box in stock, or when no second US store is within a fifth of the price.
 - Title, description, heading and URL are unchanged until the core-update freeze ends (25 Dec). `tests/booster-box-cost.test.ts`.
+
+## 2026-12-22: "Cheapest" in the first line means in stores, and TCGplayer's lower price stands beside it
+
+The first line of a product page said "Cheapest in-stock price for X in the US … at Shop B" from store rows only, while the table under it
+calls TCGplayer's row the best price when it asks less. That was 2,262 of the 3,476 products a US store has.
+
+- **"in US stores", never "in the US",** on product, set, game, type and pre-order pages. When TCGplayer's own row is lower the product line
+  gives it too: "US$29.99 at Shop B (US$20.92 on TCGplayer)". eBay's row stays out of it: it is an ad row, and never "the cheapest".
+- **No US store:** the line gave no US price at all on 1,525 products. TCGplayer's price now answers ("X on TCGplayer, checked by TCG Prices on
+  …: US$479.21"), then says that no US store has it, then a store abroad as before. 25 products are left without a price.
+- **The price inside 200 characters.** An assistant's index keeps about that much from the heading on. The heading and the line both say the
+  product's name, so a name over about 50 characters pushed the price out of it on 1,180 of 5,051 products. Then the line leaves the name to
+  the heading right above it. 42 are left, with names over 110 characters.
+- Text under the heading only: titles, headings and descriptions are unchanged (title freeze to 25 Dec). `tests/answer-lines.test.ts`.
