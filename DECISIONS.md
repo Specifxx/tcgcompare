@@ -4009,3 +4009,13 @@ four or five wordings, and they do not read every shop we do.
   Compare do. The title only: nine products here were led by a listing whose web address says "in-store-only", and the three we opened say nothing of
   the kind in title or text. The shop had kept the address of its pre-order.
 - `tests/closed-shops.test.ts`, `tests/crawl.test.ts`. Undo: the `dailyClosedHosts` call in `scripts/import-all.ts`.
+
+## 2026-12-22: The booster box guide opens with the games people ask about
+
+"How much is a booster box" had 203 Google impressions in 28 days at position 11 and no click. The guide's answer named the two ends of
+the table, so today it told a Pokémon buyer about hololive and Fusion World.
+
+- `{{boxanswer:pkm,mtg,op,ygo,lor,rb}}` (`boxAnswer`, `lib/game-study.ts`) is one sentence: the newest box's price in each of those games,
+  linked, with the check day. The guide names the games; the engine never does. It is also the first FAQ answer.
+- A game is left out when no US store has a box in stock, or when no second US store is within a fifth of the price.
+- Title, description, heading and URL are unchanged until the core-update freeze ends (25 Dec). `tests/booster-box-cost.test.ts`.
