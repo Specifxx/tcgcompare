@@ -8,7 +8,8 @@ import { gameHubOfSet } from "@/lib/data";
 import { SITE } from "@/site.config";
 import { shortDate } from "@/lib/format";
 import { canon } from "@/lib/site";
-import { setBySlug, setIndexable, summaryOf } from "@/lib/data";
+import { setBySlug, setListing, summaryOf } from "@/lib/data";
+import { robotsFor } from "@/lib/robots-meta";
 import { preorderSetList, sealedInSet } from "@/lib/hubs";
 import { isPreorder, preorderPath } from "@/lib/preorders";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
@@ -57,8 +58,8 @@ export function generateMetadata({ params }: { params: { slug: string } }): Meta
       ? `${setPhrase(s)} pre-order prices for ${count} sealed product${count === 1 ? "" : "s"}.${s.releasedOn && s.releasedOn > todayIso() ? ` Release date ${shortDate(s.releasedOn)}.` : ""} Compare stores by country and check TCGplayer market prices.`
       : `${setPhrase(s)} ${word}, pack and sealed prices. Compare ${count} sealed product${count === 1 ? "" : "s"} by store and country, with TCGplayer market prices and availability.`,
     ...canon(`/sets/${s.slug}`),
-    // Only a set with an indexable product asks to be indexed (lib/data.ts setIndexable, DECISIONS.md 2026-11-30).
-    ...(setIndexable(s.id) ? {} : { robots: { index: false, follow: true } }),
+    // Only a set with an indexable product asks to be indexed (lib/data.ts setListing, DECISIONS.md 2026-11-30 and 2026-12-22).
+    ...robotsFor(setListing(s.id)),
     openGraph: { ...canon(`/sets/${s.slug}`).openGraph, title: title.absolute },
   };
 }

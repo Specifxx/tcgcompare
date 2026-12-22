@@ -26,5 +26,5 @@ test("a set page is indexable exactly when two or more of its products are", () 
 test("the sitemap lists only indexable sets", () => {
   const paths = new Set(sitemap().map((e) => new URL(e.url).pathname));
   for (const s of sealedSets()) assert.equal(paths.has(`/sets/${s.slug}`), setIndexable(s.id), s.slug);
-  assert.match(fs.readFileSync("src/app/sets/[slug]/page.tsx", "utf8"), /setIndexable\(s\.id\) \? \{\} : \{ robots: \{ index: false, follow: true \} \}/);
+  assert.match(fs.readFileSync("src/app/sets/[slug]/page.tsx", "utf8"), /\.\.\.robotsFor\(setListing\(s\.id\)\)/);
 });

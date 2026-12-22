@@ -3725,3 +3725,21 @@ repository variable, `SITE_URL`, that was never set after launch. On 21 December
 site's key also feeds WargameCompare. No alarm fired. The checks now always run against the site's own host and need no variable. The
 "Retired card URLs redirect" check is gone: it was YGO Compare's and reads a file this site never had. Bot Protection is back on "log"
 and stays there (TCGEmpire DECISIONS.md, same day). `tests/ops-status.test.ts`.
+
+## 2026-12-22: Held back from Google is not held back from everyone
+
+`robots: noindex` speaks to every engine: Bing (Copilot), ChatGPT's own search index, Brave (Claude) and Perplexity drop the page too.
+Our gates were written for Google: the stock gate on single cards (2026-12-14, 60,310 released cards down to 1,422 and 2,316 sets down
+to 342) and the sister-site gate on sealed products (2026-11-18: two of our hosts must not compete for one product in Google). They now
+say noindex to Googlebot by name (`lib/robots-meta.ts` `robotsFor`) and leave the page open to the rest.
+
+- Why it matters: most ChatGPT answers come from its own index and open no page at all, so a page it may not list cannot be named.
+  Visitors from ChatGPT here fell 88, 65, 53, 45 a day in the four days after the stock gate shipped, while DexCompare and MTG Compare
+  held. Among the 250 pages its crawler read most in a day, 11 reads were of open sealed products and none of a held-back one.
+  Evidence, not proof.
+- Google sees no change: the strictest rule that names it applies, and the sitemaps are as they were. "everyone" adds no robots key at
+  all, because `robots: undefined` drops the layout's large-image tag (the singles pages open to Google had lost it).
+- Still hidden from every engine: single cards the import has not released or worth under US$1, page 2 and on of a set, the six games a
+  sister site serves in the singles (`index: false`, the owner's call), pack inserts, and sealed products with under two stores.
+- IndexNow (Bing and others, never Google) now sends the pages open to them. Read about 5 January: ChatGPT visitors on `/singles` and on
+  sister-game products, and Bing's indexed count (541 on 22 Dec). `tests/robots-meta.test.ts`, `tests/singles-index-gate.test.ts`.

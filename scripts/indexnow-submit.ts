@@ -1,11 +1,12 @@
 // Pings IndexNow (Bing, Yandex, Seznam…) ONLY with pages that really changed (Grok growth report, owner, 2026-11-17):
-//   - a sealed product page that qualifies for the index (lib/indexing.ts: cardIndexable) and was never sent before,
+//   - a sealed product page these engines may list (lib/indexing.ts: productListing) and that was never sent before,
 //     i.e. it newly qualified or was newly published;
 //   - one already sent whose cheapest in-stock store price moved 5% or more since it was last sent;
 //   - a set page or guide never sent before;
 //   - the home page and each game hub (and its indexable type hubs) once (Bing Webmaster, 14 Dec 2026: "important
 //     pages weren't submitted via IndexNow", /games/pokemon).
-// Only pages the sitemap lists: a noindex set page is never sent (Bing flagged eight noindex pages we had pinged).
+// Only pages open to these engines: a page noindex for everyone is never sent (Bing flagged eight noindex pages we had pinged). Google
+// does not read IndexNow, so a page held back from Google alone (lib/robots-meta.ts, 2026-12-22) is sent though no sitemap lists it.
 // Never the hubs and never "every product again each refresh": an unchanged page is not a signal. At most 1,000 URLs
 // a run, biggest price first; what does not fit simply stays "never sent" and goes the next day. The record of what was
 // sent and at what price is data/state/indexnow.json (public, prices only), committed by refresh-prices.yml.
@@ -13,8 +14,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { SITE_URL } from "@/lib/site";
 import { posts } from "@/lib/posts";
-import { cardIndexable } from "@/lib/indexing";
-import { indexSignals, priceOf, products, setById, setIndexable } from "@/lib/data";
+import { productListing } from "@/lib/indexing";
+import { indexSignals, priceOf, products, setById, setListing } from "@/lib/data";
 import { gameTypeHubs, gameViews, typeHubIndexable } from "@/lib/game-hubs";
 import { sealedSets } from "@/lib/hubs";
 import { indexNowKey } from "@/lib/indexnow-key";
@@ -55,10 +56,10 @@ async function main() {
     ...gameViews().flatMap((v) =>
       gameTypeHubs(v.line).filter((h) => typeHubIndexable(v.line.id, h.items.length)).map((h) => ({ url: `${site}/games/${v.line.slug}/${h.slug}`, cents: null })),
     ),
-    ...sealedSets().filter((s) => setIndexable(s.id)).map((s) => ({ url: `${site}/sets/${s.slug}`, cents: null })),
+    ...sealedSets().filter((s) => setListing(s.id) !== "nobody").map((s) => ({ url: `${site}/sets/${s.slug}`, cents: null })),
     ...posts().map((p) => ({ url: `${site}/blog/${p.slug}`, cents: null })),
     ...products()
-      .filter((p) => p.kind === "sealed" && cardIndexable(p, indexSignals(p), setById(p.setId)))
+      .filter((p) => p.kind === "sealed" && productListing(p, indexSignals(p), setById(p.setId)) !== "nobody")
       .map((p) => ({ url: `${site}/card/${p.slug}`, cents: cheapestStore(p.id) })),
   ];
   const urls = pick(cands, state.sent);
