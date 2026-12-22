@@ -101,6 +101,14 @@ test("the singles pages open with the most valuable card at TCGplayer's market p
   assert.deepEqual(singleStoreAnswer({ name: "Mewtwo Star", offers: NEVER, day: DAY, storeName }), []);
 });
 
+test("a shop whose own name ends in a full stop ends the sentence with it, never two", () => {
+  const co = (x: Offer) => (x.source === "a" ? "Geek & Co." : storeName(x));
+  const line = byMarket((m) => setAnswer(set([p("Booster Box", [o("a", 10495)]), p("Bundle", [o("a", 3499)])], { storeName: co }), m)).US!;
+  assert.equal(partsText(line).split(": ")[1], "Booster Box US$104.95 at Geek & Co., Bundle US$34.99 at Geek & Co.");
+  const elsewhere = byMarket((m) => productAnswer({ name: "X...", upcoming: false, day: DAY, dayRead: () => null, storeName: co, offers: [o("a", 15000, "CA")] }, m)).US!;
+  assert.match(partsText(elsewhere), /with X\.\.\. in stock on 21 December 2026\. In Canada: C\$150\.00 at Geek & Co\.$/);
+});
+
 test("the day is read from the import's time, never made up", () => {
   assert.equal(dayOf("2026-12-21T23:56:51Z"), "21 December 2026");
   for (const bad of [null, undefined, "", "yesterday", "2026-13-41"]) assert.equal(dayOf(bad), null);
