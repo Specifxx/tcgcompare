@@ -24,6 +24,9 @@ import { summaryOf } from "@/lib/data";
 import { shortName } from "@/lib/names";
 import { imageAt } from "@/lib/image";
 import { setSealedPicks } from "@/lib/singles/set-sealed";
+import { dayOf, singleStoreAnswer } from "@/lib/answer-lines";
+import { storeName } from "@/lib/share";
+import { AnswerLine } from "@/components/AnswerLine";
 
 // One card's price page in TCG Prices' own design (owner, 2026-12-07): the same price table as a sealed product (eBay and
 // TCGplayer pinned, then every US store that lists it Near Mint), the same price history chart (TCGplayer's market price against
@@ -70,6 +73,7 @@ export default async function SinglesCard({ params }: { params: { game: string; 
   const { g, set, c, cards } = x;
   const { generatedAt } = readSets(g.slug);
   const day = generatedAt.slice(0, 10);
+  const priceDay = dayOf(generatedAt);
   const value = cardValue(c.p);
   const rows = printingsOf(c);
   const [pts, lows, details] = await Promise.all([readHistory(g.slug, set.slug, c.id), readStoreHistory(g.slug, set.slug, c.id), readDetails(g.slug, set.slug, c.id)]);
@@ -172,7 +176,7 @@ export default async function SinglesCard({ params }: { params: { game: string; 
             </p>
             <div className="mt-3 flex flex-wrap items-baseline gap-x-6 gap-y-2">
               <p>
-                <span className="tabular font-display text-3xl font-bold text-ink">{value != null ? money(value) : "No sales"}</span> <span className="text-sm text-muted">TCGplayer market{rows.length > 1 ? ` (${rows[0][0].toLowerCase()})` : ""}</span>
+                <span className="tabular font-display text-3xl font-bold text-ink">{value != null ? money(value) : "No sales"}</span> <span className="text-sm text-muted">TCGplayer market{rows.length > 1 ? ` (${rows[0][0].toLowerCase()})` : ""}{priceDay ? <span className="hidden sm:inline"> on {priceDay}</span> : null}</span>
               </p>
               {(stats.ch7 != null || stats.ch30 != null) && (
                 <p className="text-sm">
@@ -180,6 +184,7 @@ export default async function SinglesCard({ params }: { params: { game: string; 
                 </p>
               )}
             </div>
+            <AnswerLine lines={{ US: singleStoreAnswer({ name: c.n, offers, day: priceDay, storeName }) }} className="mt-2 hidden text-sm sm:grid" />
             {rows.length > 1 && (
               <p className="mt-2 flex flex-wrap gap-2 text-xs">
                 {rows.map(([k, v]) => (

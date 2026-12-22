@@ -9,8 +9,10 @@ import { SITE } from "@/site.config";
 import { shortDate } from "@/lib/format";
 import { canon } from "@/lib/site";
 import { setBySlug, setListing, summaryOf } from "@/lib/data";
+import { byMarket, setAnswer } from "@/lib/answer-lines";
+import { AnswerLine } from "@/components/AnswerLine";
 import { robotsFor } from "@/lib/robots-meta";
-import { preorderSetList, sealedInSet } from "@/lib/hubs";
+import { preorderSetList, sealedInSet, setAnswerInput } from "@/lib/hubs";
 import { isPreorder, preorderPath } from "@/lib/preorders";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { shortName } from "@/lib/names";
@@ -82,6 +84,7 @@ export default function SetPage({ params }: { params: { slug: string } }) {
     products: sealed.map((p) => { const sm = summaryOf(p.id); return { name: shortName(p.name), sealedType: p.sealedType, tcgCents: refCents(p.id), best: sm.best, inStockSources: sm.inStockSources }; }),
     storeName,
   });
+  const answer = setAnswerInput(s);
   const i = listed.findIndex((x) => x.id === s.id);
   const newer = i > 0 ? listed[i - 1] : null;
   const older = i >= 0 && i < listed.length - 1 ? listed[i + 1] : null;
@@ -122,9 +125,7 @@ export default function SetPage({ params }: { params: { slug: string } }) {
         <header>
           <p className="eyebrow">{isPreorder(s) ? "Upcoming" : "Released"} {s.releasedOn ? shortDate(s.releasedOn) : ""}{seo.code ? ` · ${seo.code}` : ""}</p>
           <h1 className="mt-2 font-display text-3xl font-bold tracking-tight sm:text-5xl">{seo.game ? `${seo.game} ` : ""}{seo.name} booster box &amp; sealed prices</h1>
-          <p className="mt-3 text-sm text-muted">
-            {sealed.length} sealed product{sealed.length === 1 ? "" : "s"}, compared across every store we track, TCGplayer, eBay and Amazon.
-          </p>
+          <AnswerLine lines={byMarket((mk) => setAnswer(answer, mk))} tail={`${sealed.length} sealed product${sealed.length === 1 ? "" : "s"} compared.`} />
           <ShareButton path={`/sets/${s.slug}`} name={`${s.name} sealed prices`} medium="set" text={`${s.name}: every booster box and sealed price, compared on ${SITE.name}`} className="mt-3" />
           {preorderSetList().some((x) => x.id === s.id) && (
             <p className="mt-3 text-sm"><Link className="link font-semibold" href={preorderPath(s)}>{isPreorder(s) ? `${s.name} pre-order prices at every store →` : `${s.name} booster box prices at every store →`}</Link></p>

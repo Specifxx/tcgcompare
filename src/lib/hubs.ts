@@ -2,9 +2,14 @@
 // sealed product type (/sealed/<type>). Only hubs with products exist, so the
 // sitemap never lists an empty page.
 import { SITE } from "@/site.config";
-import type { CardHubConfig, Product } from "@/lib/site-types";
-import { byValue, products, productsInSet, refCents, setById, sets, worthFeaturing } from "@/lib/data";
-import { preorderSets, todayIso } from "@/lib/preorders";
+import type { CardHubConfig, Product, SetInfo } from "@/lib/site-types";
+import { byValue, meta, priceOf, products, productsInSet, refCents, setById, sets, worthFeaturing } from "@/lib/data";
+import { dayOf, type SetInput } from "@/lib/answer-lines";
+import { seoSet, setPhrase } from "@/lib/game-seo";
+import { shortName } from "@/lib/names";
+import { isPreorder, preorderSets, todayIso } from "@/lib/preorders";
+import { productOffers } from "@/lib/product-page";
+import { storeName } from "@/lib/share";
 import { PREORDER_COPY } from "@/content/preorders";
 import { slugify } from "@/lib/slug";
 
@@ -62,6 +67,19 @@ export function sealedInSet(setId: number): Product[] {
     return i < 0 ? SEALED_ORDER.length : i;
   };
   return byValue(productsInSet(setId).filter((p) => p.kind === "sealed" && p.sealedType !== "Insert")).sort((a, b) => rank(a.sealedType) - rank(b.sealedType));
+}
+
+/** What the line under a set's heading is written from (lib/answer-lines.ts): its products and their offers, as the page shows them. */
+export function setAnswerInput(s: SetInfo): SetInput {
+  const upcoming = isPreorder(s);
+  return {
+    phrase: setPhrase(s),
+    set: seoSet(s).name,
+    upcoming,
+    products: sealedInSet(s.id).map((p) => ({ name: shortName(p.name), sealedType: p.sealedType, tcgCents: refCents(p.id), offers: productOffers(priceOf(p.id).offers, upcoming) })),
+    day: dayOf(meta()?.updatedAt),
+    storeName,
+  };
 }
 
 /** Sets with at least one sealed product (not counting inserts): the only sets with a page on a sealed-only site, newest first. */

@@ -57,6 +57,8 @@ import { shippedOffers } from "@/lib/store-shipping";
 import { JumpLinks } from "@/components/JumpLinks";
 import { buyTiming } from "@/lib/buy-timing";
 import { productDescription, productStoreQuote } from "@/lib/hub-snippet";
+import { byMarket, dayOf, productAnswer } from "@/lib/answer-lines";
+import { AnswerLine } from "@/components/AnswerLine";
 import { caseFor } from "@/lib/case-link";
 import { CaseLine } from "@/components/CaseLine";
 import { sealedTier } from "@/lib/sealed-rank";
@@ -231,6 +233,9 @@ export default function CardPage({ params }: { params: { slug: string } }) {
               <h1 className="min-w-[11rem] flex-1 font-display text-2xl font-bold tracking-tight md:text-3xl">{name} {p.number && <span className="text-muted">{p.number}</span>} price</h1>
               <ShareButton path={`/card/${p.slug}`} name={`${name}${p.number ? ` ${p.number}` : ""}`} medium={p.kind === "sealed" ? "sealed" : "card"} offers={e.offers} image={imageAt(p.image, "400w")} refUsd={ref} compact className="mt-1" />
             </div>
+            {/* One quotable sentence, straight after the name (GEO, Bill 18 Dec 2026; the first line since 22 Dec, lib/answer-lines.ts):
+                price, store, the day and who checked. Phones skip it: the price table comes first there. */}
+            <AnswerLine lines={byMarket((mk) => productAnswer({ name, upcoming: !!set && isPreorder(set), offers: e.offers, day: dayOf(m?.updatedAt), dayRead: (o) => dayOf(checked[o.source]), storeName: sourceNameServer }, mk))} className="mt-2 hidden text-sm sm:grid" />
             <div className="mt-3 flex flex-wrap items-baseline gap-x-6 gap-y-2">
               <p><span className="tabular font-display text-3xl font-bold text-ink">{marketPrice(ref)}</span> <span className="text-sm text-muted">TCGplayer market</span></p>
               <p className="text-sm">7d <span className={(e.change7d ?? 0) >= 0 ? "text-up" : "text-down"}>{pct(e.change7d)}</span> · 30d <span className={(e.change30d ?? 0) >= 0 ? "text-up" : "text-down"}>{pct(e.change30d)}</span></p>
@@ -243,15 +248,6 @@ export default function CardPage({ params }: { params: { slug: string } }) {
                 {inStock.length + preorders.length ? " worldwide" : "No current listings"}
               </p>
             </div>
-            {quote && (
-              // One quotable sentence (GEO, Bill 18 Dec 2026): price, store and the full day of the check in ONE sentence, so an answer
-              // engine can lift it whole ("Cheapest in-stock price ... (checked 18 December 2026): $X at Store").
-              <p className="mt-2 hidden text-sm sm:block" data-store-quote="" data-answer="">
-                Cheapest {quote.preorder ? "pre-order" : "in-stock"} price for {name} in the US
-                {checked[quote.source] ? ` (checked ${new Date(checked[quote.source]).toLocaleDateString("en-US", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })})` : ""}:{" "}
-                <strong className="tabular">{marketPrice(quote.cents)}</strong> at {sourceNameServer(quote).trim()}, before shipping.
-              </p>
-            )}
             {pack && packCents != null && (
               <p className="mt-2 text-sm text-muted">Single pack: <b className="tabular text-ink">{marketPrice(packCents)}</b> TCGplayer market · <Link className="link" href={`/card/${pack.slug}`}>compare single pack prices</Link></p>
             )}

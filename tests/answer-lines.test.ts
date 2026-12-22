@@ -1,0 +1,126 @@
+// The first line under a page's heading (lib/answer-lines.ts, components/AnswerLine.tsx; owner, 2026-12-22, AEO). Free ChatGPT answers
+// from the title and about 200 characters from the heading on, so the price, the store, the day and our name stand there, and only real ones.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import * as React from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { AnswerLine } from "@/components/AnswerLine";
+import { byMarket, dayOf, gameAnswer, plainBox, preordersAnswer, productAnswer, setAnswer, singlesGameAnswer, singlesSetAnswer, singleStoreAnswer, withoutSet, type AnswerProduct, type SetInput } from "@/lib/answer-lines";
+import { partsText } from "@/lib/answer-parts";
+import type { HubItem } from "@/lib/hub-snippet";
+import { CURRENCY, type Market, type Offer } from "@/lib/site-types";
+
+(globalThis as Record<string, unknown>).React = React; // the components' JSX, under tsx's classic runtime
+const DAY = "21 December 2026";
+const o = (source: string, cents: number, market: Market = "US", extra: Partial<Offer> = {}): Offer => ({ source, market, currency: CURRENCY[market], cents, inStock: true, url: "", title: "", ...extra });
+const names: Record<string, string> = { a: "Shop A ", b: "Shop B", c: "Shop C", tcgplayer: "TCGplayer", ebay: "eBay" };
+const storeName = (x: Offer) => names[x.source] ?? x.source;
+const p = (sealedType: string, offers: Offer[], name = `Star Trek - ${sealedType}`, tcgCents: number | null = 9999): AnswerProduct => ({ name, sealedType, tcgCents, offers });
+const set = (products: AnswerProduct[], extra: Partial<SetInput> = {}): SetInput => ({ phrase: "MTG Star Trek", set: "Star Trek", upcoming: false, products, day: DAY, storeName, ...extra });
+/** Paid and marketplace rows, a stale one, a sold-out one and a pre-order: none may ever set a line's price. */
+const NEVER = [o("tcgplayer", 100), o("ebay", 90), o("amazon", 80), o("c", 70, "US", { stale: true }), o("c", 60, "US", { inStock: false }), o("c", 50, "US", { preorder: true })];
+
+test("a set page opens with the cheapest of what people ask for, each with its store, and who checked on which day", () => {
+  const products = [p("Booster Pack", [o("a", 499)]), p("Booster Box", [...NEVER, o("a", 12999), o("b", 10495)], "Star Trek - Play Booster Display"), p("Booster Box", [o("a", 9900)], "Star Trek - Collector Booster Display"), p("Bundle", [o("a", 3499)])];
+  assert.equal(partsText(setAnswer(set(products), "US")), "Cheapest MTG Star Trek prices in the US, checked by TCG Prices on 21 December 2026: Play Booster Display US$104.95 at Shop B, Bundle US$34.99 at Shop A.");
+  // One of a type needs no name of its own; a check day we could not read is never guessed.
+  assert.equal(partsText(setAnswer(set([products[1]], { day: null }), "US")), "Cheapest MTG Star Trek prices in the US, checked by TCG Prices today: Booster Box US$104.95 at Shop B.");
+});
+
+test("each market reads its own stores in its own currency, and one with none says so with TCGplayer's market price", () => {
+  const products = [p("Booster Box", [o("a", 10495), o("b", 11900, "UK"), o("b", 5000, "AU", { currency: "USD" })])];
+  const lines = byMarket((m) => setAnswer(set(products), m));
+  assert.match(partsText(lines.UK!), /^Cheapest MTG Star Trek prices in the UK, .*: Booster Box £119\.00 at Shop B\.$/);
+  // An Australian row priced in US dollars is not an Australian price.
+  assert.equal(partsText(lines.AU!), "TCG Prices found no Australian store with MTG Star Trek in stock on 21 December 2026. TCGplayer's market price: Booster Box US$99.99.");
+  assert.equal(partsText(setAnswer(set([p("Booster Box", [], undefined, null)]), "SG")), "TCG Prices found no Singapore store with MTG Star Trek in stock on 21 December 2026.");
+});
+
+test("a release still to come opens with its pre-orders, and the hub with the three most stores take orders for", () => {
+  const pre = (cents: number, sources: string[]) => sources.map((s) => o(s, cents, "US", { preorder: true }));
+  const release = (phrase: string, cents: number, sources: string[]) => set([p("Booster Box", pre(cents, sources))], { phrase, upcoming: true });
+  assert.equal(partsText(setAnswer(release("Riftbound Legacy", 12999, ["a"]), "US")), "Cheapest Riftbound Legacy pre-orders in the US, checked by TCG Prices on 21 December 2026: Booster Box US$129.99 at Shop A.");
+  assert.match(partsText(setAnswer(release("Riftbound Legacy", 12999, []), "US")), /^TCG Prices found no US store with Riftbound Legacy open for pre-order on 21 December 2026\./);
+  const hub = preordersAnswer([release("Small Set", 1000, ["a"]), release("Set Two", 2000, ["a", "b"]), release("Set Three", 3000, ["a", "b", "c"]), release("Set Four", 4000, ["a", "b"]), release("Set Five", 5000, [])], "US");
+  assert.equal(partsText(hub), "Cheapest booster box pre-orders in the US, checked by TCG Prices on 21 December 2026: Set Three US$30.00, Set Two US$20.00, Set Four US$40.00.");
+  assert.deepEqual(preordersAnswer([], "US"), []);
+});
+
+test("a product keeps its full name when its set's name is not a clean start", () => {
+  assert.equal(withoutSet("Star Trek - Play Booster Display", "Star Trek"), "Play Booster Display");
+  assert.equal(withoutSet("Disney Lorcana: Into the Inkdark Booster Box", "Into the Inkdark"), "Booster Box");
+  assert.equal(withoutSet("Forbidden Door 2: NJPW Trial Deck", "Forbidden Door"), "Forbidden Door 2: NJPW Trial Deck");
+  assert.equal(withoutSet("Promotion Pack (Ignition of X Box Promotion Pack)", "Ignition of X"), "Promotion Pack (Ignition of X Box Promotion Pack)");
+  assert.equal(withoutSet("Star Trek", "Star Trek"), "Star Trek");
+});
+
+test("the set's booster box is the plain one, never the Collector box listed first", () => {
+  const products = [p("Booster Box", [], "Star Trek - Collector Booster Display", 42002), p("Booster Box", [], "Star Trek - Play Booster Display", 12161), p("Case", [], undefined, 100)];
+  assert.equal(plainBox(products, "Star Trek")?.tcgCents, 12161);
+  assert.equal(plainBox([products[2]], "Star Trek"), null);
+});
+
+test("a game's page opens with its cheapest booster box in stock and how many there are; a type's page with that type", () => {
+  const item = (name: string, sealedType: string, best: Offer[], extra: Partial<HubItem> = {}): HubItem => ({ name, sealedType, releasedOn: "2026-03-27", upcoming: false, tcgCents: 14999, best, ...extra });
+  const items = [
+    item("Perfect Order Booster Box", "Booster Box", [...NEVER, o("a", 12294)]),
+    item("Evolving Skies Booster Box", "Booster Box", [o("b", 75000)]),
+    item("Next Set Booster Box", "Booster Box", [o("a", 100)], { upcoming: true, releasedOn: "2027-02-06" }),
+    item("Kingambit Case", "Case", [], { tcgCents: 116000 }),
+    item("Tin", "Tin", [o("a", 999)]),
+  ];
+  const input = { short: "Pokémon", items, day: DAY, today: "2026-12-22", storeName };
+  assert.equal(partsText(gameAnswer(input, "US")), "Cheapest Pokémon booster box in stock in the US, checked by TCG Prices on 21 December 2026: Perfect Order Booster Box, US$122.94 at Shop A. 2 are in stock, up to US$750.00.");
+  assert.equal(partsText(gameAnswer({ ...input, type: "Tin" }, "US")), "Cheapest Pokémon tin in stock in the US, checked by TCG Prices on 21 December 2026: Tin, US$9.99 at Shop A.");
+  assert.equal(partsText(gameAnswer({ ...input, type: "Case" }, "UK")), "TCG Prices found no Pokémon case in stock at a store in the UK on 21 December 2026. TCGplayer's market price for the newest, Kingambit Case: US$1,160.");
+  assert.deepEqual(gameAnswer({ ...input, items: [] }, "US"), []);
+  assert.match(partsText(gameAnswer({ ...input, short: "Lorcana", type: "Illumineer's Trove", items: [item("Azurite Sea Trove", "Illumineer's Trove", [o("a", 4499)])] }, "US")), /^Cheapest Lorcana Illumineer's Trove in stock/);
+});
+
+test("a product page opens with the cheapest store that can send it now, else says where it can be had", () => {
+  const base = { name: "Perfect Order Booster Box", upcoming: false, day: DAY, dayRead: () => null, storeName };
+  const line = (offers: Offer[], market: Market = "US", extra: Partial<Parameters<typeof productAnswer>[0]> = {}) => partsText(productAnswer({ ...base, offers, ...extra }, market));
+  assert.equal(line([...NEVER, o("a", 12999), o("b", 12294)]), "Cheapest in-stock price for Perfect Order Booster Box in the US, checked by TCG Prices on 21 December 2026: US$122.94 at Shop B, before shipping.");
+  // The day that store was read, when it is known.
+  assert.match(line([o("a", 12999)], "US", { dayRead: () => "20 December 2026" }), /checked by TCG Prices on 20 December 2026/);
+  assert.match(line([o("a", 12999, "US", { preorder: true })]), /^Cheapest pre-order price for /);
+  assert.equal(line([o("b", 15000, "CA")]), "TCG Prices found no US store with Perfect Order Booster Box in stock on 21 December 2026. In Canada: C$150.00 at Shop B.");
+  assert.equal(line([o("tcgplayer", 100)]), "TCG Prices found no store with Perfect Order Booster Box in stock on 21 December 2026, only marketplace sellers.");
+  assert.equal(line([], "US", { upcoming: true }), "TCG Prices found no store with Perfect Order Booster Box open for pre-order on 21 December 2026.");
+});
+
+test("the singles pages open with the most valuable card at TCGplayer's market price, named as that", () => {
+  const card = { game: "Pokémon", set: "EX Holon Phantoms", top: { name: "Mewtwo Star", cents: 920000 }, over20: 86, cards: 111, day: DAY };
+  assert.equal(partsText(singlesSetAnswer(card)), "Most valuable Pokémon EX Holon Phantoms card on 21 December 2026: Mewtwo Star, US$9,200 at TCGplayer's market price. 86 of its 111 cards are worth US$20 or more.");
+  assert.equal(partsText(singlesSetAnswer({ ...card, top: null })), "TCG Prices lists all 111 Pokémon cards in EX Holon Phantoms. TCGplayer has no recent sale of any on 21 December 2026.");
+  const game = { game: "Pokémon", top: { ...card.top, set: card.set }, cards: 28847, sets: 217, day: DAY };
+  assert.equal(partsText(singlesGameAnswer(game)), "Most valuable Pokémon card on 21 December 2026: Mewtwo Star (EX Holon Phantoms), US$9,200 at TCGplayer's market price. 28,847 cards in 217 sets, priced every day.");
+  assert.equal(partsText(singlesGameAnswer({ ...game, top: null, sets: 1 })), "TCG Prices lists Pokémon prices for 28,847 cards in 1 set, at TCGplayer's market price on 21 December 2026.");
+  assert.equal(partsText(singleStoreAnswer({ name: "Mewtwo Star", offers: [...NEVER, o("a", 900000), o("b", 890000)], day: DAY, storeName })), "Cheapest Near Mint Mewtwo Star at a US store on 21 December 2026: US$8,900 at Shop B, one of 2 with it in stock.");
+  assert.deepEqual(singleStoreAnswer({ name: "Mewtwo Star", offers: NEVER, day: DAY, storeName }), []);
+});
+
+test("the day is read from the import's time, never made up", () => {
+  assert.equal(dayOf("2026-12-21T23:56:51Z"), "21 December 2026");
+  for (const bad of [null, undefined, "", "yesterday", "2026-13-41"]) assert.equal(dayOf(bad), null);
+});
+
+test("the line is plain text in the HTML, the US one first, and the longest of the six keeps its height", () => {
+  const lines = byMarket((m) => setAnswer(set([p("Booster Box", [o("a", 10495), o("b", 11900, "UK")])]), m));
+  const html = renderToStaticMarkup(React.createElement(AnswerLine, { lines, tail: "Out 5 February 2027." }));
+  assert.match(html, /data-answer=""/);
+  assert.match(html, /<strong class="tabular text-ink">US\$104\.95<\/strong> at Shop A\. Out 5 February 2027\.<\/span><\/p>$/);
+  assert.doesNotMatch(html, /£119/);
+  assert.match(html, /data-hold="TCG Prices found no .* Out 5 February 2027\."/);
+  assert.equal(renderToStaticMarkup(React.createElement(AnswerLine, { lines: {} })), "");
+});
+
+test("on every page that has one, nothing but the share button stands between the heading and the line", () => {
+  for (const page of ["preorders/page", "preorders/[slug]/page", "sets/[slug]/page", "games/[slug]/page", "games/[slug]/[type]/page", "singles/[game]/page", "singles/[game]/[set]/page", "card/[slug]/page"]) {
+    const src = readFileSync(`src/app/${page}.tsx`, "utf8");
+    const between = src.slice(src.indexOf("</h1>") + 5, src.indexOf("<AnswerLine"));
+    assert.ok(src.includes("</h1>") && between.length > 0, `${page} has both`);
+    assert.doesNotMatch(between.replace(/\{\/\*[\s\S]*?\*\/\}/g, ""), /<(p|h2|ul|dl|section|Link)\b/, page);
+  }
+});

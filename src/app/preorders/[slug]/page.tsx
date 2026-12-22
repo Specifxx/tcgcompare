@@ -4,7 +4,7 @@ import { notFound, permanentRedirect } from "next/navigation";
 import { SITE } from "@/site.config";
 import { canon, abs } from "@/lib/site";
 import { byValue, meta, priceOf, productsInSet, refCents, setBySlug } from "@/lib/data";
-import { preorderSetList, sealedInSet } from "@/lib/hubs";
+import { preorderSetList, sealedInSet, setAnswerInput } from "@/lib/hubs";
 import { daysUntil, isPreorder, longDate, preorderPath, preorderTitleCandidates } from "@/lib/preorders";
 import { fitTitle } from "@/lib/seo-title";
 import { postsAbout } from "@/lib/posts";
@@ -19,6 +19,8 @@ import { shortName } from "@/lib/names";
 import { imageAt } from "@/lib/image";
 import type { QA, SetInfo } from "@/lib/site-types";
 import { FamilyCluster } from "@/components/FamilyCluster";
+import { AnswerLine } from "@/components/AnswerLine";
+import { byMarket, plainBox, setAnswer } from "@/lib/answer-lines";
 
 // /preorders/<set slug>: one release's landing page (lib/preorders.ts). Six
 // hours like every page buyers act on; nothing prerendered at build.
@@ -72,11 +74,11 @@ export default function PreorderRelease({ params }: { params: { slug: string } }
   const others = preorderSetList().filter((x) => x.id !== s.id);
   const guides = postsAbout([s.name, s.code]).slice(0, 4);
   const faq = faqFor(s, pre);
-  // How many stores list any of the set's sealed products, and the booster box's TCGplayer price: the summary line.
+  // How many stores list any of the set's sealed products, for the summary line (with the booster box's TCGplayer price).
   const stores = new Set(sealed.flatMap((p) => priceOf(p.id).offers.filter((o) => o.source !== "tcgplayer" && o.source !== "ebay").map((o) => o.source))).size;
-  const box = sealed.find((p) => p.sealedType === "Booster Box");
-  const boxRef = box ? refCents(box.id) : null;
   const path = preorderPath(s);
+  const answer = setAnswerInput(s);
+  const boxRef = plainBox(answer.products, answer.set)?.tcgCents;
   return (
     <div className="flex flex-col gap-10">
       <JsonLd data={{ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) }} />
@@ -96,13 +98,8 @@ export default function PreorderRelease({ params }: { params: { slug: string } }
           {pre ? `Pre-order · releases ${longDate(s.releasedOn)}${days != null ? (days === 0 ? " · out today" : ` · ${days} day${days === 1 ? "" : "s"} to go`) : ""}` : `Out now · released ${longDate(s.releasedOn)}`}
         </p>
         <h1 className="font-display text-3xl font-black md:text-4xl">{pre ? `${s.name} pre-order prices` : `${s.name} booster box prices`}</h1>
-        {copy?.intro ? (
-          <p className="mt-3 max-w-3xl text-muted" dangerouslySetInnerHTML={{ __html: copy.intro }} />
-        ) : (
-          <p className="mt-3 max-w-3xl text-muted">
-            Every {SITE.gameShort} store we track with a {s.name} listing, {pre ? "taking pre-orders" : "in stock"} in your currency, cheapest first, next to TCGplayer and eBay. Refreshed daily.
-          </p>
-        )}
+        <AnswerLine lines={byMarket((mk) => setAnswer(answer, mk))} tail={s.releasedOn ? `${pre ? "Out" : "Released"} ${longDate(s.releasedOn)}.` : undefined} />
+        {copy?.intro && <p className="mt-3 max-w-3xl text-muted" dangerouslySetInnerHTML={{ __html: copy.intro }} />}
         <p className="mt-3 text-sm text-muted">
           {sealed.length > 0 && <>{sealed.length} sealed product{sealed.length === 1 ? "" : "s"} · {stores} store{stores === 1 ? "" : "s"} listing {pre ? "pre-orders" : "it"}</>}
           {boxRef ? <> · booster box on TCGplayer {money(boxRef)}</> : null}
