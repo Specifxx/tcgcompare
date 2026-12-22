@@ -298,7 +298,7 @@ const JUNK = /\b(proxy|custom|orica|fan ?made|replica|lot of|lot|set of \d+|bund
 // Graded copies: "PSA 10", "PSA10", "P SA10", "BGS 9.5", "CGC", "TAG 10", "ACE 10".
 const GRADED = /\b(p\s?sa|bgs|cgc|tag|ace|sgc|beckett)\s?-?\d{1,2}(\.5)?\b|\b(psa|bgs|cgc|beckett|sgc)\b/i;
 // Non-English copies, in the ways sellers write them.
-const FOREIGN_LISTING = /\b(japanese|japan|jpn|jpy|jap|jp|ja|thai|indonesian?|chinese|simplified chinese|traditional chinese|korean|french|german|deutsch|italian|italiano|spanish|español|portuguese|asia|asian)\b|\(jp\)|\[jp\]|日本|中文/i;
+const FOREIGN_LISTING = /\b(japanese|japan|jpn|jpy|jap|jp|ja|thai|indonesian?|chinese|simplified chinese|traditional chinese|korean|french|german|deutsch|italian|italiano|spanish|español|portuguese|brazil(?:ian)?|asia|asian)\b|\(jp\)|\[jp\]|日本|中文/i;
 
 // The same for a game whose catalogue IS another language's (TCGplayer's Pokémon Japan): "Japanese" names the product there, and
 // it was refused until 2026-12-22, so 91 of its 131 products had no eBay price and a Thai box could take a Japanese one's place.
