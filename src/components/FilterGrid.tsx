@@ -6,7 +6,8 @@ import { refCents, setById, summaryOf } from "@/lib/data";
 import { isPreorder } from "@/lib/preorders";
 import { rankProducts } from "@/lib/home-demand";
 import { LINES, lineById } from "@/lib/lines";
-import { ProductTile } from "@/components/ProductTile";
+import { ProductTile, tileView } from "@/components/ProductTile";
+import { TileList } from "@/components/TileList";
 import { ListControls, type LcGame, type LcSet } from "@/components/ListControls";
 
 /** How far the cheapest in-stock US store sits under TCGplayer's market price, in whole percent (0 when not under). */
@@ -43,7 +44,7 @@ export function FilterGrid({ items, id = "lc-grid", first = 40, games = false, n
       <noscript><style>{`.lc-x{display:flex!important}.lc{display:none!important}`}</style></noscript>
       <ListControls target={id} total={ranked.length} games={gameList} sets={setList.length > 1 ? setList : []} first={first} noun={noun} />
       <div id={id} className="pc-grid lc-grid">
-        {ranked.map((p, i) => <ProductTile key={p.id} p={p} lc={lcData(p)} folded={i >= first} eager={i < 4} />)}
+        <TileList tiles={ranked.map((p, i) => tileView({ p, lc: lcData(p), folded: i >= first || undefined, eager: i < 4 || undefined }))} />
       </div>
     </div>
   );

@@ -43,7 +43,8 @@ export const NOINDEX_SEALED_HUBS: ReadonlySet<string> = new Set(["tin"]);
 export const sealedHubIndexable = (slug: string): boolean => !NOINDEX_SEALED_HUBS.has(slug);
 
 export const rarityHref = (r: string | null) => (r && !SITE.sealedOnly ? `/cards/rarity/${raritySlug(r)}` : null);
-export const sealedHref = (t: string | null) => (t && t !== "Other" && t !== "Insert" ? `/sealed/${slugify(t)}` : null);
+/** A type's hub, or null when it has none: a type missing from SEALED_ORDER (Yu-Gi-Oh!'s "Bundle") linked a 404 (2026-12-22). */
+export const sealedHref = (t: string | null) => (t && t !== "Other" && SEALED_ORDER.includes(t) ? `/sealed/${slugify(t)}` : null);
 
 // The homepage's sealed shelf: booster boxes from the newest released sets
 // first, then other headline sealed (troves, tins, collections, decks) to fill

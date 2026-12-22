@@ -3768,6 +3768,15 @@ among the sealed. The rarity is now ignored for a listing with no card number wh
 Booster Display, or their case (`isBoosterName`, `lib/import/tcgcsv.ts`). A real single ("Fire Energy", a prize-pack promo) keeps
 its rarity and stays out. `tests/sealed-type.test.ts`.
 
+## 2026-12-22: Crawl audit: pages Google can read whole, and reach
+
+Bill: "I want fully optimised for crawling", and visitors first. From a crawl of the network's sites as phone and desktop Google.
+
+- **Long lists are sent once.** A list drawn by a server component goes out twice: as HTML, then again as React's data. Google reads only the first 2 MB (uncompressed) of a page. /sealed/booster-pack was 2.8 MB and /sealed/booster-box 2.3 MB; they are now 1.75 and 1.46 MB. The rows are now a `"use client"` component fed plain values: the server still writes the same HTML, but the data is only the values. Keep long lists that way; `tests/long-lists.test.ts`.
+- **The seasonal pages have a way in.** /boxing-day, /january-sales and /lunar-new-year were in the sitemap with no followed link to them. The Deal Finder links whichever is in season (`salesInSeason`), as one quiet text line.
+- **Google can fetch "the cards worth pulling".** The browser asks `/singles/api/open/group/<id>` for it and robots.txt blocked that path, so Google drew product and set pages without the list. That one path is now allowed under `*` (noindex, a day in the CDN); the long-tail bots' rule is unchanged.
+- **No link to a type hub that does not exist.** `sealedHref` answers null for a type outside `SEALED_ORDER` ("Bundle" linked /sealed/bundle, a 404).
+
 ## 2026-12-22: Primepull TCG removed and blocked
 
 Owner, on the decision card: "Remove and block it". It takes only Zelle, Chime, Revolut, Apple Pay, Wise, bank transfer or crypto, with payment instructions sent after the order; it names no address or
