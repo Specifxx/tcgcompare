@@ -26,7 +26,11 @@ const SINGLES_RETIRED = [
 // render refreshes it. No ISR write, no data-cache entry per page, nothing prerendered at build. The header never covers
 // /go (a redirect per click) or /api.
 const CDN_CACHE = "public, s-maxage=86400, stale-while-revalidate=86400";
-const CDN_PAGES = ["/singles", "/singles/scan", "/singles/sell", "/singles/sell/list", "/singles/sitemap.xml", "/singles/sitemaps/:file", "/singles/:game", "/singles/:game/:set", "/singles/:game/:set/:card", "/card/:slug", "/sets/:slug", "/sealed/:type", "/games/:slug", "/games/:slug/:type", "/preorders/:slug", "/stores/:key", "/drops/:id", "/data/reports/:id", "/tools/is-this-a-good-price/:slug"];
+// A single card's page is the long tail: 68K renders in 12 hours on 22 Dec (Vercel Observability, owner's cost cap), most of them a
+// crawler's first or daily visit to a card nobody else opens. Its price is the day's TCGplayer market price, so three days is the
+// longest a copy can show an older one (owner, 2026-12-22: Vercel spend over the US$6 cap).
+const CDN_SINGLES_CARD = "public, s-maxage=259200, stale-while-revalidate=86400";
+const CDN_PAGES = ["/singles", "/singles/scan", "/singles/sell", "/singles/sell/list", "/singles/sitemap.xml", "/singles/sitemaps/:file", "/singles/:game", "/singles/:game/:set", "/card/:slug", "/sets/:slug", "/sealed/:type", "/games/:slug", "/games/:slug/:type", "/preorders/:slug", "/stores/:key", "/drops/:id", "/data/reports/:id", "/tools/is-this-a-good-price/:slug"];
 
 // Sealed only (owner, 2026-11-06): the card hubs and card tools are gone; each old URL is a 301 to the nearest sealed
 // page, so links and search results keep working. A single card's own URL (/card/<slug>) is redirected by its page
@@ -93,6 +97,7 @@ module.exports = {
   async headers() {
     return [
       ...CDN_PAGES.map((source) => ({ source, headers: [{ key: "Vercel-CDN-Cache-Control", value: CDN_CACHE }] })),
+      { source: "/singles/:game/:set/:card", headers: [{ key: "Vercel-CDN-Cache-Control", value: CDN_SINGLES_CARD }] },
       // /giveaway rolls to the next round and shows the winner by itself (owner, 2026-12-03): force-dynamic, held six hours by the CDN.
       { source: "/giveaway", headers: [{ key: "Vercel-CDN-Cache-Control", value: "public, s-maxage=21600, stale-while-revalidate=86400" }] },
       {
