@@ -12,10 +12,12 @@ import {
   chooseHandles,
   crawlStoreKeys,
   crawlVerdict,
+  foreignPrint,
   idsInListing,
   lineOfCollection,
   MAX_HANDLES_PER_STORE,
   pickByAi,
+  pickByTitle,
   pickId,
   pickOffer,
   takeCrawl,
@@ -222,10 +224,37 @@ test("foreign, unfit and multiple listings: refused", () => {
     [{ title: "Legends of the Force Booster Box (Japanese)", handle: "lof-box-612345" }, "foreign"],
     [{ title: "Legends of the Force Booster Box", handle: "lof-box-jp-612345" }, "foreign"],
     [{ title: "Legends of the Force Booster Box - FR", handle: "lof-box-612345" }, "foreign"],
+    [{ title: "Legends of the Force - Display da 24 Buste (ITA)", handle: "lof-box-612345" }, "foreign"],
+    [{ title: "Legends of the Force Booster Box (Non-English)", handle: "lof-box-612345" }, "foreign"],
     [{ title: "Legends of the Force Booster Box - Damaged", handle: "lof-box-612345" }, "unfit"],
     [{ title: "Legends of the Force Booster Box (Pair)", handle: "lof-box-612345" }, "multiple"],
   ];
   for (const [over, why] of cases) assert.equal((pickId(crawled(listing(over)), ctx) as { refuse: string }).refuse, why, over.title);
+});
+
+test("a print's language stated in the page's label, its only option or its article number: refused; a title that says English is not", () => {
+  // Each read in the shops' own products.json on 22 Dec 2026.
+  const of = (title: string, over: Partial<ShopifyListing> = {}) => foreignPrint(listing({ title, ...over }));
+  const variant = (over: Partial<ShopifyListing["variants"][number]>) => ({ variants: [{ id: 1, title: "Default Title", price: "9.90", available: true, ...over }] });
+  const masters = "Dragon Ball Super Masters - Booster de 12 cartes B31 : Impact Beyond Dimensions";
+  assert.equal(of(masters, { body_html: "<ul><li><strong>Langue :</strong> Fran&ccedil;aise</li><li>Contenu : 12 cartes</li></ul>" }), "label");
+  assert.equal(of("Star Wars: Unlimited – Icons 2027 Edition (Starter Box)", { body_html: "<p>Sprache:&nbsp;Deutsch</p>" }), "label");
+  assert.equal(of("Weiss Schwarz | Booster Box 12 Sobres Tales of series", variant({ title: "Japonés" })), "option");
+  assert.equal(of("Inferno X Booster - Inferno X", variant({ title: "Japanisch / Regulär" })), "option");
+  assert.equal(of("Awakening of the New Era Booster Box (Non-English)", variant({ title: "Japanisch / Regulär" })), "option");
+  assert.equal(of("Dragon Ball Super - Booster de 12 cartes B17 : Ultimate Squad", variant({ sku: "DBS-ZBOO-02 / 2022-BT17-FR" })), "sku");
+  // Two languages on one page, an English title over a copied French article number, "ES" for Expansion Set, a sentence about a language.
+  assert.equal(of(masters, { body_html: "<p>Langue : Anglais ou Française</p>" }), undefined);
+  assert.equal(of("Flesh and Blood - Display Omens of the third age EN", variant({ sku: "FAB2607-FR" })), undefined);
+  assert.equal(of("DragonBall Super Card Game - Expansion Set BE14", variant({ sku: "DBS-BE14-ES" })), undefined);
+  assert.equal(of(masters, { body_html: "<p>Ships from our German warehouse. Talents: French artists.</p>" }), undefined);
+  // It is refused by its id, by its title and by the AI pass alike.
+  const said = { ...crawled(listing({ handle: "lof-booster-box-612345", body_html: "Langue : Française" })), ids: [] };
+  assert.equal(said.foreign, "label");
+  assert.deepEqual(pickId(crawled(listing({ handle: "lof-booster-box-612345", body_html: "Langue : Française" })), ctx), { refuse: "foreign", detail: "label" });
+  assert.deepEqual(pickByTitle(said, { ...ctx, inBand: () => true }, "EU"), { refuse: "foreign", detail: "label" });
+  const ai = new Map([[`shop.test|${said.title}`, { id: 612345, pass: true, reasons: [] }]]);
+  assert.deepEqual(pickByAi(said, "shop.test", { ...ctx, ai, inBandWide: () => true }, "EU"), { refuse: "foreign", detail: "label" });
 });
 
 test("variants: the cheapest available one; a listing whose variants are different products is refused", () => {

@@ -17,7 +17,7 @@
 import { wrongProductReason } from "./wrong-product";
 import type { GameLine, Market, Meta, Offer, Product, SetInfo, StoreConfig } from "@/lib/site-types";
 import { CURRENCY } from "@/lib/site-types";
-import { buildIndex, handleOf, hasWord, isForeign, isMulti, isPreorder, isUnfitListing, matchSealed, namesCardCode, rawHandleOf, type IndexOptions, type MatchIndex, type NumberStyle } from "./match";
+import { buildIndex, foreignByLabel, handleOf, hasWord, isForeign, isMulti, isPreorder, isUnfitListing, languageSaid, matchSealed, namesCardCode, rawHandleOf, saysEnglish, type IndexOptions, type MatchIndex, type NumberStyle } from "./match";
 import { sealedTypeOf } from "./tcgcsv";
 import { heldLaunchReference } from "./sanity";
 import { tokens } from "@/lib/slug";
@@ -41,6 +41,8 @@ export interface ShopifyListing {
   handle: string;
   tags?: string[] | string;
   product_type?: string;
+  /** The page's own text, already in products.json: read for its language label only (foreignPrint). */
+  body_html?: string | null;
   variants: ShopifyListingVariant[];
   images?: ShopifyImage[];
 }
@@ -75,6 +77,8 @@ export interface CrawlListing {
   ids: FoundId[];
   /** The kind of product its one variant's title names ("Booster Box"), when it names one. */
   variantKind?: string;
+  /** Set when the listing says outside its title that it is another language's print (foreignPrint): where it says so. */
+  foreign?: "label" | "option" | "sku";
   /** Set when the listing itself is unusable (its variants are different products, it has no price). */
   refuse?: string;
 }
@@ -192,12 +196,32 @@ export function pickOffer(p: Pick<ShopifyListing, "variants"> & { title?: string
   return { cents: Math.round(Number(v.price) * 100), inStock: !!v.available, variantId: v.id, ...(said ? { said } : {}) };
 }
 
+// A French or German shop's own article number for the translated print ("2026-BT30-FR"). Never "-ES" ("DBS-BE14-ES" is an Expansion Set).
+const FOREIGN_SKU = /[-_](?:FR|DE)$/;
+
+/**
+ * Where a listing says, outside its title, that it is another language's print: a label in its page's text ("Langue : Française"), its only
+ * option ("Japonés"), or its article number. A title that says English outranks them all. The shop's tags are not read: across the 1,042
+ * shops of the crawl they were wrong about as often as right ("Japanese" on an English Weiss Schwarz box, "Castellano" on a pack titled
+ * "(Inglés)"). DECISIONS.md, 2026-12-22.
+ */
+export function foreignPrint(p: Pick<ShopifyListing, "title" | "variants" | "body_html">): CrawlListing["foreign"] {
+  if (saysEnglish(p.title)) return undefined;
+  if (foreignByLabel(p.body_html)) return "label";
+  const vs = p.variants ?? [];
+  if (!vs.length) return undefined;
+  const option = (v: ShopifyListingVariant) => (v.title ?? "").split("/").map(languageSaid);
+  if (vs.every((v) => option(v).includes("foreign") && !option(v).includes("english"))) return "option";
+  return vs.every((v) => FOREIGN_SKU.test((v.sku ?? "").trim())) ? "sku" : undefined;
+}
+
 /** A Shopify product as the crawl keeps it. */
 export function toListing(p: ShopifyListing, base: string, lines: string[]): CrawlListing {
   const tags = Array.isArray(p.tags) ? p.tags : String(p.tags ?? "").split(",").map((t) => t.trim());
   const pick = pickOffer(p);
   const url = `${base}/products/${p.handle}`;
   const ids = idsInListing(p);
+  const foreign = foreignPrint(p);
   if ("refuse" in pick) return { lines, title: p.title, url, cents: 0, inStock: false, ids, refuse: pick.refuse };
   return {
     lines,
@@ -207,6 +231,7 @@ export function toListing(p: ShopifyListing, base: string, lines: string[]): Cra
     inStock: pick.inStock,
     ...(isPreorder(p.title, tags) ? { preorder: true } : {}),
     ...(pick.said ? { variantKind: pick.said } : {}),
+    ...(foreign ? { foreign } : {}),
     ids,
   };
 }
@@ -303,6 +328,7 @@ export function pickId(l: CrawlListing, ctx: PickContext): IdPick {
   if (l.refuse) return { refuse: "listing", detail: l.refuse };
   if (isUnfitListing(l.title) || NOT_SEALED_AS_SOLD.test(l.title)) return { refuse: "unfit" };
   if (isForeign(l.title) || isForeign(handleOf(l.url))) return { refuse: "foreign" };
+  if (l.foreign) return { refuse: "foreign", detail: l.foreign };
   const known = [...new Set(l.ids.map((x) => x.id).filter((id) => ctx.products.has(id)))];
   if (!known.length) return { refuse: "no-id" };
   if (known.length > 1) return { refuse: "two-ids", detail: known.join(",") };
@@ -353,6 +379,7 @@ export function pickByTitle(l: CrawlListing, ctx: PickContext, market: Market): 
   if (!l.inStock) return { refuse: "unconfirmed", detail: "out of stock" };
   if (isUnfitListing(l.title) || NOT_SEALED_AS_SOLD.test(l.title)) return { refuse: "unfit" };
   if (isForeign(l.title) || isForeign(handleOf(l.url))) return { refuse: "foreign" };
+  if (l.foreign) return { refuse: "foreign", detail: l.foreign };
   if (namesCardCode(l.title) || namesCardCode(rawHandleOf(l.url))) return { refuse: "unfit", detail: "single card code" };
   if (OTHER_QUANTITY.test(l.title)) return { refuse: "multiple", detail: "quantity" };
   const said = sealedTypeOf(l.title);
@@ -387,6 +414,7 @@ export function pickByAi(l: CrawlListing, host: string, ctx: PickContext, market
   if (l.ids.length || !l.inStock) return { refuse: "no-id" };
   if (isUnfitListing(l.title) || NOT_SEALED_AS_SOLD.test(l.title)) return { refuse: "unfit" };
   if (isForeign(l.title) || isForeign(handleOf(l.url))) return { refuse: "foreign" };
+  if (l.foreign) return { refuse: "foreign", detail: l.foreign };
   if (namesCardCode(l.title) || namesCardCode(rawHandleOf(l.url))) return { refuse: "unfit", detail: "single card code" };
   if (OTHER_QUANTITY.test(l.title)) return { refuse: "multiple", detail: "quantity" };
   if (!d.pass && !d.reasons.every((r) => r === "no-type")) return { refuse: "unconfirmed", detail: `ai guard: ${d.reasons.join(",")}` };

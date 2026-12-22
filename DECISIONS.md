@@ -3973,3 +3973,22 @@ the same here, over every in-stock store row whose web address names a language,
 - Only refuses. On 158,644 shop titles of DexCompare, MTG Compare and Rift Compare it refuses three more, all Spanish prints, and none of
   the 5,051 catalogue names. Not a web-address rule: Gamers Academy sells the English "Against the Odds" deck at an address ending "-de-kopie".
   `tests/match.test.ts`, `tests/crawl.test.ts`.
+
+## 2026-12-22: A shop that says "Langue : Française" on the product's page sells the French print
+
+The rule above reads titles. OP Compare's cheapest "OP-13" box in Europe turned out to be a French one whose title is plain and whose page
+says "Langue : Française", so we read what the 1,042 shops of our own crawl say about language anywhere in a listing (a read-only run over
+253,867 listings, 22 December).
+
+- **Three places are right every time**, and the crawl now refuses a listing by any of them (`foreignPrint`, `lib/import/crawl.ts`): a label in
+  the page's text ("Langue : Française", "Sprache: Deutsch"; `foreignByLabel`), the only option a listing has ("Japonés"), and a French or
+  German article number ("2026-BT30-FR"). A title in the other bracketed codes, "(ITA)", counts as a title does. `products.json` already
+  carries the page's text, so no shop is asked for anything more.
+- **Tags are not read.** They were wrong about as often as right: "Japanese" on Weiss Schwarz boxes titled "English", "Castellano" on a Star
+  Wars pack titled "(Inglés)", "Giapponese" on One Piece boxes titled "(EN)". A shop files a whole game under its tag.
+- A title that says English outranks all three: one shop's English "Omens of the Third Age" display carries the French article number it was
+  copied from. "-ES" is not read as Spanish: "DBS-BE14-ES" is an Expansion Set. "(Non-English)" no longer
+  counts as English.
+- It refuses 437 listings of the run, most of them single cards we never list. 14 were rows here, and eight of those the lowest price we
+  showed in Europe: four Dragon Ball Super Masters packs, Flesh and Blood's Dusk Till Dawn and Bright Lights boxes, and two Weiss Schwarz
+  boxes. `tests/crawl.test.ts`.
