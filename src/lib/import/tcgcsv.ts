@@ -89,6 +89,13 @@ export function sealedTypeOf(name: string): string {
   return "Other";
 }
 
+/** A name that can only be boosters to open: it ends in "Booster Pack", "Booster Box", "Booster Display" or their case.
+ *  TCGplayer sometimes puts a card's rarity on one ("Chromatic Ascension Booster Pack", rarity Common, 2026-12-22), and the
+ *  focus reads a rarity on a sealed listing as a single card filed among them, so the pack never got a page. */
+export function isBoosterName(name: string): boolean {
+  return /\bbooster (?:pack|box|display)(?: case)?$/i.test(name.trim());
+}
+
 function cents(v: number | null | undefined): number | null {
   return v == null || !Number.isFinite(v) ? null : Math.round(v * 100);
 }
@@ -211,7 +218,7 @@ export async function loadTcgcsv(now = new Date(), keepGroups: ReadonlySet<numbe
         kind: isCard ? "card" : "sealed",
         setId: g.groupId,
         number: ext.Number ?? null,
-        rarity: ext.Rarity && ext.Rarity !== "None" ? (SITE.rarityNames?.[ext.Rarity] ?? ext.Rarity) : null,
+        rarity: ext.Rarity && ext.Rarity !== "None" && (isCard || !isBoosterName(p.name)) ? (SITE.rarityNames?.[ext.Rarity] ?? ext.Rarity) : null,
         attrs,
         sealedType: isCard ? null : sealedTypeOf(p.name),
         image: p.imageCount === 0 ? null : p.imageUrl || null,
