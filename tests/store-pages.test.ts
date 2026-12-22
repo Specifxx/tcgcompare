@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { findUsSnippet, storeIndexable, storeStatsFrom, STORE_INDEX_MIN } from "@/lib/store-pages";
+import { readFileSync } from "node:fs";
+import { findUsSnippet, RETIRED_STORES, storeIndexable, storeStatsFrom, STORE_INDEX_MIN } from "@/lib/store-pages";
 import type { Offer, Product } from "@/lib/site-types";
 
 // Store pages (DECISIONS.md 2026-11-28): counts from today's offers only; "lowest" is a store's own in-stock price below every
@@ -35,4 +36,15 @@ test("a store page asks to be indexed only with enough in stock, and the link na
   assert.equal(storeIndexable({ key: "a", inStock: STORE_INDEX_MIN - 1, lowest: 0, games: [], lowestPicks: [] }), false);
   assert.equal(storeIndexable({ key: "a", inStock: STORE_INDEX_MIN, lowest: 0, games: [], lowestPicks: [] }), true);
   assert.equal(findUsSnippet("3dragons", "https://tcgprices.app"), '<a href="https://tcgprices.app/stores/3dragons">Find us on TCG Prices</a>');
+});
+
+test("a store our rules took off the list redirects to the store list instead of a 404", () => {
+  const blocked = Object.keys(JSON.parse(readFileSync(new URL("../data/store-blocklist.json", import.meta.url), "utf8")) as Record<string, string>);
+  const own = JSON.parse(readFileSync(new URL("../data/crawl/own-stores.json", import.meta.url), "utf8")) as { key: string }[];
+  assert.ok(RETIRED_STORES.has("primepulltcg"));
+  assert.ok(blocked.includes("primepulltcg.com"));
+  assert.deepEqual(own.filter((s) => RETIRED_STORES.has(s.key)), []);
+  const page = readFileSync(new URL("../src/app/stores/[key]/page.tsx", import.meta.url), "utf8");
+  const at = page.indexOf('permanentRedirect("/stores")');
+  assert.ok(at > 0 && at < page.indexOf("notFound();"));
 });

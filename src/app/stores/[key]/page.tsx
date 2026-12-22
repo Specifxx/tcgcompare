@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import Link from "@/components/Link";
 import { SITE } from "@/site.config";
 import { canon, SITE_URL } from "@/lib/site";
@@ -7,7 +7,7 @@ import { MARKET_LABEL } from "@/lib/site-types";
 import { money } from "@/lib/format";
 import { shortName } from "@/lib/names";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
-import { findUsSnippet, storeByKey, storeIndexable, storePath, storeStats } from "@/lib/store-pages";
+import { findUsSnippet, RETIRED_STORES, storeByKey, storeIndexable, storePath, storeStats } from "@/lib/store-pages";
 
 export const dynamic = "force-dynamic"; // one CDN copy per URL (next.config.js CDN_PAGES), never ISR
 
@@ -31,6 +31,7 @@ export function generateMetadata({ params }: { params: { key: string } }): Metad
 
 export default function StorePage({ params }: { params: { key: string } }) {
   const store = storeByKey(params.key);
+  if (!store && RETIRED_STORES.has(params.key)) permanentRedirect("/stores");
   if (!store) notFound();
   const s = storeStats().get(store.key);
   const where = MARKET_LABEL[store.market];

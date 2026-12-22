@@ -3767,3 +3767,13 @@ did: TCGplayer lists it with the rarity "Common", and `focusCatalog` treats a se
 among the sealed. The rarity is now ignored for a listing with no card number whose name ends in Booster Pack, Booster Box or
 Booster Display, or their case (`isBoosterName`, `lib/import/tcgcsv.ts`). A real single ("Fire Energy", a prize-pack promo) keeps
 its rarity and stays out. `tests/sealed-type.test.ts`.
+
+## 2026-12-22: Primepull TCG removed and blocked
+
+Owner, on the decision card: "Remove and block it". It takes only Zelle, Chime, Revolut, Apple Pay, Wise, bank transfer or crypto, with payment instructions sent after the order; it names no address or
+owner; it has a US$350 minimum order our rows never showed; and it sat at a median 70% of the other US stores on the 59 products we
+could compare. No buyer complaint was found, so no page calls it a scam: it is simply absent.
+
+It is in `data/store-blocklist.json` (the import, the vetting and the probe all read it) and out of `data/crawl/own-stores.json`.
+DexCompare drops it the same day, so no sister feeds its prices here. Its rows leave with the next import.
+- `/stores/primepulltcg` redirects to `/stores` (`RETIRED_STORES`, `lib/store-pages.ts`): a page we published never 404s.
