@@ -3863,3 +3863,20 @@ Compare's charts changed the same day.
 - The dear row is real. "FINAL FANTASY - Collector Booster Display Master Case" shows US$48,000 because that is TCGplayer's market
   price, and Buy US$50,000 is its lowest listing there.
 - Title, heading, description and address are unchanged. `tests/hot100.test.ts`.
+
+## 2026-12-22: Bing hears about a page when it is live, and again when it says something new
+
+- Owner, 22 December: AI answers matter ("we need to focus"), then "what about yahoo and bing". Copilot, Yahoo and most of DuckDuckGo
+  answer from Bing's index, and IndexNow is how a site tells Bing that a page changed. Google does not take it.
+- What was wrong. The ping ran minutes after the data commit, before Vercel had built it: a new product's page was still a 404 and a
+  changed one still its old self. The 49 pre-order pages, `/sealed/<type>` and most other lists were never on its list. A set, game or
+  type page was sent once and never again, though its prices change every day; and today's new first line on every page would have gone
+  unsaid.
+- Now (`scripts/indexnow-submit.ts`) the list is the sitemap itself plus the set and product pages open to these engines but held back
+  from Google: 4,540 pages. Set, pre-order, game and type pages go again when their first line names another price or shop or is worded
+  anew (its day left out), guides when edited, the home page and the lists of the day's prices once a day, products when their cheapest
+  US store price moves 5% as before, and every product once when the sentence they all carry is worded anew. Still never everything on
+  each refresh, still at most 1,000 a run: this first round takes five runs, a day and a bit.
+- `scripts/wait-release.sh` holds the ping until Vercel says this run's own commit is live (at most 25 minutes). Not live: nothing is
+  sent, nothing is recorded, and the pages stay due. The ops check "Bing ping" is amber after three days without an accepted ping.
+- Read around 5 January in Bing Webmaster: indexed pages (541 on 22 December) and Copilot citations (66 in the week to 20 December).
