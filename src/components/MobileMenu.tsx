@@ -67,6 +67,7 @@ export function MobileMenu({ groups, className = "" }: { groups: NavGroup[]; cla
 /** The sheet: everything the site has, in lib/nav.ts's groups (product types, sets, deals and stock, the rest), the markets, About and Contact. No ad: the
  *  navigation carries none since 2026-11-13 (the eBay search button is gone with the header's eBay link). */
 export function MenuSheet({ groups, pathname, onClose: close }: { groups: NavGroup[]; pathname: string; onClose: () => void }) {
+  const here = groups.find((g) => g.links.some((l) => isActivePath(pathname, l.href)));
   return (
     <div className="page pb-5">
       <div className="flex h-[var(--hdr)] items-center gap-3 border-b border-line">
@@ -81,10 +82,14 @@ export function MenuSheet({ groups, pathname, onClose: close }: { groups: NavGro
       <MenuAccount onNavigate={close} />
 
       <nav aria-label="Sections" className="mt-1">
+        {/* A few plain rows that open (Bill, 2026-12-22): every link at once was a wall. The group with this page in it starts open. */}
         {groups.map((g) => (
-          <section key={g.title} className="border-b border-line py-3">
-            <p className="eyebrow mb-1.5 px-2">{g.title}</p>
-            <ul className="grid grid-cols-2 gap-x-2 sm:grid-cols-3">
+          <details key={g.title} name="site-menu-group" className="menu-group" open={g === here}>
+            <summary>
+              {g.title}
+              <Icon name="chevron-down" size={20} />
+            </summary>
+            <ul className="grid grid-cols-2 gap-x-2 pb-3 sm:grid-cols-3">
               {g.links.map((l) => {
                 const active = isActivePath(pathname, l.href);
                 return (
@@ -101,7 +106,7 @@ export function MenuSheet({ groups, pathname, onClose: close }: { groups: NavGro
                 );
               })}
             </ul>
-          </section>
+          </details>
         ))}
       </nav>
 
@@ -111,9 +116,6 @@ export function MenuSheet({ groups, pathname, onClose: close }: { groups: NavGro
       </div>
 
       <p className="mt-4 flex flex-wrap gap-x-5 gap-y-1 px-2 text-sm">
-        <a href="/account" onClick={close} className="inline-flex min-h-10 items-center font-semibold text-ink hover:underline">
-          Sign in / My watches
-        </a>
         <Link href="/about" onClick={close} className="inline-flex min-h-10 items-center text-muted hover:text-ink">
           About &amp; how it works
         </Link>

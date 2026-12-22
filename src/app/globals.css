@@ -2302,21 +2302,6 @@ table .btn-primary, table .btn-tcg {
 }
 
 /* Shopping surfaces. Keep layout stable while focus, selections and prices change. */
-.hero {
-  background:
-    radial-gradient(ellipse at 90% 12%,rgb(var(--brand) / .115),transparent 53%),
-    radial-gradient(ellipse at 4% 105%,rgb(var(--brand) / .055),transparent 50%),
-    rgb(var(--bg)) !important;
-}
-.hero::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background: radial-gradient(rgb(var(--ink) / .16) .8px,transparent 1px) 0 0/16px 16px;
-  mask-image: linear-gradient(105deg,transparent 48%,#000 100%);
-}
 .hero .hero-h1 { line-height: 1.04 !important; letter-spacing: -.045em !important; text-wrap: balance; }
 .hero-search form.border, .hero-search > input {
   border-radius: 17px !important;
@@ -2379,7 +2364,7 @@ table .btn-primary, table .btn-tcg {
   .hero .hero-h1:not(.hero-h1-long) { font-size: clamp(2rem,9.5vw,2.65rem) !important; }
 }
 @media (hover:hover) and (pointer:fine) {
-  :is(.pc-link,.hg-link):hover { border-color: rgb(var(--brand) / .48); box-shadow: 0 10px 28px -14px rgb(var(--brand) / .32); }
+  :is(.pc-link,.hg-link):hover { border-color: rgb(var(--brand) / .48); }
   :is(.or-row,[data-store-prices] tbody tr):hover { box-shadow: inset 3px 0 rgb(var(--brand) / .72); }
   .ce-planner [aria-pressed=false]:hover, .ce-limit:hover { border-color: rgb(var(--brand)); }
 }
@@ -2391,11 +2376,6 @@ table .btn-primary, table .btn-tcg {
   :is(.pc-link,.hg-link,.ce-planner,.or-row,[data-store-prices],.hero-search) :is(.btn-primary,button[type=submit]):active { scale: .975; }
   .ce-price-control:not([hidden]),.ce-planner section[aria-live] { animation: ce-reveal .19s ease-out; }
   @keyframes ce-reveal { from { opacity: .65; translate: 0 3px; } to { opacity: 1; translate: 0 0; } }
-  @media (hover:hover) and (pointer:fine) {
-    :is(.pc-link,.hg-link):hover { translate: 0 -3px; }
-    :is(.pc-link,.hg-link) :is(.pc-img,.hg-plate img) { transition: scale .32s cubic-bezier(.2,.8,.2,1); }
-    :is(.pc-link,.hg-link):hover :is(.pc-img,.hg-plate img) { scale: 1.045; }
-  }
 }
 
 .ce-price-control input[type=range]:focus-visible { outline-offset: 0; border-radius: 6px; }
@@ -2405,25 +2385,7 @@ table .btn-primary, table .btn-tcg {
 }
 /* Give search and region selection immediate priority even on slower phones. */
 .hero .hero-in > .rise, .hero .hero-in > .rise-solid { animation: none !important; opacity: 1; transform: none; }
-@media (min-width: 960px) {
-  .hero::after {
-    content: "";
-    pointer-events: none;
-    position: absolute;
-    z-index: -1;
-    width: 62%;
-    height: 140%;
-    right: -19%;
-    top: -26%;
-    transform: rotate(-24deg);
-    background: repeating-radial-gradient(ellipse at 55% 48%,transparent 0 19px,rgb(var(--brand) / .18) 20px,transparent 21px 27px);
-    mask-image: radial-gradient(ellipse at 54% 42%,#000 8%,transparent 66%);
-  }
-}
-/* The rings above are rotated and hang 19% past the hero's right edge. On the home page's panel (.store-hero, overflow visible
-   for the search suggestions) that made the whole desktop page scroll 199px sideways into nothing (live, 2026-12-22). The panel
-   is a solid block and needs no rings; any other hero clips them at its own edge. */
-.store-hero::after { content: none; }
+/* Any other hero clips at its own edge (2026-12-22, a rotated ornament had scrolled the desktop home 199px sideways). */
 .hero:not(.store-hero) { overflow-x: clip; }
 @media (max-width: 767px) {
   .hg-slot:has(.hg-link) { height: auto; padding-block: 4px; border-width: 0; }
@@ -2578,3 +2540,84 @@ html[data-xp-tg1="glow"] [data-tcg-row] a.btn-primary {
   .answer-line > span, .answer-line::before { grid-area: 1 / 1; }
   .answer-line::before { content: attr(data-hold); visibility: hidden; }
 }
+
+/* clean-look:start ─ Bill, 2026-12-22: "very clean websites … less like AI slop … clean and easy to understand", the bar being Apple and
+   Google; phones first. Colour, spacing and placement only: no URL, heading, price, ranking or ad changes. DECISIONS.md, 2026-12-22. */
+
+/* 1. Labels are words, not a terminal: no small monospaced capitals over headings, tables and the hero. Figures keep the mono. */
+.k, .kicker, .eyebrow, .hero-pill, .hero-meta, .feature-kicker, .pc-game, th { font-family: var(--v2-sans); }
+.eyebrow, .kicker, .feature-kicker { font-size: 0.8125rem; letter-spacing: 0; text-transform: none; }
+table thead th { font-size: 12px !important; letter-spacing: 0; text-transform: none; }
+/* The row's title and its "See all" say it; the kicker above only said the title again. */
+.store-row-kicker { display: none; }
+
+/* 2. The banner hero: one flat ground, one ink for the headline. */
+.store-hero { background: rgb(18 22 38) !important; }
+:root .store-hero .hero-h1 .text-brand, :root[data-theme] .store-hero .hero-h1 .text-brand { color: inherit !important; }
+.store-hero .hero-pill {
+  font-size: 0.875rem !important;
+  font-weight: 500;
+  letter-spacing: 0 !important;
+  text-transform: none;
+}
+.hero-pill-dot { display: none; }
+.store-hero .hero-search :is(input, form.border) { box-shadow: none !important; }
+.store-hero .hero-search input:focus { box-shadow: 0 0 0 3px rgb(var(--brand) / 0.6) !important; }
+.store-hero .hero-meta { border-top: 0; padding-top: 0; column-gap: 1.25rem; font-size: 0.875rem; }
+.store-hero .hero-meta b { font-size: inherit; }
+.store-hero .hero-meta > span[aria-hidden] { display: none; }
+.showcase-1 { transform: none; }
+.showcase-link { box-shadow: none; }
+.showcase-link:hover, .feature-banner:hover { transform: none; }
+@media (min-width: 640px) {
+  nav[data-sister-sites] { max-width: none; justify-content: flex-start; padding-inline: 0; }
+}
+
+/* 3. The header's controls. Below the menu's width they are plain icons with a 44px target, not a row of boxes; from xl the row runs
+   wider than the page, so the sections, the search and Sign in fit a laptop. */
+.hdr { background-color: rgb(var(--bg)) !important; }
+@media (max-width: 1279.98px) {
+  .hdr > .page { gap: 0.25rem; }
+  .hdr :is(.ce-cart-link, button[aria-controls="site-menu"]) {
+    border-color: transparent !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+}
+@media (max-width: 639.98px) {
+  .hdr-search:not(:focus-within) input { border-color: transparent; background: transparent; cursor: pointer; }
+  .hdr-search:not(:focus-within) form[role="search"] svg { color: rgb(var(--ink)); }
+}
+@media (min-width: 1280px) {
+  .hdr > .page { max-width: 90rem; }
+}
+
+/* 4. The phone menu: a few plain rows that open, then the markets. One group is open at a time. */
+.menu-group { border-bottom: 1px solid rgb(var(--line)); }
+.menu-group > summary {
+  display: flex;
+  min-height: 3.5rem;
+  align-items: center;
+  justify-content: space-between;
+  padding-inline: 0.5rem;
+  font-size: 1.1875rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  cursor: pointer;
+  list-style: none;
+}
+.menu-group > summary::-webkit-details-marker { display: none; }
+.menu-group > summary > svg { color: rgb(var(--muted)); transition: rotate 0.18s ease; }
+.menu-group[open] > summary > svg { rotate: 180deg; }
+@media (prefers-reduced-motion: reduce) { .menu-group > summary > svg { transition: none; } }
+/* The old header rule above names every <header>, so each page's title block drew the site bar's line and solid colour. */
+main header:not([class*="border-b"]) { background: none !important; border-bottom: 0 !important; }
+
+/* The saving on a tile's photo: dark green words on white, as on DexCompare. */
+.pc-badge { font-family: inherit !important; background: #fff !important; color: #0b6b39 !important; border: 1px solid rgb(var(--line)); }
+/* Phones: no empty second row under the search (the three products beside it draw from lg), and the way back sits close to the page. */
+@media (max-width: 1023.98px) {
+  .store-hero .store-hero-in { row-gap: 0; padding-bottom: 28px; }
+  main nav[aria-label="Breadcrumb"] { margin-bottom: -1rem; }
+}
+/* clean-look:end */

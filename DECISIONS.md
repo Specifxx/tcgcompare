@@ -3760,6 +3760,21 @@ that ends on the shop's page names and links the shop, not us.
 - MTG Compare links straight to its stores and is left as the comparison. Read about 5 January: ChatGPT visitors for each page it
   opened (before: DexCompare 2.9%, MTG Compare 2.9%, TCG Prices 3.7%). `tests/ai-reader.test.ts`.
 
+## 2026-12-22: The clean look: one ink, no glow, a menu you can read (Bill: "very clean websites … less like AI slop")
+
+Bill, 22 Dec: "i want these websites to look less like AI slop and more like state of the art with no bugs", "visitor friendly first",
+"apple and google's selling point is that they are clean and easy to understand. We want to be the same". The rules, on DexCompare, MTG
+Compare, TCG Prices and RiftCompare:
+
+- The styles are one block at the end of `globals.css` (`clean-look:start … end`). To undo it, delete the block.
+- Headlines are one ink; labels are words, not small spaced capitals. No glows, rings, dot grids or colour washes behind a page, and no
+  card lifts under the pointer. The brand colour is for what you can press.
+- The phone menu is one list of groups; tap one to open it. The second "Sign in" link in it is gone.
+- The dark shop banner stays (owner-approved, 28 Nov), flat. The saving badge is dark green words on white. `header {}` no longer puts a
+  line under every page's title.
+- Nothing changed in the URLs, titles, headings, prices, ranking, ads or structured data, nor in the palette (test th1 runs to 2 Jan).
+- The approved slogan "Every price. One look." opens the home page's sentence.
+
 ## 2026-12-22: A booster TCGplayer gives a card's rarity is still a booster
 
 "Chromatic Ascension Booster Pack" (710674, DBS Masters, US$5.85) had no page from its release on 27 Nov, while its box and case
