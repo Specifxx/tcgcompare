@@ -32,7 +32,6 @@ import { inlineReady } from "@/lib/inline-ads";
 import { Section } from "@/components/Section";
 import { adSearch, cardAds } from "@/lib/card-ads";
 import { GameRows } from "@/components/GameRows";
-import { MascotGuide } from "@/components/MascotGuide";
 import { gameViews } from "@/lib/game-hubs";
 import { homeDescription } from "@/lib/site-copy";
 import { HOME_DEMAND, rankBy, rankProducts } from "@/lib/home-demand";
@@ -75,7 +74,7 @@ const shortDate = (iso: string | null) => (iso ? new Date(`${iso}T00:00:00Z`).to
 
 /**
  * The home page as a shop window (owner, 2026-11-28: "it should look more like a store, similar to how TCG Player structures their
- * homepage"; DECISIONS.md). In order: the banner hero (words, the search and Penny, with today's three most-opened products beside
+ * homepage"; DECISIONS.md). In order: the banner hero (words, the search, with today's three most-opened products beside
  * them from lg up), the game tiles on a phone (the game bar under the header does it from md up), two feature banners (the release
  * on pre-order and today's deals), rows of products (best sellers, booster boxes, pre-orders, deals, the newest set), every game,
  * the page's one ad block, the guides folded to a line and the questions. This replaces the minimal look of 2026-11-13.
@@ -186,11 +185,7 @@ export default function Home() {
         <div className="hero-search rise" style={riseAt(2)}>
           <SearchBox big />
         </div>
-        {/* Penny suggests a first search (owner, 2026-11-27: "a little mascot saying, hey, search this term here"). Not on phones
-            (owner, 2026-12-21: "a search bar and 21 things I could click" before any product): the title and the search only there. */}
-        <div className="max-md:hidden">
-          <MascotGuide examples={["Prismatic Evolutions", "Elite Trainer Box", "OP-13"]} compact />
-        </div>
+        {/* Penny (the mascot's search hints) is gone (owner, 2026-12-12 audit: 0.5 taps per 100 home visitors, under the 2 bar). */}
         <p className="hero-meta rise" style={riseAt(5)}>
           {m ? (
             <>

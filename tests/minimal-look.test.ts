@@ -169,7 +169,7 @@ test("the home page as a shop window (owner, 2026-11-28): banner hero, feature b
   assert.doesNotMatch(hero, /InlineAds|EbayCallout|AdSlot|cardAds/, "no ad in the hero");
   assert.match(hero, /<h1 className="hero-h1 rise-solid">\s*<span className="text-brand">\{SITE\.gameShort\}<\/span> Booster Box Prices\s*<\/h1>/, "the same headline");
   assert.match(hero, /<SearchBox big \/>/);
-  assert.match(hero, /<MascotGuide /);
+  assert.doesNotMatch(hero, /<MascotGuide /, "Penny removed (2026-12-23)");
   // What left the page for good stays gone.
   assert.doesNotMatch(code(page), /HeroCards|HeroSparks|CreatorsBubble|SiteReviews|GameTiles|KitGrid|SealedHero\b|hero-band|AdSlot|GameMarquee/);
   for (const f of ["components/SideNav.tsx", "components/SealedHero.tsx", "components/HeroSparks.tsx", "components/home/HeroCards.tsx", "components/creators/CreatorsBubble.tsx"])
