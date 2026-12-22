@@ -4020,6 +4020,12 @@ the table, so today it told a Pokémon buyer about hololive and Fusion World.
 - A game is left out when no US store has a box in stock, or when no second US store is within a fifth of the price.
 - Title, description, heading and URL are unchanged until the core-update freeze ends (25 Dec). `tests/booster-box-cost.test.ts`.
 
+## Blank product photos show the site's mark (Bill, 2026-12-22)
+
+The live audit found dead store photos leaving empty tiles. `ImageFallback` (one listener in the layout) retries a failed photo once,
+then shows the site's mark at 35% on the same plate. It also catches a photo that failed before the script ran. Nothing moves, and
+no store photo is copied or replaced in our data. `tests/image-fallback.test.ts`.
+
 ## 2026-12-22: "Cheapest" in the first line means in stores, and TCGplayer's lower price stands beside it
 
 The first line of a product page said "Cheapest in-stock price for X in the US … at Shop B" from store rows only, while the table under it
