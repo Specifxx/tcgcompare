@@ -41,6 +41,7 @@ import { NavBoost } from "@/components/NavBoost";
 import { AskSheet } from "@/components/AskSheet";
 import { adSearch, cardAds, sealedRailAds } from "@/lib/card-ads";
 import { ReturnBeacon } from "@/components/ReturnBeacon";
+import { VisitSignals } from "@/components/VisitSignals";
 import { XpRoot, XpSeen, XpSeenIf } from "@/components/Xp";
 import { XP_BOOT_SCRIPT } from "@/lib/xp";
 import { BX_BOOT_SCRIPT } from "@/lib/bx-boot";
@@ -176,6 +177,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <ShareArrival />
         <EmbedArrival />
         <ReturnBeacon />
+        <VisitSignals products={["card"]} />
         <BxTracker />
         <XpRoot />
         <XpSeen id="wt1" deep />

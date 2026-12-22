@@ -5,6 +5,7 @@ import { track } from "@vercel/analytics";
 import { SearchBox } from "./SearchBox";
 import { FamilySearch } from "./FamilySearch";
 import { SinglesHits } from "./SinglesHits";
+import { missWords } from "@/lib/visit-signals";
 
 interface Hit { slug: string; href?: string; name: string; set: string; image: string | null; price: string }
 
@@ -36,7 +37,7 @@ export function SearchResults() {
         setCorrected(d.corrected ?? null);
         setPopular(d.popular ?? []);
         // Funnel (owner's UX review, 24): searches that found nothing, so the next fix is the one people need.
-        if (!d.hits.length) track("search_none", { q: q.toLowerCase().slice(0, 40), page: "search" });
+        if (!d.hits.length) track("search_none", { q: missWords(q), page: "search" });
         else if (d.corrected) track("search_corrected", { q: q.toLowerCase().slice(0, 40), to: d.corrected.slice(0, 40) });
       })
       .catch(() => live && setHits([]));
