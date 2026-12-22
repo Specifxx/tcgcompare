@@ -2420,6 +2420,11 @@ table .btn-primary, table .btn-tcg {
     mask-image: radial-gradient(ellipse at 54% 42%,#000 8%,transparent 66%);
   }
 }
+/* The rings above are rotated and hang 19% past the hero's right edge. On the home page's panel (.store-hero, overflow visible
+   for the search suggestions) that made the whole desktop page scroll 199px sideways into nothing (live, 2026-12-22). The panel
+   is a solid block and needs no rings; any other hero clips them at its own edge. */
+.store-hero::after { content: none; }
+.hero:not(.store-hero) { overflow-x: clip; }
 @media (max-width: 767px) {
   .hg-slot:has(.hg-link) { height: auto; padding-block: 4px; border-width: 0; }
   .hg-slot .hg-link { min-height: 88px; }
