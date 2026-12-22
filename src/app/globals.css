@@ -2385,6 +2385,8 @@ table .btn-primary, table .btn-tcg {
 }
 /* Give search and region selection immediate priority even on slower phones. */
 .hero .hero-in > .rise, .hero .hero-in > .rise-solid { animation: none !important; opacity: 1; transform: none; }
+/* Any other hero clips at its own edge (2026-12-22, a rotated ornament had scrolled the desktop home 199px sideways). */
+.hero:not(.store-hero) { overflow-x: clip; }
 @media (max-width: 767px) {
   .hg-slot:has(.hg-link) { height: auto; padding-block: 4px; border-width: 0; }
   .hg-slot .hg-link { min-height: 88px; }
