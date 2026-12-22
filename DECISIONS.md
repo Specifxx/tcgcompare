@@ -3936,3 +3936,20 @@ neither, so those shops would have gone from this site.
   DexCompare's products and 12 of MTG Compare's are read that were not, each read by hand: the Flowing Fists, Nauctis and Darkhold
   Destiny cases, the Mega Charizard X and Y tins, the Ascended Heroes and Zarude two-pack blisters.
 - The Booster Box Index (`scripts/box-index-edition.ts`) reads New Zealand by the same rule. `tests/sister-tcg-ids.test.ts`.
+
+## 2026-12-22 — The Hot 100's link picture shows the products, and guide photos that exist
+
+A Reddit link post shows its title and one picture. MTG Compare's Hot 100 brought 4,717 phones from one post in November, so the picture is
+part of the post. We opened the link picture of 53 pages here.
+
+- **`/hot-100` drew names in small type that ran over themselves.** It is now three rises beside three drops, each with TCGplayer's photo,
+  its change and its price, in the shop's own light look (`lib/og/list-card.tsx`; Archivo and IBM Plex Mono as static woff files, because
+  the drawer reads neither woff2 nor variable fonts). The rows are the page's own (`hotChart`, `hotDrops`), it is drawn once a day, and a
+  photo that fails leaves its place empty. `/movers`, the Deal Finder and product pages stay text only: one picture a page would be tens of
+  thousands of PNGs (the cost rule of 8 November).
+- **12 guides pointed at products TCGplayer has no picture of** (new boxes and pre-orders: Ignition of X, Umamusume, Gurren Lagann, the
+  Flowing Fists case), so `/blog`, the home page's guides and eight link previews showed a broken picture. The catalogue already knows
+  (`image: null`). A guide whose box has no picture yet shows its set's own cards: Ignition of X its chase cards, the star-rarity guide the SR
+  and the SR*** of the one Rem it writes about, the card-number guide the three games' cards.
+- **Both Flesh and Blood guides showed a Dragon Ball box**, and now show Flesh and Blood's.
+- `tests/blog-photos.test.ts` fails on a product without a picture and on another game's product; `tests/hot100.test.ts` pins the picture.

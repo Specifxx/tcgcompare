@@ -79,3 +79,25 @@ test("the chart opens the page, and no name is cut", () => {
   // The top three again, as a block of their own, only where there is room for both.
   assert.match(page, /<div className="hidden sm:block">\s*<SealedQuickBuy/);
 });
+
+// The picture a link to the chart shows (2026-12-22): three rises and three drops with TCGplayer's own photos, in the site's typefaces.
+test("the link picture draws real product photos, and a photo that fails leaves a plain tile", async () => {
+  const { changeText, clipName, photoData } = await import("../src/lib/og/list-card");
+  assert.equal(clipName("Pokemon GO Booster Pack", 52), "Pokemon GO Booster Pack");
+  assert.equal(clipName("Secret Lair Drop: Secret Lair x Dune: Deserts of Arrakis - Non-Foil Edition", 52), "Secret Lair x Dune: Deserts of Arrakis - Non-Foil…");
+  assert.equal(clipName("Secret Lair Drop: Showcase: Read The Fine Print - Traditional Foil Edition", 52), "Secret Lair Drop: Showcase: Read The Fine Print…");
+  assert.equal(changeText(128.04), "+128%");
+  assert.equal(changeText(9.96), "+10%");
+  assert.equal(changeText(4.6), "+4.6%");
+  assert.equal(changeText(-62), "−62%");
+  assert.equal(await photoData(null), null);
+  assert.equal(await photoData("/images/none.webp"), null);
+  // Files satori can read, written out so that the build ships them with the route.
+  const src = fs.readFileSync("src/lib/og/list-card.tsx", "utf8");
+  for (const f of ["Archivo-600.woff", "Archivo-800.woff", "IBMPlexMono-600.woff"]) {
+    assert.ok(src.includes(`"src/lib/og/fonts/${f}"`), f);
+    assert.equal(fs.readFileSync(`src/lib/og/fonts/${f}`).subarray(0, 4).toString("latin1"), "wOFF", f);
+  }
+  // next/og joins its own year-long header onto a "Cache-Control" written with capitals.
+  assert.match(src, /"cache-control": "public, max-age=3600, s-maxage=86400"/);
+});
