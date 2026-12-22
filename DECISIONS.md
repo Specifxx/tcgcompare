@@ -3885,3 +3885,14 @@ Compare's charts changed the same day.
 
 The owner asked for one urgent release of everything merged on 22 December ("When all pending tasks are done do an urgent deploys of all
 these changes"), rather than waiting for the next scheduled build. This entry is that release; no code changes with it.
+
+## 2026-12-22: Every page fits its window
+
+After the day's release every kind of live page was opened at 13 widths, from a 320px phone to a 1440px computer: 53 pages of 35 kinds
+here. Three were wider than the window, so the page slid sideways: the two sale pages by 15px at 320px, and `/data` by 10 to 50px on
+phones up to 360px.
+
+- The sale list was a bare `grid`, whose one column is as wide as its widest row (the email box inside it). It says `grid-cols-1` now,
+  and a row's word column `minmax(0,1fr)`: both shrink.
+- `/data`'s credit line is one long piece of code; it breaks now.
+- `tests/fits-the-window.test.ts`. No words, links or addresses changed.
