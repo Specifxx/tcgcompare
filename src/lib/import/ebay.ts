@@ -30,7 +30,7 @@
 //      before any other market's, so a quota stop mid-run cuts the UK and
 //      Australia, never the US, and any slots the other markets leave unused
 //      go back to the US's next-ranked products.
-import { ebayQueryOf } from "@/lib/lines";
+import { ebayQueryOf, lineOfSet } from "@/lib/lines";
 import { SITE } from "@/site.config";
 import { EBAY_CAMPAIGN_ID } from "@/lib/affiliate";
 import type { Market, Offer, Product, SetInfo } from "@/lib/site-types";
@@ -501,6 +501,27 @@ export function listingMatches(p: Product, title: string): boolean {
   return need.filter((t) => haveS.has(sing(t))).length / Math.max(1, need.length) >= 0.8;
 }
 
+/** What one search asks eBay for. `ref`: the price window's middle, in the marketplace's currency; null, no window (a pre-order). */
+export function searchParams(p: Product, market: Market, ref: number | null): URLSearchParams {
+  // Sealed searches the whole Collectible Card Games category (2536): cases,
+  // decks, tins and gift sets are listed outside "Sealed Booster Boxes", and
+  // listingMatches() decides what counts.
+  const category = p.kind === "card" ? SITE.ebay.singlesCategoryId : "2536";
+  return new URLSearchParams({
+    q: queryFor(p),
+    category_ids: category,
+    // The language its seller filed it under, for a game whose Japanese box carries the same name (GameLine.ebayEnglish).
+    ...(lineOfSet(setLine.get(p.setId))?.ebayEnglish ? { aspect_filter: `categoryId:${category},Language:{English}` } : {}),
+    // Under half of market is far likelier a fake, a damaged or foreign copy
+    // than a real bargain on a card this valuable.
+    filter: searchFilter(market, ref),
+    sort: "price",
+    // One call whatever the number: the cheapest listings are where the parts, the lots and the fakes are, so 25 often
+    // ended before the first right one (2026-12-22).
+    limit: "50",
+  });
+}
+
 export async function searchLowest(
   token: string,
   p: Product,
@@ -514,21 +535,7 @@ export async function searchLowest(
   if (!mp) return null;
   // No market price yet (a pre-order): no price window, the matcher decides.
   const ref = refUsdCents == null ? null : (refUsdCents / 100) * fxUsd; // in the marketplace currency
-  const params = new URLSearchParams({
-    q: queryFor(p),
-    // Sealed searches the whole Collectible Card Games category (2536): cases,
-    // decks, tins and gift sets are listed outside "Sealed Booster Boxes", and
-    // listingMatches() decides what counts.
-    category_ids: p.kind === "card" ? SITE.ebay.singlesCategoryId : "2536",
-    // Under half of market is far likelier a fake, a damaged or foreign copy
-    // than a real bargain on a card this valuable.
-    filter: searchFilter(market, ref),
-    sort: "price",
-    // One call whatever the number: the cheapest listings are where the parts, the lots and the fakes are, so 25 often
-    // ended before the first right one (2026-12-22).
-    limit: "50",
-  });
-  const res = await fetch(`https://api.ebay.com/buy/browse/v1/item_summary/search?${params}`, {
+  const res = await fetch(`https://api.ebay.com/buy/browse/v1/item_summary/search?${searchParams(p, market, ref)}`, {
     headers: {
       Authorization: `Bearer ${token}`,
       "X-EBAY-C-MARKETPLACE-ID": mp.id,
