@@ -64,3 +64,18 @@ test("the biggest drops: the same week and floor, the other way, biggest fall fi
   assert.deepEqual(hotDrops(inputs, D).map((r) => [r.item, r.rank, r.change]), [["down40", 1, -40], ["down10", 2, -10]]);
   assert.equal(hotDrops(inputs, D, { max: 1 }).length, 1);
 });
+
+// A visitor from a shared link comes for the list (2026-12-22): photo, whole name, the price that moved and a Buy button in every row,
+// the first product on a phone's first screen, and how it is worked out under it.
+test("the chart opens the page, and no name is cut", () => {
+  const src = fs.readFileSync("src/app/hot-100/page.tsx", "utf8");
+  assert.doesNotMatch(src, /truncate|line-clamp/);
+  assert.match(src, /imageAt\(p\.image, "200w"\)/);
+  assert.match(src, /<HotBuy item=\{buyItem\(p\)\} \/>/);
+  const page = src.slice(src.indexOf("export default"));
+  const chart = page.indexOf("rows.slice(0, HOT_FIRST)");
+  assert.ok(chart > 0 && chart < page.indexOf("<KeepUpStrip"), "the email box stands after the tenth row");
+  assert.ok(chart < page.indexOf("<ShareButton") && chart < page.indexOf("How it works"));
+  // The top three again, as a block of their own, only where there is room for both.
+  assert.match(page, /<div className="hidden sm:block">\s*<SealedQuickBuy/);
+});
