@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { storePriceTrusted, ebayReferenceUsd, ebayTrusted, tcgplayerOfferCents, launchReferenceCents, heldLaunchReference, heldCentsFor, nextLaunchRefs, LAUNCH_REF_HOLD_H } from "@/lib/import/sanity";
+import { storePriceTrusted, ebayReferenceUsd, ebayTrusted, ebayBand, ebayBandOf, tcgplayerOfferCents, launchReferenceCents, heldLaunchReference, heldCentsFor, nextLaunchRefs, LAUNCH_REF_HOLD_H } from "@/lib/import/sanity";
 
 test("a TCGplayer low under half the market shows the market price", () => {
   // Hyperia City booster box, 2026-10-27: low $1.00, market $150.67.
@@ -120,4 +120,45 @@ test("underPeers: a box far under every other store in its market is dropped (OP
   const usd = { marketUsdCents: 4104, usd: (x: { cents: number }) => x.cents };
   assert.equal(underPeers([o("old", 4995), o("q", 9999), o("r", 9999), o("t", 9999)], "Valiant Smashers Booster Box", usd).size, 0);
   assert.deepEqual([...underPeers(list, "The Dominance of God Booster Box", { marketUsdCents: 17994, usd: (x) => x.cents })].map((x) => x.source).sort(), ["ce", "smoke"]);
+});
+
+// The numbers are the site's own of 22 Dec 2026: the shops' in-stock prices in the US and TCGplayer's market, in cents.
+const from = (cheapest: number, median: number) => [cheapest, median - 1, median, median + 1, median + 500];
+
+test("an eBay price far over what the shops ask is not eBay's price for the product", () => {
+  const over = (cents: number, shops: number[], market: number) => cents > ebayBand(shops, market).max;
+  assert.equal(over(15900, from(4999, 5000), 5416), true); // Archazia's Island trove "& Epcot Stitch Promo"
+  assert.equal(over(64999, from(20499, 26499), 21795), true); // The World's Strongest Warriors booster box
+  assert.equal(over(3488, from(999, 1300), 1272), true); // a Tales of Middle-earth Set Booster pack
+  assert.equal(over(9999, from(4499, 5499), 5871), false); // Azurite Sea trove: dear, and still a price somebody pays
+  // Packs: the shops' prices are without postage, eBay's with it.
+  assert.equal(over(1020, from(449, 499), 449), false); // Cyber Eden pack, postage included
+  assert.equal(over(1058, from(299, 449), 205), false); // Beyond the Brave pack: 3.58 and 7.00 postage
+  assert.equal(over(1500, from(499, 600), 701), false); // Archazia's Island pack
+  // Yu Yu Hakusho box beside three shops: it may be the only listing there is.
+  assert.equal(over(14500, [6000, 6700, 7999], 8059), false);
+});
+
+test("an eBay price a quarter under every shop, where five or more have it in stock, is not a sealed one", () => {
+  const under = (cents: number, shops: number[], market: number | null) => cents < ebayBand(shops, market).min;
+  assert.equal(under(22000, from(34500, 37499), 34371), true); // Phantasmal Flames booster box
+  assert.equal(under(19999, from(30675, 32000), 29794), true); // Stellar Crown booster box
+  assert.equal(under(13000, from(18499, 21995), 20451), true); // Journey Together booster box
+  assert.equal(under(1299, from(1795, 2899), 1962), true); // Marvel Beginner Box: its loose cards
+  assert.equal(under(5598, from(6999, 7999), 7100), false); // Ascended Heroes bundle: a real discount
+  assert.equal(under(12000, from(14999, 16999), 15000), false); // Black Bolt Elite Trainer Box
+  assert.equal(under(5298, from(6999, 7499), 5826), false); // History Pack 1 box: TCGplayer's own market is under every shop
+  assert.equal(under(5598, from(6999, 7999), null), false);
+  assert.equal(under(22000, from(34500, 37499).slice(1), 34371), false, "four shops are too few to judge by");
+});
+
+test("the band reads each shop once, in the market's own currency, and never a paid row", () => {
+  const row = (source: string, cents: number, market = "US", inStock = true) => ({ source, market, cents, inStock });
+  const five = [8000, 9500, 10000, 11000, 12000];
+  const rows = [row("s0", 9000), ...five.map((c, i) => row(`s${i}`, c)), row("sold", 2000, "US", false), row("ebay", 1000), row("tcgplayer", 1100), row("amazon", 1200), row("ca", 1300, "CA")];
+  assert.deepEqual(ebayBandOf(rows, "US", 9000, 1), ebayBand(five, 9000));
+  assert.deepEqual(ebayBand(five, 9000), { min: 6000, max: 18300 });
+  assert.deepEqual(ebayBandOf(five.map((c, i) => row(`s${i}`, c, "CA")), "CA", 9000, 1.4), { min: 6000, max: 18900 + 1120 });
+  assert.deepEqual(ebayBandOf(rows, "CA", 9000, 1.4), { min: 0, max: Infinity });
+  assert.deepEqual(ebayBandOf(undefined, "US", 9000, 1), { min: 0, max: Infinity });
 });
