@@ -19,6 +19,11 @@ const BLOCKED_BOTS = [
 // canonicalises to its clean URL.
 const QUERY_ALLOWS = ["/_next/", "/*opengraph-image", "/*twitter-image", "/icon", "/apple-icon", "/*utm_source=share", "/l/", "/*utm_source=wrap"];
 
+// "The cards worth pulling" on product and set pages (ChaseCards, here and on SWUCompare) is asked by the browser. Google draws a
+// page with only what robots.txt lets it fetch, so with this route blocked it never saw the list (crawl audit, 2026-12-22). The
+// answer is noindex and kept a day by the CDN. Rendering crawlers only: the long-tail bots' rule does not get it.
+export const CHASE_CARDS = "/singles/api/open/group/";
+
 // META AI IS ALLOWED (owner, 2026-12-13: "we need to get visitors from gemini, claude, muse, grok, etc. as well"). Meta's crawler
 // (meta-externalagent) feeds Meta AI and its Muse agent, which already send us visitors (l.meta.ai in Vercel's referrers) while
 // it was blocked here for cost since 2026-10. It is a heavy crawler, so where a site has a long tail of card pages it keeps
@@ -36,7 +41,7 @@ export const LONG_TAIL_BOTS = [...META_BOTS, "meta-webindexer", "ExaSearchBot"];
 export default function robots(): MetadataRoute.Robots {
   return {
     rules: [
-      { userAgent: "*", allow: ["/", ...QUERY_ALLOWS], disallow: ["/api/", "/go", "/*?", "/singles/api/", "/singles/out/", "/singles/search"] },
+      { userAgent: "*", allow: ["/", ...QUERY_ALLOWS, CHASE_CARDS], disallow: ["/api/", "/go", "/*?", "/singles/api/", "/singles/out/", "/singles/search"] },
       { userAgent: LONG_TAIL_BOTS, allow: ["/", ...QUERY_ALLOWS], disallow: ["/api/", "/go", "/*?", "/singles/api/", "/singles/out/", "/singles/search", "/singles/"] },
       { userAgent: BLOCKED_BOTS, disallow: "/" },
     ],

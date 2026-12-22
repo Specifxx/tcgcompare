@@ -11,7 +11,10 @@ const code = (s: string) => s.replace(/\/\*[\s\S]*?\*\/|^\s*\/\/.*$/gm, "");
 test("the product grid is server HTML: every tile rendered, the fold is a class, and scripts off shows them all", () => {
   const grid = src("components/FilterGrid.tsx");
   assert.doesNotMatch(grid, /^"use client"/, "FilterGrid is a server component");
-  assert.match(grid, /ranked\.map\(\(p, i\) => <ProductTile/, "every product is rendered, none sliced away");
+  assert.match(grid, /<TileList tiles=\{ranked\.map\(\(p, i\) => tileView\(/, "every product is rendered, none sliced away");
+  // Google reads the first 2 MB of a page: a long list sends each card's values, not its markup, the second time.
+  assert.match(src("components/TileList.tsx"), /^"use client";/);
+  assert.doesNotMatch(src("components/TileFace.tsx"), /@\/lib\/data|^"use client"/m, "the card's markup reads no catalogue, so the browser never gets one");
   assert.doesNotMatch(code(grid), /\.slice\(/, "no product is cut from the HTML");
   assert.match(grid, /<noscript><style>\{`\.lc-x\{display:flex!important\}/, "without scripts the folded tiles show");
   assert.match(src("app/globals.css"), /\.lc-x \{ display: none !important; \}/);
