@@ -72,6 +72,7 @@ const products = [
 ];
 const named = (name: string) => products.find((p) => p.name === name) ?? assert.fail(`no product ${name}`);
 const names = listingNames(products, sets, SITE.lines);
+const line = (p: Product) => sets.find((s) => s.id === p.setId)?.line;
 useSetEditions(sets);
 useListingNames(products, sets);
 
@@ -146,7 +147,8 @@ test("another product, a part of one or a damaged one never opens a price table"
 test("no product's own name is refused, and none is taken for another product's", () => {
   for (const p of products) {
     assert.equal(refusedTitle(p, p.name, names), null, p.name);
-    for (const q of products) if (q !== p) assert.equal(listingMatches(p, q.name), false, `${p.name} ← ${q.name}`);
+    // Within a game: a search carries its game's own words, so another game's listing never comes back.
+    for (const q of products) if (q !== p && line(q) === line(p)) assert.equal(listingMatches(p, q.name), false, `${p.name} ← ${q.name}`);
   }
 });
 

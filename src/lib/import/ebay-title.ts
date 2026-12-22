@@ -1,19 +1,21 @@
 // Is an eBay listing THIS sealed product, whole and undamaged? (22 Dec 2026)
 //
-// listingMatches() (ebay.ts) counted the words of the product's name in the title and stopped there: one word in five
-// could be missing, and a word too many was never looked at. The eBay row opens every price table and the search asks
-// for the cheapest listing first, so whatever slipped through was the first price a visitor read. All 1,153 rows of
-// 22 Dec were read by eye: about one in ten was another product ("Pitch Black Booster Bundle" at US$38 on the Mega
-// Evolution bundle's page, 57.99 in 20 shops), a part of one ("Box Only, No Packs"), or a damaged one ("Missing Foils").
+// listingMatches() (ebay.ts) used to count the words of the product's name in the title and stop there: one word in five could
+// be missing, and a word too many was never looked at. The eBay row opens every price table and the search asks for the
+// cheapest listing first, so whatever slipped through was the first price a visitor read. All 1,153 rows shown on 22 Dec were
+// read by eye, and about one in six was another product ("Pitch Black Booster Bundle" at US$38 on the Mega Evolution bundle's
+// page, 57.99 in 20 shops), a part of one ("Box Only, No Packs"), or a damaged one ("Missing Foils"). The same count turned
+// right listings away, because sellers shorten names ("ETB", a set's code, "Foil" for "Traditional Foil Edition").
 //
-// So a title is held to three more things here. They only refuse. A product with no listing left shows the tagged
-// search with our labelled estimate (lib/estimate.ts), so a right listing refused by mistake costs a price for a day,
-// and a wrong one let through costs the reader's trust.
-//   1. Its own words must not say it is a part, opened, damaged or several (`notAsSold`).
-//   2. A year, a volume or a series number it names must be the product's (`otherNumber`).
-//   3. It must not name another product of the same game better than this one, nor another set (`namesAnother`). This
-//      is read from the catalogue itself, so a new set needs no new rule.
+// So the count is gone and a title is read whole, against three questions. A product with no listing left shows the tagged
+// search with our labelled estimate (lib/estimate.ts), so a right listing refused by mistake costs a price for a day, and a
+// wrong one let through costs the reader's trust.
+//   1. Do its own words say it is a part, opened, damaged, several, or another finish? (`notAsSold`)
+//   2. Is a year, a volume or a series number it names the product's? (`otherNumber`)
+//   3. Does it name another product of the same game better than this one, or another set, or leave out what tells this one
+//      from the rest? (`namesAnother`) This is read from the catalogue itself, so a new set needs no new rule.
 // Game facts (a game's series names, the short names sellers write) are in site.config.ts; this file names no game.
+// After changing a rule: `npx tsx scripts/ebay-title-audit.ts --pairs`, and read what it prints by eye.
 import type { GameLine, Product, SetInfo } from "@/lib/site-types";
 import { tokens } from "@/lib/slug";
 import { splitSetCode } from "./match";
@@ -42,7 +44,7 @@ const NOT_AS_SOLD: [string, RegExp][] = [
   ["damaged", /\b(?:small|slight|minor|tiny|little|has|have|with|w\/|some)\s+(?:[a-z]+\s+){0,2}(?:tears?|rips?|dents?|dings?|creases?|damages?|holes?|wear|cuts?)\b/gi],
   ["damaged", /\b(?:tears?|torn|ripped|dent(?:s|ed)?|ding(?:s|ed)?|damaged?|creased?|bent|crushed|cracked|chipp(?:ed|ing)|peeling|punctured?|warped|faded|scuff(?:s|ed)?|blemish(?:ed)?|imperfect(?:ions?)?|defect(?:s|ive)?|flaw(?:s|ed)?|error)\b/gi],
   ["damaged", /\bwear\b|\bwater\s+damage\b|\bbroken\s+seal\b|\bseal\s+(?:is\s+)?(?:broken|tear|torn|rip|ripped|loose)\b|\bloose\s+(?:seal|wrap|shrink)\b/gi],
-  ["read", /\bread\s+(?:the\s+)?(?:full\s+|entire\s+|item\s+)?desc\w*|\b(?:please|pls|plz|must)\s+read\b|[*(![]\s*read\s*[*)!\]]|\bREAD\s*!|\bsee\s+(?:desc\w*|photos?|pics?|pictures?)\b|\bas[\s-]is\b|\bminimal\s+pack\w*|\bread\W*$/gi],
+  ["read", /\bread\s+(?:the\s+)?(?:full\s+|entire\s+|item\s+)?desc\w*|\b(?:please|pls|plz|must)\s+read\b|[*(![]\s*read\s*[*)!\]]|\bREAD\s*!|\b(?:see|note|check)\s+(?:the\s+)?(?:desc\w*|photos?|pics?|pictures?)\b|\bas[\s-]is\b|\bminimal\s+pack\w*|\bread\W*$/gi],
   // A played card's grade on a sealed product: it was opened, or it is one card. ("NM" alone is a seller's praise.)
   ["graded", /(?<![a-z0-9])(?:lp|mp|hp|vg|vf|fair)(?![a-z0-9])/gi],
 ];
@@ -100,8 +102,14 @@ export function notAsSold(name: string, title: string): string | null {
   }
   // "Loose Sealed Contents": a deck without its box. (A loose booster pack is a booster pack.)
   if (type !== "Booster Pack" && /\bloose\b/i.test(title) && !/\bloose\b/i.test(name)) return "part: loose";
-  // "Non-Foil + Foil Edition": one of each.
-  if (/\bfoil\b/i.test(name) && /\bnon[\s-]*foil\b/i.test(title) && /\bfoil\b/i.test(title.replace(/\bnon[\s-]*foil\b/gi, " "))) return "several: both finishes";
+  // The finish a name states is the finish a title may state: a foil printing costs more, and "Non-Foil + Foil Edition" is one of each.
+  if (/\bfoil\b/i.test(name)) {
+    const plainOne = /\bnon[\s-]*foil/i;
+    const foil = /\bfoil/i.test(title.replace(/\bnon[\s-]*foil/gi, " "));
+    if (foil && plainOne.test(title)) return "several: both finishes";
+    if (foil && plainOne.test(name)) return "finish: foil";
+    if (plainOne.test(title) && !plainOne.test(name)) return "finish: not foil";
+  }
   const packs = [...title.replace(/([a-z])([A-Z])/g, "$1 $2").matchAll(PACKS)].map((m) => Number(m[1]));
   const counts = new Set((name.match(/\d+/g) ?? []).map(Number));
   // One pack is one pack ("2 … Booster Packs", "3 Booster Packs"); and a booster box of five packs or fewer is a shop's mini
@@ -355,7 +363,7 @@ export function namesAnother(p: Product, title: string, names: ListingNames): st
     const own = has(k.phrase, plain(me.name));
     if (own !== has(k.phrase, plain(text))) return `kind ${k.name}${own ? " not named" : ""}`;
   }
-  if (/\bcollector'?s?\s+edition\b/i.test(plain(me.name)) && !/\bcollector['’]?s?\s+ed(?:ition)?\b|\bCE\b/.test(plain(title).replace(/collector/i, "collector").replace(/edition/i, "edition"))) return "not the collector's edition";
+  if (/\bcollector'?s?\s+edition\b/i.test(plain(me.name)) && !/\bcollector['’]?s?\s+(?:ed(?:t|ition)?|commander|deck)\b/i.test(plain(title)) && !/\bCE\b/.test(title)) return "not the collector's edition";
   const inOrder = [...t].filter((w) => me.words.has(w)).join(" ");
   const said = ` ${tokens(plain(text)).join(" ")} `;
   for (const q of l.products) {
@@ -395,7 +403,7 @@ export function namesAnother(p: Product, title: string, names: ListingNames): st
   // One telling word in five may be missing, no more: "Battles of Legend: Monster's Revenge" is not "Battles of Legend:
   // Armageddon", whatever else the two titles share. A word sellers leave out (the game's own list), a "+" and a number no
   // other product differs by (a year, the 10 of "Starter Deck 10: Generation Pulse") may be missing.
-  const told = [...me.words].filter((w) => !l.optional.has(w) && !w.includes("+"));
+  const told = [...me.words].filter((w) => !missing.has(w) || (!l.optional.has(w) && !w.includes("+")));
   const others = l.products.filter((q) => q.id !== me.id && q.type === me.type && sameButNumber(q.words, me.words));
   const fewWords = told.filter((w) => !NUMBER.test(w)).length < 2;
   const need = told.filter((w) => !missing.has(w) || !NUMBER.test(w) || fewWords || others.some((q) => !q.words.has(w)));

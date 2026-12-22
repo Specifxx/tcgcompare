@@ -4060,3 +4060,28 @@ Reddit, Discord, X and WhatsApp show this picture with a link to the home page a
 - No price on it. The one count is rounded well down: 1,023 stores have a row today and it says "over 1,000".
 - Reddit keeps the picture a link had when it was posted, so old posts do not change.
 - `tests/home-picture.test.ts`: both files are the same picture, at the declared size, under the 600 KB WhatsApp shows.
+
+## 2026-12-23: An eBay title is read whole before its price opens a price table
+
+The eBay row is the first row of every price table, and its search asks for the cheapest listing first. `listingMatches` only counted the words of the product's name in the title: four in five were enough, and a word too many was never looked at. All 1,153 rows shown on 22 December were read by eye, and 182 were not the product at a true price:
+
+- 92 were another product: "Pitch Black Booster Bundle" at US$38 on the Mega Evolution bundle's page, which 20 shops have from US$57.99.
+- 83 were a part of it, several of it, opened, damaged or graded: "Box Only, No Packs", "Missing Foils", "READ".
+- 7 had a price no shop's market allows: a Phantasmal Flames booster box at US$220 beside 19 shops from US$345.
+
+The same count turned right listings away, because sellers shorten names. Of 7,382 titles DexCompare and MTG Compare had read for the same TCGplayer products it refused about 1,300 right ones ("ETB", "Foil" for "Traditional Foil Edition"), and 260 of the 419 titles OP Compare had read, because "OP-09" looked like a single card's number. No Japanese Pokémon box could be named "Japanese".
+
+What decides now:
+
+- **The title, read whole** (`lib/import/ebay-title.ts`, in place of the count). It must not say a part, opened, damaged, several, "read", or another finish. A year, a volume or a series number must be the product's. It must not name another product of the game better than this one, nor another set, nor leave out what tells this one from the rest. This is read from the catalogue, so a new set needs no new rule; how a game's sellers write is `GameLine.titles` in `site.config.ts`.
+- **A set's code says the set's name** ("SV8a", "OP-09", "[ST29]"), and "Japanese" is no foreign word on a line that is Japanese.
+- **eBay's own condition:** a listing filed as used, opened, graded or ungraded is passed over.
+- **The price** (`EBAY_BAND`, `lib/import/sanity.ts`), where five or more shops have it in stock: at least three quarters of the lower of the cheapest shop and TCGplayer's market, and at most 1.75 times the shops' median or 1.5 times TCGplayer's market, whichever is more, plus US$8 of postage. With fewer shops nothing changes.
+- A search reads 50 results instead of 25, so a right one is still there below the refused ones. The number of calls is the same.
+- "Extra Booster: … Box" is typed a booster box; it was a pack.
+
+Measured without a call: 438 of the 2,875 saved rows go at the next import (their pages show the tagged search and our labelled estimate until the next search). Products with at least one passing title among the sisters' go from 815 to 1,018 of 1,067 for Magic, 562 to 575 of 587 for Pokémon and 77 to 82 of 82 for Japanese Pokémon; One Piece titles from under 159 to 364 of 419. Of 784,004 pairs of product names, 8 pass as another product's title (15,048 before), each the same box that TCGplayer lists twice.
+
+- **Refused on purpose:** a title that states no finish on the page of a Non-Foil Secret Lair whose foil is dearer or cheaper, "Unplayed", "Deck Only", "READ", a blister or tin whose design is not named.
+- After changing a rule: `npx tsx scripts/ebay-title-audit.ts --pairs`, and read it by eye. The tests held green all along while one row in six was wrong.
+- `tests/ebay-title.test.ts`, `tests/ebay-title-sellers.test.ts` (104 real titles), `tests/sanity.test.ts`. FabCompare copies these rows, so it gets the same ones.

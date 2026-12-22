@@ -178,7 +178,12 @@ const TITLES: Record<string, GameLine["titles"]> = {
   },
   pkj: { series: POKEMON_SERIES, short: { "30th Anniversary": "30th Celebration" }, optional: ["High Class"] },
   op: { optional: ["Red", "Green", "Blue", "Purple", "Black", "Yellow"] },
-  mtg: { short: { LOTR: "Lord of the Rings" }, kinds: ["Gift", "Omega", "Play Pack", "Game Edition"], optional: ["Marvel's", "Universes Beyond"] },
+  mtg: {
+    short: { LOTR: "Lord of the Rings", TMNT: "Teenage Mutant Ninja Turtles", Spiderman: "Spider-Man", Regular: "Non-Foil", "Standard Edition": "Non-Foil" },
+    kinds: ["Gift", "Omega", "Play Pack", "Game Edition"],
+    // The sale a Secret Lair came in, half of a set's name, the foil's finish: words TCGplayer writes and sellers leave out.
+    optional: ["Marvel's", "Universes Beyond", "Tales of Middle-earth", "House of Horror", "The Last Airbender", "February", "Secretversary", "Summer", "Our Boss is on Vacation", "Chaos Vault", "Showcase", "Rainbow", "Hedgehog", "Squarepants"],
+  },
   cp: { series: ["Welcome to Night City"] },
 };
 

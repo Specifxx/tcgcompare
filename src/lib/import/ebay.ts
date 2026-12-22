@@ -411,7 +411,9 @@ export function wrongCase(p: Product, title: string, units = caseUnitsOf(p), pac
   };
   const want = inner(p.name);
   const got = inner(title);
-  if (want !== "Other" && got !== "Other" && got !== "Collection" && got !== want) return true;
+  // ("Collection" is also a bare "10-Box Case": then the title says no kind, unless it says the word.)
+  const kindless = got === "Other" || (got === "Collection" && (/\bcollection\b/i.test(p.name) || !/\bcollection\b/i.test(title)));
+  if (want !== "Other" && !kindless && got !== want) return true;
   if (units) {
     const stated = [...title.matchAll(CASE_X), ...title.matchAll(CASE_NAMED)].map((m) => Number(m.slice(1).find((g) => g !== undefined))).filter((n) => n > 1);
     if (stated.length && !stated.includes(units)) return true;
@@ -426,12 +428,19 @@ export function wrongCase(p: Product, title: string, units = caseUnitsOf(p), pac
 /** Is this title's product of that kind? "Case fresh" and "from a sealed case" say where one box came from, not that it is a
  *  case; boosters by the box with no word of packs are a booster box too ("Extra Booster Heroines Edition Box EB03"); and what
  *  is inside is not what it is ("Premium Collection Box 5 Booster Packs", "Blister Eevee & Coin"). */
-function typeAgrees(title: string, want: string): boolean {
+function typeAgrees(title: string, name: string): boolean {
+  const want = sealedTypeOf(name);
   const t = title.replace(FROM_CASE, " ");
   const type = sealedTypeOf(t);
   if (type === want || (want === "Booster Box" && type === "Booster Pack" && /\bbox\b/i.test(t) && !/\bpacks?\b/i.test(t))) return true;
+  // "Collector Boosters Box", "Draft Box": a box of the kind of booster the product's name says.
+  const kind = want === "Booster Box" && type === "Collection" ? t.match(BOX_OF)?.[1] : undefined;
+  if (kind && new RegExp(`\\b${kind}\\s+booster`, "i").test(name)) return true;
+  // A product whose name says no type ("Draft Night", a Secret Lair) is a box or a set in a seller's words.
+  if (want === "Other" && type === "Collection") return true;
   return want !== "Booster Pack" && want !== "Insert" && sealedTypeOf(t.replace(CONTENTS, " ")) === want;
 }
+const BOX_OF = /\b(play|collector|draft|set|jumpstart)\s+(?:boosters?\s+)?box\b/i;
 const FROM_CASE = /\bcase[\s-]+fresh\b|\b(?:fresh\s+)?(?:from|out\s+of)\s+(?:an?\s+|the\s+)?(?:(?:new|fresh|sealed|factory)\s+)*case\b/gi;
 const CONTENTS = /\b\d{1,3}\s*(?:x\s*)?(?:(?:play|collector|draft|set|sleeved)\s+)?booster(?:\s+(?:packs?|backs?))?\b|\bpromo\s+booster\b|\b(?:(?:metallic|metal|promo|foil)\s+)*coins?\b|\boversized\b|\bjumbo\s+cards?\b/gi;
 
@@ -469,13 +478,13 @@ export function listingMatches(p: Product, title: string): boolean {
     return ok >= 0.6 && markersAgree(p.name, p.rarity, title) && rarityAgrees(p, title, sellerRarities()) && qualifiersAgree(p.name, have, p.rarity);
   }
   if (p.sealedType === "Insert") return false;
-  // A card number in the title is a single ("OP09-118"); a set's code with a hyphen is not ("OP-09 Booster Box", "BT-24"): it was
-  // read as one until 2026-12-22, which refused 260 of the 419 eBay titles One Piece's own site had matched to these products.
-  // So is a bare set code with no product word: "Evil Box Magnificent Maestros MAMS-EN" is a pre-order single,
-  // "Order Of Chaos Booster Box : ORCS-EN" is the box.
+  // A card number in the title is a single ("OP09-118"), and so is a bare set code with no product word: "Evil Box Magnificent
+  // Maestros MAMS-EN" is a pre-order single, "Order Of Chaos Booster Box : ORCS-EN" is the box. A set's code with a hyphen is no
+  // card number ("OP-09 Booster Box", "BT-24"): it was read as one until 2026-12-22, which refused 260 of the 419 eBay titles
+  // One Piece's own site had matched to these products.
   if (numbersInTitle(title.replace(SET_CODE, " "), SITE.numberStyle).length) return false;
   if (/\b[A-Z0-9]{2,5}-EN(?![A-Z0-9])/.test(title) && !/booster|display|\btins?\b|deck|\bcase\b|\bpacks?\b/i.test(title)) return false;
-  if (!typeAgrees(title, sealedTypeOf(p.name))) return false;
+  if (!typeAgrees(title, p.name)) return false;
   if (wrongCase(p, title)) return false;
   // A part of it, opened, damaged, another year or volume, another product or set named better (22 Dec 2026).
   if (refusedTitle(p, title, names)) return false;
