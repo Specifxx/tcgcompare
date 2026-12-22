@@ -81,7 +81,7 @@ function Row({ row, photo }: { row: ListRow; photo: string | null }) {
       <div style={{ display: "flex", alignItems: "center", justifyContent: "center", width: 124, height: 116, flexShrink: 0 }}>
         {photo ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={photo} alt="" width={120} height={112} style={{ width: 120, height: 112, objectFit: "contain" }} />
+          <img src={photo} alt={row.name} width={120} height={112} style={{ width: 120, height: 112, objectFit: "contain" }} />
         ) : (
           <div style={{ display: "flex", width: 72, height: 96, borderRadius: 8, background: "#eceef2" }} />
         )}
@@ -123,7 +123,7 @@ export async function listCard({ title, day, ups, downs }: { title: string; day:
           <div style={{ display: "flex", fontSize: 50, fontWeight: 800, letterSpacing: -1.4 }}>{title}</div>
           <div style={{ display: "flex", alignItems: "center" }}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={mark()} alt="" width={60} height={60} />
+            <img src={mark()} alt={SITE.name} width={60} height={60} />
             <div style={{ display: "flex", marginLeft: 8, fontSize: 32, fontWeight: 800, letterSpacing: -0.4 }}>
               <span style={{ color: SITE.theme.brand }}>{SITE.wordmark[0]}</span>
               <span style={{ marginLeft: 8 }}>{SITE.wordmark[1]}</span>
