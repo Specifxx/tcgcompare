@@ -128,6 +128,48 @@ export function tcgIdOfImage(url: string | null | undefined): number | null {
   return m ? Number(m[1]) : null;
 }
 
+/** TCGplayer's own product id in a tcgplayer.com/product/<id>/… link, or null. */
+export function tcgIdOfProductUrl(url: string | null | undefined): number | null {
+  const m = /^https:\/\/(?:www\.)?tcgplayer\.com\/product\/(\d+)(?:[/?#]|$)/.exec(url ?? "");
+  return m ? Number(m[1]) : null;
+}
+
+/**
+ * Which TCGplayer product each product of a sealed sister is: by TCGplayer's own ids only, never by a title. Its photo
+ * names it. Two things can go wrong with a photo, and TCGplayer's own price row on the sister's page settles both:
+ * - The row of that id stands on ANOTHER product (the sister read the photo's product here once, and reads it there now):
+ *   the id is that product's, not this one's.
+ * - The photo is a shop's, so it names nobody: the product is the one its TCGplayer row names.
+ * An id two products still claim is ambiguous and prices neither.
+ */
+export function tcgIdsOfProducts(
+  products: { id: string; imageUrl?: string | null }[],
+  offers: { productId: string; store: string; url: string }[],
+): Map<string, number> {
+  const rowOf = new Map<string, number | null>();
+  const holder = new Map<number, string | null>();
+  for (const o of offers) {
+    const id = o.store === "tcgplayer" ? tcgIdOfProductUrl(o.url) : null;
+    if (id == null) continue;
+    // Two ids on one product, or one id on two: the row says nothing.
+    rowOf.set(o.productId, rowOf.has(o.productId) && rowOf.get(o.productId) !== id ? null : id);
+    holder.set(id, holder.has(id) && holder.get(id) !== o.productId ? null : o.productId);
+  }
+  const claimed = new Map<string, number>();
+  const claims = new Map<number, number>();
+  for (const p of products) {
+    const photo = tcgIdOfImage(p.imageUrl);
+    const row = rowOf.get(p.id) ?? null;
+    const mine = (id: number) => (holder.get(id) ?? p.id) === p.id;
+    const id = photo != null && mine(photo) ? photo : row != null && holder.get(row) === p.id ? row : null;
+    if (id == null) continue;
+    claimed.set(p.id, id);
+    claims.set(id, (claims.get(id) ?? 0) + 1);
+  }
+  for (const [product, id] of claimed) if (claims.get(id)! > 1) claimed.delete(product);
+  return claimed;
+}
+
 /**
  * One store directory for the whole site. A shop keeps one key however many sisters list it: stores are told apart by
  * host + market (a shop with a .com and a .ca front is two stores), and a key two different shops would share takes the
@@ -216,20 +258,10 @@ function readSealed(root: string, src: SisterSource, book: StoreBook, add: (id: 
     return fresh.get(store)!;
   };
   const products = readJson<{ id: string; imageUrl?: string | null }[]>(path.join(root, src.data, "products.json"));
-  // One TCGplayer id, one sister product: an id two of them share is ambiguous and prices neither.
-  const count = new Map<number, number>();
-  for (const p of products) {
-    const id = tcgIdOfImage(p.imageUrl);
-    if (id != null) count.set(id, (count.get(id) ?? 0) + 1);
-  }
-  const tcgId = new Map<string, number>();
-  for (const p of products) {
-    const id = tcgIdOfImage(p.imageUrl);
-    if (id != null && count.get(id) === 1) tcgId.set(p.id, id);
-  }
   const offers = readJson<{ productId: string; store: string; market: string; title?: string; url: string; priceCents: number; inStock: boolean }[]>(
     path.join(root, src.data, "offers.json"),
   );
+  const tcgId = tcgIdsOfProducts(products, offers);
   const seen = new Set<number>();
   for (const o of offers) {
     const id = tcgId.get(o.productId);
@@ -289,12 +321,6 @@ interface RiftListing {
   url: string;
   inStock: boolean;
   country: string;
-}
-
-/** TCGplayer's own product id in a tcgplayer.com/product/<id>/… link, or null. */
-export function tcgIdOfProductUrl(url: string | null | undefined): number | null {
-  const m = /^https:\/\/(?:www\.)?tcgplayer\.com\/product\/(\d+)(?:[/?#]|$)/.exec(url ?? "");
-  return m ? Number(m[1]) : null;
 }
 
 /** Rift Compare's marketplace and reference rows: never a store here. */
