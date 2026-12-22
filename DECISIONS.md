@@ -3760,6 +3760,14 @@ that ends on the shop's page names and links the shop, not us.
 - MTG Compare links straight to its stores and is left as the comparison. Read about 5 January: ChatGPT visitors for each page it
   opened (before: DexCompare 2.9%, MTG Compare 2.9%, TCG Prices 3.7%). `tests/ai-reader.test.ts`.
 
+## 2026-12-22: A booster TCGplayer gives a card's rarity is still a booster
+
+"Chromatic Ascension Booster Pack" (710674, DBS Masters, US$5.85) had no page from its release on 27 Nov, while its box and case
+did: TCGplayer lists it with the rarity "Common", and `focusCatalog` treats a sealed listing with a rarity as a single card filed
+among the sealed. The rarity is now ignored for a listing with no card number whose name ends in Booster Pack, Booster Box or
+Booster Display, or their case (`isBoosterName`, `lib/import/tcgcsv.ts`). A real single ("Fire Energy", a prize-pack promo) keeps
+its rarity and stays out. `tests/sealed-type.test.ts`.
+
 ## 2026-12-22: Primepull TCG removed and blocked
 
 Owner, on the decision card: "Remove and block it". It takes only Zelle, Chime, Revolut, Apple Pay, Wise, bank transfer or crypto, with payment instructions sent after the order; it names no address or
