@@ -46,7 +46,8 @@ export function SearchResults() {
     };
   }, [q]);
   return (
-    <div className="flex flex-col gap-6">
+    // The results area is a screen tall from the first paint, so the ads and footer below never jump when the results arrive.
+    <div className="flex min-h-[90svh] flex-col gap-6">
       <SearchBox big />
       {q !== null && q.length >= 2 && (
         <p className="text-sm text-muted" aria-live="polite">
@@ -56,6 +57,19 @@ export function SearchResults() {
               ? <>Showing {hits.length}{hits.length === 60 ? "+" : ""} result{hits.length === 1 ? "" : "s"} for <b className="text-ink">“{corrected}”</b>. No exact match for “{q}”.</>
               : `${hits.length}${hits.length === 60 ? "+" : ""} result${hits.length === 1 ? "" : "s"} for “${q}”`}
         </p>
+      )}
+      {q !== null && q.length >= 2 && hits === null && (
+        <ul className="flex flex-col gap-1" aria-hidden="true">
+          {Array.from({ length: 6 }, (_, k) => (
+            <li key={k} className="flex items-center gap-3 px-3 py-2">
+              <span className="h-14 w-10 animate-pulse rounded bg-raised motion-reduce:animate-none" />
+              <span className="flex min-w-0 flex-1 flex-col gap-2">
+                <span className="h-4 w-3/4 animate-pulse rounded bg-raised motion-reduce:animate-none" />
+                <span className="h-3 w-1/3 animate-pulse rounded bg-raised motion-reduce:animate-none" />
+              </span>
+            </li>
+          ))}
+        </ul>
       )}
       {hits && hits.length > 0 && (
         <ul className="flex flex-col gap-1">
@@ -98,7 +112,7 @@ export function SearchResults() {
           )}
         </div>
       )}
-      {q && q.length >= 2 && <FamilySearch q={q} />}
+      {hits !== null && q && q.length >= 2 && <FamilySearch q={q} />}
     </div>
   );
 }

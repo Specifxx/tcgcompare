@@ -3705,3 +3705,14 @@ the product page, the quick view and the good-price page (`lib/store-shipping.ts
 Reddit feedback: a link shared with UK prices opened in the reader's own region. `PrefsProvider` now honours `?m=US|UK|CA|AU|EU|SG`
 for that visit only (read in the browser, never on the server, so cached pages and canonicals are unchanged) and never overwrites the
 visitor's saved choice. Post kits can add `&m=UK` to a UK post's link.
+
+## 2026-12-22: Pages that hold still, lighter pictures, more life
+
+Owner: "surely opus 5.6 can further help improve other areas of the website", then "easier to use and more inviting and more
+dynamic", with page visitors as the first goal. An audit of Rift, Dex, MTG, TCG Prices and OP (Playwright in Actions, phone at 4x
+CPU slowdown and desktop, axe) set the list. The page body and the pages drawn in the browser keep their height while they load, so
+the footer no longer jumps. The share button says "Share" from the first paint (its "get a deal" label test ended: the longer label
+pushed the price table down on phones; the deal itself stays for everyone). Discord and Telegram buttons, the vote buttons and small
+dots and arrows meet contrast and tap sizes. The search page (the worst jump of the five sites, 0.69 on a phone) holds its place
+with a skeleton. "Watch this price" shows to every visitor from the first paint: half of them had seen no button since 18 Nov, in a
+test nobody read after 2 Dec.
