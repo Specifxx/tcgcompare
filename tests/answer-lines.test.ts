@@ -5,10 +5,11 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import * as React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { AnswerLine } from "@/components/AnswerLine";
-import { byMarket, dayOf, gameAnswer, plainBox, preordersAnswer, productAnswer, setAnswer, singlesGameAnswer, singlesSetAnswer, singleStoreAnswer, withoutSet, type AnswerProduct, type SetInput } from "@/lib/answer-lines";
+import { AnswerLine, AnswerParts } from "@/components/AnswerLine";
+import { byMarket, dayOf, gameAnswer, plainBox, preordersAnswer, productAnswer, saleAnswer, setAnswer, singlesGameAnswer, singlesSetAnswer, singleStoreAnswer, wantedAnswer, withoutSet, type AnswerProduct, type SetInput, type WantedBox } from "@/lib/answer-lines";
 import { partsText } from "@/lib/answer-parts";
 import type { HubItem } from "@/lib/hub-snippet";
+import { homeLine, saleLine } from "@/lib/home-line";
 import { CURRENCY, type Market, type Offer } from "@/lib/site-types";
 
 (globalThis as Record<string, unknown>).React = React; // the components' JSX, under tsx's classic runtime
@@ -101,6 +102,41 @@ test("the singles pages open with the most valuable card at TCGplayer's market p
   assert.deepEqual(singleStoreAnswer({ name: "Mewtwo Star", offers: NEVER, day: DAY, storeName }), []);
 });
 
+const box = (phrase: string, label: string, us: number | null, extra: Partial<WantedBox["prices"][Market]> = {}, store = "Shop A "): WantedBox => ({ phrase, label, prices: us == null ? {} : { US: { cents: us, store, preorder: false, ...extra } } });
+
+test("the home page opens with the box people open most in each of three games, never one nobody has in stock", () => {
+  const magic = [box("MTG Star Trek", "Collector Booster Display", 36999), box("MTG Star Trek", "Play Booster Display", 10495), box("MTG Edge of Eternities", "Play Booster Display", 18500)];
+  const pokemon = [box("Pokémon Flowing Fists", "Booster Box", 16000, { preorder: true }), box("Pokémon Delta Reign", "Booster Box", 14999)];
+  const games = [magic, pokemon, [box("Godzilla Overlord Zero", "Booster Box", null)], [box("One Piece The Dominance of God (OP18)", "Booster Box", 14999)], [box("Riftbound Radiance", "Booster Display", 8495)]];
+  const line = partsText(wantedAnswer(games, "US", DAY));
+  assert.equal(line, "Cheapest in US stores, checked by TCG Prices on 21 December 2026: MTG Star Trek Play Booster Display US$104.95, Pokémon Delta Reign Booster Box US$149.99, One Piece The Dominance of God (OP18) Booster Box US$149.99.");
+  assert.deepEqual(wantedAnswer(games, "UK", DAY), [], "a market with no box in stock says nothing, it borrows no other market's");
+});
+
+test("a site of one game names the store too", () => {
+  assert.equal(partsText(wantedAnswer([[box("Riftbound Radiance", "Booster Display", 8495, {}, "Geek & Co. ")]], "US", null)), "Cheapest Riftbound Radiance Booster Display in US stores, checked by TCG Prices today: US$84.95 at Geek & Co..");
+  const line = byMarket((m) => wantedAnswer([[box("Riftbound Radiance", "Booster Display", 8495, {}, "Geek & Co. ")]], m, null));
+  assert.match(partsText(line.US!), /at Geek & Co\.$/);
+});
+
+test("a sale page opens with a deal in each of its first three countries, in that country's money", () => {
+  const line = partsText(saleAnswer([{ market: "AU", name: "MTG Star Trek Bundle", cents: 13995, pct: 13 }, { market: "UK", name: "Pokémon Delta Reign Booster Box", cents: 15000, pct: 12 }, { market: "US", name: "X", cents: 500, pct: 20 }], DAY));
+  assert.equal(line, "Top deals, checked by TCG Prices on 21 December 2026: in Australia, MTG Star Trek Bundle A$139.95 (13% under the store median); in the UK, Pokémon Delta Reign Booster Box £150.00 (12% under); in the US, X US$5.00 (20% under).");
+  assert.deepEqual(saleAnswer([], DAY), []);
+});
+
+test("today's own lines hold a price and a day in the first 200 characters, and name no paid row as a store", () => {
+  const home = homeLine();
+  assert.ok(home.US, "the server HTML carries the US line");
+  for (const [m, parts] of Object.entries(home)) {
+    const first = `Every price. One look. ${partsText(parts!)}`.slice(0, 200);
+    assert.match(first, /checked by TCG Prices on \d{1,2} \w+ 20\d\d: .*[$£€]\d/, m);
+    assert.doesNotMatch(partsText(parts!), /TCGplayer|eBay|Amazon/);
+  }
+  const sale = saleLine(["AU", "UK", "CA", "US", "EU", "SG"]);
+  if (sale.length) assert.match(partsText(sale).slice(0, 200), /^Top deals, checked by TCG Prices on \d{1,2} \w+ 20\d\d: in [\w ]+, .*\d% under/);
+});
+
 test("a shop whose own name ends in a full stop ends the sentence with it, never two", () => {
   const co = (x: Offer) => (x.source === "a" ? "Geek & Co." : storeName(x));
   const line = byMarket((m) => setAnswer(set([p("Booster Box", [o("a", 10495)]), p("Bundle", [o("a", 3499)])], { storeName: co }), m)).US!;
@@ -122,10 +158,14 @@ test("the line is plain text in the HTML, the US one first, and the longest of t
   assert.doesNotMatch(html, /£119/);
   assert.match(html, /data-hold="TCG Prices found no .* Out 5 February 2027\."/);
   assert.equal(renderToStaticMarkup(React.createElement(AnswerLine, { lines: {} })), "");
+  // The owner's slogan leads the home page's, and is held with it.
+  const led = renderToStaticMarkup(React.createElement(AnswerLine, { lines: { US: ["Cheapest: ", { price: "US$1.00" }, "."] }, lead: "Every price. One look." }));
+  assert.match(led, /data-hold="Every price\. One look\. Cheapest: US\$1\.00\."><span>Every price\. One look\. Cheapest: <strong/);
+  assert.equal(renderToStaticMarkup(React.createElement(AnswerParts, { parts: ["on ", { date: DAY }] })), `on <span data-checked-date="">${DAY}</span>`);
 });
 
 test("on every page that has one, nothing but the share button stands between the heading and the line", () => {
-  for (const page of ["preorders/page", "preorders/[slug]/page", "sets/[slug]/page", "games/[slug]/page", "games/[slug]/[type]/page", "singles/[game]/page", "singles/[game]/[set]/page", "card/[slug]/page"]) {
+  for (const page of ["preorders/page", "preorders/[slug]/page", "sets/[slug]/page", "games/[slug]/page", "games/[slug]/[type]/page", "singles/[game]/page", "singles/[game]/[set]/page", "card/[slug]/page", "sealed/page", "page"]) {
     const src = readFileSync(`src/app/${page}.tsx`, "utf8");
     const between = src.slice(src.indexOf("</h1>") + 5, src.indexOf("<AnswerLine"));
     assert.ok(src.includes("</h1>") && between.length > 0, `${page} has both`);

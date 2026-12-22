@@ -7,7 +7,9 @@ import { money } from "@/lib/format";
 import { shortName } from "@/lib/names";
 import { sourceNameServer } from "@/lib/sources";
 import { splitDeals } from "@/lib/black-friday";
-import { listRegions, saleHeading, saleIntro, saleYear, SALE_SEASONS, type SaleSlug, saleIndexable } from "@/lib/sale-seasons";
+import { AnswerParts } from "@/components/AnswerLine";
+import { saleLine } from "@/lib/home-line";
+import { listRegions, saleHeading, saleIntro, saleWhen, saleYear, SALE_SEASONS, type SaleSlug, saleIndexable } from "@/lib/sale-seasons";
 import type { Market } from "@/lib/site-types";
 
 // The seasonal sale pages (DECISIONS.md, "Seasonal sale pages", 2026-11-02): /boxing-day,
@@ -58,9 +60,9 @@ export function SaleSeasonPage({ slug }: { slug: SaleSlug }) {
     <article className="flex max-w-4xl flex-col gap-8">
       <header className="flex flex-col gap-2">
         <h1 className="font-display text-3xl font-black">{SITE.gameShort} {saleHeading(slug, year)}</h1>
-        <p className="text-muted">
-          {saleIntro(slug, year, regions)} Rebuilt from each day&apos;s store prices{asOf ? ` (last updated ${asOf})` : ""}, so bookmark it: the same page
-          updates every day through the sales.
+        {/* Today's best first; what the day is stands at the end of the page (2026-12-22, lib/home-line.ts saleLine). */}
+        <p className="max-w-3xl text-muted" data-answer="">
+          <AnswerParts parts={saleLine(markets)} /> {saleWhen(slug, year)} Updated every day through the sales.
         </p>
         {markets.length > 1 && (
           <p className="flex flex-wrap gap-2 text-sm">
@@ -77,6 +79,9 @@ export function SaleSeasonPage({ slug }: { slug: SaleSlug }) {
 
       <section className="card-surface flex flex-col gap-2 p-4 text-sm">
         <h2 className="text-lg font-bold">How to read this</h2>
+        <p>
+          {saleIntro(slug, year, regions)} Rebuilt from each day&apos;s store prices{asOf ? ` (last updated ${asOf})` : ""}, so bookmark it: the same page updates every day through the sales.
+        </p>
         <p>
           Every price is a store&apos;s in-stock item price before shipping, in that country&apos;s own currency, never converted. In each country we list
           products whose cheapest store is at least 10% (and at most 45%: past that a listing is more likely the wrong product than a sale) under the middle price of three or more stores there. US prices are also compared with
