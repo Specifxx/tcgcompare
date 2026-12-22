@@ -3913,6 +3913,9 @@ Boxing Day.
   Canada: the deal people want most, against the middle of five or more stores. Never the widest gap, the likeliest wrong listing. The
   page then says when the sale is; what the day is and how the page is made moved to "How to read this" at its end.
 - A site of one game (SWUCompare, FabCompare) names its one box and the store.
+- Corrected the same day: the box's price is its cheapest row in stock today. It was the shelf's cheapest row, which counts pre-orders
+  (sold-out ones too), so one shop still taking pre-orders dropped a box from the line. And a product whose name already says its set is
+  named once ("Armory Deck: Boltyn").
 - `/` is a static page: the HTML carries the US line and the browser swaps in the visitor's market, with the longest line's height held.
 - Titles, headings, descriptions and links are unchanged (the core-update freeze ends 25 Dec). `tests/answer-lines.test.ts`. Read about
   5 January: `ai-reads.json` (TCGEmpire, branch `ai-reads`) counts the opens a day.

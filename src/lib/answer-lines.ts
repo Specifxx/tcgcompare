@@ -184,31 +184,25 @@ export function productAnswer(i: ProductInput, market: Market): Part[] {
   return [none(""), ...onDay(i.day), i.offers.some(orderable) ? ", only marketplace sellers." : "."];
 }
 
-/** A booster box as the home page and /sealed weigh it (lib/home-line.ts): its set in the game's words, its name without the set, and the
- *  cheapest store of each market (lib/sealed-hero.ts heroItem). */
-export interface WantedBox {
-  phrase: string;
-  label: string;
-  prices: Partial<Record<Market, { cents: number; store: string; preorder: boolean }>>;
-}
+/** A booster box as the home page and /sealed weigh it (lib/home-line.ts): its set in the game's words, its name without the set, its offers. */
+export interface WantedBox { phrase: string; label: string; offers: readonly Offer[] }
 
 /**
  * The home page and /sealed: the box people open most that a store in the market has in stock, one for each of three games. A site of one
  * game names its box's store instead. Of a game's three most opened boxes the plain one speaks for it. Never "the cheapest box": that is
  * often a listing filed as the wrong product.
  */
-export function wantedAnswer(games: readonly (readonly WantedBox[])[], market: Market, day: string | null): Part[] {
-  const here = (b: WantedBox) => (b.prices[market]?.preorder ? undefined : b.prices[market]);
+export function wantedAnswer(games: readonly (readonly WantedBox[])[], market: Market, day: string | null, storeName: NameOf): Part[] {
   const top = games
     .flatMap((boxes) => {
-      const open = boxes.filter(here).slice(0, 3);
-      const box = open.find((b) => PLAIN.test(b.label)) ?? open[0];
-      return box ? [{ name: `${box.phrase} ${box.label}`.trim(), ...here(box)! }] : [];
+      const open = boxes.flatMap((b) => storeRows(b.offers, market, false).slice(0, 1).map((o) => ({ ...b, o }))).slice(0, 3);
+      return open.find((b) => PLAIN.test(b.label)) ?? open[0] ?? [];
     })
-    .slice(0, 3);
+    .slice(0, 3)
+    .map((b) => ({ name: `${b.phrase} ${b.label}`.trim(), cents: b.o.cents, store: storeName(b.o).trim() }));
   if (!top.length) return [];
   const where = `in ${PLACE[market].adjective} stores`;
-  if (games.length === 1) return [`Cheapest ${top[0].name} ${where}`, ...checkedBy(day), price(top[0].cents, CURRENCY[market]), ` at ${top[0].store.trim()}.`];
+  if (games.length === 1) return [`Cheapest ${top[0].name} ${where}`, ...checkedBy(day), price(top[0].cents, CURRENCY[market]), ` at ${top[0].store}.`];
   return [`Cheapest ${where}`, ...checkedBy(day), ...list(top.map((x) => [`${x.name} `, price(x.cents, CURRENCY[market])])), "."];
 }
 

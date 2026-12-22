@@ -102,21 +102,20 @@ test("the singles pages open with the most valuable card at TCGplayer's market p
   assert.deepEqual(singleStoreAnswer({ name: "Mewtwo Star", offers: NEVER, day: DAY, storeName }), []);
 });
 
-const box = (phrase: string, label: string, us: number | null, extra: Partial<WantedBox["prices"][Market]> = {}, store = "Shop A "): WantedBox => ({ phrase, label, prices: us == null ? {} : { US: { cents: us, store, preorder: false, ...extra } } });
+const box = (phrase: string, label: string, ...offers: Offer[]): WantedBox => ({ phrase, label, offers });
+const wanted = (games: WantedBox[][], market: Market = "US", day: string | null = DAY) => partsText(byMarket((m) => wantedAnswer(games, m, day, storeName))[market] ?? []);
 
 test("the home page opens with the box people open most in each of three games, never one nobody has in stock", () => {
-  const magic = [box("MTG Star Trek", "Collector Booster Display", 36999), box("MTG Star Trek", "Play Booster Display", 10495), box("MTG Edge of Eternities", "Play Booster Display", 18500)];
-  const pokemon = [box("Pokémon Flowing Fists", "Booster Box", 16000, { preorder: true }), box("Pokémon Delta Reign", "Booster Box", 14999)];
-  const games = [magic, pokemon, [box("Godzilla Overlord Zero", "Booster Box", null)], [box("One Piece The Dominance of God (OP18)", "Booster Box", 14999)], [box("Riftbound Radiance", "Booster Display", 8495)]];
-  const line = partsText(wantedAnswer(games, "US", DAY));
-  assert.equal(line, "Cheapest in US stores, checked by TCG Prices on 21 December 2026: MTG Star Trek Play Booster Display US$104.95, Pokémon Delta Reign Booster Box US$149.99, One Piece The Dominance of God (OP18) Booster Box US$149.99.");
-  assert.deepEqual(wantedAnswer(games, "UK", DAY), [], "a market with no box in stock says nothing, it borrows no other market's");
+  const magic = [box("MTG Star Trek", "Collector Booster Display", o("a", 36999)), box("MTG Star Trek", "Play Booster Display", o("b", 10995), o("a", 10495)), box("MTG Edge of Eternities", "Play Booster Display", o("a", 18500))];
+  // A pre-order listing, in stock or not, is no box to have today: the next shop's price stands.
+  const pokemon = [box("Pokémon Delta Reign", "Booster Box", o("b", 13900, "US", { preorder: true }), o("b", 13000, "US", { preorder: true, inStock: false }), o("a", 14999))];
+  const games = [magic, pokemon, [box("Godzilla Overlord Zero", "Booster Box", ...NEVER)], [box("One Piece The Dominance of God (OP18)", "Booster Box", o("a", 14999))], [box("Riftbound Radiance", "Booster Display", o("a", 8495))]];
+  assert.equal(wanted(games), "Cheapest in US stores, checked by TCG Prices on 21 December 2026: MTG Star Trek Play Booster Display US$104.95, Pokémon Delta Reign Booster Box US$149.99, One Piece The Dominance of God (OP18) Booster Box US$149.99.");
+  assert.equal(wanted(games, "UK"), "", "a market with no box in stock says nothing, it borrows no other market's");
 });
 
 test("a site of one game names the store too", () => {
-  assert.equal(partsText(wantedAnswer([[box("Riftbound Radiance", "Booster Display", 8495, {}, "Geek & Co. ")]], "US", null)), "Cheapest Riftbound Radiance Booster Display in US stores, checked by TCG Prices today: US$84.95 at Geek & Co..");
-  const line = byMarket((m) => wantedAnswer([[box("Riftbound Radiance", "Booster Display", 8495, {}, "Geek & Co. ")]], m, null));
-  assert.match(partsText(line.US!), /at Geek & Co\.$/);
+  assert.equal(wanted([[box("Riftbound Radiance", "Booster Display", o("a", 8495))]], "US", null), "Cheapest Riftbound Radiance Booster Display in US stores, checked by TCG Prices today: US$84.95 at Shop A.");
 });
 
 test("a sale page opens with a deal in each of its first three countries, in that country's money", () => {
@@ -133,8 +132,12 @@ test("today's own lines hold a price and a day in the first 200 characters, and 
     assert.match(first, /checked by TCG Prices on \d{1,2} \w+ 20\d\d: .*[$£€]\d/, m);
     assert.doesNotMatch(partsText(parts!), /TCGplayer|eBay|Amazon/);
   }
-  const sale = saleLine(["AU", "UK", "CA", "US", "EU", "SG"]);
-  if (sale.length) assert.match(partsText(sale).slice(0, 200), /^Top deals, checked by TCG Prices on \d{1,2} \w+ 20\d\d: in [\w ]+, .*\d% under/);
+  // Every sale page's line, and no product that says its set twice ("Armory Deck: Boltyn Armory Deck: Boltyn").
+  for (const order of [["AU", "UK", "CA"], ["UK", "US", "AU"], ["SG", "AU", "CA"], ["EU"]] as Market[][]) {
+    const sale = partsText(saleLine(order));
+    if (sale) assert.match(sale, /^Top deals, checked by TCG Prices on \d{1,2} \w+ 20\d\d: in [\w ]+, .*\d% under/);
+    assert.doesNotMatch(sale, /(\S.{8,}\S) \1/);
+  }
 });
 
 test("a shop whose own name ends in a full stop ends the sentence with it, never two", () => {
