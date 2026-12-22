@@ -2,8 +2,9 @@
 
 `src/app/opengraph-image.jpg` and `src/app/twitter-image.jpg` (the same file, 2400×1260) are what Reddit, Discord, X and WhatsApp
 show with a link to this site. It is one fixed file (owner, 2026-10-14) with real products on it (owner, 2026-12-18). This folder draws
-it for TCG Prices and for the six sites on the same engine: Gundam Compare (also its Gunpla pages, `public/og/gunpla.jpg`),
-Lorcana Compare, YGO Compare, Cyberpunk Compare, FabCompare and SWUCompare.
+it for TCG Prices, for the six sites on the same engine: Gundam Compare (also its Gunpla pages, `public/og/gunpla.jpg`),
+Lorcana Compare, YGO Compare, Cyberpunk Compare, FabCompare and SWUCompare, and for two others: FigureCompare
+(`src/app/opengraph-image.jpg` only) and BrickCompare (`public/og.jpg`).
 
 Draw it again when its boxes are no longer the newest ones:
 

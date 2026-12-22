@@ -63,5 +63,21 @@
       {"ref": "721888", "label": "Chewbacca"},
       {"ref": "680638", "label": "Against the Odds"},
       {"ref": "719669", "label": "Icons 2027"}
-    ] }
+    ] },
+  {"id": "figurecompare", "repo": "figurecompare", "name": ["", "Figure<span class='brand'>Compare</span>"], "title": "Funko Pop, Labubu and figure prices", "line": "Over 100 shops, matched by the barcode on the box", "font": "Inter", "bg": "248 248 250", "rule": "228 228 234", "ink": "24 24 32", "muted": "96 99 112", "brand": "214 48 66",
+    "items": [
+      {"ref": "funko-pop-charizard", "label": "Funko Pop", "photo": "https://cdn.shopify.com/s/files/1/0921/7330/products/f2cf8.jpg?v=1768444772"},
+      {"ref": "pop-mart-exciting-macaron", "label": "Pop Mart", "photo": "https://cdn.shopify.com/s/files/1/0440/6493/1998/files/PopMartTheMonstersTastyMacaronsSeries-VinylFaceBlindBox1.jpg?v=1759549927"},
+      {"ref": "nendoroid-frieren", "label": "Nendoroid", "photo": "https://cdn.shopify.com/s/files/1/0921/7330/files/frieren_beyond_journeys_end_nendoroid_frieren_cb36b.jpg?v=1778299475"},
+      {"ref": "pop-up-parade-kirby", "label": "POP UP PARADE", "photo": "https://cdn.shopify.com/s/files/1/0876/7307/8075/files/172.png?v=1795412848"},
+      {"ref": "figma-link", "label": "figma", "photo": "https://cdn.shopify.com/s/files/1/0467/3083/8169/files/B1D1A424-E619-11EE-B410-E9555D1BFA1B-L.png?v=1752176494"}
+    ]},
+  {"id": "brickcompare", "repo": "brickcompare", "name": ["", "Brick<span class='brand'>Compare</span>"], "title": "LEGO set prices, side by side", "line": "LEGO.com and toy shops in the US, UK, Canada, Australia and Europe", "font": "Inter", "display": "Bricolage", "bg": "250 248 244", "rule": "235 230 220", "ink": "23 23 27", "muted": "95 91 84", "brand": "217 72 15",
+    "items": [
+      {"ref": "lego-75446", "label": "Grogu", "photo": "https://cdn.rebrickable.com/media/sets/75446-1/168587.jpg"},
+      {"ref": "lego-72152", "label": "Pikachu", "photo": "https://cdn.rebrickable.com/media/sets/72152-1/168675.jpg"},
+      {"ref": "lego-77256", "label": "Time Machine", "photo": "https://cdn.rebrickable.com/media/sets/77256-1/162075.jpg"},
+      {"ref": "lego-10328", "label": "Bouquet of Roses", "photo": "https://cdn.rebrickable.com/media/sets/10328-1/133244.jpg"},
+      {"ref": "lego-43296", "label": "Stitch & Scrump", "photo": "https://cdn.rebrickable.com/media/sets/43296-1/172368.jpg"}
+    ]}
 ]
