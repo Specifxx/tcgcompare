@@ -8,12 +8,19 @@ const load = async (url) => {
   return res?.ok ? Buffer.from(await res.arrayBuffer()) : null;
 };
 
+/** A shop's own photo, 1,000 px wide where its server can size it (Shopify). */
+const shopPhoto = (address) => {
+  const url = new URL(address);
+  url.searchParams.set("width", "1000");
+  return load(url);
+};
+
 mkdirSync(at("photos"), { recursive: true });
 const products = new Map(JSON.parse(readFileSync(at("sites.json"), "utf8")).flatMap((s) => s.items.map((i) => [i.ref, i.photo])));
 for (const [ref, photo] of products) {
   // TCGplayer keeps a 1,000 px copy of most photos and a 400 px copy of every photo.
   const image = photo
-    ? await load(`${photo}&width=1000`)
+    ? await shopPhoto(photo)
     : (await load(`https://tcgplayer-cdn.tcgplayer.com/product/${ref}_in_1000x1000.jpg`)) ?? (await load(`https://tcgplayer-cdn.tcgplayer.com/product/${ref}_400w.jpg`));
   if (!image) throw new Error(`No photo of ${ref}`);
   const flat = await sharp(image).flatten({ background: "#ffffff" }).toBuffer();
