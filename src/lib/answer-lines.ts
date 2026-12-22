@@ -184,9 +184,20 @@ export function productAnswer(i: ProductInput, market: Market): Part[] {
   return [none(""), ...onDay(i.day), i.offers.some(orderable) ? ", only marketplace sellers." : "."];
 }
 
+/** A shop whose own name ends in a full stop ("Geek & Co.") ends the sentence with it: one, never two. */
+function oneStop(parts: readonly Part[]): Part[] {
+  const joined: Part[] = [];
+  for (const p of parts) {
+    const last = joined[joined.length - 1];
+    if (typeof p === "string" && typeof last === "string") joined[joined.length - 1] = last + p;
+    else joined.push(p);
+  }
+  return joined.map((p) => (typeof p === "string" ? p.replace(/(?<!\.)\.\.(?=\s|$)/g, ".") : p));
+}
+
 /** One line per market, for components/AnswerLine.tsx to pick from. A market with nothing to say is left out. */
 export function byMarket(line: (market: Market) => Part[]): MarketLines {
-  return Object.fromEntries(MARKETS.map((m) => [m, line(m)] as const).filter(([, parts]) => parts.length > 0));
+  return Object.fromEntries(MARKETS.map((m) => [m, oneStop(line(m))] as const).filter(([, parts]) => parts.length > 0));
 }
 
 /** /singles/<game>/<set>: the set's most valuable card, and how many are worth US$20 or more. */
