@@ -3760,13 +3760,23 @@ that ends on the shop's page names and links the shop, not us.
 - MTG Compare links straight to its stores and is left as the comparison. Read about 5 January: ChatGPT visitors for each page it
   opened (before: DexCompare 2.9%, MTG Compare 2.9%, TCG Prices 3.7%). `tests/ai-reader.test.ts`.
 
+## 2026-12-22: Primepull TCG removed and blocked
+
+Owner, on the decision card: "Remove and block it". It takes only Zelle, Chime, Revolut, Apple Pay, Wise, bank transfer or crypto, with payment instructions sent after the order; it names no address or
+owner; it has a US$350 minimum order our rows never showed; and it sat at a median 70% of the other US stores on the 59 products we
+could compare. No buyer complaint was found, so no page calls it a scam: it is simply absent.
+
+It is in `data/store-blocklist.json` (the import, the vetting and the probe all read it) and out of `data/crawl/own-stores.json`.
+DexCompare drops it the same day, so no sister feeds its prices here. Its rows leave with the next import.
+- `/stores/primepulltcg` redirects to `/stores` (`RETIRED_STORES`, `lib/store-pages.ts`): a page we published never 404s.
+
 ## 2026-12-22: The first line under a heading is the answer
 
 Owner: "we need to focus" on AEO. Free ChatGPT answers mostly from its own index, which keeps a page's address, its title and about 200
 characters from the heading on, and opens no page in nine of ten of those answers (Peec and RESONEO studies, 2026). Our set, pre-order
 and game pages spent those characters on "Every TCG store we track with a … listing, cheapest first". They now open with today's answer:
 "Cheapest Pokémon Flowing Fists pre-orders in the US, checked by TCG Prices on 21 December 2026: Booster Box US$149.97 at Larry's Game
-Store, Elite Trainer Box US$55.24 at Primepull TCG. Out 6 February 2027."
+Store, …. Out 6 February 2027."
 
 - Where: `/preorders` and its releases, `/sets/<set>`, `/games/<game>` and its types, `/card/<product>` (the same sentence as before, moved
   to straight after the name, from 640px up as before) and the singles' game, set and card pages. Titles, headings and links are unchanged
