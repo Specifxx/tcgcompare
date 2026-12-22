@@ -4075,7 +4075,7 @@ The eBay row is the first row of every price table, and its search asks for the 
 - 83 were a part of it, several of it, opened, damaged or graded: "Box Only, No Packs", "Missing Foils", "READ".
 - 7 had a price no shop's market allows: a Phantasmal Flames booster box at US$220 beside 19 shops from US$345.
 
-The same count turned right listings away, because sellers shorten names. Of 7,382 titles DexCompare and MTG Compare had read for the same TCGplayer products it refused about 1,300 right ones ("ETB", "Foil" for "Traditional Foil Edition"), and 260 of the 419 titles OP Compare had read, because "OP-09" looked like a single card's number. No Japanese Pokémon box could be named "Japanese".
+The same count turned right listings away, because sellers shorten names. Of 7,382 titles DexCompare and MTG Compare had read for the same TCGplayer products it refused about 1,300 right ones ("ETB", "Foil" for "Traditional Foil Edition"), and 293 of the 419 titles OP Compare had read, nearly all because "OP-09" looked like a single card's number. No Japanese Pokémon box could be named "Japanese".
 
 What decides now:
 
@@ -4086,7 +4086,7 @@ What decides now:
 - A search reads 50 results instead of 25, so a right one is still there below the refused ones. The number of calls is the same.
 - "Extra Booster: … Box" is typed a booster box; it was a pack.
 
-Measured without a call: 438 of the 2,875 saved rows go at the next import (their pages show the tagged search and our labelled estimate until the next search). Products with at least one passing title among the sisters' go from 815 to 1,018 of 1,067 for Magic, 562 to 575 of 587 for Pokémon and 77 to 82 of 82 for Japanese Pokémon; One Piece titles from under 159 to 364 of 419. Of 784,004 pairs of product names, 8 pass as another product's title (15,048 before), each the same box that TCGplayer lists twice.
+Measured without a call: 438 of the 2,875 saved rows go at the next import (their pages show the tagged search and our labelled estimate until the next search). Products with at least one passing title among the sisters' go from 815 to 1,018 of 1,067 for Magic, 562 to 575 of 587 for Pokémon, 77 to 82 of 82 for Japanese Pokémon and 61 to 86 of 91 for One Piece. Of 784,004 pairs of product names, 8 pass as another product's title (15,048 before), each the same box that TCGplayer lists twice.
 
 - **Refused on purpose:** a title that states no finish on the page of a Non-Foil Secret Lair whose foil is dearer or cheaper, "Unplayed", "Deck Only", "READ", a blister or tin whose design is not named.
 - After changing a rule: `npx tsx scripts/ebay-title-audit.ts --pairs`, and read it by eye. The tests held green all along while one row in six was wrong.
