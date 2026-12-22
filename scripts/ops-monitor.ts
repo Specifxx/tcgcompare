@@ -85,6 +85,16 @@ async function main() {
       const h = (Date.now() - new Date(f.updatedAt).getTime()) / 3_600_000;
       return h < 30 ? { status: "ok", detail: `${f.events.length} restocks kept, ${h.toFixed(1)}h old` } : { status: "warn", detail: `restocks.json is ${h.toFixed(0)}h old: check the Restocks step of the Refresh prices workflow` };
     }),
+    // Bing (and Copilot, Yahoo and DuckDuckGo, which read its index) hears of changed pages after each release (scripts/indexnow-submit.ts).
+    // Amber, never red: a wait that never sees the release live, or a key IndexNow refuses, only slows those engines down.
+    check("Bing ping", async () => {
+      let at = "";
+      try {
+        at = (JSON.parse(fs.readFileSync(path.join(process.cwd(), "data/state/indexnow.json"), "utf8")) as { at: string }).at;
+      } catch {}
+      const h = (Date.now() - Date.parse(at)) / 3_600_000;
+      return h < 72 ? { status: "ok", detail: `last accepted ${h.toFixed(1)}h ago` } : { status: "warn", detail: `no ping accepted ${at ? `since ${at}` : "yet"}: check the IndexNow steps of the Refresh prices workflow` };
+    }),
     // Sealed Sniper (scripts/sniper.ts): amber when the webhook is set but no run has written its state for 30 hours, or
     // every candidate of the last run failed the store check (a broken check posts nothing, it never posts wrongly).
     check("Sealed Sniper", async () => {
