@@ -18,7 +18,7 @@ const o = (source: string, cents: number, market: Market = "US", extra: Partial<
 const names: Record<string, string> = { a: "Shop A ", b: "Shop B", c: "Shop C", tcgplayer: "TCGplayer", ebay: "eBay" };
 const storeName = (x: Offer) => names[x.source] ?? x.source;
 const p = (sealedType: string, offers: Offer[], name = `Star Trek - ${sealedType}`, tcgCents: number | null = 9999): AnswerProduct => ({ name, sealedType, tcgCents, offers });
-const set = (products: AnswerProduct[], extra: Partial<SetInput> = {}): SetInput => ({ phrase: "MTG Star Trek", set: "Star Trek", upcoming: false, products, day: DAY, storeName, ...extra });
+const set = (products: AnswerProduct[], extra: Partial<SetInput> = {}): SetInput => ({ phrase: "MTG Star Trek", set: "Star Trek", heading: "Magic Star Trek booster box & sealed prices", upcoming: false, products, day: DAY, storeName, ...extra });
 /** Paid and marketplace rows, a stale one, a sold-out one and a pre-order: none may ever set a line's price. */
 const NEVER = [o("tcgplayer", 100), o("ebay", 90), o("amazon", 80), o("c", 70, "US", { stale: true }), o("c", 60, "US", { inStock: false }), o("c", 50, "US", { preorder: true })];
 
@@ -34,15 +34,24 @@ test("each market reads its own stores in its own currency, and one with none sa
   const lines = byMarket((m) => setAnswer(set(products), m));
   assert.match(partsText(lines.UK!), /^Cheapest MTG Star Trek prices in UK stores, .*: Booster Box £119\.00 at Shop B\.$/);
   // An Australian row priced in US dollars is not an Australian price.
-  assert.equal(partsText(lines.AU!), "TCG Prices found no Australian store with MTG Star Trek in stock on 21 December 2026. TCGplayer's market price: Booster Box US$99.99.");
+  assert.equal(partsText(lines.AU!), "TCGplayer's market price for MTG Star Trek on 21 December 2026: Booster Box US$99.99. No Australian store TCG Prices checks has any of it in stock.");
   assert.equal(partsText(setAnswer(set([p("Booster Box", [], undefined, null)]), "SG")), "TCG Prices found no Singapore store with MTG Star Trek in stock on 21 December 2026.");
+});
+
+test("a long set name is left to the heading, so the price stays inside the 200 characters an index keeps", () => {
+  const name = "Commander: Marvel: Darkhold Destiny";
+  const line = (offers: Offer[], phrase = `MTG ${name}`) => partsText(setAnswer(set([p("Commander Deck", offers)], { phrase, set: name, heading: `${phrase} booster box & sealed prices` }), "US"));
+  assert.equal(line([o("a", 6495)]), "Cheapest prices in US stores, checked by TCG Prices on 21 December 2026: Commander Deck US$64.95 at Shop A.");
+  assert.equal(line([], `Magic: The Gathering ${name} Commander Decks`), "TCGplayer's market price on 21 December 2026: Commander Deck US$99.99. No US store TCG Prices checks has any of it in stock.");
+  for (const n of [10, 40, 50, 60, 70])
+    for (const offers of [[o("a", 6495)], []]) assert.match(`${"x".repeat(n)} booster box & sealed prices ${line(offers, "x".repeat(n))}`.slice(0, 200), /US\$\d/, `${n} characters`);
 });
 
 test("a release still to come opens with its pre-orders, and the hub with the three most stores take orders for", () => {
   const pre = (cents: number, sources: string[]) => sources.map((s) => o(s, cents, "US", { preorder: true }));
   const release = (phrase: string, cents: number, sources: string[]) => set([p("Booster Box", pre(cents, sources))], { phrase, upcoming: true });
   assert.equal(partsText(setAnswer(release("Riftbound Legacy", 12999, ["a"]), "US")), "Cheapest Riftbound Legacy pre-orders in US stores, checked by TCG Prices on 21 December 2026: Booster Box US$129.99 at Shop A.");
-  assert.match(partsText(setAnswer(release("Riftbound Legacy", 12999, []), "US")), /^TCG Prices found no US store with Riftbound Legacy open for pre-order on 21 December 2026\./);
+  assert.match(partsText(setAnswer(release("Riftbound Legacy", 12999, []), "US")), /: Booster Box US\$99\.99\. No US store TCG Prices checks has any of it open for pre-order\.$/);
   const hub = preordersAnswer([release("Small Set", 1000, ["a"]), release("Set Two", 2000, ["a", "b"]), release("Set Three", 3000, ["a", "b", "c"]), release("Set Four", 4000, ["a", "b"]), release("Set Five", 5000, [])], "US");
   assert.equal(partsText(hub), "Cheapest booster box pre-orders in US stores, checked by TCG Prices on 21 December 2026: Set Three US$30.00, Set Two US$20.00, Set Four US$40.00.");
   assert.deepEqual(preordersAnswer([], "US"), []);
@@ -184,7 +193,7 @@ test("the line is plain text in the HTML, the US one first, and the longest of t
   assert.match(html, /data-answer=""/);
   assert.match(html, /<strong class="tabular text-ink">US\$104\.95<\/strong> at Shop A\. Out 5 February 2027\.<\/span><\/p>$/);
   assert.doesNotMatch(html, /£119/);
-  assert.match(html, /data-hold="TCG Prices found no .* Out 5 February 2027\."/);
+  assert.match(html, /data-hold="TCGplayer.* No Australian store TCG Prices checks .* Out 5 February 2027\."/);
   assert.equal(renderToStaticMarkup(React.createElement(AnswerLine, { lines: {} })), "");
   // The owner's slogan leads the home page's, and is held with it.
   const led = renderToStaticMarkup(React.createElement(AnswerLine, { lines: { US: ["Cheapest: ", { price: "US$1.00" }, "."] }, lead: "Every price. One look." }));

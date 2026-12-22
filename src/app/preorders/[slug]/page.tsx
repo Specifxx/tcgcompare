@@ -77,7 +77,8 @@ export default function PreorderRelease({ params }: { params: { slug: string } }
   // How many stores list any of the set's sealed products, for the summary line (with the booster box's TCGplayer price).
   const stores = new Set(sealed.flatMap((p) => priceOf(p.id).offers.filter((o) => o.source !== "tcgplayer" && o.source !== "ebay").map((o) => o.source))).size;
   const path = preorderPath(s);
-  const answer = setAnswerInput(s);
+  const heading = `${s.name} ${pre ? "pre-order" : "booster box"} prices`;
+  const answer = setAnswerInput(s, heading);
   const boxRef = plainBox(answer.products, answer.set)?.tcgCents;
   return (
     <div className="flex flex-col gap-10">
@@ -97,7 +98,7 @@ export default function PreorderRelease({ params }: { params: { slug: string } }
         <p className="text-xs uppercase tracking-wide text-brand-400">
           {pre ? `Pre-order · releases ${longDate(s.releasedOn)}${days != null ? (days === 0 ? " · out today" : ` · ${days} day${days === 1 ? "" : "s"} to go`) : ""}` : `Out now · released ${longDate(s.releasedOn)}`}
         </p>
-        <h1 className="font-display text-3xl font-black md:text-4xl">{pre ? `${s.name} pre-order prices` : `${s.name} booster box prices`}</h1>
+        <h1 className="font-display text-3xl font-black md:text-4xl">{heading}</h1>
         <AnswerLine lines={byMarket((mk) => setAnswer(answer, mk))} tail={s.releasedOn ? `${pre ? "Out" : "Released"} ${longDate(s.releasedOn)}.` : undefined} />
         {copy?.intro && <p className="mt-3 max-w-3xl text-muted" dangerouslySetInnerHTML={{ __html: copy.intro }} />}
         <p className="mt-3 text-sm text-muted">

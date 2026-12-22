@@ -4033,3 +4033,14 @@ calls TCGplayer's row the best price when it asks less. That was 2,262 of the 3,
   product's name, so a name over about 50 characters pushed the price out of it on 1,180 of 5,051 products. Then the line leaves the name to
   the heading right above it. 42 are left, with names over 110 characters.
 - Text under the heading only: titles, headings and descriptions are unchanged (title freeze to 25 Dec). `tests/answer-lines.test.ts`.
+
+## 2026-12-22: A set page's first line leaves a long set name to the heading
+
+The same fault as on product pages, one level up: the heading says the set's name and the line under it said it again, so with a long name the
+first price stood past the 200 characters or so that an assistant's index keeps from the heading on. That was 658 of 1,265 set pages and 7 of 49 pre-order pages.
+
+- `setAnswer` is told the heading it stands under (`SetInput.heading`). When both names and the first price do not fit, the line says "Cheapest
+  prices in US stores, checked by TCG Prices on …" and leaves the name to the heading. 28 set pages are left, each with one very long product name.
+- **No store in the market has any of it:** the line opened with "TCG Prices found no US store with …" and gave TCGplayer's price last. The price
+  comes first now: "TCGplayer's market price for … on …: Booster Box US$99.99. No US store TCG Prices checks has any of it in stock."
+- Text under the heading only: titles, headings and descriptions are unchanged (title freeze to 25 Dec). `tests/answer-lines.test.ts`.
