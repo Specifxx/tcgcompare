@@ -3725,3 +3725,36 @@ repository variable, `SITE_URL`, that was never set after launch. On 21 December
 site's key also feeds WargameCompare. No alarm fired. The checks now always run against the site's own host and need no variable. The
 "Retired card URLs redirect" check is gone: it was YGO Compare's and reads a file this site never had. Bot Protection is back on "log"
 and stays there (TCGEmpire DECISIONS.md, same day). `tests/ops-status.test.ts`.
+
+## 2026-12-22: An AI assistant that opens a buy link lands on our product page
+
+Owner: "we need ai agents to come to our websites first before going directly to the merchant". In the 24 hours to 02:00 UTC on 22 Dec
+ChatGPT's page reader opened 131 of this site's `/go` buy links (721 on DexCompare). Each one handed it the shop's page, and a reader
+that ends on the shop's page names and links the shop, not us.
+
+- `lib/ai-reader.ts` tells two kinds apart. A READER fetches a page to write an answer or build an index (ChatGPT-User, OAI-SearchBot,
+  GPTBot, Claude-User, PerplexityBot…): `/go` sends it to the product page the button sits on. An AGENT drives a browser for one person
+  (Google-Agent, Claude-Agent; ChatGPT's own browser looks like Chrome): it is that person, so it goes to the shop with our tag, and
+  `looksLikeBot` no longer strips the tag from the two that name themselves.
+- Nothing is hidden and nothing is cloaked: the reader gets the page people see, with every store, price and link on it. `/go` is
+  disallowed in robots.txt and noindex, so no search result changes. A person's click is unchanged.
+- MTG Compare links straight to its stores and is left as the comparison. Read about 5 January: ChatGPT visitors for each page it
+  opened (before: DexCompare 2.9%, MTG Compare 2.9%, TCG Prices 3.7%). `tests/ai-reader.test.ts`.
+
+## 2026-12-22: Held back from Google is not held back from everyone
+
+`robots: noindex` speaks to every engine: Bing (Copilot), ChatGPT's own search index, Brave (Claude) and Perplexity drop the page too.
+Our gates were written for Google: the stock gate on single cards (2026-12-14, 60,310 released cards down to 1,422 and 2,316 sets down
+to 342) and the sister-site gate on sealed products (2026-11-18: two of our hosts must not compete for one product in Google). They now
+say noindex to Googlebot by name (`lib/robots-meta.ts` `robotsFor`) and leave the page open to the rest.
+
+- Why it matters: most ChatGPT answers come from its own index and open no page at all, so a page it may not list cannot be named.
+  Visitors from ChatGPT here fell 88, 65, 53, 45 a day in the four days after the stock gate shipped, while DexCompare and MTG Compare
+  held. Among the 250 pages its crawler read most in a day, 11 reads were of open sealed products and none of a held-back one.
+  Evidence, not proof.
+- Google sees no change: the strictest rule that names it applies, and the sitemaps are as they were. "everyone" adds no robots key at
+  all, because `robots: undefined` drops the layout's large-image tag (the singles pages open to Google had lost it).
+- Still hidden from every engine: single cards the import has not released or worth under US$1, page 2 and on of a set, the six games a
+  sister site serves in the singles (`index: false`, the owner's call), pack inserts, and sealed products with under two stores.
+- IndexNow (Bing and others, never Google) now sends the pages open to them. Read about 5 January: ChatGPT visitors on `/singles` and on
+  sister-game products, and Bing's indexed count (541 on 22 Dec). `tests/robots-meta.test.ts`, `tests/singles-index-gate.test.ts`.

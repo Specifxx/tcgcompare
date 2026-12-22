@@ -8,6 +8,7 @@ import path from "node:path";
 import { cardIndexable, type CardRow, type CardSet, type DetailsFile, type HistoryFile, type Point, type SearchRow, type SetFile, type SetsFile, type TopFile } from "./cards";
 import { gameBySlug, LIVE_GAMES, type Game } from "./games";
 import type { BuylistFile, BuyRow } from "./zone/buylist";
+import type { Listing } from "../robots-meta";
 
 export const singlesRoot = () => process.env.SINGLES_DATA_DIR || path.join(process.cwd(), "singles-data");
 const memo = new Map<string, unknown>();
@@ -68,6 +69,17 @@ export function setInGoogle(game: string, set: CardSet): boolean {
   if (!set.indexed) return false;
   const stocked = inStockSlugs(game, set.slug);
   return stocked.size > 0 && readSet(game, set.slug).some((c) => cardIndexable(c) && stocked.has(c.s));
+}
+/** Who a card page asks to list it (2026-12-22). The "in stock at a store" gate is Google's: a released card without one stays open to
+ *  every other engine. An unreleased card, and a game a sister site serves (`index: false`), is listed by nobody, as before. */
+export function singleListing(game: Pick<Game, "slug" | "index">, set: string, c: CardRow): Listing {
+  if (game.index === false || !cardIndexable(c)) return "nobody";
+  return singleInGoogle(game.slug, set, c) ? "everyone" : "not-google";
+}
+/** The same for a set page: its first page only, and only a set that holds a released card. */
+export function setListing(game: Pick<Game, "slug" | "index">, set: CardSet, firstPage: boolean): Listing {
+  if (game.index === false || !set.indexed || !firstPage) return "nobody";
+  return setInGoogle(game.slug, set) ? "everyone" : "not-google";
 }
 export const readStoreNames = (): Record<string, { name: string; base: string }> => read<{ stores?: Record<string, { name: string; base: string }> }>("stores/meta.json", {}).stores ?? {};
 

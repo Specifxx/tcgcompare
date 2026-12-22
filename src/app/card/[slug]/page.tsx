@@ -49,7 +49,8 @@ import { packOfBox } from "@/lib/packs";
 
 import { cardTitleCandidates, fitTitle } from "@/lib/seo-title";
 import { namesGame, productTitleLadder, productSetDetail } from "@/lib/game-seo";
-import { cardIndexable, priceValidUntil } from "@/lib/indexing";
+import { priceValidUntil, productListing } from "@/lib/indexing";
+import { robotsFor } from "@/lib/robots-meta";
 import { gtinLabel, gtinLd } from "@/lib/gtin";
 import { storeCheckedMap } from "@/lib/store-checked";
 import { shippedOffers } from "@/lib/store-shipping";
@@ -88,8 +89,8 @@ export function generateMetadata({ params }: { params: { slug: string } }): Meta
     description,
     alternates: { canonical: `/card/${p.slug}` },
     // Pack inserts (worth cents, DECISIONS.md 2026-10-28) and cards with no
-    // price and no listing at all (lib/indexing.ts) stay out of the index.
-    ...(cardIndexable(p, indexSignals(p), set) ? {} : { robots: { index: false, follow: true } }),
+    // price and no listing at all (lib/indexing.ts) stay out of the index; a sister site's game stays out of Google's alone.
+    ...robotsFor(productListing(p, indexSignals(p), set)),
     // The image is ./opengraph-image.tsx: the card and its real price gap (lib/share.ts).
     openGraph: { type: "website", siteName: SITE.name, url: `/card/${p.slug}`, title, description },
     twitter: { card: "summary_large_image" },

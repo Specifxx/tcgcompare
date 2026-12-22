@@ -51,7 +51,7 @@ test("card pages with no price and no listing are kept out of the index", async 
   assert.equal(isFresh(undefined, now), false);
   assert.equal(priceValidUntil(Date.UTC(2026, 10, 4, 12)), "2026-11-05");
   const src = read("src/app/card/[slug]/page.tsx");
-  assert.match(src, /cardIndexable\(/);
+  assert.match(src, /\.\.\.robotsFor\(productListing\(p, indexSignals\(p\), set\)\)/); // who may list it (lib/robots-meta.ts)
   assert.match(src, /priceValidUntil: priceValidUntil\(\)/);
   // A Product with no offers is a Search Console error (Gundam, 20 pages, 2026-11-04):
   // the block is rendered only when an in-stock US offer backs it.

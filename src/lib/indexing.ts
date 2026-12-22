@@ -12,6 +12,8 @@
 // Everything else stays reachable (noindex, follow: crawlers still walk its links and nothing 404s), and a page whose
 // data went stale is noindex until the next good read. Pack inserts never.
 // Query-string variants never reach the index: robots.txt blocks `/*?` and every page names its clean canonical.
+import type { Listing } from "./robots-meta";
+
 export const INDEX_MIN_OFFERS = 2;
 export const INDEX_HISTORY_DAYS = 30;
 export const INDEX_MAX_AGE_DAYS = 14;
@@ -34,14 +36,26 @@ export interface IndexSignals {
 // Games a sister site still ranks for in Google (MTG Compare, DexCompare for both Pokémon lines, OP Compare, Lorcana Compare,
 // Rift Compare): their product pages here are live and noindex, so two of our hosts never compete for one product
 // (November 2026 core update, DECISIONS.md 2026-11-18). YGO, Gundam, Bandai and Cyberpunk Compare already lost Google.
+// Google only (2026-12-22): Bing, ChatGPT's search index and the rest may list them (productListing).
 export const SISTER_RANKED_LINES: ReadonlySet<string> = new Set(["mtg", "pkm", "pkj", "op", "lor", "rb"]);
 
 export function cardIndexable(p: { kind: "card" | "sealed"; sealedType: string | null }, s: IndexSignals, set: { upcoming: boolean; line?: string } | null | undefined): boolean {
   if (set?.line && SISTER_RANKED_LINES.has(set.line)) return false;
+  return earnsIndex(p, s);
+}
+
+/** The gate at the top of this file, whichever game the product is from: the page has something of its own to say today. */
+export function earnsIndex(p: { sealedType: string | null }, s: IndexSignals): boolean {
   if (p.sealedType === "Insert") return false; // pack inserts, as before (DECISIONS.md, 2026-10-28)
   if (!s.fresh) return false;
   if (s.searchShown) return true;
   return s.storeOffers >= INDEX_MIN_OFFERS && !!s.tcgPrice;
+}
+
+/** Who a product page asks to list it (lib/robots-meta.ts): a sister's game is held back from Google alone, a thin page from everyone. */
+export function productListing(p: Parameters<typeof cardIndexable>[0], s: IndexSignals, set: Parameters<typeof cardIndexable>[2]): Listing {
+  if (cardIndexable(p, s, set)) return "everyone";
+  return earnsIndex(p, s) ? "not-google" : "nobody";
 }
 
 /** Whether an ISO time is under INDEX_MAX_AGE_DAYS old at `now`. A missing time is not fresh. */

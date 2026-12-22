@@ -9,6 +9,9 @@
 // "none"/"cross-site" (a pasted link, Discord, an email, a translate proxy are real people); those only skip the
 // server-side click log (suspectClick). History: a crawler opened ~28,000 links 10-13 Nov and came back with full
 // browser headers on 14 Nov (DECISIONS.md, "Bot clicks on TCGplayer"); only a header-perfect bot gets past this.
+// A browser an AI assistant drives for one person (Google-Agent, Claude-Agent) clicks for that person: never a bot here (2026-12-22).
+import { isAiAgent } from "./ai-reader";
+
 const BOT_UA =
   /bot\b|bot\/|crawl|spider|slurp|scrap|headless|phantom|puppeteer|playwright|selenium|python|curl|wget|httpx|okhttp|axios|node-fetch|undici|go-http|java\/|libwww|aiohttp|feedfetcher|facebookexternalhit|bytespider|anthropic|claudebot|gptbot|ccbot|perplexity|amazonbot|petalbot|semrush|ahrefs|mj12|dotbot|discordbot|slackbot|twitterbot|WhatsApp\/[\d.]+$/i;
 
@@ -24,7 +27,7 @@ export function untagReason(req: { method?: string; headers: Headers }): UntagRe
 /** A self-declared crawler, script or headless browser, or no User-Agent at all. "Cubot" phones are people. */
 export function looksLikeBot(headers: Headers): boolean {
   const ua = headers.get("user-agent") ?? "";
-  return !ua || BOT_UA.test(ua.replace(/cubot/gi, ""));
+  return !ua || (BOT_UA.test(ua.replace(/cubot/gi, "")) && !isAiAgent(headers));
 }
 
 const counts = { allowed: 0, untagged: 0 };

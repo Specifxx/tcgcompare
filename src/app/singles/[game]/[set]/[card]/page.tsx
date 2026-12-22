@@ -11,7 +11,8 @@ import { CheckedAgo } from "@/components/CardBuy";
 import { SingleGrid } from "@/components/singles/SingleTile";
 import { cardLinkRel, cardStats, cardTitle, cardValue, dayIndex, dayOfIndex, reprintsOf, setRank, type CardRow, type CardSet } from "@/lib/singles/cards";
 import { cardInsights } from "@/lib/singles/insights";
-import { readDetails, readHistory, readSearch, readSet, readSets, readStoreHistory, setBySlug, shownGame, singleInGoogle } from "@/lib/singles/store";
+import { readDetails, readHistory, readSearch, readSet, readSets, readStoreHistory, setBySlug, shownGame, singleListing } from "@/lib/singles/store";
+import { robotsFor } from "@/lib/robots-meta";
 import { cardEbayQuery, cardOffers, EPOCH_OFFSET, printingsOf, tileOf, toSeries } from "@/lib/singles/model";
 import { cardImage, cardPath, gamePath, setPath, shortDate, usd } from "@/lib/singles/format";
 import type { Game } from "@/lib/singles/games";
@@ -27,8 +28,8 @@ import { setSealedPicks } from "@/lib/singles/set-sealed";
 // One card's price page in TCG Prices' own design (owner, 2026-12-07): the same price table as a sealed product (eBay and
 // TCGplayer pinned, then every US store that lists it Near Mint), the same price history chart (TCGplayer's market price against
 // the cheapest store), then the card's facts. The price is TCGplayer's market price only (recent sales, US$), never a seller's
-// ask. Indexable once the singles import has released the card to Google AND a store has it in stock (2026-12-14); every other
-// card is live and noindex. A card that
+// ask. Google may list it once the singles import has released the card AND a store has it in stock (2026-12-14); every other engine
+// may list any released card (2026-12-22, store.ts singleListing). The rest are live and noindex. A card that
 // left TCGplayer's list redirects to its set. URLs are frozen (/singles/<game>/<set>/<card>).
 export const dynamic = "force-dynamic";
 
@@ -58,7 +59,7 @@ export function generateMetadata({ params }: { params: { game: string; set: stri
     title,
     description: describe(g, set, c),
     ...canon(cardPath(g.slug, set.slug, c.s), { url: cardImage(c.id, 1000), alt: c.n }),
-    robots: !singleInGoogle(g.slug, set.slug, c) || g.index === false ? { index: false, follow: true } : undefined,
+    ...robotsFor(singleListing(g, set.slug, c)),
   };
 }
 

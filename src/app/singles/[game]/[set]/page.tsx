@@ -4,7 +4,8 @@ import Link from "@/components/Link";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { SingleGrid } from "@/components/singles/SingleTile";
 import { cardLinkRel, cardValue, type CardRow } from "@/lib/singles/cards";
-import { readSet, readSets, setBySlug, setInGoogle, shownGame } from "@/lib/singles/store";
+import { readSet, readSets, setBySlug, setListing, shownGame } from "@/lib/singles/store";
+import { robotsFor } from "@/lib/robots-meta";
 import { tileOf } from "@/lib/singles/model";
 import { gamePath, setPath, shortDate, usd } from "@/lib/singles/format";
 import { canon } from "@/lib/site";
@@ -36,7 +37,7 @@ export function generateMetadata({ params, searchParams }: { params: { game: str
     title: `${set.name} Card Prices (${g.name})`.slice(0, 60 - " | TCG Prices".length),
     description: `Prices for all ${cards.length} cards in ${g.name} ${set.name}${top && best(top) ? `, from ${top.n} at ${usd(best(top)!)}` : ""}. TCGplayer market prices, updated daily.`.slice(0, 160),
     ...canon(setPath(g.slug, set.slug)),
-    robots: !setInGoogle(g.slug, set) || g.index === false || (searchParams.page != null && searchParams.page !== "1") ? { index: false, follow: true } : undefined,
+    ...robotsFor(setListing(g, set, searchParams.page == null || searchParams.page === "1")),
   };
 }
 
