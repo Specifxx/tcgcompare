@@ -185,6 +185,15 @@ const TITLES: Record<string, GameLine["titles"]> = {
     optional: ["Marvel's", "Universes Beyond", "Tales of Middle-earth", "House of Horror", "The Last Airbender", "February", "Secretversary", "Summer", "Our Boss is on Vacation", "Chaos Vault", "Showcase", "Rainbow", "Hedgehog", "Squarepants"],
   },
   cp: { series: ["Welcome to Night City"] },
+  // A tin's own pack ("2019 Gold Sarcophagus Tin Mega Pack") is a product beside the tin; sellers leave out which wave a tin was.
+  ygo: {
+    also: ["yugioh", "yu gi o", "yugi oh", "yuigoh", "yugui oh", "you gi oh", "ygo", "konami"],
+    short: { SE: "Special Edition" },
+    kinds: ["Mega Pack|Mega Booster Pack|Mega Tin Pack|Mega Tin Booster Pack"],
+    optional: ["Wave"],
+  },
+  // The Gundam Assemble model set comes with the same deck under the same number ("ST03A").
+  gun: { kinds: ["Assemble"] },
 };
 
 // Bandai sells these in Japanese and Chinese under the English names and codes: on 22 Dec the cheapest "Carrying on his Will" pack

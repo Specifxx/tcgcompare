@@ -93,6 +93,19 @@ const CATALOGUE: [string, string, string, ...string[]][] = [
   ["ws", "hololive production", "HOL/W91", "hololive production Trial Deck+: hololive 3rd Generation", "hololive production Trial Deck+: hololive 1st Generation"],
   ["cr", "Starter Deck Assortment 1", "ST1-ST5", "Starter Deck: Purple"],
   ["pal", "TD01: Dawn of Palpagos Red•Blue", "TD01", "Dawn of Palpagos Red•Blue Trial Deck"],
+  ["cp", "Welcome to Night City - Beta", "welcome-to-night-city-beta", "Welcome to Night City - Beta Booster Box"],
+  ["ygo", "Extreme Victory", "EXVC", "Extreme Victory - Booster Box"],
+  ["ygo", "2022 Tin of the Pharaoh's Gods", "MP22", "2022 Tin of the Pharaoh's Gods"],
+  ["ygo", "2019 Gold Sarcophagus Tin", "CT16", "2019 Gold Sarcophagus Tin"],
+  ["gun", "Deck Build Box Freedom Ascension", "SC01", "Freedom Ascension Deck Build Box"],
+  ["gun", "Starter Deck 03: Zeon's Rush", "ST03", "Starter Deck 03: Zeon's Rush"],
+  ["lor", "Rise of the Floodborn", "2", "Disney Lorcana: Rise of the Floodborn Booster Box"],
+  ["lor", "Fabled", "9", "Disney Lorcana: Fabled Booster Box"],
+  ["swu", "2025 Convention Exclusive", "CE2025", "2025 Convention Exclusive Promo Pack"],
+  ["pkm", "Pokemon GO", "PGO", "Pokemon GO Mini Tin [Pikachu]"],
+  ["cfv", "DZ-TB02: Touken Ranbu Online", "DZ-TB02", "Touken Ranbu Booster Box"],
+  ["cfv", "DZ-TB01: Future Card Buddyfight", "DZ-TB01"],
+  ["ws", "[OSHI NO KO] Vol.2", "OSK", "[OSHI NO KO] Vol. 2 Booster Box"],
 ];
 const sets: SetInfo[] = CATALOGUE.map(([line, name, code], i) => ({ id: i + 1, line, name, code, slug: String(i + 1), releasedOn: null, productCount: 1, upcoming: false }));
 const products: Product[] = CATALOGUE.flatMap(([, , , ...names], i) => names.map((name) => ({ setId: i + 1, name }))).map((p, i) => ({ id: i + 1, slug: "", kind: "sealed", number: null, rarity: null, attrs: {}, sealedType: "x", image: null, tcgUrl: "", printings: [], ...p }));
@@ -163,6 +176,9 @@ const RIGHT: [string, string][] = [
   ["Star Trek Commander Deck - Landing Party (Collector's Edition)", "1x Star Trek - COLLECTOR'S Edition Commander Deck (Landing Party) - MTG - SEALED"],
   ["Marvel Super Heroes Commander Deck - Doom Prevails (Collector's Edition)", "Magic The Gathering Marvel Super Heroes Doom Prevails Collector Commander Deck"],
   ["Avatar: The Last Airbender - Prerelease Pack (Zuko - Red)", "WotC Magic & CCGs Avatar: The Last Airbender - Prerelease Pack - Zuko - Re New"],
+  ["2025 Convention Exclusive Promo Pack", "Star Wars Unlimited  2025 Convention Exclusive Promo Pack Box SEALED!^"],
+  ["Pokemon GO Mini Tin [Pikachu]", "Pokémon Trading Card Game Pokémon GO Mini Tin Booster Pack Sealed Pikachu"],
+  ["2019 Gold Sarcophagus Tin", "Yu-Gi-Oh! - 2019 Gold Sarcophagus Mega Tin 1st Edition - Factory Sealed"],
 ];
 
 const WRONG: [string, string][] = [
@@ -208,6 +224,17 @@ const WRONG: [string, string][] = [
   ["Avatar: The Last Airbender - Collector Booster Display", "MAGIC THE GATHERING: AVATAR THE LAST AIRBENDER COLLECTOR BOX - NOTE PHOTOS"],
   ["Double Masters 2022 - Draft Booster Pack", "MTG Double Masters 2022 3-Booster Draft Pack | 48 Magic Factory Sealed"],
   ["Star Trek - Collector Booster Display", "MTG Magic The Gathering STAR TREK Collector Boosters Box New Sealed SEE PICS"],
+  // The same rules read against four more catalogues (2026-12-23): boxes with packs taken out, a deck's cards without their box, the
+  // pack out of a tin, loose packs that add up to a box, a model set with the deck, another set's code, another country's print.
+  ["Welcome to Night City - Beta Booster Box", "Welcome to Night City - Beta Booster Display Cyberpunk TCG Box With 34 Packs"],
+  ["Extreme Victory - Booster Box", "Yugioh 1st Edition Extreme Victory Booster Box Display With 19 Sealed Packs"],
+  ["Freedom Ascension Deck Build Box", "Gundam Card Game Freedom Ascension Deck Build Box Nu Gundam Artwork and Brick"],
+  ["2022 Tin of the Pharaoh's Gods", "Konami Yu-Gi-Oh! TCG 2022 Tin of the Pharaoh's Gods 1st Ed English Pack"],
+  ["Disney Lorcana: Rise of the Floodborn Booster Box", "24X  Lorcana Rise Of The Floodborn Sleeved Packs same as Booster box Sealed"],
+  ["Starter Deck 03: Zeon's Rush", "Gundam Card Game - Zeon's Rush - ST03A - Starter Deck (Gundam Assemble)"],
+  ["Touken Ranbu Booster Box", "Cardfight!! Vanguard G-TB01 Touken Ranbu Online English Booster Box "],
+  ["Disney Lorcana: Fabled Booster Box", "Disney Lorcana Fabled Booster Box 24 Sealed Booster Packs Brazil Version"],
+  ["[OSHI NO KO] Vol. 2 Booster Box", "Bushiroad Oshi no Ko Clear Card Vol.2 Booster Box New! US Seller! Fast Ship!"],
 ];
 
 test("a seller's own words for a product are read as that product", () => {

@@ -4142,3 +4142,18 @@ Reading every line against the product's own page changed three rules, for the l
   "Pokémon SV: Black Bolt Unova Heavy Hitters ...". Read over all 5,061 products.
 
 `tests/answer-lines.test.ts`. To undo one page, take its `AnswerLine` or `AnswerParts` off.
+
+## 2026-12-23: What four more catalogues taught the eBay title rules
+
+Gundam, Lorcana, YGO and Cyberpunk Compare took this site's title rules (`lib/import/ebay-title.ts`) on 22 December. Run over those sites' 2,617 saved eBay titles, and read by eye, they met ways of writing that this site's own rows had not shown yet, so they come back here with what was learned:
+
+- **Packs taken out of the box:** "Box With 34 Packs", "With 19 Sealed Packs". `NO_FULL_BOX` lists counts that are no full booster box in the games here.
+- **The pack out of a tin** ("2022 Tin of the Pharaoh's Gods 1st Ed English Pack", US$8.99), and a deck's cards in their own wrap without the box ("Artwork and Brick").
+- **Loose packs that add up to a box** ("24X … Sleeved Packs same as Booster box"), a Brazilian box, a line of see-through picture cards ("Clear Card Vol.2 Booster Box").
+- **Another set's code** is read on every page: "G-TB01 Touken Ranbu" is not DZ-TB02. A title that also carries the product's own code is still right.
+- **A second kind under one name** (`GameLine.titles.kinds`): a tin beside its Mega Pack, a Gundam deck beside the Gundam Assemble set with the same number.
+- **Condition words are compared as whole words.** "MP" was let through on a product named "Dual Impact".
+
+Not taken from those sites: "a title must name the game". Here it refused about 18 right listings for one wrong one.
+
+Six more of the 2,873 saved rows go, all six wrong; no row that was refused before comes back. Of 783,686 pairs of product names 6 pass as another product's (8 before), and no product's own name is refused (`scripts/ebay-title-audit.ts --pairs`). The number of calls is the same. `tests/ebay-title-sellers.test.ts` holds the new titles, the wrong ones and three right ones that must stay.

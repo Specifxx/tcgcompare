@@ -100,8 +100,10 @@ export interface GameLine {
    *  names of a whole block of sets that stand beside a set's own name ("Scarlet & Violet Journey Together"), so naming
    *  one is not naming another set. `short`: the short names sellers use, spelled out ("ETB" is "Elite Trainer Box").
    *  `kinds`: words that make another product of the same set when this product's name does not say them ("Gift" bundle).
-   *  `optional`: words of TCGplayer's names that sellers leave out without meaning another product ("Marvel's"). */
-  titles?: { series?: string[]; short?: Record<string, string>; kinds?: string[]; optional?: string[] };
+   *  Spellings of one kind are split by "|" ("Mega Pack|Mega Booster Pack"). `optional`: words of TCGplayer's names that sellers
+   *  leave out without meaning another product ("Marvel's"). `also`: other spellings of the game's own name ("yugioh"), taken off
+   *  a title before its words are read. */
+  titles?: { series?: string[]; short?: Record<string, string>; kinds?: string[]; optional?: string[]; also?: string[] };
   /** The publisher sells the same boxes in another language under the same names ("OP-13" is Japanese, Chinese and English), and a
    *  title rarely says which. eBay is then asked only for listings their seller filed as English (lib/import/ebay.ts). Leave it
    *  out for every other game: there an empty field is a seller who skipped it, not another language. DECISIONS.md 2026-12-23. */
