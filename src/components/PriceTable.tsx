@@ -17,7 +17,8 @@ import { money } from "@/lib/format";
 import { Flag } from "./Flag";
 import { ebaySearchUrl, goHref, isPaidSource, subId, tagged } from "@/lib/affiliate";
 import { CartAddButton } from "./cart/CartAddButton";
-import { deliveredTotalOf, priceRows } from "@/lib/price-rows";
+import { deliveredTotalOf, priceRows, priceSummary, type PriceSummary } from "@/lib/price-rows";
+import { setShipMode, useShipMode } from "@/lib/ship-mode";
 import { useMarket } from "./ClientPrefs";
 import { ReportPrice } from "./ReportForms";
 import { StoreVote } from "./StoreVote";
@@ -108,7 +109,7 @@ function F1Seen() {
   return null;
 }
 
-export function PriceTable({ ebayQuery, tcgUrl, offers, fx, productId, page, compact = false, switchMarket = true, maxRows, amazon = null, tableId = PRICE_TABLE_ID, product, image = null, cartTitle, checked }: { /** store key → when its price was last read (lib/store-checked.ts), shown on its row (P0 2) */ checked?: Record<string, string>; /** this site's eBay row when the data holds no eBay listing: a tagged search for exactly this product (owner, 2026-11-14: no eBay API here, "but we obviously want to make eBay money") */ ebayQuery?: string; /** TCGplayer's own page for this product: a pinned "Check TCGplayer" row when the data holds no TCGplayer price (owner, 2026-11-14) */ tcgUrl?: string; /** the product's picture, for the cart list (components/cart) */ image?: string | null; offers: Offer[]; fx: Record<string, number>; productId: number; page: string; compact?: boolean; /** false hides the market switcher (the quick view shows the visitor's market only, owner 2026-12-06) */ switchMarket?: boolean;/** the quick view lists at most this many rows (owner, 2026-11-17: 10 stores), pinned paid rows first, then the cheapest; the full page lists all */ maxRows?: number; amazon?: Partial<Record<Market, string | AmazonCell>> | null; /** null in the quick view: the page's own table keeps the id the buy bar watches */ tableId?: string | null; /** the product's name: shows "Report a wrong price" under the table */ product?: string; /** the cart's line title where `product` is left out (the quick view) */ cartTitle?: string }) {
+export function PriceTable({ ebayQuery, tcgUrl, offers, fx, productId, page, compact = false, switchMarket = true, maxRows, amazon = null, tableId = PRICE_TABLE_ID, product, image = null, cartTitle, checked, shipTo }: { /** where each market's measured shipping was quoted to (lib/store-shipping.ts), for the "shipping to …" note */ shipTo?: Partial<Record<Market, string[]>>; /** store key → when its price was last read (lib/store-checked.ts), shown on its row (P0 2) */ checked?: Record<string, string>; /** this site's eBay row when the data holds no eBay listing: a tagged search for exactly this product (owner, 2026-11-14: no eBay API here, "but we obviously want to make eBay money") */ ebayQuery?: string; /** TCGplayer's own page for this product: a pinned "Check TCGplayer" row when the data holds no TCGplayer price (owner, 2026-11-14) */ tcgUrl?: string; /** the product's picture, for the cart list (components/cart) */ image?: string | null; offers: Offer[]; fx: Record<string, number>; productId: number; page: string; compact?: boolean; /** false hides the market switcher (the quick view shows the visitor's market only, owner 2026-12-06) */ switchMarket?: boolean;/** the quick view lists at most this many rows (owner, 2026-11-17: 10 stores), pinned paid rows first, then the cheapest; the full page lists all */ maxRows?: number; amazon?: Partial<Record<Market, string | AmazonCell>> | null; /** null in the quick view: the page's own table keeps the id the buy bar watches */ tableId?: string | null; /** the product's name: shows "Report a wrong price" under the table */ product?: string; /** the cart's line title where `product` is left out (the quick view) */ cartTitle?: string }) {
   const { market, setMarket } = useMarket();
   const [showOut, setShowOut] = useState(false);
   const { filter, setFilter, expanded, setExpanded } = useRowFilter();
@@ -132,7 +133,14 @@ export function PriceTable({ ebayQuery, tcgUrl, offers, fx, productId, page, com
   // row with a green outline, Amazon the second with an amber one, and both carry the
   // store row's thumbs and cart button (lib/cart-list.ts: manual lines on their tagged
   // links). With no Amazon price there is no row (owner, 2026-11-12).
-  const { inStock, refs, outOfStock, stale, display, pinned, cheapest } = priceRows(offers, market);
+  // "Price + shipping" (default) or "Item price" (Reddit feedback, 2026-12-21; lib/ship-mode.ts). The paid rows stay pinned on top in
+  // both: the mode only re-ranks the stores and TCGplayer under them.
+  const mode = useShipMode();
+  const { inStock, refs, outOfStock, stale, display, pinned, cheapest, cheapestBasis } = priceRows(offers, market, mode);
+  const summary = priceSummary({ inStock }, market, mode);
+  // A measured figure on any of this market's store rows: only then is the switch offered (with none, both orders are the same).
+  const measured = offers.some((o) => o.market === market && o.shippingMeasuredAt);
+  const unknownShip = (o: Offer) => o.shippingCents == null && !["ebay", "tcgplayer", "amazon"].includes(o.source);
   const rows = display;
   const cur = CURRENCY[market];
   const conv = (o: Offer) => (o.currency === cur ? null : Math.round((o.cents / (fx[o.currency] ?? 1)) * (fx[cur] ?? 1)));
@@ -146,6 +154,7 @@ export function PriceTable({ ebayQuery, tcgUrl, offers, fx, productId, page, com
         {storesIn > 0 && <> · {storesIn} store{storesIn === 1 ? "" : "s"} in stock</>}
         {storesPre > 0 && <> · {storesPre} store{storesPre === 1 ? "" : "s"} taking pre-orders</>}
       </span>
+      {measured && !compact && !maxRows && <ShipModeSwitch mode={mode} />}
       {!compact && switchMarket && <span className="flex flex-wrap gap-1" role="group" aria-label="Show prices for">
         {MARKETS.map((m) => (
           <button key={m} type="button" onClick={() => setMarket(m)} aria-pressed={m === market} className={`inline-flex min-h-10 items-center gap-1 rounded-full border px-2.5 text-xs font-semibold transition-colors ${m === market ? "border-ink bg-ink text-surface" : "border-line bg-surface text-ink hover:border-ink/30"}`}>
@@ -153,6 +162,7 @@ export function PriceTable({ ebayQuery, tcgUrl, offers, fx, productId, page, com
           </button>
         ))}
       </span>}
+      {summary && measured && <SummaryLine s={summary} cur={CURRENCY[market]} />}
     </div>
   );
   // eBay is always the first row. With no eBay listing in the data it is a tagged search of the visitor's own eBay
@@ -235,7 +245,7 @@ export function PriceTable({ ebayQuery, tcgUrl, offers, fx, productId, page, com
   const isStore = (o: Offer) => !pinned.includes(o) && !isPaidSource(o.source) && !o.stale;
   const storeRows = rows.filter(isStore);
   const tools = !compact && !maxRows && folds(storeRows.length);
-  const filterable = storeRows.map((o) => ({ o, name: sourceName(o), host: hostOf(o.url), open: o.inStock, ship: o.shippingCents != null ? { max: o.shippingCents } : null, cents: o.cents, currency: o.currency, price: money(o.cents, o.currency) }));
+  const filterable = storeRows.map((o) => ({ o, name: sourceName(o), host: hostOf(o.url), open: o.inStock, ship: o.shippingCents != null ? { max: o.shippingMaxCents ?? o.shippingCents } : null, cents: o.cents, currency: o.currency, price: money(o.cents, o.currency) }));
   const view = tools ? applyFilter(filterable, filter, expanded) : null;
   const keep = view ? new Set(view.shown.map((r) => r.o)) : null;
   const uncapped = byPrice(keep ? rows.filter((o) => !isStore(o) ? live.includes(o) : keep.has(o)) : compact ? rows.slice(0, 6) : unfold ? rows : rows.filter((o) => live.includes(o)));
@@ -317,7 +327,8 @@ export function PriceTable({ ebayQuery, tcgUrl, offers, fx, productId, page, com
                     <span className="font-medium text-ink [overflow-wrap:anywhere]">{sourceName(o)}</span>
                     {o.market === "EU" && euCountry(o) && <FromTag c={euCountry(o)!} />}
                     {/* The cheapest row by delivered total, TCGplayer included, gets the big Best price badge (BUG-02). */}
-                    {o === cheapest && <span className="best-pill ml-2">Best price</span>}
+                    {/* Never a delivered claim for a row whose shipping is unknown (Reddit feedback, 2026-12-21): "Lowest price" then. */}
+                    {o === cheapest && <span className="best-pill ml-2">{cheapestBasis === "delivered" || !measured ? "Best price" : "Lowest price"}</span>}
                     {o.source === "tcgplayer" ? <TcgSaleChip className="ml-2" /> : null}
                     {o.stale ? <StaleAge at={o.checkedAt} /> : null}
                     <StoreVote url={o.url} name={sourceName(o)} className="ml-2 hidden text-muted sm:inline-flex" />
@@ -338,18 +349,31 @@ export function PriceTable({ ebayQuery, tcgUrl, offers, fx, productId, page, com
                     {!o.inStock && !o.stale && <span className="tag mr-1">Out of stock</span>}
                     {o.source === "tcgplayer" && <span>Lowest listing</span>}
                     {!o.stale && checked?.[o.source] && <span className="mr-1 whitespace-nowrap">Checked <LiveAgo iso={checked[o.source]} initial={ago(checked[o.source])} /></span>}
-                    {o.shippingCents != null && <span>+{money(o.shippingCents, o.currency)} shipping</span>}
-                    {o.shippingCents != null && o.shippingCents > 0 && <span className="ml-1 font-semibold text-ink">· ≈ {money(o.cents + o.shippingCents, o.currency)} total</span>}
+                    <ShipText o={o} market={market} shipTo={shipTo} />
+                    {measured && o.inStock && unknownShip(o) && <span title="This store's checkout has not been measured: its shipping is added there. It ranks after the stores whose delivered total is known.">Shipping unknown</span>}
                   </td>
                   <td className="px-2 py-2.5 sm:px-3 text-right font-semibold tabular-nums">
-                    {total != null && (o.shippingCents ?? 0) > 0 ? (
+                    {total != null && (o.shippingCents ?? 0) > 0 && mode === "total" ? (
                       <>
+                        {shipRange(o) ? <span className="text-xs font-normal text-muted">from </span> : null}
                         {money(total, o.currency)}
                         <span className="block text-xs font-normal text-muted">item {money(o.cents, o.currency)}</span>
                       </>
                     ) : (
-                      money(o.cents, o.currency)
+                      <>
+                        {mode === "total" && shipRange(o) ? <span className="text-xs font-normal text-muted">from </span> : null}
+                        {money(o.cents, o.currency)}
+                        {total != null && (o.shippingCents ?? 0) > 0 && <span className="block text-xs font-normal text-muted">{shipRange(o) ? "from " : "≈ "}{money(total, o.currency)} total</span>}
+                      </>
                     )}
+                    {o.shippingMaxCents === 0 && <span className="block text-xs font-normal text-muted sm:hidden">free shipping</span>}
+                    {/* Phones have no Details column: the measured shipping itself, so a "from" total says what it adds. */}
+                    {o.shippingMeasuredAt && (o.shippingMaxCents ?? 0) > 0 && (
+                      <span className="block text-xs font-normal text-muted sm:hidden">
+                        ship {o.shippingCents === o.shippingMaxCents ? money(o.shippingMaxCents!, o.currency) : `${o.shippingCents ? money(o.shippingCents, o.currency) : "free"}–${money(o.shippingMaxCents!, o.currency)}`}
+                      </span>
+                    )}
+                    {measured && o.inStock && unknownShip(o) && <span className="block text-xs font-normal text-muted sm:hidden">+ shipping (unknown)</span>}
                     {c != null && <span className="block text-xs font-normal text-muted">{o.source === "tcgplayer" ? "" : "≈ "}{money(c, cur)}</span>}
                   </td>
                   <td className="px-2 py-2.5 sm:px-3 text-right">
@@ -409,6 +433,7 @@ export function PriceTable({ ebayQuery, tcgUrl, offers, fx, productId, page, com
         </tbody>
       </table>
       {view && <div className={`border-t border-line${f1Foldable ? " f1-rest" : ""}`} data-open={f1Open || undefined}><RowFold view={view} filter={filter} setFilter={setFilter} expanded={expanded} setExpanded={setExpanded} preorder={storesPre > 0} anchor={anchor} /></div>}
+      {measured && <ShipNote market={market} shipTo={shipTo} offers={offers} />}
       {amazonLive && <p className="border-t border-ink-800 px-3 py-2 text-xs text-muted">* Amazon price: {AMAZON_PRICE_DISCLAIMER}</p>}
       {moreRows > 0 && <p className="border-t border-line px-3 py-2 text-xs text-muted">{moreRows} more listing{moreRows === 1 ? "" : "s"} on the full page</p>}
       {folded > 0 && (
@@ -424,6 +449,83 @@ export function PriceTable({ ebayQuery, tcgUrl, offers, fx, productId, page, com
     </div>
     {spotlight}
     </>
+  );
+}
+
+const shipRange = (o: Offer) => o.shippingMaxCents != null && o.shippingMaxCents !== o.shippingCents;
+const listOf = (xs: string[]) => (xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`);
+
+/** A row's shipping, as words: the store's measured figure for one item at this price, or an eBay listing's stated postage. */
+function ShipText({ o, market, shipTo }: { o: Offer; market: Market; shipTo?: Partial<Record<Market, string[]>> }) {
+  if (o.shippingCents == null) return null;
+  const max = o.shippingMaxCents ?? o.shippingCents;
+  const text =
+    max === 0 ? "Free shipping" : o.shippingCents === max ? `+${money(max, o.currency)} shipping` : o.shippingCents === 0 ? `Free–${money(max, o.currency)} shipping` : `+${money(o.shippingCents, o.currency)}–${money(max, o.currency)} shipping`;
+  const where = shipTo?.[market]?.length ? listOf(shipTo[market]!) : MARKET_LABEL[market];
+  const title = o.shippingMeasuredAt
+    ? `One item at this price, measured at the store's own checkout to ${where} on ${o.shippingMeasuredAt}${o.shippingFreeAtCents != null ? `; free from ${money(o.shippingFreeAtCents, o.currency)}` : ""}. Before tax; the store's checkout is final.`
+    : "Postage the listing states.";
+  return (
+    <span className="mr-1" title={title}>
+      {text}
+      {o.shippingFreeAtCents != null && max > 0 && <span className="hidden lg:inline"> · free at {money(o.shippingFreeAtCents, o.currency)}</span>}
+    </span>
+  );
+}
+
+/** "Price + shipping" / "Item price": how the stores under the pinned rows rank. */
+function ShipModeSwitch({ mode }: { mode: "price" | "total" }) {
+  const opt = (m: "price" | "total", label: string) => (
+    <button
+      type="button"
+      aria-pressed={mode === m}
+      onClick={() => {
+        if (mode === m) return;
+        setShipMode(m);
+        track("ship_mode", { m });
+      }}
+      className={`inline-flex min-h-10 items-center rounded-full border px-2.5 text-xs font-semibold transition-colors ${mode === m ? "border-ink bg-ink text-surface" : "border-line bg-surface text-ink hover:border-ink/30"}`}
+    >
+      {label}
+    </button>
+  );
+  return (
+    <span className="flex flex-wrap items-center gap-1" role="group" aria-label="Rank stores by">
+      <span className="sr-only">Rank stores by</span>
+      {opt("total", "Price + shipping")}
+      {opt("price", "Item price")}
+    </span>
+  );
+}
+
+/** "Lowest delivered $X · median $Y across N stores · M with shipping unknown": the low and the median on ONE basis. */
+function SummaryLine({ s, cur }: { s: PriceSummary; cur: string }) {
+  const basis = s.basis === "delivered" ? "delivered" : "item price";
+  return (
+    <p className="w-full text-xs text-muted" data-price-summary={s.basis}>
+      Lowest {basis} <b className="text-ink tabular-nums">{money(s.lowest, cur)}</b>
+      {s.median != null && (
+        <>
+          {" "}· median <span className="tabular-nums">{money(s.median, cur)}</span> across {s.count} stores
+        </>
+      )}
+      {s.pctUnderMedian != null && s.pctUnderMedian > 0 && <> · lowest is {s.pctUnderMedian}% under the median</>}
+      {s.unknown > 0 && <> · {s.unknown} more {s.unknown === 1 ? "store" : "stores"} with shipping unknown, not counted</>}
+    </p>
+  );
+}
+
+/** Under the table: where the shipping figures come from, to where, and what they leave out. */
+function ShipNote({ market, shipTo, offers }: { market: Market; shipTo?: Partial<Record<Market, string[]>>; offers: Offer[] }) {
+  const days = offers.filter((o) => o.market === market && o.shippingMeasuredAt).map((o) => o.shippingMeasuredAt!).sort();
+  const where = shipTo?.[market]?.length ? listOf(shipTo[market]!) : `addresses in ${MARKET_LABEL[market]}`;
+  return (
+    <p className="border-t border-line px-3 py-2 text-xs text-muted">
+      Shipping is each store&apos;s own checkout quote for one item at that price, sent to {where}
+      {days.length ? ` (measured ${days[0] === days[days.length - 1] ? days[0] : `${days[0]} to ${days[days.length - 1]}`})` : ""}. Totals are before tax and
+      duties, and the store&apos;s checkout is final. A range means the cost depends on where you are; &quot;from&quot; totals use the
+      cheapest address. Stores whose shipping is unknown rank after every known total and are left out of the delivered low and median.
+    </p>
   );
 }
 

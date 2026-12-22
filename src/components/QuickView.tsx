@@ -16,6 +16,7 @@ import type { CardAds } from "@/lib/card-ads";
 import { ShareButton } from "./ShareButton";
 import { AmazonAccessories } from "./AmazonAccessories";
 import { closeQuickViewUrl, onQuickViewHistory, openQuickViewUrl } from "@/lib/quick-view-url";
+import { visitStep } from "@/lib/visit-signals";
 
 interface Head {
   slug: string;
@@ -26,6 +27,8 @@ interface Head {
 interface Data {
   id: number;
   offers: Offer[];
+  /** where measured shipping was quoted to (absent in a response the CDN kept from before) */
+  shipTo?: Partial<Record<Market, string[]>>;
   fx: Record<string, number>;
   /** The daily price series; absent in a response the CDN kept from before. */
   history?: Series;
@@ -122,6 +125,7 @@ export function QuickView() {
       show(h);
       // The product's own link in the address bar while it is open (owner, 2026-11-03), so it can be copied, shared or bookmarked.
       openQuickViewUrl(qvHref(h.slug), h);
+      visitStep("qv");
     }
     function show(h: Head | null) {
       setHead(h);
@@ -192,7 +196,7 @@ export function QuickView() {
             <Skeleton />
           ) : data ? (
             <>
-              <PriceTable switchMarket={false} ebayQuery={data.ebayQuery ?? undefined} tcgUrl={data.tcgUrl ?? undefined} offers={data.offers} fx={data.fx} productId={data.id} page="quickview" maxRows={10} amazon={data.amazon} tableId={null} image={data.img} cartTitle={data.name} />
+              <PriceTable switchMarket={false} ebayQuery={data.ebayQuery ?? undefined} tcgUrl={data.tcgUrl ?? undefined} offers={data.offers} shipTo={data.shipTo} fx={data.fx} productId={data.id} page="quickview" maxRows={10} amazon={data.amazon} tableId={null} image={data.img} cartTitle={data.name} />
               {/* The small eBay + TCGplayer pair, as on the card page (owner, 2026-11-03). Never Amazon here. Bigger tiles in the quick view (mobile fixes 2026-12-02). */}
               {data.ads && data.adSearch && <div className="mt-4"><CompactCardAds ads={data.ads} page="quickview" limit={4} {...data.adSearch} /></div>}
               {/* Card-care picks on Amazon (owner, 2026-12-16: "more amazon links on ... our other sites"): under the rows and the

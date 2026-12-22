@@ -41,6 +41,7 @@ import { NavBoost } from "@/components/NavBoost";
 import { AskSheet } from "@/components/AskSheet";
 import { adSearch, cardAds, sealedRailAds } from "@/lib/card-ads";
 import { ReturnBeacon } from "@/components/ReturnBeacon";
+import { VisitSignals } from "@/components/VisitSignals";
 import { XpRoot, XpSeen, XpSeenIf } from "@/components/Xp";
 import { XP_BOOT_SCRIPT } from "@/lib/xp";
 import { BX_BOOT_SCRIPT } from "@/lib/bx-boot";
@@ -146,7 +147,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               its menus down the left of every desktop page is gone; the page is one centred column (tailwind.config.ts max-w-page). */}
           {/* Retention lever 2 (2026-11-18): a returning visitor's first page of a day, only when something they looked at is cheaper. */}
           {SITE.priceAlerts && <SinceLastVisit wrap="page" />}
-          <main id="main" className="relative min-w-0 flex-1">
+          <main id="main" className="relative min-h-[100svh] min-w-0 flex-1">
             <PhoneTcgProvider tiles={railTiles.tcgplayer}>
               {/* Phones: the TCGplayer strip at the top, in the first screen (owner, 2026-12-10; PhoneTcgAds.tsx PhoneTopAd). */}
               <div className="page py-6"><PhoneTopAd allUrl={adSearch().tcgplayerUrl} />{children}<SiteBanner {...adSearch()} /></div>
@@ -176,6 +177,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <ShareArrival />
         <EmbedArrival />
         <ReturnBeacon />
+        <VisitSignals products={["card"]} />
         <BxTracker />
         <XpRoot />
         <XpSeen id="wt1" deep />

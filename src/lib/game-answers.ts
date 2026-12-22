@@ -15,8 +15,6 @@ import { longDate } from "@/lib/preorders";
 export interface QA {
   q: string;
   a: string;
-  /** The answer's first sentence alone (the in-stock range), for the line under a hub's h1 (AEO, 2026-12-16). */
-  lead?: string;
 }
 
 export interface AnswerSet {
@@ -76,7 +74,7 @@ export function typeAnswer(i: Pick<AnswerInput, "short" | "items" | "today" | "s
     if (bits.length) parts.push(`The newest, ${newest.name}, released ${longDate(newest.releasedOn!)}, is ${bits.join(" and ")}.`);
   }
   parts.push("These are what stores charge today, not a list price, and we update them every day.");
-  return { q: `How much is ${an(i.short) ? "an" : "a"} ${i.short} ${w.one}?`, a: parts.join(" "), ...(priced.length ? { lead: parts[0] } : {}) };
+  return { q: `How much is ${an(i.short) ? "an" : "a"} ${i.short} ${w.one}?`, a: parts.join(" ") };
 }
 
 /** "an Elestrals", "a One Piece", "a Union Arena": a vowel sound, not a vowel letter. */

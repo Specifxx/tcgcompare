@@ -36,6 +36,25 @@ test("a set page asks to be indexed only while it holds a released, stocked card
   assert.equal(setInGoogle("pokemon", set("stocked", 0)), false);
 });
 
+test("the stock gate is Google's: every other engine may list a released card and its set (2026-12-22)", async () => {
+  const { singleListing, setListing } = await import("@/lib/singles/store");
+  const row = (s: string, ix: 0 | 1, cents = 500) => card(s, ix, cents) as never;
+  const pokemon = { slug: "pokemon" };
+  assert.equal(singleListing(pokemon, "stocked", row("a", 1)), "everyone");
+  assert.equal(singleListing(pokemon, "stocked", row("b", 1)), "not-google", "sold out");
+  assert.equal(singleListing(pokemon, "bare", row("e", 1)), "not-google", "no store row");
+  assert.equal(singleListing(pokemon, "stocked", row("c", 0)), "nobody", "not released");
+  assert.equal(singleListing(pokemon, "stocked", row("d", 1, 50)), "nobody", "under US$1");
+  assert.equal(setListing(pokemon, set("stocked", 3), true), "everyone");
+  assert.equal(setListing(pokemon, set("bare", 1), true), "not-google");
+  assert.equal(setListing(pokemon, set("bare", 1), false), "nobody", "page 2 and on");
+  assert.equal(setListing(pokemon, set("stocked", 0), true), "nobody", "no released card");
+  // A game a sister site serves stays out of every engine until the owner says otherwise (games.ts).
+  const magic = { slug: "magic", index: false };
+  assert.equal(singleListing(magic, "stocked", row("a", 1)), "nobody");
+  assert.equal(setListing(magic, set("stocked", 3), true), "nobody");
+});
+
 test("no single card is in a sitemap", async () => {
   const { cardFiles, cardEntries, indexFiles, setEntries } = await import("@/lib/singles/zone/sitemap");
   const { SINGLES_CARDS_IN_SITEMAP } = await import("@/lib/singles/cards");

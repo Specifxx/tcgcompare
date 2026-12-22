@@ -3667,6 +3667,129 @@ products. The header keeps the market switcher and the search.
 After the pop-ups (2026-12-20) and the top banner (2026-12-21), a live check of every site still found cards that open on their own
 over the page. Off here behind a hard `false`: the sign-in slide in the corner (`SIGNIN_CORNER_ON`) and the deals bubble, db1 ended early (`DB1.end` 2026-12-22T01:00Z); the return and leave nudges were already off. What stays: ads inside the page (price-table rows, in-page rows and
 strips), the bottom nav, the product page's buy bar, and alerts or sign-in a visitor asks for. Turn any back on only with the owner.
+
+## 2026-12-22: Visit signals: steps to a buy click, real page speed, searches that find nothing (owner: "collect more data and keep improving")
+
+We counted buy clicks and page views but not where a visit stops, and robots that only load a page hid it. One visit in three now
+sends (`lib/visit-signals.ts`, `components/VisitSignals.tsx`, the same files on DexCompare, MTG Compare, TCG Prices, OP Compare and
+RiftCompare): `visit_step` {k: "<phone|desk>:<landing page>:<step>", w: 3}, each step once a visit (`act` is the first real tap, key,
+scroll or mouse move, so rates are out of people), and `page_speed` {lcp, inp, cls}, bucketed, once a visit for the page it landed on.
+Searches that find nothing reach Vercel on every one of the five, through `missWords`, which sends nothing when the words hold an
+email address or a long number. No id, no URL, nothing kept past the tab, no visible change. RiftCompare reads them once a day into
+the Monday report's "What the data says, what we change" list. Never add a step or page class without keeping every key under 100
+(Vercel answers 100 groups a query; `tests/visit-signals.test.ts`).
+
+## 2026-12-21: Measured shipping on the store rows; "Price + shipping" or "Item price"; the low and median on one basis
+
+Reddit feedback (owner's reddit-feedback.md, item 3): a buyer found US$20 shipping on boxes a post listed at item price, enough to
+change which deal wins. The table already ranked by delivered total, but only eBay rows carried postage: every store ranked by item
+price. The sisters' measured shipping (data/shipping/borrowed.json, 983 stores, used only by Best Basket since 2026-11-25) now reaches
+the product page, the quick view and the good-price page (`lib/store-shipping.ts`, `tests/store-shipping.test.ts`):
+
+- A store row gets the figure for ONE item at its own price (`quoteAt`): matched by host and market, in the market's currency,
+  measured within 30 days. A free-over-$X threshold counts only when the measured cart at or under this price was quoted free; under
+  the store's cheapest measured cart there is no figure. Across addresses it is a range: ranking and "from" totals use the cheapest
+  address, the row shows the range. A row with its own postage (eBay) is never re-priced; TCGplayer, eBay and Amazon get nothing.
+  Added when the page renders from the bundled file: no fetch, nothing stored. Tiles, alerts, the feed and JSON-LD are unchanged
+  (item price).
+- "Price + shipping" (default) / "Item price" switch over the rows (`lib/ship-mode.ts`, localStorage `ship-mode1`, event
+  `ship_mode`), shown only where a row is measured. The paid rows stay pinned on top in both orders.
+- A store with no measurement says "Shipping unknown", ranks after every known total, is left out of the delivered low and median,
+  and is never called the cheapest delivered (the pill reads "Lowest price" when the cheapest is not on a delivered basis).
+- Over the rows: "Lowest delivered $X · median $Y across N stores · lowest is Z% under the median · M more with shipping unknown"
+  (`priceSummary`), on the item basis in "Item price" mode. Under the rows: where the figures were measured to, when, before tax.
+- No "good deal" tag from the table alone: the lowest of a long list is nearly always 10%+ under its median, so it would say nothing.
+
+## 2026-12-21: A shared link can name its region (?m=)
+
+Reddit feedback: a link shared with UK prices opened in the reader's own region. `PrefsProvider` now honours `?m=US|UK|CA|AU|EU|SG`
+for that visit only (read in the browser, never on the server, so cached pages and canonicals are unchanged) and never overwrites the
+visitor's saved choice. Post kits can add `&m=UK` to a UK post's link.
+
+## 2026-12-22: Pages that hold still, lighter pictures, more life
+
+Owner: "surely opus 5.6 can further help improve other areas of the website", then "easier to use and more inviting and more
+dynamic", with page visitors as the first goal. An audit of Rift, Dex, MTG, TCG Prices and OP (Playwright in Actions, phone at 4x
+CPU slowdown and desktop, axe) set the list. The page body and the pages drawn in the browser keep their height while they load, so
+the footer no longer jumps. The share button says "Share" from the first paint (its "get a deal" label test ended: the longer label
+pushed the price table down on phones; the deal itself stays for everyone). Discord and Telegram buttons, the vote buttons and small
+dots and arrows meet contrast and tap sizes. The search page (the worst jump of the five sites, 0.69 on a phone) holds its place
+with a skeleton. "Watch this price" shows to every visitor from the first paint: half of them had seen no button since 18 Nov, in a
+test nobody read after 2 Dec.
+
+## 2026-12-22: The live checks always run
+
+The monitor's live checks (home page, `/sealed`, eBay's account-deletion endpoint) were skipped as amber because they waited for a
+repository variable, `SITE_URL`, that was never set after launch. On 21 December, 12:04 to 22:07 UTC, Vercel's Bot Protection was on
+"challenge" and turned away about 4,000 of eBay's account-deletion notices; eBay disables a key whose endpoint stops answering, and this
+site's key also feeds WargameCompare. No alarm fired. The checks now always run against the site's own host and need no variable. The
+"Retired card URLs redirect" check is gone: it was YGO Compare's and reads a file this site never had. Bot Protection is back on "log"
+and stays there (TCGEmpire DECISIONS.md, same day). `tests/ops-status.test.ts`.
+
+## 2026-12-22: Held back from Google is not held back from everyone
+
+`robots: noindex` speaks to every engine: Bing (Copilot), ChatGPT's own search index, Brave (Claude) and Perplexity drop the page too.
+Our gates were written for Google: the stock gate on single cards (2026-12-14, 60,310 released cards down to 1,422 and 2,316 sets down
+to 342) and the sister-site gate on sealed products (2026-11-18: two of our hosts must not compete for one product in Google). They now
+say noindex to Googlebot by name (`lib/robots-meta.ts` `robotsFor`) and leave the page open to the rest.
+
+- Why it matters: most ChatGPT answers come from its own index and open no page at all, so a page it may not list cannot be named.
+  Visitors from ChatGPT here fell 88, 65, 53, 45 a day in the four days after the stock gate shipped, while DexCompare and MTG Compare
+  held. Among the 250 pages its crawler read most in a day, 11 reads were of open sealed products and none of a held-back one.
+  Evidence, not proof.
+- Google sees no change: the strictest rule that names it applies, and the sitemaps are as they were. "everyone" adds no robots key at
+  all, because `robots: undefined` drops the layout's large-image tag (the singles pages open to Google had lost it).
+- Still hidden from every engine: single cards the import has not released or worth under US$1, page 2 and on of a set, the six games a
+  sister site serves in the singles (`index: false`, the owner's call), pack inserts, and sealed products with under two stores.
+- IndexNow (Bing and others, never Google) now sends the pages open to them. Read about 5 January: ChatGPT visitors on `/singles` and on
+  sister-game products, and Bing's indexed count (541 on 22 Dec). `tests/robots-meta.test.ts`, `tests/singles-index-gate.test.ts`.
+
+## 2026-12-22: An AI assistant that opens a buy link lands on our product page
+
+Owner: "we need ai agents to come to our websites first before going directly to the merchant". In the 24 hours to 02:00 UTC on 22 Dec
+ChatGPT's page reader opened 131 of this site's `/go` buy links (721 on DexCompare). Each one handed it the shop's page, and a reader
+that ends on the shop's page names and links the shop, not us.
+
+- `lib/ai-reader.ts` names the READERS: they fetch a page to write an answer or build an index (ChatGPT-User, OAI-SearchBot, GPTBot,
+  Claude-User, PerplexityBot…). `/go` sends one to the product page the button sits on. A browser an assistant drives for one person
+  (Google-Agent, Claude-Agent, ChatGPT's own, which looks like Chrome) is not a reader and goes to the shop exactly as before.
+- **The redirect picks by visitor, and the owner chose that** (his card, 22 Dec: "Yes, send AI readers to our page", which said the
+  link picks by visitor type, that some call this cloaking, and that it holds even when the assistant's user asked for the store).
+  The page itself is the same for everyone, with every store, price and link on it. `/go` is disallowed in robots.txt and noindex, so
+  no search result changes. A person's click is unchanged. To undo it, delete the `isAiReader` line in `app/go/route.ts`.
+- MTG Compare links straight to its stores and is left as the comparison. Read about 5 January: ChatGPT visitors for each page it
+  opened (before: DexCompare 2.9%, MTG Compare 2.9%, TCG Prices 3.7%). `tests/ai-reader.test.ts`.
+
+## 2026-12-22: Primepull TCG removed and blocked
+
+Owner, on the decision card: "Remove and block it". It takes only Zelle, Chime, Revolut, Apple Pay, Wise, bank transfer or crypto, with payment instructions sent after the order; it names no address or
+owner; it has a US$350 minimum order our rows never showed; and it sat at a median 70% of the other US stores on the 59 products we
+could compare. No buyer complaint was found, so no page calls it a scam: it is simply absent.
+
+It is in `data/store-blocklist.json` (the import, the vetting and the probe all read it) and out of `data/crawl/own-stores.json`.
+DexCompare drops it the same day, so no sister feeds its prices here. Its rows leave with the next import.
+- `/stores/primepulltcg` redirects to `/stores` (`RETIRED_STORES`, `lib/store-pages.ts`): a page we published never 404s.
+
+## 2026-12-22: The first line under a heading is the answer
+
+Owner: "we need to focus" on AEO. Free ChatGPT answers mostly from its own index, which keeps a page's address, its title and about 200
+characters from the heading on, and opens no page in nine of ten of those answers (Peec and RESONEO studies, 2026). Our set, pre-order
+and game pages spent those characters on "Every TCG store we track with a … listing, cheapest first". They now open with today's answer:
+"Cheapest Pokémon Flowing Fists pre-orders in the US, checked by TCG Prices on 21 December 2026: Booster Box US$149.97 at Larry's Game
+Store, …. Out 6 February 2027."
+
+- Where: `/preorders` and its releases, `/sets/<set>`, `/games/<game>` and its types, `/card/<product>` (the same sentence as before, moved
+  to straight after the name, from 640px up as before) and the singles' game, set and card pages. Titles, headings and links are unchanged
+  (the core update freeze to 25 Dec).
+- `lib/answer-lines.ts` writes them from what the page already shows. Never a TCGplayer, eBay or Amazon price as a store's, never a stale or
+  converted one, never a pre-order as in stock; no store with it says so and gives TCGplayer's market price, named as that. Our name stands
+  in the line because those pages' titles do not carry it, and an answer can only credit a name it was given.
+- The HTML carries the US line; a visitor elsewhere sees their own market's (`components/AnswerLine.tsx`). The longest of the six versions
+  holds the height and a changed line is a new element: without that the pre-order page jumped 0.17 on a UK phone (0.002 now).
+- The pre-order page's "booster box on TCGplayer" read the first box filed in the set, the US$420 Collector Booster on Nauctis; it is
+  the plain booster box now (US$122).
+- Read about 5 January against MTG Compare and DexCompare, which got the same lines today: ChatGPT visitors for each page it opened (3.7%
+  here before). `tests/answer-lines.test.ts`.
 ## 2026-12-21: Technical SEO audit: pre-order pages, hub and store titles (owner's audit brief)
 
 Owner, 21 Dec: a three-phase technical SEO audit (indexing and crawl, rendering and structured data, links and thin pages) with safe
@@ -3690,5 +3813,8 @@ Held until the core-update freeze ends (25 Dec): titles and indexing changes, me
 The technical SEO audit found the 200 indexable `/tools/is-this-a-good-price/<slug>` pages (PR 464) repeat each product
 page's store prices under a second URL, on a site Google already rates low (about one impression a day). The owner picked
 "Hold them out for now" (22 Dec). `GOOD_PRICE_PAGES_IN_GOOGLE` in `lib/good-price-list.ts` is false: every checker page is
-`noindex, follow` and none is in the sitemap. The pages stay live and linked, and the gp1 test is untouched. Turn the switch
+held back from Google (`robotsFor("not-google")`, robots-meta.ts, so Bing and other engines may still list it) and none is in the sitemap. The pages stay live and linked, and the gp1 test is untouched. Turn the switch
 back on once TCG Prices earns impressions again; `tests/good-price.test.ts` pins it off.
+
+Robots for the audit's holds (22 Dec, after `robotsFor` landed in 484): a sister game's pre-order page and the 200 price-checker pages
+are `not-google`; a released set's pre-order page that repeats its indexed set page is `nobody` (`preorderListing`).

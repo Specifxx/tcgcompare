@@ -15,6 +15,8 @@
 // and price. Now a card asks Google to index it only when it is released (`ix`) AND a US store has it in stock today
 // (store.ts singleInGoogle; about 1,400 cards), and no card is in a sitemap (SINGLES_CARDS_IN_SITEMAP). A set page is indexable
 // only while it holds such a card. Every page stays live and followed: nothing 404s. Turn the sitemap back on only with the owner.
+// GOOGLE ONLY (2026-12-22): that stock gate is Google's. Bing, ChatGPT's search index and the rest may list every released card and
+// its set, as they could before 14 December (store.ts singleListing, setListing).
 export const SINGLES_CARDS_IN_SITEMAP = false;
 
 export const MIN_INDEX_CENTS = 100;

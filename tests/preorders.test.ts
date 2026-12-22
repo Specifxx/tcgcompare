@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import { daysUntil, inPreorderWindow, isPreorder, preorderDuplicatesSet, preorderIndexable, preorderSets, preorderTitleCandidates, RELEASED_WINDOW_DAYS } from "@/lib/preorders";
+import { daysUntil, inPreorderWindow, isPreorder, preorderDuplicatesSet, preorderIndexable, preorderListing, preorderSets, preorderTitleCandidates, RELEASED_WINDOW_DAYS } from "@/lib/preorders";
 import { LINES } from "@/lib/lines";
 import { fitTitle, TITLE_MAX } from "@/lib/seo-title";
 import { PREORDER_COPY } from "@/content/preorders";
@@ -62,8 +62,11 @@ test("a released set's pre-order page leaves the index once its set page is inde
   assert.equal(preorderDuplicatesSet(out, () => true, today), true);
   assert.equal(preorderDuplicatesSet(out, () => false, today), false, "no indexed set page: the pre-order page keeps the slot");
   assert.equal(preorderDuplicatesSet(soon, () => true, today), false);
+  assert.equal(preorderListing(out, () => true, today), "nobody", "a released set that repeats its indexed set page is for nobody");
   assert.equal(preorderIndexable(soon, () => true, today), true);
   assert.equal(preorderIndexable({ ...soon, line: "op" }, () => false, today), false, "a game a sister site ranks for stays out, as its product and set pages do");
+  assert.equal(preorderListing(soon, () => true, today), "everyone");
+  assert.equal(preorderListing({ ...soon, line: "op" }, () => false, today), "not-google", "a sister game's page is held back from Google only");
 });
 
 test("days until release", () => {

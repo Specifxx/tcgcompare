@@ -11,7 +11,8 @@ import { CheckedAgo } from "@/components/CardBuy";
 import { SingleGrid } from "@/components/singles/SingleTile";
 import { cardLinkRel, cardStats, cardTitle, cardValue, dayIndex, dayOfIndex, reprintsOf, setRank, type CardRow, type CardSet } from "@/lib/singles/cards";
 import { cardInsights } from "@/lib/singles/insights";
-import { readDetails, readHistory, readSearch, readSet, readSets, readStoreHistory, setBySlug, shownGame, singleInGoogle } from "@/lib/singles/store";
+import { readDetails, readHistory, readSearch, readSet, readSets, readStoreHistory, setBySlug, shownGame, singleListing } from "@/lib/singles/store";
+import { robotsFor } from "@/lib/robots-meta";
 import { cardEbayQuery, cardOffers, EPOCH_OFFSET, printingsOf, tileOf, toSeries } from "@/lib/singles/model";
 import { cardImage, cardPath, gamePath, setPath, shortDate, usd } from "@/lib/singles/format";
 import type { Game } from "@/lib/singles/games";
@@ -23,12 +24,15 @@ import { summaryOf } from "@/lib/data";
 import { shortName } from "@/lib/names";
 import { imageAt } from "@/lib/image";
 import { setSealedPicks } from "@/lib/singles/set-sealed";
+import { dayOf, singleStoreAnswer } from "@/lib/answer-lines";
+import { storeName } from "@/lib/share";
+import { AnswerLine } from "@/components/AnswerLine";
 
 // One card's price page in TCG Prices' own design (owner, 2026-12-07): the same price table as a sealed product (eBay and
 // TCGplayer pinned, then every US store that lists it Near Mint), the same price history chart (TCGplayer's market price against
 // the cheapest store), then the card's facts. The price is TCGplayer's market price only (recent sales, US$), never a seller's
-// ask. Indexable once the singles import has released the card to Google AND a store has it in stock (2026-12-14); every other
-// card is live and noindex. A card that
+// ask. Google may list it once the singles import has released the card AND a store has it in stock (2026-12-14); every other engine
+// may list any released card (2026-12-22, store.ts singleListing). The rest are live and noindex. A card that
 // left TCGplayer's list redirects to its set. URLs are frozen (/singles/<game>/<set>/<card>).
 export const dynamic = "force-dynamic";
 
@@ -58,7 +62,7 @@ export function generateMetadata({ params }: { params: { game: string; set: stri
     title,
     description: describe(g, set, c),
     ...canon(cardPath(g.slug, set.slug, c.s), { url: cardImage(c.id, 1000), alt: c.n }),
-    robots: !singleInGoogle(g.slug, set.slug, c) || g.index === false ? { index: false, follow: true } : undefined,
+    ...robotsFor(singleListing(g, set.slug, c)),
   };
 }
 
@@ -69,6 +73,7 @@ export default async function SinglesCard({ params }: { params: { game: string; 
   const { g, set, c, cards } = x;
   const { generatedAt } = readSets(g.slug);
   const day = generatedAt.slice(0, 10);
+  const priceDay = dayOf(generatedAt);
   const value = cardValue(c.p);
   const rows = printingsOf(c);
   const [pts, lows, details] = await Promise.all([readHistory(g.slug, set.slug, c.id), readStoreHistory(g.slug, set.slug, c.id), readDetails(g.slug, set.slug, c.id)]);
@@ -171,7 +176,7 @@ export default async function SinglesCard({ params }: { params: { game: string; 
             </p>
             <div className="mt-3 flex flex-wrap items-baseline gap-x-6 gap-y-2">
               <p>
-                <span className="tabular font-display text-3xl font-bold text-ink">{value != null ? money(value) : "No sales"}</span> <span className="text-sm text-muted">TCGplayer market{rows.length > 1 ? ` (${rows[0][0].toLowerCase()})` : ""}</span>
+                <span className="tabular font-display text-3xl font-bold text-ink">{value != null ? money(value) : "No sales"}</span> <span className="text-sm text-muted">TCGplayer market{rows.length > 1 ? ` (${rows[0][0].toLowerCase()})` : ""}{priceDay ? <span className="hidden sm:inline"> on {priceDay}</span> : null}</span>
               </p>
               {(stats.ch7 != null || stats.ch30 != null) && (
                 <p className="text-sm">
@@ -179,6 +184,7 @@ export default async function SinglesCard({ params }: { params: { game: string; 
                 </p>
               )}
             </div>
+            <AnswerLine lines={{ US: singleStoreAnswer({ name: c.n, offers, day: priceDay, storeName }) }} className="mt-2 hidden text-sm sm:grid" />
             {rows.length > 1 && (
               <p className="mt-2 flex flex-wrap gap-2 text-xs">
                 {rows.map(([k, v]) => (

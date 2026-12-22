@@ -6,8 +6,10 @@ import { SingleGrid } from "@/components/singles/SingleTile";
 import { SinglesSearchForm } from "@/components/singles/SinglesSearchForm";
 import { readMeta, readSets, readTop, shownGame } from "@/lib/singles/store";
 import { tileOf } from "@/lib/singles/model";
-import { gamePath, setPath, shortDate } from "@/lib/singles/format";
+import { gamePath, setPath } from "@/lib/singles/format";
 import { canon } from "@/lib/site";
+import { dayOf, singlesGameAnswer } from "@/lib/answer-lines";
+import { AnswerLine } from "@/components/AnswerLine";
 
 // A game's singles hub: the week's movers, the most valuable cards, every set. Indexable once the game has a released card.
 export const dynamic = "force-dynamic";
@@ -30,15 +32,18 @@ export default function SinglesGame({ params }: { params: { game: string } }) {
   const { sets, generatedAt } = readSets(g.slug);
   const names = new Map(sets.map((s) => [s.slug, s.name]));
   const top = readTop(g.slug);
+  const best = top.top[0];
+  const counts = readMeta().games[g.slug];
   const move = (c: (typeof top.up)[number]) => ({ ...tileOf(g.slug, c.set, names.get(c.set) ?? c.set, c), change: c.was ? ((c.v - c.was) / c.was) * 100 : undefined });
   return (
     <div className="flex flex-col gap-10">
       <header className="flex flex-col gap-3">
         <Breadcrumbs items={[{ name: "Singles", href: "/singles" }, { name: g.name }]} />
         <h1 className="font-display text-3xl font-black">{g.name} card prices</h1>
-        <p className="max-w-2xl text-muted">
-          Every {g.name} card with its TCGplayer market price, what copies recently sold for in US dollars.{generatedAt ? ` Updated ${shortDate(generatedAt)}.` : ""}
-        </p>
+        <AnswerLine
+          lines={{ US: singlesGameAnswer({ game: g.name, top: best ? { name: best.n, set: names.get(best.set) ?? best.set, cents: best.v } : null, cards: counts?.cards ?? 0, sets: counts?.sets ?? sets.length, day: dayOf(generatedAt) }) }}
+          className="max-w-3xl"
+        />
         <SinglesSearchForm game={g.slug} />
       </header>
       {top.up.length > 0 && (

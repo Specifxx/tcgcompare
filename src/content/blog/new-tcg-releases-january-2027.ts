@@ -8,6 +8,7 @@ export const newTcgReleasesJanuary2027: Post = {
   title: "New TCG releases, January and February 2027: pre-order prices",
   description: "Boxes due in January and February 2027 in Digimon, Fusion World, Union Arena, Flesh and Blood, Weiss Schwarz and hololive, with today's pre-order prices.",
   date: "2026-12-07",
+  updated: "2026-12-22",
   keywords: ["new tcg releases january 2027", "upcoming tcg releases 2027", "digimon malevolent vii booster box", "fusion world story booster 02", "union arena umamusume booster box", "flesh and blood outbreak booster box", "weiss schwarz tales of series", "hololive bouncer bound booster box", "palworld eternal ascent booster box"],
   html: `
 <p>Which early-2027 box is worth pre-ordering now, and where is it cheapest? This calendar covers the games most release lists skip: Digimon, Dragon Ball Super Fusion World, Union Arena, Flesh and Blood, Weiss Schwarz, the hololive card game, Palworld and Godzilla. Every set below is already listed by stores. Each has a live table with TCGplayer's market price where one exists and the cheapest in-stock or pre-order price at the stores we compare, so the numbers are today's whenever you read this.</p>
@@ -23,6 +24,11 @@ export const newTcgReleasesJanuary2027: Post = {
 {{sealed:24963}}
 <h3>Digimon Card Game: Malevolent VII (22 January)</h3>
 {{sealed:24931}}
+<h3>Union Arena: Gurren Lagann (22 January)</h3>
+{{sealed:24821}}
+<h3>Dragon Ball Super Fusion World: Starter Decks 13 and 14 (22 January)</h3>
+{{sealed:24895}}
+{{sealed:24896}}
 <h3>hololive OFFICIAL CARD GAME: Bouncer Bound (29 January)</h3>
 {{sealed:24869}}
 <h3>Palworld Card Game: Eternal Ascent (29 January)</h3>
@@ -51,7 +57,7 @@ export const newTcgReleasesJanuary2027: Post = {
 <p>Every upcoming release in every game we cover is on the <a href="/preorders">pre-orders page</a>. For what a box usually costs in each game, see <a href="/blog/how-much-does-a-booster-box-cost">How much does a booster box cost?</a></p>
 `,
   faq: [
-    { q: "What TCG sets release in January 2027?", a: "By TCGplayer's listed dates: Fusion World's Story Booster 02 on 15 January, Digimon's Malevolent VII on 22 January, and hololive's Bouncer Bound and Palworld's Eternal Ascent on 29 January." },
+    { q: "What TCG sets release in January 2027?", a: "By TCGplayer's listed dates: Fusion World's Story Booster 02 on 15 January, Digimon's Malevolent VII, Union Arena's Gurren Lagann and Fusion World's Starter Decks 13 and 14 on 22 January, and hololive's Bouncer Bound and Palworld's Eternal Ascent on 29 January." },
     { q: "When does Flesh and Blood Outbreak release?", a: "12 February 2027 by TCGplayer's listed date, with the Armory Deck Min and the Silver Age Outbreak decks listed for 5 February." },
     { q: "When does Union Arena Umamusume: Pretty Derby release?", a: "The booster is listed for 12 February 2027, by TCGplayer's listed date." },
     { q: "Do the prices include shipping?", a: "No. Every price is the store's item price before shipping, in the store's own currency." },

@@ -14,7 +14,8 @@ import { isEbayOffer } from "./price-store";
 import { referenceCents } from "./import/tcgcsv";
 import type { Series } from "./series";
 import type { HotInput } from "./hot100";
-import { INDEX_HISTORY_DAYS, INDEX_MIN_OFFERS, cardIndexable, isFresh, SISTER_RANKED_LINES, type IndexSignals } from "./indexing";
+import { INDEX_HISTORY_DAYS, INDEX_MIN_OFFERS, cardIndexable, earnsIndex, isFresh, SISTER_RANKED_LINES, type IndexSignals } from "./indexing";
+import type { Listing } from "./robots-meta";
 import { SITE } from "@/site.config";
 
 const DIR = path.join(process.cwd(), "data");
@@ -208,6 +209,12 @@ export function setIndexable(setId: number): boolean {
   // The impression guard (2026-12-14): a set page Google already shows stays indexed, unless a sister site owns its game.
   if (set && restoredSets().has(set.slug) && !(set.line && SISTER_RANKED_LINES.has(set.line))) return true;
   return productsInSet(setId).filter((p) => p.kind === "sealed" && cardIndexable(p, indexSignals(p), set)).length >= SET_INDEX_MIN;
+}
+
+/** Who a set page asks to list it (2026-12-22): the same rule, but a sister site's game is held back from Google alone. */
+export function setListing(setId: number): Listing {
+  if (setIndexable(setId)) return "everyone";
+  return productsInSet(setId).filter((p) => p.kind === "sealed" && earnsIndex(p, indexSignals(p))).length >= SET_INDEX_MIN ? "not-google" : "nobody";
 }
 
 export function productsInSet(setId: number) {

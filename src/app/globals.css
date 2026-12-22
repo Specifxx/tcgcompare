@@ -2565,3 +2565,11 @@ html[data-xp-tg1="glow"] [data-tcg-row] a.btn-soft,
 html[data-xp-tg1="glow"] [data-tcg-row] a.btn-primary {
   box-shadow: 0 0 0 3px rgba(36, 87, 224, 0.22), 0 0 14px rgba(36, 87, 224, 0.35);
 }
+
+/* The line under a page's heading is swapped for the visitor's own market once the page runs (components/AnswerLine.tsx). The longest
+   of its six versions, unseen, keeps the height, so nothing below it moves. */
+@layer components {
+  .answer-line { display: grid; }
+  .answer-line > span, .answer-line::before { grid-area: 1 / 1; }
+  .answer-line::before { content: attr(data-hold); visibility: hidden; }
+}

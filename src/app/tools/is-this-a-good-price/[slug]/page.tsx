@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { robotsFor } from "@/lib/robots-meta";
+import { shippedOffers } from "@/lib/store-shipping";
 import { notFound, permanentRedirect } from "next/navigation";
 import Link from "@/components/Link";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
@@ -54,7 +56,7 @@ export function generateMetadata({ params }: { params: { slug: string } }): Meta
     title: { absolute: title },
     description,
     alternates: { canonical: goodPricePath(p.slug) },
-    ...(goodPriceIndexable(p.slug) ? {} : { robots: { index: false, follow: true } }),
+    ...robotsFor(goodPriceIndexable(p.slug) ? "everyone" : "not-google"),
     openGraph: { type: "website", siteName: SITE.name, url: goodPricePath(p.slug), title, description, ...(p.image ? { images: [imageAt(p.image, "in_1000x1000")!] } : {}) },
   };
 }
@@ -158,7 +160,7 @@ export default function GoodPricePage({ params }: { params: { slug: string } }) 
       <section className="mt-10">
         <h2 className="font-display text-2xl font-black">Every store’s price</h2>
         <div className="mt-3">
-          <PriceTable ebayQuery={ebayQuery} tcgUrl={p.tcgUrl || undefined} offers={offers} fx={m?.fx ?? { USD: 1 }} productId={p.id} page="goodprice" image={p.image ? imageAt(p.image, "200w") : null} product={name} checked={checked} tableId={null} />
+          <PriceTable ebayQuery={ebayQuery} tcgUrl={p.tcgUrl || undefined} {...shippedOffers(offers)} fx={m?.fx ?? { USD: 1 }} productId={p.id} page="goodprice" image={p.image ? imageAt(p.image, "200w") : null} product={name} checked={checked} tableId={null} />
         </div>
         <p className="mt-2 text-xs text-muted">
           Every store we track is listed, whether it pays us or not. <Link className="link" href={`/card/${p.slug}`}>{name}: full price page and history</Link>

@@ -1,3 +1,4 @@
+import type { Listing } from "./robots-meta";
 import { SITE } from "@/site.config";
 import type { SetInfo } from "./site-types";
 import { seoSet } from "./game-seo";
@@ -67,6 +68,10 @@ export const preorderDuplicatesSet = (s: SetInfo, setIndexed: (id: number) => bo
 
 /** Whether a pre-order page asks to be indexed: not when a sister site owns its game in Google (SISTER_RANKED_LINES, the rule
  *  the product and set pages already follow, DECISIONS.md 2026-11-18), and not when it repeats an indexed set page. */
+/** Who may list a pre-order page: a sister site's game is held back from Google only (robots-meta.ts); a released set's page
+ *  that repeats its indexed set page has nothing of its own, so nobody. */
+export const preorderListing = (s: SetInfo, setIndexed: (id: number) => boolean, today?: string): Listing =>
+  preorderDuplicatesSet(s, setIndexed, today) ? "nobody" : s.line && SISTER_RANKED_LINES.has(s.line) ? "not-google" : "everyone";
 export const preorderIndexable = (s: SetInfo, setIndexed: (id: number) => boolean, today?: string): boolean =>
   !(s.line && SISTER_RANKED_LINES.has(s.line)) && !preorderDuplicatesSet(s, setIndexed, today);
 
