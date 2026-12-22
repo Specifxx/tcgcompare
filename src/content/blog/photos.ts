@@ -3,7 +3,7 @@
 // from the catalogue. EVERY post needs an entry (owner, 2026-12-18: "all the guides we output have an image thumbnail of an actual
 // product or card"); tests/blog-photos.test.ts fails a post without one. The first photo is also the post's link preview (og:image).
 // Pick a product the catalogue has a picture for: TCGplayer lists many pre-orders and some new boxes without one, and its address then
-// answers 403 (22 Dec 2026: 13 posts showed a broken picture). For a set whose box has none yet, use its own cards.
+// answers 403 (22 Dec 2026: 12 posts showed a broken picture). For a set whose box has none yet, use its own cards.
 export const BLOG_PHOTOS: Record<string, number[]> = {
   "how-much-does-a-booster-box-cost": [712094, 707521, 706138],
   "union-arena-fusion-world-digimon-card-numbers": [715369, 702624, 684088],

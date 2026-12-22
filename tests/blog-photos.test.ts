@@ -25,7 +25,7 @@ test("blog thumbnails: EVERY post has real product photos, and its link preview 
   }
 });
 
-// 22 December 2026: 13 posts pointed at products TCGplayer has no picture of (a broken picture on /blog, the home page and the link
+// 22 December 2026: 12 posts pointed at products TCGplayer has no picture of (a broken picture on /blog, the home page and the link
 // preview), and both Flesh and Blood guides showed a Dragon Ball box.
 test("blog thumbnails: a photo exists, and is of the game the post names", () => {
   const { products, sets } = JSON.parse(fs.readFileSync("data/public/catalog.json", "utf8")) as { products: { id: number; name: string; image: string | null; setId: number }[]; sets: { id: number; line: string }[] };
