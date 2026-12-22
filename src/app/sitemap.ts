@@ -1,5 +1,5 @@
 import { boardRows } from "@/lib/drop-board-data";
-import { goodPriceTop } from "@/lib/good-price-list";
+import { goodPriceSitemap } from "@/lib/good-price-list";
 import { goodPricePath } from "@/lib/good-price";
 import type { MetadataRoute } from "next";
 import { editions } from "@/lib/spread-store";
@@ -45,7 +45,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...SITE.stores.filter((st) => storeIndexable(storeStats().get(st.key))).map((st) => ({ url: `${SITE_URL}${storePath(st.key)}`, lastModified: at, priority: 0.5 })),
     ...posts().filter((p) => !p.canonical).map((p) => ({ url: `${SITE_URL}/blog/${p.slug}`, lastModified: new Date(p.updated ?? p.date), priority: 0.6 })),
     // The price checker's top 200 (lib/good-price-list.ts, owner 2026-12-21): one page each, indexable only while in the top 200.
-    ...goodPriceTop().map((p) => ({ url: `${SITE_URL}${goodPricePath(p.slug)}`, lastModified: at, priority: 0.5 })),
+    ...goodPriceSitemap().map((p) => ({ url: `${SITE_URL}${goodPricePath(p.slug)}`, lastModified: at, priority: 0.5 })),
     ...rankForSitemap(
       products()
         .filter((p) => p.kind === "sealed")

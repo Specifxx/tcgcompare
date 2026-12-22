@@ -3684,3 +3684,11 @@ and links are in the server HTML; Product JSON-LD is an AggregateOffer of US sto
 - Store page titles printed the site name twice ("... (Canada) | TCG Prices | TCG Prices"): the layout's template already adds it.
 - The singles sitemap listed `/singles/about`, a 301 to `/about`; removed.
 Held until the core-update freeze ends (25 Dec): titles and indexing changes, merged with the shared-engine PRs (#456).
+
+## 2026-12-21: The 200 price-checker pages stay out of Google for now (owner's card, SEO audit)
+
+The technical SEO audit found the 200 indexable `/tools/is-this-a-good-price/<slug>` pages (PR 464) repeat each product
+page's store prices under a second URL, on a site Google already rates low (about one impression a day). The owner picked
+"Hold them out for now" (22 Dec). `GOOD_PRICE_PAGES_IN_GOOGLE` in `lib/good-price-list.ts` is false: every checker page is
+`noindex, follow` and none is in the sitemap. The pages stay live and linked, and the gp1 test is untouched. Turn the switch
+back on once TCG Prices earns impressions again; `tests/good-price.test.ts` pins it off.

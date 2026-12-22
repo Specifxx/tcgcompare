@@ -77,12 +77,18 @@ test("the top list keeps indexable products with two stores in stock, at most 20
 test("the checker page is one CDN copy a day, fetches nothing, stores nothing, and is noindex outside the top 200", () => {
   const page = readFileSync(new URL("../src/app/tools/is-this-a-good-price/[slug]/page.tsx", import.meta.url), "utf8");
   assert.match(page, /export const dynamic = "force-dynamic";/);
-  assert.match(page, /inGoodPriceTop\(p\.slug\) \? \{\} : \{ robots: \{ index: false, follow: true \} \}/);
+  assert.match(page, /goodPriceIndexable\(p\.slug\) \? \{\} : \{ robots: \{ index: false, follow: true \} \}/);
   assert.match(page, /permanentRedirect\(GOOD_PRICE_PATH\)/, "a culled product's checker URL redirects, never 404s");
   const island = readFileSync(new URL("../src/components/GoodPriceChecker.tsx", import.meta.url), "utf8");
   assert.doesNotMatch(island, /fetch\(|localStorage|sessionStorage/);
   assert.match(island, /track\("gp_check", \{ v: verdict\.verdict, m: market \}\)/, "the event carries no price");
   assert.match(island, /goHref\(o, productId, "goodprice"/, "every buy link is a tagged, tracked /go link");
   const sitemap = readFileSync(new URL("../src/app/sitemap.ts", import.meta.url), "utf8");
-  assert.match(sitemap, /goodPriceTop\(\)\.map/);
+  assert.match(sitemap, /goodPriceSitemap\(\)\.map/);
+});
+
+test("the checker pages stay out of Google until TCG Prices earns impressions again (owner's card, 2026-12-21)", async () => {
+  const { GOOD_PRICE_PAGES_IN_GOOGLE, goodPriceSitemap } = await import("../src/lib/good-price-list");
+  assert.equal(GOOD_PRICE_PAGES_IN_GOOGLE, false);
+  assert.deepEqual(goodPriceSitemap(), []);
 });
