@@ -75,6 +75,17 @@ export function plainBox<T extends { name: string; sealedType: string | null; tc
   return askedFirst(rows, 1)[0]?.p ?? null;
 }
 
+/** What an assistant's index keeps of a page, counted from its heading (the note at the top). */
+const KEPT = 200;
+/**
+ * A line starts by saying again what its page is about, to be quotable alone. Where the heading's name said twice pushes the first price past
+ * what an index keeps, `bare` starts it: the heading right above has said the name.
+ */
+const fitted = (heading: string, named: string, bare: string, rest: Part[]): Part[] => {
+  const upToPrice = rest.slice(0, rest.findIndex((x) => typeof x !== "string" && "price" in x) + 1);
+  return [`${heading} ${named}${partsText(upToPrice)}`.length <= KEPT ? named : bare, ...rest];
+};
+
 export interface AnswerProduct {
   /** The product's short name, as its tile shows it. */
   name: string;
@@ -87,13 +98,18 @@ export interface SetInput {
   /** The set in its game's words ("Pokémon Flowing Fists", lib/game-seo.ts setPhrase) and its bare name, as products carry it. */
   phrase: string;
   set: string;
+  /** The heading of the page the line is for. */
+  heading: string;
   upcoming: boolean;
   products: readonly AnswerProduct[];
   day: string | null;
   storeName: NameOf;
 }
 
-/** /sets/<set> and /preorders/<set>: the cheapest booster box and Elite Trainer Box (or what the set has), each with the store that has it. */
+/**
+ * /sets/<set> and /preorders/<set>: the cheapest booster box and Elite Trainer Box (or what the set has), each with the store that has it.
+ * With no store in the market, TCGplayer's market price (what copies lately sold for), and that no store does.
+ */
 export function setAnswer(i: SetInput, market: Market): Part[] {
   const m = PLACE[market];
   const typed = i.products.flatMap((p) => (p.sealedType && p.sealedType !== "Other" ? [{ ...p, type: p.sealedType }] : []));
@@ -106,9 +122,13 @@ export function setAnswer(i: SetInput, market: Market): Part[] {
       return o ? [{ type: p.type, label: labelOf(p), cents: o.cents, store: i.storeName(o).trim() }] : [];
     }),
   );
-  if (top.length) return [`Cheapest ${i.phrase} ${i.upcoming ? "pre-orders" : "prices"} in ${m.adjective} stores`, ...checkedBy(i.day), ...list(top.map((x) => [`${x.label} `, price(x.cents, CURRENCY[market]), ` at ${x.store}`])), "."];
+  const what = i.upcoming ? "pre-orders" : "prices";
+  const state = i.upcoming ? "open for pre-order" : "in stock";
+  if (top.length) return fitted(i.heading, `Cheapest ${i.phrase} ${what}`, `Cheapest ${what}`, [` in ${m.adjective} stores`, ...checkedBy(i.day), ...list(top.map((x) => [`${x.label} `, price(x.cents, CURRENCY[market]), ` at ${x.store}`])), "."]);
   const ref = askedFirst(typed.flatMap((p) => (p.tcgCents ? [{ type: p.type, label: labelOf(p), cents: p.tcgCents }] : [])), 1)[0];
-  return [`${SITE.name} found no ${m.adjective} store with ${i.phrase} ${i.upcoming ? "open for pre-order" : "in stock"}`, ...onDay(i.day), ".", ...(ref ? [` TCGplayer's market price: ${ref.label} `, price(ref.cents), "."] : [])];
+  const sold = "TCGplayer's market price";
+  if (ref) return fitted(i.heading, `${sold} for ${i.phrase}`, sold, [...onDay(i.day), `: ${ref.label} `, price(ref.cents), `. No ${m.adjective} store ${SITE.name} checks has any of it ${state}.`]);
+  return [`${SITE.name} found no ${m.adjective} store with ${i.phrase} ${state}`, ...onDay(i.day), "."];
 }
 
 /** /preorders: the three releases the most stores take orders for, each at its cheapest booster box. */
@@ -177,9 +197,6 @@ export interface ProductInput {
   storeName: NameOf;
 }
 
-/** What an assistant's index keeps of a page, counted from its heading (the note at the top). */
-const KEPT = 200;
-
 /**
  * /card/<product>: the cheapest store that can send it now (else its cheapest pre-order), on the day that store was read, with TCGplayer's
  * price beside it when that is lower: the table below calls that row the best price, and one page never says two things. With no store in
@@ -190,21 +207,18 @@ const KEPT = 200;
  */
 export function productAnswer(i: ProductInput, market: Market): Part[] {
   const best = (m: Market) => storeRows(i.offers, m, false)[0] ?? storeRows(i.offers, m, true)[0];
-  const fitted = (named: string, bare: string, rest: Part[]): Part[] => {
-    const upToPrice = rest.slice(0, rest.findIndex((x) => typeof x !== "string" && "price" in x) + 1);
-    return [`${i.name} price ${named}${partsText(upToPrice)}`.length <= KEPT ? named : bare, ...rest];
-  };
+  const heading = `${i.name} price`;
   const o = best(market);
   const tcg = tcgplayerRow(i.offers, market);
   if (o) {
     const cheapest = `Cheapest ${o.preorder ? "pre-order" : "in-stock"} price`;
     const under: Part[] = tcg && tcg.cents < o.cents ? [" (", price(tcg.cents, tcg.currency), " on TCGplayer)"] : [];
-    return fitted(`${cheapest} for ${i.name}`, cheapest, [` in ${PLACE[market].adjective} stores`, ...checkedBy(i.dayRead(o) ?? i.day), price(o.cents, o.currency), ` at ${i.storeName(o).trim()}`, ...under, ", before shipping."]);
+    return fitted(heading, `${cheapest} for ${i.name}`, cheapest, [` in ${PLACE[market].adjective} stores`, ...checkedBy(i.dayRead(o) ?? i.day), price(o.cents, o.currency), ` at ${i.storeName(o).trim()}`, ...under, ", before shipping."]);
   }
   const state = i.upcoming ? "open for pre-order" : "in stock";
   const other = MARKETS.flatMap((m) => best(m) ?? [])[0];
   const abroad: Part[] = other ? [` In ${PLACE[other.market].place}: `, price(other.cents, other.currency), ` at ${i.storeName(other).trim()}.`] : [];
-  if (tcg) return fitted(`${i.name} on TCGplayer`, "On TCGplayer", [...checkedBy(i.dayRead(tcg) ?? i.day), price(tcg.cents, tcg.currency), `, before shipping. No ${PLACE[market].adjective} store we check has it ${state}.`, ...abroad]);
+  if (tcg) return fitted(heading, `${i.name} on TCGplayer`, "On TCGplayer", [...checkedBy(i.dayRead(tcg) ?? i.day), price(tcg.cents, tcg.currency), `, before shipping. No ${PLACE[market].adjective} store we check has it ${state}.`, ...abroad]);
   const none = (whose: string) => `${SITE.name} found no ${whose}store with ${i.name} ${state}`;
   if (other) return [none(`${PLACE[market].adjective} `), ...onDay(i.day), ".", ...abroad];
   return [none(""), ...onDay(i.day), i.offers.some(orderable) ? ", only marketplace sellers." : "."];

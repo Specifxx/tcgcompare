@@ -71,11 +71,12 @@ export function sealedInSet(setId: number): Product[] {
 }
 
 /** What the line under a set's heading is written from (lib/answer-lines.ts): its products and their offers, as the page shows them. */
-export function setAnswerInput(s: SetInfo): SetInput {
+export function setAnswerInput(s: SetInfo, heading = ""): SetInput {
   const upcoming = isPreorder(s);
   return {
     phrase: setPhrase(s),
     set: seoSet(s).name,
+    heading,
     upcoming,
     products: sealedInSet(s.id).map((p) => ({ name: shortName(p.name), sealedType: p.sealedType, tcgCents: refCents(p.id), offers: productOffers(priceOf(p.id).offers, upcoming) })),
     day: dayOf(meta()?.updatedAt),
