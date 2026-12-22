@@ -52,6 +52,7 @@ import { namesGame, productTitleLadder, productSetDetail } from "@/lib/game-seo"
 import { cardIndexable, priceValidUntil } from "@/lib/indexing";
 import { gtinLabel, gtinLd } from "@/lib/gtin";
 import { storeCheckedMap } from "@/lib/store-checked";
+import { shippedOffers } from "@/lib/store-shipping";
 import { JumpLinks } from "@/components/JumpLinks";
 import { buyTiming } from "@/lib/buy-timing";
 import { productDescription, productStoreQuote } from "@/lib/hub-snippet";
@@ -277,7 +278,7 @@ export default function CardPage({ params }: { params: { slug: string } }) {
               <h2 className="text-lg font-bold">{storesOpen > 0 ? `Where to buy it now: ${storesOpen} store${storesOpen === 1 ? "" : "s"} in stock` : storesPre > 0 ? `Pre-order at ${storesPre} store${storesPre === 1 ? "" : "s"} worldwide` : "Compare prices"}</h2>
               <CheckedAgo at={m?.updatedAt} />
             </div>
-            <PriceTable ebayQuery={ebayQuery} tcgUrl={p.tcgUrl || undefined} offers={e.offers} fx={m?.fx ?? { USD: 1 }} productId={p.id} page="card" amazon={amazon} image={p.image ? imageAt(p.image, "200w") : null} product={`${name}${p.number ? ` ${p.number}` : ""}`} checked={checked} />
+            <PriceTable ebayQuery={ebayQuery} tcgUrl={p.tcgUrl || undefined} {...shippedOffers(e.offers)} fx={m?.fx ?? { USD: 1 }} productId={p.id} page="card" amazon={amazon} image={p.image ? imageAt(p.image, "200w") : null} product={`${name}${p.number ? ` ${p.number}` : ""}`} checked={checked} />
               {sameSetCase && sealedTier(p.sealedType ?? "") === 1 && (
                 <CaseLine input={{ box: { priceCents: ref ?? null }, kase: { id: sameSetCase.id, name: sameSetCase.name, tcgUrl: sameSetCase.tcgUrl, priceCents: caseCents ?? null } }} />
               )}
