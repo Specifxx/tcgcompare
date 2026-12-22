@@ -1044,12 +1044,6 @@
   "market": "US"
  },
  {
-  "key": "primepulltcg",
-  "name": "Primepull TCG",
-  "base": "https://primepulltcg.com",
-  "market": "US"
- },
- {
   "key": "puzzledgamer",
   "name": "Puzzled Gamer",
   "base": "https://puzzledgamer.com",
