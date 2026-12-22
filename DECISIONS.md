@@ -4091,3 +4091,18 @@ Measured without a call: 438 of the 2,875 saved rows go at the next import (thei
 - **Refused on purpose:** a title that states no finish on the page of a Non-Foil Secret Lair whose foil is dearer or cheaper, "Unplayed", "Deck Only", "READ", a blister or tin whose design is not named.
 - After changing a rule: `npx tsx scripts/ebay-title-audit.ts --pairs`, and read it by eye. The tests held green all along while one row in six was wrong.
 - `tests/ebay-title.test.ts`, `tests/ebay-title-sellers.test.ts` (104 real titles), `tests/sanity.test.ts`. FabCompare copies these rows, so it gets the same ones.
+
+## 2026-12-22: The price charts forget the prices that were never this product's
+
+The chart's "Low" still remembered what this week's fixes took out: US$94.99, a Japanese box, as the low of a US$150 One Piece OP-18 box; US$100, a shop's "Loyalty Box", for OP-16's; a US$10 single card for a US$40 Gundam starter
+deck. With the right price back it read as a rise that never happened.
+
+- **Every day since 15 November was worked out again from that day's own saved prices** (`data/public/prices` in git), without the listings that the sister sites' rules of 22 December refuse, without other languages and without the shops
+  that post nothing. 2,800 product-days in 169 charts, each one read. 1,617 of those days were another language, the rest single cards, event packs, packs opened on a stream, one pack or one deck of a display. A day changed only where the
+  record still said the wrong price; the days already corrected for closed shops and joined pages were left alone.
+- **An address alone is a poor witness.** A German or French shop often makes its English listing by copying the other one, so "…-display-de" can hold a title that says "EN". A listing that is still here today passed today's rules with its
+  title and was kept; for the older ones the titles DexCompare, MTG Compare and Rift Compare had stored since 18 November were read too. 87 past listings had nothing but their address ("japanisch", "-ita", "-fr"), each one read.
+- Cartes Pokémon and LorenZone sell the Japanese and the French One Piece cards under plain titles (OP Compare's `defaultPrint`): there only an address that says English counted.
+- **Nothing is filled in.** Every new price is one a shop showed that day; where no other shop had the product in stock the line has a gap. 32 charts had held only such prices and show TCGplayer's line alone.
+- `data/` belongs to the import and is never edited by hand. This was a script, run once, merged while no import was going; the next import carries on from the corrected record. Until the sister sites' own next price runs have carried
+  their fixes here, about 50 of these prices can come back for a day: the same script takes those days out afterwards. SWU Compare and FabCompare copy these files with their daily sync. To take it back, revert the pull request.
