@@ -21,3 +21,13 @@ test("the ops-status branch never deploys", () => {
   const v = JSON.parse(fs.readFileSync("vercel.json", "utf8"));
   assert.equal(v.git.deploymentEnabled["ops-status"], false);
 });
+
+test("the live checks always run, and eBay's account-deletion endpoint is red when it stops answering (2026-12-22)", () => {
+  // They used to be skipped as amber while a repository variable was missing: ten hours of refused notices raised no alarm.
+  assert.doesNotMatch(src, /live checks skipped|if \(!live\)/);
+  assert.match(src, /const site = `https:\/\/\$\{SITE_HOST\}`;/);
+  const ebay = src.slice(src.indexOf('check("eBay account-deletion endpoint"'), src.indexOf('check("Best Basket shipping"'));
+  assert.match(ebay, /\/api\/ebay\/account-deletion/);
+  assert.match(ebay, /status: "fail"/);
+  assert.doesNotMatch(ebay, /status: "warn"/);
+});
