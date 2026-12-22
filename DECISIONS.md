@@ -3919,3 +3919,20 @@ Boxing Day.
 - `/` is a static page: the HTML carries the US line and the browser swaps in the visitor's market, with the longest line's height held.
 - Titles, headings, descriptions and links are unchanged (the core-update freeze ends 25 Dec). `tests/answer-lines.test.ts`. Read about
   5 January: `ai-reads.json` (TCGEmpire, branch `ai-reads`) counts the opens a day.
+
+## 2026-12-22: A sister's photo is checked against TCGplayer's own row
+
+DexCompare's and MTG Compare's products reach this site by the TCGplayer id in their photo. DexCompare is joining its split pages into
+one page a product (CompareEmpire #725), and four photos would then stand on two of its pages each: an id two products share prices
+neither, so those shops would have gone from this site.
+
+- A photo can also be wrong. DexCompare's page of ONE 30th Celebration mini tin still has the photo of the Sam's Club four-pack, so that
+  four-pack stood here at US$29.99, one tin's price, against TCGplayer's US$57.
+- Now (`tcgIdsOfProducts`, `lib/import/sisters.ts`) TCGplayer's own price row on the sister's page settles it, still an id and never a
+  title. The photo's id is not the product's when the row of that id stands on another product. A product on a shop's photo is read by
+  its own row. An id two products still claim prices neither. A product whose photo and row name two versions of the same box (Chilling
+  Reign's two Elite Trainer Boxes) keeps the photo's, as before.
+- Measured on both sites' data of the day and on a rehearsal of DexCompare's joined pages: no product here changes to another id. 17 of
+  DexCompare's products and 12 of MTG Compare's are read that were not, each read by hand: the Flowing Fists, Nauctis and Darkhold
+  Destiny cases, the Mega Charizard X and Y tins, the Ascended Heroes and Zarude two-pack blisters.
+- The Booster Box Index (`scripts/box-index-edition.ts`) reads New Zealand by the same rule. `tests/sister-tcg-ids.test.ts`.
