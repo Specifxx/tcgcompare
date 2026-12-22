@@ -204,6 +204,17 @@ test("opened, pre-owned, resealed, empty boxes and break spots are not the seale
   assert.deepEqual(pickId(crawled(listing({ title: "Legends of the Force Booster Box (Unopened)", handle: "lof-booster-box-612345" })), ctx), { id: 612345 });
 });
 
+test("a box the shop hands over its counter only is not one a visitor can order", () => {
+  // Accidentally Cool Games writes it on Pokémon and Magic boxes, Sparks Trading Cards on Riftbound's (22 December 2026).
+  for (const tail of ["Booster Box **In-Store Pick-Up and Purchase Only**", "Booster Box **Local Pick-Up and Purchase Only**", "Booster Box (In-Store Only)", "Booster Box - PICKUP ONLY", "Booster Box (Collection Only)"]) {
+    const l = crawled(listing({ title: `Legends of the Force ${tail}`, handle: "lof-booster-box-612345" }));
+    assert.equal((pickId(l, ctx) as { refuse: string }).refuse, "unfit", tail);
+  }
+  // From the Deep Games' "Ignition of X" box: neither title nor text says so any more, only the web address left from the pre-order.
+  assert.deepEqual(pickId(crawled(listing({ title: "Legends of the Force Booster Box", handle: "lof-booster-box-in-store-only-preorder-612345" })), ctx), { id: 612345 });
+  assert.deepEqual(pickId(crawled(listing({ title: "Legends of the Force Booster Box (pickup available)", handle: "lof-booster-box-612345" })), ctx), { id: 612345 });
+});
+
 test("a title naming another quantity, or a lone variant naming another product, is not the single box", () => {
   // A pack count ("(24 packs)") is left alone: most real box listings state theirs, and the catalogue claims none.
   for (const tail of ["Booster Box (6 Boxes)", "Booster Box - Sealed Display of 6", "Half Booster Box", "6 Boxes of Booster Box"]) {

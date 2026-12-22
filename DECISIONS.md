@@ -3992,3 +3992,20 @@ says "Langue : Française", so we read what the 1,042 shops of our own crawl say
 - It refuses 437 listings of the run, most of them single cards we never list. 14 were rows here, and eight of those the lowest price we
   showed in Europe: four Dragon Ball Super Masters packs, Flesh and Blood's Dusk Till Dawn and Bright Lights boxes, and two Weiss Schwarz
   boxes. `tests/crawl.test.ts`.
+
+## 2026-12-22: Closed shops, from one daily list of every shop
+
+Since this morning a shop on DexCompare's or MTG Compare's list of closed shops is sold out here. Those two sites open a product page and know
+four or five wordings, and they do not read every shop we do.
+
+- **RiftCompare now asks every card and wargame shop once a day,** on its home page and shipping policy (1,658 today, 34 closed), and publishes one
+  list on the `closed-shops` branch of TCGEmpire. `dailyClosedHosts` (`lib/import/sisters.ts`) reads it beside the two it had. Same terms: only the
+  shop's own words, 72 hours, and a list that cannot be read closes nobody.
+- **What it changes here:** 564 in-stock rows, the lowest price on 64 products and the only one on 16. Game Grid Lehi ("We are only able to ship TCG
+  singles at this time") led 37 of them and Dragon Egg Games ("We do not offer shipping") 12: The Lost Caverns of Ixalan's Gift Bundle is $410, not
+  $250.
+- A shop may post some things only, so an entry can name them. We sell sealed product: a shop that posts only single cards is closed here.
+- **One box at a shop that does post:** our own crawl now refuses a title that says "In-Store Only" or "Pick-Up and Purchase Only", as DexCompare and MTG
+  Compare do. The title only: nine products here were led by a listing whose web address says "in-store-only", and the three we opened say nothing of
+  the kind in title or text. The shop had kept the address of its pre-order.
+- `tests/closed-shops.test.ts`, `tests/crawl.test.ts`. Undo: the `dailyClosedHosts` call in `scripts/import-all.ts`.
