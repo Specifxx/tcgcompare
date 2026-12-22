@@ -4051,3 +4051,12 @@ first price stood past the 200 characters or so that an assistant's index keeps 
 
 - `openness` (`lib/buyer-read.ts`): a store has it, takes pre-orders today, or is sold out, and a closed pre-order is sold out. A shop with an open and a closed row counts as open.
 - The price table already counted this way, so the two agree now. `tests/buyer-read.test.ts`.
+
+## 2026-12-23: The home page's link picture shows real boxes
+
+Reddit, Discord, X and WhatsApp show this picture with a link to the home page and with every page that has no picture of its own. It was text only. It is now six booster boxes, one per big game, on a white shelf (owner, 2026-12-18: a real product photo, never a text cover).
+
+- One fixed file, not drawn on request (owner, 2026-10-14). `docs/share-image/` draws it, for this site and for Gundam Compare (its Gunpla pages too), Lorcana Compare, YGO Compare, Cyberpunk Compare, FabCompare and SWUCompare. Its README says how to draw it again when these boxes are no longer the newest.
+- No price on it. The one count is rounded well down: 1,023 stores have a row today and it says "over 1,000".
+- Reddit keeps the picture a link had when it was posted, so old posts do not change.
+- `tests/home-picture.test.ts`: both files are the same picture, at the declared size, under the 600 KB WhatsApp shows.

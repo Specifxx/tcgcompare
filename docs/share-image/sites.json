@@ -1,0 +1,67 @@
+[
+  {"id": "tcgcompare", "repo": "tcgcompare", "name": ["TCG", "PRICES"], "title": "Booster box prices<br>for every card game", "line": "TCGplayer, eBay and over 1,000 card stores, side by side", "size": 74, "font": "Archivo", "stretch": "108%", "bg": "245 246 248", "rule": "224 227 233", "ink": "17 18 22", "muted": "88 91 101", "brand": "36 87 224",
+    "items": [
+      {"ref": "712094", "label": "Pokémon"},
+      {"ref": "706138", "label": "Magic"},
+      {"ref": "712901", "label": "One Piece"},
+      {"ref": "713238", "label": "Yu-Gi-Oh!"},
+      {"ref": "711365", "label": "Riftbound"},
+      {"ref": "706239", "label": "Lorcana"}
+    ] },
+  {"id": "GundamCompare", "repo": "GundamCompare", "name": ["GUNDAM", "COMPARE"], "title": "Gundam Card Game and Gunpla prices", "line": "Booster boxes, starter decks and model kits at over 200 stores", "font": "Geist", "bg": "247 246 242", "rule": "226 224 217", "ink": "17 18 22", "muted": "88 91 101", "brand": "30 86 214",
+    "items": [
+      {"ref": "710652", "label": "Stardust Trails"},
+      {"ref": "693103", "label": "Eternal Nexus"},
+      {"ref": "710643", "label": "Heavy Dominion"},
+      {"ref": "hg-gms-o-gquuuuuux-gp", "label": "HG GQuuuuuuX", "photo": "https://cdn.shopify.com/s/files/1/0671/4769/4277/files/hg-gms-o-gquuuuuux-gp.jpg?v=1737756640", "white": true},
+      {"ref": "hg-gundam-aerial-gp", "label": "HG Aerial", "photo": "https://cdn.shopify.com/s/files/1/0671/4769/4277/files/hg-gundam-aerial-gp.jpg?v=1737712893", "white": true}
+    ] },
+  {"id": "gunpla", "repo": "GundamCompare", "name": ["GUNDAM", "COMPARE"], "title": "Gunpla prices across hobby shops", "line": "HG, RG, MG, PG and SD kits, matched by barcode, in the US, UK, Canada and Australia", "font": "Geist", "bg": "247 246 242", "rule": "226 224 217", "ink": "17 18 22", "muted": "88 91 101", "brand": "30 86 214", "strip": true,
+    "items": [
+      {"ref": "rg-gat-x105-aile-strike-gundam-00_1", "label": "RG Aile Strike", "photo": "https://cdn.shopify.com/s/files/1/0671/4769/4277/files/rg-gat-x105-aile-strike-gundam-00_1.jpg?v=1737660855"},
+      {"ref": "hgce-zgmf-x20a-strike-freedom-gundam-revive-00", "label": "HG Strike Freedom", "photo": "https://cdn.shopify.com/s/files/1/0671/4769/4277/files/hgce-zgmf-x20a-strike-freedom-gundam-revive-00.jpg?v=1737665028"},
+      {"ref": "mg-rx-78-2-gundam-ver-3-0-00_1", "label": "MG RX-78-2", "photo": "https://cdn.shopify.com/s/files/1/0671/4769/4277/files/mg-rx-78-2-gundam-ver-3-0-00_1.jpg?v=1737662037"},
+      {"ref": "mg-zgmf-x42s-destiny-gundam-00", "label": "MG Destiny", "photo": "https://cdn.shopify.com/s/files/1/0671/4769/4277/files/mg-zgmf-x42s-destiny-gundam-00.jpg?v=1737659477"},
+      {"ref": "pg-unleashed-rx-93-nu-gundam-base2", "label": "PG Nu Gundam", "photo": "https://cdn.shopify.com/s/files/1/0671/4769/4277/files/pg-unleashed-rx-93-nu-gundam-base2.jpg?v=1769728142"}
+    ] },
+  {"id": "lorcanacompare", "repo": "lorcanacompare", "name": ["LORCANA", "COMPARE"], "title": "Lorcana booster box prices", "line": "Boxes, troves, starter sets and packs at over 400 stores", "font": "Geist", "bg": "247 246 242", "rule": "226 224 217", "ink": "17 18 22", "muted": "88 91 101", "brand": "150 102 18",
+    "items": [
+      {"ref": "706239", "label": "Hyperia City"},
+      {"ref": "690384", "label": "Attack of the Vine!"},
+      {"ref": "706243", "label": "Illumineer's Trove"},
+      {"ref": "717854", "label": "2-Player Starter Set"},
+      {"ref": "706241", "label": "Booster Pack"}
+    ] },
+  {"id": "ygocompare", "repo": "ygocompare", "name": ["YGO", "COMPARE"], "title": "Yu-Gi-Oh! booster box prices", "line": "Boxes, decks, tins and collections at over 300 stores", "font": "Inter", "display": "Bricolage", "bg": "250 247 240", "rule": "232 226 212", "ink": "26 20 38", "muted": "94 88 108", "brand": "91 47 192",
+    "items": [
+      {"ref": "713238", "label": "Glorious Victors"},
+      {"ref": "711263", "label": "Beyond the Brave"},
+      {"ref": "668522", "label": "Rarity Collection 5"},
+      {"ref": "715296", "label": "Magnificent Maestros"},
+      {"ref": "663407", "label": "Spirit Charmers"}
+    ] },
+  {"id": "cyberpunkcompare", "repo": "cyberpunkcompare", "name": ["CYBERPUNK COMPARE", ""], "title": "Cyberpunk TCG box prices", "line": "Welcome to Night City boxes, packs and starter decks at over 150 stores", "font": "Geist", "bg": "5 5 7", "rule": "5 5 7", "ink": "245 246 248", "muted": "176 182 198", "brand": "243 230 0", "stripe": true,
+    "items": [
+      {"ref": "714495", "label": "Retail Booster Box"},
+      {"ref": "714346", "label": "Beta Booster Box"},
+      {"ref": "714499", "label": "The Heist"},
+      {"ref": "714498", "label": "Embracing Power"},
+      {"ref": "714496", "label": "Booster Pack"}
+    ] },
+  {"id": "fabcompare", "repo": "fabcompare", "name": ["FAB", "COMPARE"], "title": "Flesh and Blood booster box prices", "line": "Boxes, cases and Armory decks at over 200 stores", "font": "Archivo", "stretch": "108%", "bg": "245 246 248", "rule": "224 227 233", "ink": "17 18 22", "muted": "88 91 101", "brand": "158 34 53",
+    "items": [
+      {"ref": "705070", "label": "Shadow Throne"},
+      {"ref": "664844", "label": "Compendium of Rathe"},
+      {"ref": "682814", "label": "Third Age"},
+      {"ref": "705075", "label": "Armory: Malice"},
+      {"ref": "682782", "label": "Armory: Zyggy"}
+    ] },
+  {"id": "swucompare", "repo": "swucompare", "name": ["SWU", "COMPARE"], "title": "Star Wars: Unlimited box prices", "line": "Booster boxes, Carbonite and Spotlight decks at over 200 stores", "font": "Archivo", "stretch": "108%", "bg": "245 246 248", "rule": "224 227 233", "ink": "17 18 22", "muted": "88 91 101", "brand": "200 55 45",
+    "items": [
+      {"ref": "710961", "label": "Homeworlds"},
+      {"ref": "693390", "label": "Ashes of the Empire"},
+      {"ref": "721888", "label": "Chewbacca"},
+      {"ref": "680638", "label": "Against the Odds"},
+      {"ref": "719669", "label": "Icons 2027"}
+    ] }
+]
