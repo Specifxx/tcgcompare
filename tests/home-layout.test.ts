@@ -14,12 +14,12 @@ test("one product row: boxes and cases first in their order, then best sellers t
   assert.equal(long.length, SHOP_ROW_MAX);
 });
 
-test("the home page: one product row, a thin pre-order row left out, eight games then all of them, Penny inside the hero", () => {
+test("the home page: one product row, a thin pre-order row left out, eight games then all of them, no Penny", () => {
   const page = readFileSync("src/app/page.tsx", "utf8");
   assert.doesNotMatch(page, /id="best-h"/, "no separate best-sellers row");
   assert.match(page, /preorderItems\.length >= PREORDER_ROW_MIN/);
   assert.equal(PREORDER_ROW_MIN, 3);
-  assert.match(page, /<MascotGuide [^>]*compact \/>/);
+  assert.doesNotMatch(page, /<MascotGuide/, "Penny removed (2026-12-23: 0.5 taps per 100 home visitors)");
   assert.match(page, /<FlagshipSisters /, "the flagship sister row stays (owner, 2026-12-17)");
   assert.match(page, /<HomeLayoutBeacon layout=\{HOME_LAYOUT\} \/>/);
   const rows = readFileSync("src/components/GameRows.tsx", "utf8");
