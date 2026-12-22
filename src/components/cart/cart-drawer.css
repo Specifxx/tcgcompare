@@ -1,5 +1,7 @@
 /* The cart drawer (CartDrawer.tsx). Calm three-colour rule: surface, ink and ONE accent (the checkout button). */
-.cd-root { --cd-bg: var(--ce-cart-bg, rgb(var(--surface, 255 255 255))); --cd-ink: var(--ce-cart-ink, rgb(var(--ink, 21 23 28))); --cd-line: color-mix(in srgb, var(--cd-ink) 14%, transparent); position: fixed; inset: 0; z-index: 90; visibility: hidden; pointer-events: none; }
+.cd-root { --cd-bg: var(--ce-cart-bg, rgb(var(--surface, 255 255 255))); --cd-ink: var(--ce-cart-ink, rgb(var(--ink, 21 23 28))); --cd-line: color-mix(in srgb, var(--cd-ink) 14%, transparent); position: fixed; inset: 0; z-index: 90; visibility: hidden; pointer-events: none; overflow: hidden; }
+/* overflow: hidden (2026-12-22): the closed panel waits one panel-width off the right edge; the root clips it so it can
+   never add sideways scroll to a page. */
 .cd-root.is-open { visibility: visible; pointer-events: auto; }
 .cd-backdrop { position: absolute; inset: 0; background: rgb(0 0 0 / 0.42); opacity: 0; transition: opacity 0.2s ease; }
 .cd-root.is-open .cd-backdrop { opacity: 1; }
