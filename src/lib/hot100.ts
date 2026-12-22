@@ -10,6 +10,8 @@
 import type { Series } from "./series";
 
 export const HOT_MAX = 100;
+/** Rows above the page's email box: the chart comes first (2026-12-22). */
+export const HOT_FIRST = 10;
 /** The same floor as /movers: a $1 pack moving 5 cents is noise, not a chart. */
 export const HOT_MIN_CENTS = 300;
 

@@ -3849,3 +3849,17 @@ found them the same day (their DECISIONS.md) by opening a page of every shop the
   visited from here for it. An entry over 72 hours old is forgotten, and a missing file closes nobody.
 - Their Magic and Pokémon rows arrive sold out from the sisters anyway; the list is for the other games: 108 of the 285 products and
   markets these shops led. `tests/closed-shops.test.ts`.
+
+## 2026-12-22: The Hot 100 opens on its chart
+
+Bill: "we need to 1. understand why our sites wer eperforming well before / 2. Implement changes to help us reach a higher peak". The
+best week the sites had came from ranked lists opened on a phone, so every such list was opened on one. DexCompare, MTG Compare and OP
+Compare's charts changed the same day.
+
+- Here a phone met three product cards, the email box, then names cut at two lines with no picture and no price that moved. The chart
+  now starts under the heading (first row 221 px down): photo, whole name and game, TCGplayer's market price, the rise, and Buy with the
+  cheapest copy in stock in the visitor's market. "Shop the top risers" stays from 640px up. The email box stands after the tenth row
+  (`HOT_FIRST`); the share button and how it works stand under the lists. The drops are drawn the same way.
+- The dear row is real. "FINAL FANTASY - Collector Booster Display Master Case" shows US$48,000 because that is TCGplayer's market
+  price, and Buy US$50,000 is its lowest listing there.
+- Title, heading, description and address are unchanged. `tests/hot100.test.ts`.

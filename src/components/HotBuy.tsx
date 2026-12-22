@@ -30,20 +30,15 @@ export function HotBuy({ item }: { item: HotBuyItem }) {
   const { market } = useMarket();
   const o = cheapestFor(item.best, market);
   return (
-    <span className="flex shrink-0 items-center gap-2">
-      <span className="hidden w-16 text-right tabular-nums text-muted sm:inline" title="Cheapest in stock in your market">
-        {o ? money(o.cents, o.currency) : ""}
-      </span>
-      <Link
-        href={`/card/${item.slug}`}
-        data-qv={item.slug}
-        data-qv-name={item.name}
-        data-qv-sub={item.sub}
-        data-qv-img={item.img ?? undefined}
-        data-hot-buy=""
-        className="btn-buy min-h-9 whitespace-nowrap px-3 py-1 text-xs">
-        Buy{o ? <span className="ml-1 tabular-nums sm:hidden">{money(o.cents, o.currency)}</span> : null}
-      </Link>
-    </span>
+    <Link
+      href={`/card/${item.slug}`}
+      data-qv={item.slug}
+      data-qv-name={item.name}
+      data-qv-sub={item.sub}
+      data-qv-img={item.img ?? undefined}
+      data-hot-buy=""
+      className="btn-buy mt-1 min-h-9 whitespace-nowrap px-3 py-1 text-xs tabular-nums">
+      {o ? `Buy ${o.currency === "USD" && market !== "US" ? "US" : ""}${money(o.cents, o.currency)}` : "Buy"}
+    </Link>
   );
 }
