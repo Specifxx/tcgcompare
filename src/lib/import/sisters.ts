@@ -455,6 +455,16 @@ export function closedShopHosts(root: string, now = new Date(), sources: SisterS
   return out;
 }
 
+/** RiftCompare's daily list, made from the home page and shipping policy of every shop on every card site (its scripts/closed-shops.ts). */
+export const DAILY_CLOSED_SHOPS_URL = "https://raw.githubusercontent.com/Specifxx/TCGEmpire/closed-shops/closed-shops.json";
+
+/** The hosts on that list that post no sealed product (host -> when the shop's own words last said so, and what it posts all the same). It
+ *  covers the shops neither sister above reads. Pure. */
+export function dailyClosedHosts(file: unknown, now = new Date()): string[] {
+  const shops = (file as { shops?: Record<string, { at: string; posts?: string[] }> } | null)?.shops ?? {};
+  return Object.entries(shops).filter(([, s]) => ageHours(s.at, now) <= MAX_AGE_H && !s.posts?.includes("sealed")).map(([host]) => host);
+}
+
 /** Writes every row of those shops as sold out, whichever sister or crawl it came from (their feeds still say in stock). Returns their keys. */
 export function sellOutClosedShops(res: Pick<SisterResult, "offers" | "stores">, hosts: ReadonlySet<string>): string[] {
   const closed = new Set(res.stores.filter((s) => hosts.has(hostOf(s.base) ?? "")).map((s) => s.key));

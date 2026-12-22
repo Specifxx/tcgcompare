@@ -308,8 +308,9 @@ export type Refused =
 export type IdPick = { id: number } | { refuse: Refused; detail?: string; held?: number };
 
 // Not a sealed product as the catalogue means one, though the shared isUnfitListing (used, damaged, graded) lets it
-// by: an opened or resealed box, an empty one, a break spot, a repack or mystery box, one missing its packs.
-const NOT_SEALED_AS_SOLD = /\bopened\b|\bopen[- ]box\b|\bpre-?owned\b|\bsecond[- ]hand\b|\bre-?sealed\b|\bempty\b|\bbreaks?\b|\bspots?\b|\brepacks?\b|\bmystery\b|\bno packs\b|\bmissing\b/i;
+// by: an opened or resealed box, an empty one, a break spot, a repack or mystery box, one missing its packs, and one the shop
+// hands over its counter only and never posts. (The title says so. A web address does not: it keeps the words of an earlier title.)
+const NOT_SEALED_AS_SOLD = /\bpick[- ]?up(?: and purchase)? only\b|\bin[- ]?store(?: purchase)? only\b|\(collection only\)|\bopened\b|\bopen[- ]box\b|\bpre-?owned\b|\bsecond[- ]hand\b|\bre-?sealed\b|\bempty\b|\bbreaks?\b|\bspots?\b|\brepacks?\b|\bmystery\b|\bno packs\b|\bmissing\b/i;
 // Another quantity than one: "(6 Boxes)", "6 boxes", "Display of 6", "Half Booster Box".
 const OTHER_QUANTITY = /\(\d+\s*(boxes|displays)\)|\b\d+\s*boxes\b|display of \d+|\bhalf\b/i;
 

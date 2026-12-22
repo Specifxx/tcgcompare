@@ -6,7 +6,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
-import { closedShopHosts, sellOutClosedShops, SISTERS } from "@/lib/import/sisters";
+import { closedShopHosts, dailyClosedHosts, sellOutClosedShops, SISTERS } from "@/lib/import/sisters";
 import type { Offer, StoreConfig } from "@/lib/site-types";
 
 const now = new Date("2026-12-22T16:00:00Z");
@@ -26,6 +26,15 @@ test("the closed shops of both sister sites are read by host, for three days, an
   write("dex", [{ key: "columbus", base: "https://www.columbus.example/" }, { key: "open", base: "https://open.example" }], { columbus: "2026-12-22T09:50:00Z", gone: "2026-12-22T09:50:00Z" });
   write("mtg", [{ key: "larrys", base: "https://larrys.example" }, { key: "old", base: "https://old.example" }], { larrys: "2026-12-22T09:10:00Z", old: "2026-12-19T09:10:00Z" });
   assert.deepEqual([...closedShopHosts(root, now)].sort(), ["columbus.example", "larrys.example"]);
+});
+
+test("RiftCompare's daily list covers the shops neither sister reads", () => {
+  const says = (at: string, posts?: string[]) => ({ at, says: "All orders placed on this website are for in store or curbside pickup only.", posts });
+  const today = "2026-12-22T13:00:00Z";
+  // Game Grid Lehi: "We are only able to ship TCG singles at this time." Its boxes led 37 products here.
+  const file = { at: today, read: 1600, shops: { "redclawgaming.com": says(today), "old.example": says("2026-12-19T09:10:00Z"), "store.gglehi.com": says(today, ["singles"]), "boxes.example": says(today, ["sealed"]) } };
+  assert.deepEqual(dailyClosedHosts(file, now), ["redclawgaming.com", "store.gglehi.com"], "an entry over 72 hours old is forgotten");
+  assert.deepEqual(dailyClosedHosts(null, now), [], "a list that cannot be read closes nobody");
 });
 
 test("every row of a closed shop is sold out, and no other shop's row changes", () => {
