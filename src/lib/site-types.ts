@@ -102,6 +102,10 @@ export interface GameLine {
    *  `kinds`: words that make another product of the same set when this product's name does not say them ("Gift" bundle).
    *  `optional`: words of TCGplayer's names that sellers leave out without meaning another product ("Marvel's"). */
   titles?: { series?: string[]; short?: Record<string, string>; kinds?: string[]; optional?: string[] };
+  /** The publisher sells the same boxes in another language under the same names ("OP-13" is Japanese, Chinese and English), and a
+   *  title rarely says which. eBay is then asked only for listings their seller filed as English (lib/import/ebay.ts). Leave it
+   *  out for every other game: there an empty field is a seller who skipped it, not another language. DECISIONS.md 2026-12-23. */
+  ebayEnglish?: boolean;
   /** How this game's players name it and its sets in a search (lib/game-seo.ts; Cardmarket's "metadata by game in the
    *  community's own words", DECISIONS.md 2026-11-18). `name` leads every set and product title ("One Piece", "MTG");
    *  `codes` adds the set code players type ("OP18", "GD06", "BT27"); `terms` swaps a product type for the word the

@@ -4106,3 +4106,14 @@ deck. With the right price back it read as a rise that never happened.
 - **Nothing is filled in.** Every new price is one a shop showed that day; where no other shop had the product in stock the line has a gap. 32 charts had held only such prices and show TCGplayer's line alone.
 - `data/` belongs to the import and is never edited by hand. This was a script, run once, merged while no import was going; the next import carries on from the corrected record. Until the sister sites' own next price runs have carried
   their fixes here, about 50 of these prices can come back for a day: the same script takes those days out afterwards. SWU Compare and FabCompare copy these files with their daily sync. To take it back, revert the pull request.
+
+## 2026-12-23: eBay is asked for English boxes where the Japanese one has the same name
+
+The first eBay row of 115 products of 12 games was read the evening after the title rules went in, by its title and, where its seller had not filed it as English, by its photo: 111 were right. Two were another language that the title never said (a Chinese One Piece "Carrying on his Will" pack, a Japanese Gundam "Clan Unity" deck), one was another deck and one another kind of pack.
+
+- **eBay's own language field** is now part of the search for One Piece, Gundam, Fusion World, Digimon and Union Arena (`GameLine.ebayEnglish`): Bandai sells the same boxes in Japanese and Chinese under the same names and codes. Asking the same products both ways gave 74 of these games' rows as English against 75 without the field: only one product is left without a row.
+- **Not for the other games.** Of the 13 first rows whose seller had not filed them as English, 11 showed no other language in their photo, and Weiss Schwarz and Vanguard would lose a row on 3 of 14 products.
+- "Yugioh" is the game's name, not the Yugi of "Yugi Reloaded": a Kaiba Reloaded deck stood on that page.
+- A booster pack's page refuses the set's other packs (power up, hanger, event, promo, winner, topper) unless its own name says the word. "Structure Decks x 3" and "Promo Pack x 2" are several.
+- Three more of the 2,873 saved rows go; no other row changes, and no product's name passes as another's that did not before (`scripts/ebay-title-audit.ts --pairs`). The number of calls is the same.
+- `tests/ebay-title.test.ts`, `tests/ebay-local.test.ts`. OP Compare asks eBay the same way since the same day, for single cards too, where it mattered far more (44 of 111 cheap first rows were a Japanese or Chinese copy, or a proxy).

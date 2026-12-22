@@ -28,7 +28,7 @@ import { NATIVE_LANGUAGE_LINES } from "./wrong-product";
 const NOT_AS_SOLD: [string, RegExp][] = [
   // A part of it, or its wrapping alone.
   ["part", /\bno\s+(?:cards?|(?:booster\s+)?packs?|boosters?|(?:outer\s+)?box(?:es)?|bundles?|decks?|promos?|foils?|holos?|dice|sleeves?|shrink(?:\s*wrap)?|seal|wrap(?:per)?|plastic|cellophane)\b/gi],
-  ["part", /\b(?:box(?:es)?|display|case|tin|brick|insert|sleeves?|dice|die|binder|coin|promos?|playmat|toploader|decks?|cards?)\s+only\b|\bonly\s+(?:the\s+)?(?:box|case|tin|insert|promo|deck|cards?)\b|\bcards?\s+with\s+(?:the\s+)?box\b/gi],
+  ["part", /\b(?:box(?:es)?|display|case|tin|brick|block|insert|sleeves?|dice|die|binder|coin|promos?|playmat|toploader|decks?|cards?)\s+only(?![a-wyz])|\bonly\s+(?:the\s+)?(?:box|case|tin|insert|promo|deck|cards?)\b|\bcards?\s+with\s+(?:the\s+)?box\b/gi],
   ["part", /\bonly\s+\((?:[^)]*\s)?not\s+included\)|\b(?:box|display|packs?|cards?|promos?)\s+(?:is\s+|are\s+)?not\s+included\b|\bwithout\s+(?:the\s+)?(?:outer\s+)?(?:box|packs?|cards?|promos?|seal|shrink)\b/gi],
   ["part", /\bmissing\b|\bincomplete\b|\bpartial\b|\bspin-?down\b|\bd20\b|\bexclusive\s+to\b/gi],
   ["part", /\bhalf\b|(?<![\d/])1\/2(?![\d/])|\bsamples?\b|\bprotectors?\b|\bacrylic\b|\bscratch[- ]resistant\b|\bmagnetic\b/gi],
@@ -54,6 +54,9 @@ const FROM_A_BOX = /\bfrom\s+(?!(?:japan|(?:the\s+)?usa?|uk|factory|case|store|p
 
 /** Loose packs a seller calls a bundle: "Sleeved Booster Bundle 4 Arts", "Booster Packs 4 Artwork Bundle". */
 const LOOSE_BUNDLE = /\bart(?:s|works?)?\s+(?:set|bundle)\b|\b(?:\d+|all|full|complete)\s+(?:x\s*)?(?:different\s+|unique\s+)?(?:pack\s+)?art(?:s|works?)?\b/i;
+
+/** The kinds of pack that are given away, won or sold beside the booster pack of the same set. */
+const OTHER_PACK = /\b(power[\s-]*up|hanger|promo(?:tion(?:al)?)?|event|winner|prize|tournament|topper|sample|demo)\s+packs?\b/i;
 
 /** How many packs a title says it holds: "3 Booster Packs", "4 Pack", "(5 Packs)"; never the 17 of "BT17 Booster Pack". */
 const PACKS = /(?<![\w/.-])(\d{1,3})\s*[x-]?\s*(?:(?:sealed|play|collector|draft|set|booster|sleeved)\s+){0,3}packs?\b/gi;
@@ -83,6 +86,11 @@ export function notAsSold(name: string, title: string): string | null {
   // Several copies: "(2)" at the end of a title that is not a count the product carries. ("(11)" is a set's number.)
   const several = title.match(/\(([2-9])\)\s*$/);
   if (several && !new RegExp(`\\b0*${Number(several[1])}\\b`).test(name)) return `several: ${several[0].trim()}`;
+  // "Structure Decks x 3", "Event Promo Pack x 2": the product's own unit, several times. ("Booster Pack x 24" on a box's page is
+  // what the box holds, and a case or a display says how many it is.)
+  const unit = /\b(?:case|display|set\s+of)\b/i.test(name) ? null : (name.match(/\b(?:pack|deck|box|tin|bundle|kit)\b/gi) ?? []).pop();
+  const times = unit && title.match(new RegExp(`\\b${unit}(?:e?s)?\\s*x\\s*([2-9]|[1-9]\\d)\\b`, "i"));
+  if (times && !new RegExp(`\\b0*${times[1]}\\b`).test(name)) return `several: ${times[0]}`;
   // "… & 2 Starter Decks": the product and something else of its own price. ("+ 4 Packs" is what a tin holds.)
   const beside = title.match(/(?:&|\+|\band\b|\bplus\b)\s*\d+\s*x?\s+(?:[a-z]+\s+){0,2}(?:decks?|box(?:es)?|bundles?|tins?|troves?|kits?|displays?)\b/i);
   if (beside && !has(new RegExp(beside[0].replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i"), name)) return `several: ${beside[0]}`;
@@ -90,6 +98,9 @@ export function notAsSold(name: string, title: string): string | null {
   // booster box is the small one sellers call a mini box.
   const mini = title.match(/\bmini\b(?![\s-]*packs?\b)([\s-]*box\b)?/i);
   if (mini && !/\bmini\b/i.test(name) && !(mini[1] && type === "Collection" && /\bbox\b/i.test(name))) return "mini";
+  // A pack that is no booster pack: "Great Legend BT04 Power Up Pack - 2 Cards", "Terminal Revenge Booster Hanger Pack".
+  const kind = type === "Booster Pack" && /\bbooster\b/i.test(name) ? title.match(OTHER_PACK) : null;
+  if (kind && !own.includes(flat(kind[1]))) return `another pack: ${kind[0]}`;
   // Loose sleeved packs, or a deck a player has sleeved. (A sleeved pack on the plain pack's page: namesAnother, which knows
   // whether this set's sleeved pack is a product of its own.)
   if (type !== "Booster Pack" && /\bsleeved\b/i.test(title) && !/\bsleeved\b/i.test(name)) return "sleeved";
@@ -344,7 +355,8 @@ export function namesAnother(p: Product, title: string, names: ListingNames): st
   const says = (n: Named, w: string) => t.has(w) || (NUMBER.test(w) && codes.some((c) => c.number === w && n.codes.has(c.code)));
   // Is a word of THIS product in the title? A typo, or two words run together ("PokeBall", "Life Stream"), counts for it and
   // never for another product. A word of its own is no other word of its own: "Deadpool" does not say "Pool".
-  const compact = tokens(plain(text)).filter((w) => !me.words.has(singular(w))).join("");
+  // Nor is the game's own name: "Yugioh Starter Deck Kaiba Reloaded" does not say the Yugi of "Yugi Reloaded".
+  const compact = tokens(l.game ? plain(text).replace(l.game, " ") : plain(text)).filter((w) => !me.words.has(singular(w))).join("");
   const setWords = l.sets.find((s) => s.id === p.setId)?.words ?? new Set<string>();
   // The set's code says the set's name: "SV8a Booster Box Japanese" is Terastal Fest ex, whatever the seller calls it. (A game
   // that is another game's in one language shares its codes, so there the language is said too.)

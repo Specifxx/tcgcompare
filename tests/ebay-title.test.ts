@@ -22,6 +22,10 @@ const sets = [
   set(24, "mtg", "Star Trek"), set(25, "mtg", "The Hobbit"), set(26, "mtg", "Commander: FINAL FANTASY"), set(27, "mtg", "Secret Lair Drop Series"), set(28, "mtg", "Commander: Wilds of Eldraine"),
   set(29, "mtg", "Commander: The Lord of the Rings: Tales of Middle-earth"), set(30, "mtg", "Secret Lair Series"),
   set(40, "ygo", "Burst Protocol"), set(41, "ygo", "Phantom Revenge"), set(42, "ygo", "Galactic Overlord"), set(43, "ygo", "Doom of Dimensions"),
+  set(44, "ygo", "Battles of Legend: Terminal Revenge"), set(45, "ygo", "Structure Deck: Pendulum Domination"), set(46, "ygo", "Starter Deck: Yugi Reloaded"),
+  set(47, "mtg", "Aetherdrift"), set(48, "dg", "Great Legend"), set(49, "ua", "UE22BT: CHAINSAW MAN Release Event Cards"),
+  set(52, "op", "OP11: A Fist of Divine Speed"), set(53, "op", "OP11: A Fist of Divine Speed Release Event Cards"), set(54, "op", "ST-29: Starter Deck 29 Egghead"),
+  set(55, "fab", "Compendium of Rathe - Antiquity Pack"), set(56, "pal", "Palworld Promo Cards"),
   set(50, "op", "One Piece Promotion Cards"), set(51, "op", "EB03: Extra Booster One Piece Heroines Edition"),
   set(60, "ws", "Kaguya-Sama: Love is War?"), set(61, "ws", "GODDESS OF VICTORY: NIKKE"), set(62, "ua", "UEX08BT: BLEACH: Thousand-Year Blood War Vol.3"),
   set(70, "fab", "History Pack Vol.1"), set(71, "cfv", "D-TB04: Touken Ranbu ONLINE 2023"), set(72, "ele", "Daybreak [First Edition]"), set(73, "dbs", "Chromatic Ascension"),
@@ -58,6 +62,17 @@ const products = [
   ...at(41, "Phantom Revenge Booster Box [1st Edition]"),
   ...at(42, "Galactic Overlord - Booster Pack [1st Edition]", "Galactic Overlord - Booster Pack [Unlimited Edition]"),
   ...at(43, "Doom of Dimensions Sleeved Booster Pack", "Doom of Dimensions Booster Pack [1st Edition]"),
+  ...at(44, "Battles of Legend: Terminal Revenge Booster Pack"),
+  ...at(45, "Pendulum Domination Structure Deck"),
+  ...at(46, "Yugi Reloaded Starter Deck"),
+  ...at(47, "Aetherdrift - Finish Line Bundle Case"),
+  ...at(48, "Great Legend Booster Pack"),
+  ...at(49, "CHAINSAW MAN - Release Event Pack"),
+  ...at(52, "A Fist of Divine Speed Booster Pack"),
+  ...at(53, "A Fist of Divine Speed - Release Event Pack"),
+  ...at(54, "Starter Deck 29: Egghead", "Starter Deck 29: Egghead Display"),
+  ...at(55, "Compendium of Rathe - Antiquity Pack"),
+  ...at(56, "PR Card Pack Vol.1"),
   ...at(50, "One Piece Card Game Illustration Box Vol. 1"),
   ...at(51, "Extra Booster: One Piece Heroines Edition Pack", "Extra Booster: One Piece Heroines Edition Box"),
   ...at(60, "Kaguya-sama Love is War? Booster Box"),
@@ -94,6 +109,12 @@ const RIGHT: [string, string][] = [
   ["Chromatic Ascension Booster Pack", "Dragon Ball Super Masters Chromatic Ascension DBS-B32 Booster Pack 12 Cards"],
   ["Daybreak [First Edition] - Booster Box", "Elestrals TCG Daybreak Booster Box 1st Edition 36 Packs - Factory Sealed"],
   ["T1 Worlds Champion Signature Edition Bundle", "Riftbound x T1 2025 Worlds Champion Signature Bundle Edition, SEALED, English"],
+  // A pack whose own name says event, topper or promo; a case that says how many boxes it holds.
+  ["Great Legend Booster Pack", "Great Legend BT04 Sleeved Booster Pack 2021 Bandai Digimon Card Game English"],
+  ["A Fist of Divine Speed - Release Event Pack", "One Piece Card Game OP11 A Fist of Divine Speed Sealed Release Event Pack Sealed"],
+  ["Compendium of Rathe - Antiquity Pack", "Flesh & Blood Compendium of Rathe Antiquity Box Topper Pack Factory Sealed"],
+  ["PR Card Pack Vol.1", "Palworld Official Card Game (OCG / TCG) PR Card Pack Vol. 1 - SEALED Promo Pack"],
+  ["Aetherdrift - Finish Line Bundle Case", "Aetherdrift English Finish Line Bundle MTG Case x6 Boxes"],
 ];
 
 const WRONG: [string, string][] = [
@@ -109,6 +130,12 @@ const WRONG: [string, string][] = [
   ["The Lost Caverns of Ixalan - Bundle", "Magic The Gathering Lost Caverns Of Ixalan Bundle Gift Edition Box NEW MTG Cards"],
   ["FINAL FANTASY Commander Deck - FINAL FANTASY VII Limit Break (Game Edition)", "Magic: The Gathering Final Fantasy VII Commander Deck Limit Break A3"],
   ["Secret Lair Drop: Dogs Are Better Than Cats - Non-Foil Edition", "Secret Lair Drop: Cats Are Better Than Dogs - Non-Foil Edition"],
+  // "Yugioh" is the game, not the Yugi of the deck's name (Kaiba Reloaded is no product of ours, so only the missing word tells).
+  ["Yugi Reloaded Starter Deck", "Yugioh Yu-Gi-Oh! TCG Starter Deck Kaiba Reloaded NEW x1 ULTIMATE RARE BLUE-EYES"],
+  // Another kind of pack of the same set: given away, won, or two cards in a hanger.
+  ["Great Legend Booster Pack", "Digimon TCG Great Legend BT04 Power Up Pack - 2 Cards NEW/SEALED"],
+  ["Battles of Legend: Terminal Revenge Booster Pack", "Yu-Gi-Oh Battles of Legend Terminal Revenge Booster Hanger Pack New Sealed TCG"],
+  ["A Fist of Divine Speed Booster Pack", "One Piece Card Game OP11 A Fist of Divine Speed Sealed Release Event Pack Sealed"],
   // Another year, volume, series or print run.
   ["Pokemon TCG: Trainer's Toolkit (2020)", "Pokemon TCG: Trainer's Toolkit 2022 Sealed"],
   ["Holiday Calendar 2024", "BRAND NEW-Pokemon TCG Holiday Calendar 2025 & BTS 2024 Collector's Chest-SEALED"],
@@ -129,6 +156,9 @@ const WRONG: [string, string][] = [
   ["Phantom Revenge Booster Box [1st Edition]", "Yugioh Phantom Revenge Booster Box 1st Edition 4 PackFactory Sealed"],
   ["BLEACH: Thousand-Year Blood War Vol. 3 - Sleeved Booster Pack", "Union Arena Bleach Vol. 3 Thousand-Year Blood War UEX08BT Sleeved Booster (2)"],
   ["Disney Lorcana: Reign of Jafar Illumineer's Trove", "Disney Lorcana Reign of Jafar Sealed Illumineers Trove Quest & 2 Starter Decks"],
+  ["Pendulum Domination Structure Deck", "Yugioh TCG Pendulum Domination 1st Edition Structure Decks x 3 SEALED!"],
+  ["CHAINSAW MAN - Release Event Pack", "Union Arena - Chainsaw Man - Release Event Promo Pack x 2 - English - New/Sealed"],
+  ["Starter Deck 29: Egghead", "One Piece Egghead Starter Deck [ST29] DECK BLOCK ONLYx 2"],
   // An opened case.
   ["GODDESS OF VICTORY: NIKKE Booster Box Case", "Weiss Schwarz NIKKE Goddess of Victory Case 24 Boxes 1st Ed Open Shipper"],
 ];
