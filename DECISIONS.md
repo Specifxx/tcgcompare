@@ -3953,3 +3953,19 @@ part of the post. We opened the link picture of 53 pages here.
   and the SR*** of the one Rem it writes about, the card-number guide the three games' cards.
 - **Both Flesh and Blood guides showed a Dragon Ball box**, and now show Flesh and Blood's.
 - `tests/blog-photos.test.ts` fails on a product without a picture and on another game's product; `tests/hot100.test.ts` pins the picture.
+
+## 2026-12-22: A title that ends in a language code is that language's print
+
+After Lorcana Compare's check of the day (94 prices on English pages were French, German, Italian, Japanese or Chinese boxes) we looked for
+the same here, over every in-stock store row whose web address names a language, and read the shops' own pages.
+
+- The sisters' rows are clean at the top: apart from Lorcana Compare's, which go with its next run, none was the lowest price in a country.
+  **Our own crawl's were not:** a German "Icons 2027 Edition: Starter Box - DE" at EUR 24.99, a French "Riftbound Origins - display 24 boosters - FR JCC"
+  at EUR 125 (the English box is EUR 149.90), "Armory Deck: Boltyn - ITA" at EUR 29.90, "... Kayo - FR" and "... Twin Suns Deck DE" were each
+  the lowest price in Europe on the English product's page, so also on Flesh and Blood's and Star Wars: Unlimited's own sites.
+- `isForeign` knew the languages' names and a code in brackets, never a code that simply ends the title. It does now (`FOREIGN_END`): a
+  code in capitals, after a dash or bare, with or without "JCC" (French for TCG). A title that says English as well is left alone, and so is
+  a bare "IT" ("CAN YOU MAKE IT").
+- Only refuses. On 158,644 shop titles of DexCompare, MTG Compare and Rift Compare it refuses three more, all Spanish prints, and none of
+  the 5,051 catalogue names. Not a web-address rule: Gamers Academy sells the English "Against the Odds" deck at an address ending "-de-kopie".
+  `tests/match.test.ts`, `tests/crawl.test.ts`.

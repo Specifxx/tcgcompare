@@ -365,7 +365,14 @@ const FOREIGN_TAG = /[([](fr|de|it|es|pt|jp|cn|kr)[)\]]/i;
 // "Japanisch" boxes got past the English words). No catalogue name contains one of them.
 const FOREIGN_NAMED = /\b(japanse?|japansk\w*|japon(?:ais|aise|ês|es|és|esa)|japanisch\w*|giapponese|japón|koreanisch\w*|koreaans\w*|koreansk\w*|cor[eé]en(?:ne)?|corean[oa]|chinois(?:e)?|chinesisch\w*|chinees|kinesisk\w*|cinese|chino)\b/i;
 const CJK = /[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/;
-export const isForeign = (title: string) => FOREIGN.test(title) || FOREIGN_TAG.test(title) || FOREIGN_NAMED.test(title) || CJK.test(title);
+// A language code that ENDS a shop's title, in capitals, after a dash or bare (2026-12-22, each read on the shop's own page): "Armory Deck:
+// Boltyn - ITA", "Flesh and Blood - Deck Chapitre 1 - Kayo - FR", "Riftbound Origins - display 24 boosters - FR JCC" (JCC is French for TCG),
+// "... Twin Suns Deck DE". A title that says English as well ("EN / DE") is two languages, and a bare "IT" is a word ("CAN YOU MAKE IT").
+const FOREIGN_END = /\s(?:[-–—|/]\s*)?(?:FR|VF|DE|DEU|GER|ITA|ES|ESP|PT|JP|JPN|CN|CHS|CHT|KR)(?:\s+(?:JCC|TCG|TCC|GCC))?\s*$|\s[-–—|]\s*IT\s*$/;
+const ENGLISH_TOO = /\bENG?\b|\b(?:[Ee]nglish|ENGLISH|[Ee]nglisch|[Aa]nglais|[Ii]nglese|[Ii]ngl[eé]s|[Ee]ngels)\b/;
+const endsForeign = (title: string) => FOREIGN_END.test(title) && !ENGLISH_TOO.test(title);
+export const isForeign = (title: string) =>
+  FOREIGN.test(title) || FOREIGN_TAG.test(title) || FOREIGN_NAMED.test(title) || CJK.test(title) || endsForeign(title);
 
 // A single card's own code in a title: "(ST02-002)", "OP09-118", "BT25-104", "(MPW088)", "LOB-EN001",
 // "UE01BT/BLC-1-001". The catalogue here is sealed only and no sealed name carries one (checked 2026-11-26), so a title

@@ -221,6 +221,7 @@ test("foreign, unfit and multiple listings: refused", () => {
   const cases: [Partial<ShopifyListing>, string][] = [
     [{ title: "Legends of the Force Booster Box (Japanese)", handle: "lof-box-612345" }, "foreign"],
     [{ title: "Legends of the Force Booster Box", handle: "lof-box-jp-612345" }, "foreign"],
+    [{ title: "Legends of the Force Booster Box - FR", handle: "lof-box-612345" }, "foreign"],
     [{ title: "Legends of the Force Booster Box - Damaged", handle: "lof-box-612345" }, "unfit"],
     [{ title: "Legends of the Force Booster Box (Pair)", handle: "lof-box-612345" }, "multiple"],
   ];
