@@ -4044,3 +4044,10 @@ first price stood past the 200 characters or so that an assistant's index keeps 
 - **No store in the market has any of it:** the line opened with "TCG Prices found no US store with …" and gave TCGplayer's price last. The price
   comes first now: "TCGplayer's market price for … on …: Booster Box US$99.99. No US store TCG Prices checks has any of it in stock."
 - Text under the heading only: titles, headings and descriptions are unchanged (title freeze to 25 Dec). `tests/answer-lines.test.ts`.
+
+## 2026-12-22: A shop whose pre-orders have closed is not taking pre-orders
+
+"Is it worth it?" on a product page counts the stores that take pre-orders. It counted every row with the pre-order mark, sold out or not. On 25 of the 96 products that only have pre-orders the count was too high: Into the Inkdark's booster box said 42 stores, and 28 take them.
+
+- `openness` (`lib/buyer-read.ts`): a store has it, takes pre-orders today, or is sold out, and a closed pre-order is sold out. A shop with an open and a closed row counts as open.
+- The price table already counted this way, so the two agree now. `tests/buyer-read.test.ts`.
