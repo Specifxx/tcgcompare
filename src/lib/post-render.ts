@@ -8,6 +8,7 @@
 //   {{card:ID}}              link to a product page with its name
 //   {{study:buy:GAME}}       which product to buy: per kind, the newest in stock (lib/buy-guide.ts)
 //   {{study:boxes}} / {{study:beat}} / {{study:boxbuy}}   per-game tables (lib/game-study.ts); {{fact:KEY}} one figure from them
+//   {{boxanswer:GAME,GAME}}  one sentence: the newest booster box's price in each of those games (lib/game-study.ts)
 //   {{attrstats:FACET}}      per value of an attribute hub (SITE.cardHubs): cards, median, $10+, most valuable
 import { byValue, priceOf, productById, products, productsInSet, refCents, setById, summaryOf } from "./data";
 import { money, pct } from "./format";
@@ -16,7 +17,7 @@ import { escapeHtml } from "./html";
 import { sourceNameServer } from "./sources";
 import type { Product } from "./site-types";
 import { facetStats } from "./hubs";
-import { beatTable, boxBuyTable, boxTable, fact, productFigure, setBoxTable, variantTable } from "./game-study";
+import { beatTable, boxAnswerToday, boxBuyTable, boxTable, fact, productFigure, setBoxTable, variantTable } from "./game-study";
 import { buyTable } from "./buy-guide";
 
 function table(rows: Product[], withSet: boolean): string {
@@ -44,6 +45,7 @@ export function renderPost(html: string): string {
     .replace(/\{\{toplist:(\d+):(\d+)\}\}/g, (_, s, n) => table(byValue(productsInSet(Number(s)).filter((p) => p.kind === "card")).slice(0, Number(n)), false))
     .replace(/\{\{topall:(\d+)\}\}/g, (_, n) => table(byValue(products().filter((p) => p.kind === "card")).slice(0, Number(n)), true))
     .replace(/\{\{rarity:([^:}]+):(\d+)\}\}/g, (_, r, n) => table(byValue(products().filter((p) => p.kind === "card" && p.rarity === r)).slice(0, Number(n)), true))
+    .replace(/\{\{boxanswer:([a-z0-9,]+)\}\}/g, (_, ids) => boxAnswerToday(ids))
     .replace(/\{\{study:boxes\}\}/g, () => boxTable())
     .replace(/\{\{study:beat\}\}/g, () => beatTable())
     .replace(/\{\{study:boxbuy\}\}/g, () => boxBuyTable())
