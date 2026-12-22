@@ -77,7 +77,8 @@ export function sealedTypeOf(name: string): string {
   if (/booster bundle|\bbundle\b|fat pack/.test(n)) return "Bundle";
   if (/trove/.test(n)) return "Illumineer's Trove";
   if (/\bmega[- ]?tins?\b|\btins?\b/.test(n)) return "Tin";
-  if (/booster (box|display)|\bdisplay\b|\bbooster box\b/.test(n)) return "Booster Box";
+  // "Extra Booster: One Piece Heroines Edition Box" is a booster box too (typed a pack until 2026-12-22).
+  if (/booster (box|display)|\bdisplay\b|\bbooster box\b|\bbooster\b(?!.*\bpacks?\b).*\bbox$/.test(n)) return "Booster Box";
   if (/blister/.test(n)) return "Blister Pack";
   if (/commander deck/.test(n)) return "Commander Deck";
   if (/structure deck/.test(n)) return "Structure Deck";

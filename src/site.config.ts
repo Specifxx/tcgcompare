@@ -166,6 +166,27 @@ const NUMBERED_SETS: Record<string, string[]> = { gz: ["Booster Set"], dg: [SD],
 // DECISIONS.md 2026-11-28).
 const SERIES_SETS: Record<string, string[]> = { ele: ["Divine Champions"], uvs: ["UniVersus"] };
 
+// How eBay sellers write a title (GameLine.titles, lib/import/ebay-title.ts, DECISIONS.md 2026-12-22): the names of a whole
+// block of sets that stand beside a set's own name, and the short names of a product, spelled out.
+const POKEMON_SERIES = ["Mega Evolution", "Mega Evolutions", "Scarlet & Violet", "Sword & Shield", "Sun & Moon"];
+const TITLES: Record<string, GameLine["titles"]> = {
+  pkm: {
+    series: POKEMON_SERIES,
+    short: { ETB: "Elite Trainer Box", PC: "Pokemon Center", PKC: "Pokemon Center", UPC: "Ultra Premium Collection", SPC: "Super Premium Collection", "30th Anniversary": "30th Celebration" },
+    kinds: ["Pokemon Center"],
+    optional: ["Tab", "Line"],
+  },
+  pkj: { series: POKEMON_SERIES, short: { "30th Anniversary": "30th Celebration" }, optional: ["High Class"] },
+  op: { optional: ["Red", "Green", "Blue", "Purple", "Black", "Yellow"] },
+  mtg: {
+    short: { LOTR: "Lord of the Rings", TMNT: "Teenage Mutant Ninja Turtles", Spiderman: "Spider-Man", Regular: "Non-Foil", "Standard Edition": "Non-Foil" },
+    kinds: ["Gift", "Omega", "Play Pack", "Game Edition"],
+    // The sale a Secret Lair came in, half of a set's name, the foil's finish: words TCGplayer writes and sellers leave out.
+    optional: ["Marvel's", "Universes Beyond", "Tales of Middle-earth", "House of Horror", "The Last Airbender", "February", "Secretversary", "Summer", "Our Boss is on Vacation", "Chaos Vault", "Showcase", "Rainbow", "Hedgehog", "Squarepants"],
+  },
+  cp: { series: ["Welcome to Night City"] },
+};
+
 const LINES: GameLine[] = [
   g("mtg", 1, "Magic: The Gathering", "Magic", "magic-the-gathering", "magic", "magic the gathering", "#b8742a", "Play Booster and Collector Booster boxes, bundles, Commander decks and Secret Lair-era sealed product."),
   g("pkm", 3, "Pokémon", "Pokémon", "pokemon", "pokemon", "pokemon", "#d9a514", "Booster boxes, Elite Trainer Boxes, booster bundles, tins and premium collections from every current set."),
@@ -198,7 +219,7 @@ const LINES: GameLine[] = [
   g("wx", 67, "WIXOSS", "WIXOSS", "wixoss", "all", "wixoss", "#9a5a9a", "English booster boxes and starter decks."),
   g("bss", 72, "Battle Spirits Saga", "Battle Spirits", "battle-spirits-saga", "all", "battle spirits saga", "#b0553c", "Booster boxes and starter decks."),
   g("ac", 78, "Alpha Clash", "Alpha Clash", "alpha-clash", "all", "alpha clash tcg", "#5a8a4a", "Booster boxes and starter decks."),
-].map((l) => ({ ...l, ...(LOGOS.has(l.id) ? { logo: `/games/${l.id}.webp` } : {}), ...(AMAZON[l.id] ? { amazon: AMAZON[l.id] } : {}), ...(CRAWL[l.id] ? { crawl: CRAWL[l.id] } : {}), ...(OWN_CRAWL[l.id] ? { ownCrawl: OWN_CRAWL[l.id] } : {}), ...(GAP_CRAWL.has(l.id) && OWN_CRAWL[l.id] ? { gapCrawl: true } : {}), ...(ALSO_IN[l.id] ? { alsoIn: ALSO_IN[l.id] } : {}), ...(NUMBERED_SETS[l.id] ? { numberedSets: NUMBERED_SETS[l.id] } : {}), ...(SERIES_SETS[l.id] ? { seriesSets: SERIES_SETS[l.id] } : {}), ...(SEO[l.id] ? { seo: SEO[l.id] } : {}) }));
+].map((l) => ({ ...l, ...(LOGOS.has(l.id) ? { logo: `/games/${l.id}.webp` } : {}), ...(AMAZON[l.id] ? { amazon: AMAZON[l.id] } : {}), ...(CRAWL[l.id] ? { crawl: CRAWL[l.id] } : {}), ...(OWN_CRAWL[l.id] ? { ownCrawl: OWN_CRAWL[l.id] } : {}), ...(GAP_CRAWL.has(l.id) && OWN_CRAWL[l.id] ? { gapCrawl: true } : {}), ...(ALSO_IN[l.id] ? { alsoIn: ALSO_IN[l.id] } : {}), ...(NUMBERED_SETS[l.id] ? { numberedSets: NUMBERED_SETS[l.id] } : {}), ...(SERIES_SETS[l.id] ? { seriesSets: SERIES_SETS[l.id] } : {}), ...(TITLES[l.id] ? { titles: TITLES[l.id] } : {}), ...(SEO[l.id] ? { seo: SEO[l.id] } : {}) }));
 
 export const SITE: SiteConfig = {
   // The affiliate sub-id prefix (eBay customid, Impact subId1): `tcgprices-us-card_pinned-1234`.

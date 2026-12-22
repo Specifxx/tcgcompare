@@ -110,9 +110,13 @@ ONLY with WargameCompare's weekly Monday run. Never point this site at any other
   `data/state/ebay-usage.json`, at most 4,600; eBay's live remaining never below 300; on a Pacific Monday or Tuesday, until
   WargameCompare's `data/ebay.json` shows a day this week, 2,800 more are left for it; at most 35% of the day per run. Never raise
   the ceiling without the owner. What gets a call first: buy clicks and page views from `data/demand.json` (`lib/import/ebay-demand.ts`).
-- A search carries the game's own eBay words (`queryFor`); a listing is kept only by `listingMatches` (type and name), Buy It Now, a seller in the visitor's country with
-  stated postage, within 60-300% of TCGplayer's market and the `ebayTrusted` band; it is shown for 26 hours after the search, then
-  the row falls back to the tagged search with our labelled estimate (`lib/estimate.ts`).
+- A search carries the game's own eBay words (`queryFor`); a listing is kept only by `listingMatches`, new by eBay's own condition (`NOT_NEW`), Buy It Now, a seller in the
+  visitor's country with stated postage, within 60-300% of TCGplayer's market, the `ebayTrusted` band and, where five or more shops have it in stock, what they ask
+  (`EBAY_BAND`, `lib/import/sanity.ts`); it is shown for 26 hours after the search, then the row falls back to the tagged search with our labelled estimate (`lib/estimate.ts`).
+- **An eBay title is read whole (2026-12-23, `lib/import/ebay-title.ts`):** no part, opened, damaged, several or another finish; no other year, volume or series; no other
+  product or set of the game named better, read from the catalogue itself. How a game's sellers write is `GameLine.titles` in `site.config.ts`. After changing a rule run
+  `npx tsx scripts/ebay-title-audit.ts --pairs` and read what it prints by eye (`tests/ebay-title.test.ts`, `tests/ebay-title-sellers.test.ts`: real titles). Never go back to
+  counting words: it let another product through on one row in six and turned right listings away.
 - The eBay row is pinned first, labelled Ad, campaign 5339155912, customid prefix `tcgprices`. It is never "the cheapest", never a
   store, never in a "Cheapest in" box, an alert, the feed or JSON-LD (`price-rows.ts`, `product-page.ts` `jsonLdOffers`,
   `alert-feed.ts`). The ops check "eBay prices" (`lib/ebay-prices.ts`, `tests/ebay-prices.test.ts`) is red for an eBay row with no

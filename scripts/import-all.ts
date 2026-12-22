@@ -36,10 +36,11 @@ import {
   listingMatches,
   planEbayRefresh,
   searchLowest,
+  useListingNames,
   useSetEditions,
   type EbayState,
 } from "@/lib/import/ebay";
-import { underPeers, ebayReferenceUsd, ebayTrusted, heldCentsFor, heldLaunchReference, LAUNCH_MIN_STORES, launchReferenceCents, nextLaunchRefs, storePriceTrusted, tcgplayerOfferCents, type LaunchRef } from "@/lib/import/sanity";
+import { underPeers, ebayBandOf, ebayReferenceUsd, ebayTrusted, heldCentsFor, heldLaunchReference, LAUNCH_MIN_STORES, launchReferenceCents, nextLaunchRefs, storePriceTrusted, tcgplayerOfferCents, type LaunchRef } from "@/lib/import/sanity";
 import { appendPoint, dayNumber, pctChange, readSetHistory, writeSetHistory } from "@/lib/import/history";
 import { readSetLows, recordLows, storeLowsByMarket, writeSetLows } from "@/lib/import/store-lows";
 import { fetchJson } from "@/lib/import/http";
@@ -389,7 +390,11 @@ async function main() {
   const catalog: Catalog = { generatedAt: now.toISOString(), sets, products };
 
   // 3. eBay
+  // The names an eBay title is read against (lib/import/ebay-title.ts): the products and sets that have a page today.
+  useListingNames(products, sets);
   const refUsd = new Map(products.map((p) => [p.id, referenceCents(tcg[p.id])]));
+  // What the product's own shops allow an eBay price to be (lib/import/sanity.ts ebayBand).
+  const ebayBandFor = (id: number, market: Market) => ebayBandOf(storeOffers.get(id), market, refUsd.get(id), fx[CURRENCY[market]] ?? 1);
   const ebayState = readJson<EbayState>(path.join(STATE, "ebay.json"), {});
   const usage = readJson<{ day: string; calls: number }>(path.join(STATE, "ebay-usage.json"), { day: "", calls: 0 });
   // eBay's quota day is Pacific (lib/import/ebay-budget.ts); the owner's script sets TCGPRICES_EBAY_DAILY_CAP with the keys.
@@ -432,7 +437,7 @@ async function main() {
           const ref = refUsd.get(c.product.id) ?? null;
           try {
             usage.calls++;
-            const offer = await searchLowest(token, c.product, c.market, ref, fx[CURRENCY[c.market]] ?? 1);
+            const offer = await searchLowest(token, c.product, c.market, ref, fx[CURRENCY[c.market]] ?? 1, ebayBandFor(c.product.id, c.market));
             (ebayState[c.product.id] ??= {})[c.market] = { at: now.toISOString(), offer };
             refreshed++;
           } catch (e) {
@@ -478,11 +483,14 @@ async function main() {
     // eBay prices from this site's OWN pass only (owner, 2026-12-09: Figure's spare calls on the second account's keyset; before
     // that, 2026-11-14, eBay was a tagged search only). A sister's eBay listing is still never used. A result older than
     // EBAY_MAX_AGE_H is left out (the eBay row falls back to its tagged search), and one outside the sanity band vs the reference
-    // or the store prices is dropped (lib/import/sanity.ts ebayTrusted).
+    // or the store prices is dropped (lib/import/sanity.ts ebayTrusted, ebayBand).
     for (const [market, e] of Object.entries(ebayState[p.id] ?? {}) as [Market, { at: string; offer: Offer | null }][]) {
       if (!e?.offer || now.getTime() - new Date(e.at).getTime() > EBAY_MAX_AGE_H * 3_600_000) continue;
       const ebayRef = ebayReferenceUsd(ref, offers.filter((o) => o.inStock).map((o) => o.cents / (fx[o.currency] ?? 1)));
       if (!ebayTrusted(e.offer.cents / (fx[e.offer.currency] ?? 1), ebayRef)) continue;
+      const band = ebayBandFor(p.id, market);
+      const delivered = e.offer.cents + (e.offer.shippingCents ?? 0);
+      if (delivered < band.min || delivered > band.max) continue;
       offers.push({ ...e.offer, market, checkedAt: e.at });
     }
     const tcgLow = Object.values(t).map((x) => x.low).filter((x): x is number => x != null);

@@ -96,6 +96,12 @@ export interface GameLine {
    *  them out. The crawl and Amazon matchers drop the series from the words a title needs (lib/import/match.ts
    *  splitSetCode). Off by default. DECISIONS.md 2026-11-28. */
   seriesSets?: string[];
+  /** How sellers write this game's titles, read by the eBay title rules (lib/import/ebay-title.ts, 2026-12-22). `series`:
+   *  names of a whole block of sets that stand beside a set's own name ("Scarlet & Violet Journey Together"), so naming
+   *  one is not naming another set. `short`: the short names sellers use, spelled out ("ETB" is "Elite Trainer Box").
+   *  `kinds`: words that make another product of the same set when this product's name does not say them ("Gift" bundle).
+   *  `optional`: words of TCGplayer's names that sellers leave out without meaning another product ("Marvel's"). */
+  titles?: { series?: string[]; short?: Record<string, string>; kinds?: string[]; optional?: string[] };
   /** How this game's players name it and its sets in a search (lib/game-seo.ts; Cardmarket's "metadata by game in the
    *  community's own words", DECISIONS.md 2026-11-18). `name` leads every set and product title ("One Piece", "MTG");
    *  `codes` adds the set code players type ("OP18", "GD06", "BT27"); `terms` swaps a product type for the word the
