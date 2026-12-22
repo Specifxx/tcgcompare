@@ -3716,3 +3716,12 @@ pushed the price table down on phones; the deal itself stays for everyone). Disc
 dots and arrows meet contrast and tap sizes. The search page (the worst jump of the five sites, 0.69 on a phone) holds its place
 with a skeleton. "Watch this price" shows to every visitor from the first paint: half of them had seen no button since 18 Nov, in a
 test nobody read after 2 Dec.
+
+## 2026-12-22: The live checks always run
+
+The monitor's live checks (home page, `/sealed`, eBay's account-deletion endpoint) were skipped as amber because they waited for a
+repository variable, `SITE_URL`, that was never set after launch. On 21 December, 12:04 to 22:07 UTC, Vercel's Bot Protection was on
+"challenge" and turned away about 4,000 of eBay's account-deletion notices; eBay disables a key whose endpoint stops answering, and this
+site's key also feeds WargameCompare. No alarm fired. The checks now always run against the site's own host and need no variable. The
+"Retired card URLs redirect" check is gone: it was YGO Compare's and reads a file this site never had. Bot Protection is back on "log"
+and stays there (TCGEmpire DECISIONS.md, same day). `tests/ops-status.test.ts`.
