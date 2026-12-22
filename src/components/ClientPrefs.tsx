@@ -25,6 +25,10 @@ export function PrefsProvider({ children, fx = {} }: { children: React.ReactNode
   const [market, setM] = useState<Market>("US");
   useEffect(() => {
     try {
+      // A shared link can name its region (?m=UK; Reddit feedback 2026-12-21: a link posted with UK prices opened in US
+      // dollars). It shows that region for this visit only and never overwrites the visitor's own saved choice.
+      const linked = new URLSearchParams(window.location.search).get("m")?.toUpperCase() as Market | undefined;
+      if (linked && MARKETS.includes(linked)) return setM(linked);
       const saved = localStorage.getItem("market") as Market | null;
       setM(saved && MARKETS.includes(saved) ? saved : guessMarket());
     } catch {
