@@ -405,3 +405,33 @@ export function loadSisterOffers(root: string, now = new Date(), sources: Sister
   if (refusedWrongProduct.length) console.log(`[sister] ${refusedWrongProduct.length} rows refused as another product (half, other language, other pack count)`);
   return { offers, ebay, stores: book.list(), status, refusedWrongProduct };
 }
+
+/**
+ * The hosts of the shops a visitor cannot order from. DexCompare's and MTG Compare's imports open a page of every shop they read and
+ * publish the ones whose own words say no online orders, or in-store pickup only (their data/public/closed-shops.json: shop key -> when it
+ * last said so). By host, because a shop's key differs between sites. An entry over MAX_AGE_H is forgotten; a missing file closes nobody.
+ */
+export function closedShopHosts(root: string, now = new Date(), sources: SisterSource[] = SISTERS): Set<string> {
+  const out = new Set<string>();
+  for (const src of sources) {
+    if (src.kind !== "sealed") continue;
+    try {
+      const dir = path.join(root, src.dir);
+      const base = new Map(readJson<RawStore[]>(path.join(dir, src.stores)).map((s) => [s.key, s.base]));
+      for (const [key, at] of Object.entries(readJson<Record<string, string>>(path.join(dir, src.data, "closed-shops.json")))) {
+        const host = hostOf(base.get(key) ?? "");
+        if (host && ageHours(at, now) <= MAX_AGE_H) out.add(host);
+      }
+    } catch {
+      /* that sister publishes no list yet */
+    }
+  }
+  return out;
+}
+
+/** Writes every row of those shops as sold out, whichever sister or crawl it came from (their feeds still say in stock). Returns their keys. */
+export function sellOutClosedShops(res: Pick<SisterResult, "offers" | "stores">, hosts: ReadonlySet<string>): string[] {
+  const closed = new Set(res.stores.filter((s) => hosts.has(hostOf(s.base) ?? "")).map((s) => s.key));
+  if (closed.size) for (const rows of res.offers.values()) for (const o of rows) if (closed.has(o.source)) o.inStock = false;
+  return [...closed].sort();
+}
