@@ -104,8 +104,8 @@ export const XP_TESTS: readonly XpTest[] = [
   //    visit, guard buy, then tcg, deep and back. SEQUENTIAL (TCGEmpire experiments.ts db1p, db1d, pooled with Dex and MTG).
   //    From 21 Dec ~11:00 UTC (owner's card: "Yes, 50/50 eBay and TCGplayer") half the bubble arm sees eBay deals instead (a second coin,
   //    lib/deals-bubble.ts bubbleStore; event v `<site>:b3-<store>`, /go from bubble-ebay): the arms and goals are unchanged.
-  { id: "db1p", arms: ["hold", "bubble"], start: "2026-12-21T00:00:00Z", end: "2027-01-04T00:00:00Z" },
-  { id: "db1d", arms: ["hold", "bubble"], start: "2026-12-21T00:00:00Z", end: "2027-01-04T00:00:00Z" },
+  { id: "db1p", arms: ["hold", "bubble"], start: "2026-12-21T00:00:00Z", end: "2026-12-22T01:00:00Z" },
+  { id: "db1d", arms: ["hold", "bubble"], start: "2026-12-21T00:00:00Z", end: "2026-12-22T01:00:00Z" },
 ];
 
 export const XP_BACK_DAYS = 14;
