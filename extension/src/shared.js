@@ -98,7 +98,8 @@ function buildCard(d, handlers = {}) {
   };
   const stores = storesIn(pack, market);
   const best = stores[0] ?? null;
-  const page = d.page && d.page.currency === cur ? d.page.cents : null;
+  // A single card's cheapest TCGplayer listing can be any condition, so a card is weighed against TCGplayer's market price only.
+  const page = !it.card && d.page && d.page.currency === cur ? d.page.cents : null;
   // On TCGplayer with no price read from the page, its market price stands in (US only, same currency).
   const pageRef = page ?? (d.onTcg && market === "US" ? it.m : null);
   const v = best ? verdict(pageRef, best.cents) : null;
@@ -107,12 +108,13 @@ function buildCard(d, handlers = {}) {
 
   const card = el("div", { class: "tp-card" });
   if (d.title !== false) card.append(el("div", { class: "tp-name", text: it.n, title: it.n }));
-  const sub = [pack.line?.name, it.pre ? "Pre-order" : null, it.s ? `${it.s} ${it.s === 1 ? "store" : "stores"} in stock` : null].filter(Boolean).join(" · ");
+  const sub = [pack.line?.name, it.card ? ["Single card", it.no].filter(Boolean).join(" ") : null, it.pre ? "Pre-order" : null, it.s ? `${it.s} ${it.s === 1 ? "store" : "stores"} in stock` : null].filter(Boolean).join(" · ");
   if (sub) card.append(el("div", { class: "tp-sub", text: sub }));
 
   if (!best) {
     const others = Object.keys(it.p ?? {}).filter((m) => m !== market);
-    card.append(el("div", { class: "tp-v tp-none" }, el("b", { text: `No store has it in stock in ${MARKET_LABEL[market]} today` }), others.length ? el("span", { text: `In stock in ${others.map((m) => MARKET_LABEL[m]).join(", ")}.` }) : null));
+    if (it.card && market !== "US") card.append(el("div", { class: "tp-v tp-none" }, el("b", { text: "Single cards: US stores only for now" }), el("span", { text: "TCGplayer's market price is below." })));
+    else card.append(el("div", { class: "tp-v tp-none" }, el("b", { text: `No store has it in stock in ${MARKET_LABEL[market]} today` }), others.length ? el("span", { text: `In stock in ${others.map((m) => MARKET_LABEL[m]).join(", ")}.` }) : null));
   } else if (v?.kind === "save") {
     chrome.runtime.sendMessage({ type: "stat", k: "saves" }).catch(() => {}); // counts towards the one rating ask (popup.js)
     card.append(el("div", { class: "tp-v tp-save" }, el("b", { text: `Save ${money(v.diff, cur)} (${v.pct}%)` }), el("span", { text: `${where} has it for ${money(best.cents, cur)} (${pageWord}: ${money(pageRef, cur)}).` })));
@@ -133,14 +135,15 @@ function buildCard(d, handlers = {}) {
   if (stores.length) {
     const list = el("ol", { class: "tp-stores" });
     stores.forEach((s, i) => {
-      const href = i === 0 && s.url ? goUrl(home, s.url, s.key, market, pack.id, `${d.from}-buy`) : tagged(home + it.u, `${d.from}-store`);
-      const a = el("a", { href, target: "_blank", rel: i === 0 && s.url ? "noopener sponsored" : "noopener", class: i === 0 ? "tp-buy" : "tp-go", text: i === 0 && s.url ? "Buy" : "View" });
+      // A single card's store link goes straight to the store (it.d: unpaid); a sealed one through our /go route.
+      const href = i === 0 && s.url ? (it.d ? s.url : goUrl(home, s.url, s.key, market, pack.id, `${d.from}-buy`)) : tagged(home + it.u, `${d.from}-store`);
+      const a = el("a", { href, target: "_blank", rel: i === 0 && s.url ? (it.d ? "noopener nofollow" : "noopener sponsored") : "noopener", class: i === 0 ? "tp-buy" : "tp-go", text: i === 0 && s.url ? "Buy" : "View" });
       if (i === 0 && s.url) a.addEventListener("click", () => chrome.runtime.sendMessage({ type: "stat", k: "buys" }).catch(() => {}));
       list.append(el("li", {}, el("span", { class: "tp-sn", text: s.name }), el("span", { class: "tp-sp", text: money(s.cents, cur) }), a));
     });
     card.append(list);
   }
-  if (it.m != null && !(d.onTcg && page == null && market === "US")) {
+  if (it.m != null && (it.card || !(d.onTcg && page == null && market === "US"))) {
     card.append(el("div", { class: "tp-ref" }, el("span", { text: market === "US" ? "TCGplayer market price" : "TCGplayer market (US)" }), el("span", { text: money(it.m, "USD") })));
   }
 
@@ -160,7 +163,8 @@ function buildCard(d, handlers = {}) {
   card.append(actions);
 
   const links = el("div", { class: "tp-links" });
-  const eb = ebaySearch(market, `${pack.line?.ebay ?? ""} ${it.n}`.trim());
+  const ebName = it.card ? `${it.n.replace(/\s*\([^)]*\)\s*$/, "")} ${it.no ?? ""}` : it.n;
+  const eb = ebaySearch(market, `${pack.line?.ebay ?? ""} ${ebName}`.trim());
   if (eb) links.append(el("a", { href: goUrl(home, eb, "ebay", market, pack.id, `${d.from}-ebay`), target: "_blank", rel: "noopener sponsored", text: "eBay listings (Ad)" }));
   if (pack.line?.sister) {
     const name = it.n.replace(/\s+/g, " ").slice(0, 100);
@@ -173,7 +177,7 @@ function buildCard(d, handlers = {}) {
     links.append(h);
   }
   if (links.childNodes.length) card.append(links);
-  card.append(el("p", { class: "tp-foot", text: "Store prices from today's update. Buy and eBay links are affiliate links: we may earn a commission, at no cost to you." }));
+  card.append(el("p", { class: "tp-foot", text: it.card ? "Near Mint store prices from today's update. eBay links are affiliate links: we may earn a commission, at no cost to you." : "Store prices from today's update. Buy and eBay links are affiliate links: we may earn a commission, at no cost to you." }));
   return card;
 }
 
@@ -181,8 +185,9 @@ function buildCard(d, handlers = {}) {
 function headline(pack, market, currency, page, onTcg) {
   const cur = currency[market] ?? "USD";
   const best = storesIn(pack, market)[0];
+  if (!best && pack.it.card && pack.it.m != null) return { text: `Market ${money(pack.it.m, "USD")} · no store in stock`, badge: "", tone: "none" };
   if (!best) return { text: `Not in stock in ${MARKET_LABEL[market]}`, badge: "", tone: "none" };
-  const pageCents = page && page.currency === cur ? page.cents : onTcg && market === "US" ? pack.it.m : null;
+  const pageCents = !pack.it.card && page && page.currency === cur ? page.cents : onTcg && market === "US" ? pack.it.m : null;
   const v = verdict(pageCents, best.cents);
   if (v?.kind === "save") return { text: `Save ${money(v.diff, cur)} at ${best.name}`, badge: `-${Math.min(v.pct, 99)}%`, tone: "save" };
   if (v?.kind === "lowest" && page) return { text: "Lowest price we track ✓", badge: "✓", tone: "ok" };

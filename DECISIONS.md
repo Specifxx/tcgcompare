@@ -3603,6 +3603,70 @@ the answer." Under the cut rule (a variant 20%+ under the control on paid or buy
 Dex, a second page 37% lower) and tt1, the "or TCGplayer $…" tile line (buy clicks 49% lower, paid 38% lower; Dex and MTG only).
 Their `end` in `lib/xp.ts` is 2026-12-21T02:00Z; past it no boot draws an arm.
 
+## 2026-12-18: Address-bar search (OpenSearch)
+
+Bill asked how to get people to check us instead of Google. `/opensearch.xml` (lib/opensearch.ts, one static file) and a
+`<link rel="search">` in the root layout let Chrome, Edge and Firefox add the site as a search engine (type the address,
+press Tab, search). The template is the page the site's own search box opens, tagged `utm_source=browser-search` so these
+searches are counted (Vercel query params). No suggestions endpoint: it would be a function per keystroke.
+## 2026-12-18: The extension in Edge and Firefox too
+
+Part of the "first place people check" pass (Bill). The Chrome zip is also the Edge Add-ons upload; `build.mjs --target firefox`
+writes an event-page build with a Gecko id and a no-data-collection declaration (`web-ext lint`: 0 errors, 0 warnings).
+background.js loads its helpers only where `importScripts` exists. Both accounts are free; Bill signs in and uploads
+(extension/sites/tcgprices/stores-edge-firefox.md). `EDGE_EXTENSION_URL` / `FIREFOX_EXTENSION_URL` switch on the /extension buttons.
+
+## 2026-12-18: The extension prices single cards too, and is renamed "TCG Prices: Card & Sealed Price Checker" (1.4.0)
+
+Owner (18 Dec): "the tcgprices extension shouldnt be called sealed price tracker because it should track anything tcg related,
+cards included". Renamed everywhere (manifest name and description, store copy in `extension/sites/tcgprices/listing.md`, the
+/extension page, privacy). On a TCGplayer page whose id is not a sealed product in extension.json, the extension now finds the
+card in TCG Prices Singles' bucket file `/singles/api/open/cards/<id % 512>` (tcgsinglesdb DECISIONS.md 2026-12-18): about 650
+priced cards from every game per file, so our server never learns which card a visitor opened (the extension's promise that
+nothing about browsing leaves the browser stands). Exact id only; a card is never matched by title on other shops (the matcher
+still calls a single card a single card, and the popup now links our card search instead). A card is weighed against
+TCGplayer's market price, never the page's lowest listing (any condition); store rows are Near Mint, US only, and link straight
+to the store (unpaid, nofollow: `it.d`). Watching a card re-reads its bucket at each check (at most 40 cards a run).
+
+## 2026-12-21 — A leaner home page (owner: "yes pls lets do some cutting ill take all your reccs and just deploy it urgently")
+
+The homepage review found the page stacking a dozen blocks before the game list. Cut, all in `src/app/page.tsx`:
+- ONE product row: the most in-demand boxes and cases first (owner, 2026-12-18), then the best sellers it lacks, never a product
+  twice (`mergeShopRow`, `lib/home-layout.ts`, 14 products). The separate "Best sellers" row repeated the same boxes.
+- "Pick your game" lists the first eight games (site.config order) and one "All N games" link on every width (`HOME_GAMES`); the
+  game bar under the header still lists them all.
+- A pre-order row with fewer than three products is left out (`PREORDER_ROW_MIN`): the hero pill and the strip already link it.
+- Penny is one line inside the hero (`MascotGuide compact`: a small Penny and "Try:" with the examples, no speech bubble), here and
+  on Rift and Dex. The flagship sister row (2026-12-17), ad rails, deals, guides row and every price list are unchanged.
+- The read: `home_layout` {v: "lean-2026-12-21", k: "seen" | "buy"} (once a visit on the home page, and each buy click in a visit
+  that saw it; buy_click is at Vercel's 16-property cap). Compare buys per seen visit, and buy clicks per home visitor 14-20 Dec vs
+  22-28 Dec, on 29 Dec. Released urgently on the owner's word.
+
+- 2026-12-21: the leaner home release went out with [owner-now] (the owner said "just deploy it urgently"; the 12-hour code gap had skipped the merge).
+
+
+## 2026-12-21: Amazon card-care picks switched off (owner: get rid of what performs badly, it "repels people")
+
+The accessory picks (strip above the price table, quick-view row, the older card under the rows) drew about 0 recorded clicks
+in the 6-20 Dec non-row ads read, while every pick took space beside the prices. `AMAZON_PICKS_ON = false` in
+`lib/amazon-accessories.ts` turns every one off through `showsAccessories`; `accessoryEligible` keeps the old market rule and
+the render tests skip while it is off. Set it true to restore. Amazon rows in the price table are unchanged.
+
+## 2026-12-21: the top banner ad is gone, and phones see the products sooner
+
+Owner, 21 Dec: a visitor opened the site on a phone and saw "a search bar and 21 things I could either click or toggle" before any
+product, which "made me not want to delve further"; then "The top banner ad … adds nothing … we probably should just get rid of it
+completely". The compact top ad strip of 2026-12-10 is switched off for good (`PHONE_TOP_ON = false`, the same switch pattern as the
+other ad switches; set it back only with the owner). It is not moved anywhere else: phones keep the price rows' paid links and the
+quick views. Where the home hero had extra rows on phones (the season line, Penny's "Try" chips, the market flags, the rating line and
+the sister-sites row), they now show from md (768px) up only, so a phone shows the title, the search, one row of ways in and then the
+products. The header keeps the market switcher and the search.
+
+## 2026-12-22: Nothing uninvited floats over the page any more (owner: "I want all the intrusive stuff removed")
+
+After the pop-ups (2026-12-20) and the top banner (2026-12-21), a live check of every site still found cards that open on their own
+over the page. Off here behind a hard `false`: the sign-in slide in the corner (`SIGNIN_CORNER_ON`) and the deals bubble, db1 ended early (`DB1.end` 2026-12-22T01:00Z); the return and leave nudges were already off. What stays: ads inside the page (price-table rows, in-page rows and
+strips), the bottom nav, the product page's buy bar, and alerts or sign-in a visitor asks for. Turn any back on only with the owner.
 ## 2026-12-21: Technical SEO audit: pre-order pages, hub and store titles (owner's audit brief)
 
 Owner, 21 Dec: a three-phase technical SEO audit (indexing and crawl, rendering and structured data, links and thin pages) with safe

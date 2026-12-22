@@ -31,6 +31,11 @@ const CSS = `
 .pg-ex:hover,.pg-ex:focus-visible{border-color:currentColor}
 .pg-winter{display:none}
 :root[data-xp-wt1="on"] .pg-winter{display:inline}
+.pg-k{gap:8px;margin-top:10px}
+.pg-k .pg-cat{width:40px;height:36px}
+.pg-k .pg-say{padding:0;border:0;background:none;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.pg-k .pg-try{display:contents}
+.pg-k .pg-ex{padding:6px 9px}
 `;
 
 /** Finds the search box to type into: one marked data-guide-target, else the first visible search field in the hero,
@@ -70,15 +75,18 @@ export function MascotGuide({
   center = false,
   fallbackHref,
   submit = false,
+  compact = false,
 }: {
   examples: string[];
   center?: boolean;
   fallbackHref?: string;
   /** Send the form after typing: for a plain GET search form with no live suggestions. */
   submit?: boolean;
+  /** One line inside the hero: a small Penny and the examples, no speech bubble (owner, 2026-12-21: fewer blocks before the products). */
+  compact?: boolean;
 }) {
   return (
-    <div className={center ? "pg pg-c" : "pg"} data-mascot-guide="">
+    <div className={`pg${center ? " pg-c" : ""}${compact ? " pg-k" : ""}`} data-mascot-guide="">
       <style dangerouslySetInnerHTML={{ __html: CSS }} />
       <svg className="pg-cat" viewBox="0 0 132 120" aria-hidden="true" focusable="false">
       <path d="M30 118 C30 92 42 82 60 82 C78 82 90 92 90 118 Z" fill="#F2A65A"/>
@@ -119,7 +127,13 @@ export function MascotGuide({
       </g>
       </svg>
       <div className="pg-say">
-        <span className="pg-hi">Hi, I&rsquo;m Penny!</span> New here? Search your first item. Try one of these:
+        {compact ? (
+          <span className="pg-hi">Try:</span>
+        ) : (
+          <>
+            <span className="pg-hi">Hi, I&rsquo;m Penny!</span> New here? Search your first item. Try one of these:
+          </>
+        )}
         <span className="pg-try">
           {examples.map((t) => (
             <button key={t} type="button" className="pg-ex" onClick={() => {

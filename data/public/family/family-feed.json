@@ -1,7 +1,7 @@
 {
  "v": 1,
  "site": "sealed",
- "generatedAt": "2026-12-20T20:53:14.831Z",
+ "generatedAt": "2026-12-21T23:59:29.104Z",
  "links": {
   "US": {
    "deals": "https://tcgprices.app/black-friday",
@@ -15,13 +15,13 @@
    "region": "US",
    "title": "Mega Evolution Booster Box Case",
    "url": "https://tcgprices.app/card/mega-evolution-booster-box-case",
-   "cents": 121469,
+   "cents": 103249,
    "currency": "USD",
    "store": "Primepull TCG",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/644731_200w.jpg",
    "refCents": 195319,
    "refLabel": "TCGplayer market price",
-   "savingPct": 38
+   "savingPct": 47
   },
   {
    "kind": "deal",
@@ -29,13 +29,13 @@
    "region": "US",
    "title": "Twilight Masquerade Booster Box Case",
    "url": "https://tcgprices.app/card/twilight-masquerade-booster-box-case",
-   "cents": 144000,
+   "cents": 122400,
    "currency": "USD",
    "store": "Primepull TCG",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/544384_200w.jpg",
    "refCents": 222587,
    "refLabel": "TCGplayer market price",
-   "savingPct": 35
+   "savingPct": 45
   },
   {
    "kind": "deal",
@@ -43,13 +43,13 @@
    "region": "US",
    "title": "Phantasmal Flames Booster Box Case",
    "url": "https://tcgprices.app/card/phantasmal-flames-booster-box-case",
-   "cents": 144029,
+   "cents": 122425,
    "currency": "USD",
    "store": "Primepull TCG",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/655281_200w.jpg",
    "refCents": 211804,
    "refLabel": "TCGplayer market price",
-   "savingPct": 32
+   "savingPct": 42
   },
   {
    "kind": "deal",
@@ -57,13 +57,13 @@
    "region": "US",
    "title": "Paldea Evolved Booster Box Case",
    "url": "https://tcgprices.app/card/paldea-evolved-booster-box-case",
-   "cents": 201595,
+   "cents": 171356,
    "currency": "USD",
    "store": "Primepull TCG",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/496905_200w.jpg",
    "refCents": 279146,
    "refLabel": "TCGplayer market price",
-   "savingPct": 28
+   "savingPct": 39
   },
   {
    "kind": "deal",
@@ -71,13 +71,13 @@
    "region": "US",
    "title": "Surging Sparks Booster Box Case",
    "url": "https://tcgprices.app/card/surging-sparks-booster-box-case",
-   "cents": 134395,
+   "cents": 114236,
    "currency": "USD",
    "store": "Primepull TCG",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/580708_200w.jpg",
    "refCents": 180596,
    "refLabel": "TCGplayer market price",
-   "savingPct": 26
+   "savingPct": 37
   },
   {
    "kind": "deal",
@@ -99,7 +99,7 @@
    "region": "US",
    "title": "Persona 30th Anniversary Booster Box",
    "url": "https://tcgprices.app/preorders/persona-30th-anniversary",
-   "cents": 4595,
+   "cents": 4695,
    "currency": "USD",
    "store": "tcgguy",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/716031_200w.jpg",

@@ -16,6 +16,7 @@ import { adLookNow } from "@/lib/ad-look";
 import { xpBuy } from "@/lib/xp";
 import { bxClick } from "@/lib/bx";
 import { tierName } from "@/lib/sealed-rank";
+import { homeLayoutBuy } from "@/lib/home-layout";
 
 const NAMES: Record<string, string> = {
   tcgplayer: "TCGplayer",
@@ -61,6 +62,8 @@ export function BuyClickTracker() {
         });
         // The test kit (lib/xp.ts): this click's goals for every test the visit saw.
         xpBuy(source, isPaidSource(source));
+        // The home layout's before/after read (lib/home-layout.ts): a buy click in a visit that saw the home page.
+        homeLayoutBuy((n, p) => track(n, p));
         // Boxes and cases programme (lib/bx.ts, lib/sealed-rank.ts): buy_click is at Vercel's 16-property cap, so the sealed tier
         // and the placement go in their own event; the tier from a data-tier wrapper, else the product slug.
         const tier = a.closest<HTMLElement>("[data-tier]")?.dataset.tier ?? (q.get("p") ? tierName((q.get("p") ?? "").replace(/-/g, " ")) : undefined);
