@@ -123,21 +123,24 @@ interface SaleList {
 /** A pre-order is no sale: nobody can have it this month, and TCGplayer's price of it has not settled. */
 const isOut = (d: { p: Product }) => !isPreorder(setById(d.p.setId) ?? { upcoming: false, releasedOn: null });
 
+/** What a deal's price is measured against: the middle of the stores that have it there, or TCGplayer's market price. */
+export const underMiddle = (d: StoreDeal): SaleRow => ({ p: d.p, offer: d.offer, saving: d.saving, against: `middle of ${d.stores} stores: ${money(d.median, d.offer.currency)}` });
+export const underMarket = (d: Deal): SaleRow => ({ p: d.p, offer: d.offer, saving: d.saving, against: `TCGplayer market price: ${money(d.market)}` });
+
 /** Sealed product under the other stores of a country (and cards, on a site that has them); in the US then what is under TCGplayer. */
 function listsOf(m: Market): SaleList[] {
   const underStores = (kind: "sealed" | "card") => rankBy(storeDealsIn(m, 400, kind).filter(isOut), (d) => d.p).slice(0, PER_LIST);
-  const row = (d: StoreDeal): SaleRow => ({ p: d.p, offer: d.offer, saving: d.saving, against: `middle of ${d.stores} stores: ${money(d.median, d.offer.currency)}` });
   const sealed = underStores("sealed");
   const cards = SITE.sealedOnly ? [] : underStores("card");
   const rule = `10% or more under the middle ${ADJ[m]} store, before shipping.`;
   const lists: SaleList[] = [
-    { what: `Sealed product ${rule}`, rows: sealed.map(row) },
-    { heading: `Cards in ${ADJ[m]} stores`, what: `Cards ${rule}`, rows: cards.map(row) },
+    { what: `Sealed product ${rule}`, rows: sealed.map(underMiddle) },
+    { heading: `Cards in ${ADJ[m]} stores`, what: `Cards ${rule}`, rows: cards.map(underMiddle) },
   ];
   if (m === "US") {
     const shown = new Set([...sealed, ...cards].map((d) => d.p.id));
     const tcg = splitDeals(deals(400).filter((d) => d.offer.source !== "ebay" && d.offer.source !== "amazon" && !shown.has(d.p.id) && isOut(d)), Infinity);
-    const under = (list: Deal[]): SaleRow[] => rankBy(list, (d) => d.p).slice(0, PER_LIST).map((d) => ({ p: d.p, offer: d.offer, saving: d.saving, against: `TCGplayer market price: ${money(d.market)}` }));
+    const under = (list: Deal[]) => rankBy(list, (d) => d.p).slice(0, PER_LIST).map(underMarket);
     lists.push({ heading: "Under TCGplayer's market price", what: "More sealed product at US stores, 8% or more under what it sells for on TCGplayer, before shipping.", rows: under(tcg.sealed) });
     if (!SITE.sealedOnly) lists.push({ heading: "Cards under TCGplayer's market price", what: "Cards at US stores, 8% or more under what they sell for on TCGplayer, before shipping.", rows: under(tcg.cards) });
   }
