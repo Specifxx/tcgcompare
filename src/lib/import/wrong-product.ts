@@ -69,6 +69,8 @@ export function wrongProductReason(title: string, url: string, productName: stri
   // A product of a non-English line (Pokémon Japan) IS the Japanese box: its language is never judged here.
   if (!nativeLanguage && (OTHER_LANGUAGE.test(title) || (!SAYS_ENGLISH.test(title) && OTHER_LANGUAGE.test(words)) || otherEdition(title, words, name))) return "other-language";
   if (/\bhalf\b/.test(words) && !/\bhalf\b/.test(name)) return "half-box";
+  // "sinanju-lr-starter-deck-03-zeons-rush-single-card" (US$32 on the deck's page, 2026-12-23).
+  if (/\bsingle[ -]card\b/.test(words) && !/\bsingle[ -]card\b/.test(name)) return "single-card";
   if (!/\bbooster box\b/.test(name) || /\b(display|trainer|bundle|case|tin|collection|deck|jumpstart|starter)\b/.test(name)) return null;
   const listed = countsIn(words);
   if (!listed.size) return null;
