@@ -4180,3 +4180,15 @@ Shops file a single under its set's words, and the import read those words: the 
 - **A set without products no longer answers 404.** A set leaves the catalogue with its last product, and its address then led nowhere: 30 sets on 23 December. `culled.json` already knew each one's game, so the address goes to the game's hub (`culledSetRedirect`).
 
 Known and left: a link that puts the set in front of the card ("gundam-promotional-cards-elan-ceres-…-store-tournament-participation-pack-05-common", CA$0.25) is not caught, and a re-used link is not judged. `tests/single-card.test.ts`, `tests/crawl.test.ts`, `tests/sister-snapshot.test.ts`, `tests/continuity.test.ts`.
+
+## 2026-12-23: No deal where TCGplayer asks less
+
+27 of the 95 US rows on the Black Friday page, and 205 of the 1,014 US prices the Deal Finder weighs, were "deals" on a box that TCGplayer itself sells for over 5% less (The Hobbit bundle case: US$345.99 at a shop, US$246.89 on TCGplayer). They were real shop prices, well under the other shops or under TCGplayer's average of recent sales, and still nothing a buyer should be sent to first.
+
+- **When a row leaves.** TCGplayer's own row, which stands in the same price table one tap away, asks over 5% less (`tcgplayerBeats` in `lib/data.ts`). Inside a twentieth the two are the same price: a one-cent difference is no reason to hide a shop. The US only: TCGplayer sells in US dollars, and prices are never converted.
+- **Rows only leave.** The shop is not swapped for TCGplayer's row: a paid row is never called the cheapest, and these are lists of what shops ask. 93 US rows remain on /black-friday, because the list is filled up from the ones behind.
+- **Where it holds:** every sale page's list, the seasonal pages' tables, the Deal Finder, the home page's deals and the deals in the alert feed. The pages say so under "How we calculate".
+- **A box left up as a pre-order after release day no longer hides the real price.** The list's one row per product took the cheapest listing, pre-order or not; it now takes a pre-order only where no shop has the box in hand (`cheapestStoreOffer`).
+- **The first line stays stricter:** it names a deal only when TCGplayer asks nothing less at all (`worthNaming` in `lib/home-line.ts`).
+
+`tests/no-deal-tcgplayer-beats.test.ts`. Undo: `tcgplayerBeats` returns false.
