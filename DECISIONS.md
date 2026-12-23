@@ -4208,3 +4208,14 @@ convert to any money as none will be buying at this time", "We want to leverage 
 - Copy says only what is true: Boxing Day sales, our own prices today, TCGplayer's standing offer. No invented discount.
 - Undo: `if (d >= 24 && d <= 26)` back to `d === 26`, `OFFER_BAR_PHASES` back to the three sale days, the Christmas window back to
   26 December. Pinned by `tests/offer-calendar.test.ts` and the season tests.
+
+## 2026-12-23: Every file a link picture opens is named in next.config.js
+
+On 22 and 23 December Rift Compare's links to its posts, sets and lists showed no picture for 15 hours: a release had not packed the
+typeface with the functions that draw them, and each answered with an error. Next packs a file with a function by itself only when it can
+follow the read in that function's own code. The Hot 100's picture opens its typefaces and the logo in shared code (`lib/og/list-card.tsx`),
+and a trial build of today's main packed none of the four. The picture is drawn at each release, so it stays up; its daily redraw would
+have failed.
+
+- `outputFileTracingIncludes` now names them for every `opengraph-image`. A trial build holds all four.
+- `tests/picture-files.test.ts` follows each drawn picture's code and fails when it opens a file that is not named there.
