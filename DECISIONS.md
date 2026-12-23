@@ -4237,3 +4237,17 @@ tables 520 px wide: the store and the saving lay beyond the screen's edge, and i
   is in stock.
 
 The Black Friday page keeps its cards and filters (`SaleDeals.tsx`). `tests/sale-rows.test.ts`, `tests/visitor-market.test.ts`.
+
+## 2026-12-20: Every game with its own site of ours is noindex here (owner's card)
+
+Owner, 20 Dec, asked whether sharing engines hurts the flagships; the read (Search Console to 18 Dec, code) found no sign of that,
+but found pages two of our hosts ask Google to index for the same product: SWUCompare and FabCompare copy this site's swu and fab
+lines one for one (101 of 101 and 149 of 149 product slugs, same store prices), and YGO, Gundam and Cyberpunk Compare carry the same
+sealed products as this site's ygo, gun and cp lines. The owner tapped "Noindex copies, keep engines".
+
+- `SISTER_RANKED_LINES` (lib/indexing.ts) now holds mtg, pkm, pkj, op, lor, rb (since 2026-11-18) plus cp, swu, fab. Their product and set pages stay live and followed, noindex, and out of the sitemap; the
+  impression guard does not restore them. Game hubs are unchanged.
+- ygo and gun were on the PR and came off before it merged (owner's card, 2026-12-23, "Yes, keep them in Google"): YGO and
+  Gundam Compare get about one Google impression a day, so by the 2026-11-18 rule this site's pages are the ones Google can still
+  show (about 300 pages). Bandai's games (ua, dg, fw) merged into this site and stay indexable.
+- Merged after the December core update's rollout ends. `tests/set-index.test.ts` pins the list.
