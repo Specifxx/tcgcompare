@@ -235,6 +235,11 @@ export function lowest(offers: readonly Offer[], market: Market): { o: Offer; su
   const [o, next] = storeRows(offers, market, false).filter((x, k, all) => all.findIndex((y) => y.source === x.source) === k);
   return !o || (next && next.cents > o.cents * BACKED) ? null : { o, sure: !!next };
 }
+/** A store's price worth naming by itself: its market's cheapest store asks at most a fifth less. */
+export function nearLowest(o: Offer, offers: readonly Offer[]): boolean {
+  const low = lowest(offers, o.market);
+  return !!low && o.cents <= low.o.cents * BACKED;
+}
 
 /**
  * The home page, /sealed, /sealed/<type> and the compare page: the product people open most that a store in the market has in stock, one for
@@ -257,7 +262,7 @@ export function wantedAnswer(games: readonly (readonly WantedBox[])[], market: M
   return [`Cheapest ${where}`, ...checkedBy(day), ...list(top.map((x) => [`${x.name} `, price(x.cents, CURRENCY[market])])), "."];
 }
 
-/** /restocks: what people open most of what came back to a store in the last days and is still there, each with its store. */
+/** /restocks: what people open most of what came back to a store in the last days and is still there, at about its lowest price. */
 export function restocksAnswer(back: readonly { name: string; cents: number; store: string }[], market: Market, day: string | null): Part[] {
   if (!back.length) return [];
   return [`Back in stock in ${PLACE[market].adjective} stores`, ...checkedBy(day), ...list(back.slice(0, 2).map((x) => [`${x.name} `, price(x.cents, CURRENCY[market]), ` at ${x.store}`])), "."];
