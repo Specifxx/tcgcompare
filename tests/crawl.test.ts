@@ -729,6 +729,24 @@ test("an AI placement outside the wide price band, on another game's product or 
   assert.ok("refuse" in pickByAi(aiListing({ title: "Legends of the Force Display" , lines: ["swu"], refuse: undefined }), "cards.test", aiCtx({ products: new Map() }), "US"));
 });
 
+test("one card out of the product is refused by its id, by its title and by the AI pass, unless TCGplayer's photo proves the id (2026-12-23)", () => {
+  // The judge itself is tests/single-card.test.ts; here it reads any title that opens with this card's name.
+  const singleCard: PickContext["singleCard"] = (title) => (title.startsWith("Qui-Gon Jinn") ? "qui gon jinn" : null);
+  const refused = { refuse: "unfit", detail: "single card: qui gon jinn" };
+  const c: PickContext = { ...ctx, singleCard, inBand: () => true, inBandWide: () => true };
+  const title = "Qui-Gon Jinn - Legends of the Force Booster Pack";
+  const card = (over: Partial<ShopifyListing> = {}) => crawled(listing({ title, handle: "qui-gon-jinn-legends-of-the-force", ...over }));
+  assert.deepEqual(pickId(card({ handle: "qui-gon-jinn-612346" }), c), refused);
+  assert.deepEqual(pickByTitle(card(), c, "US"), refused);
+  const ai = new Map([[`cards.test|${title}`, { id: 612346, pass: true, reasons: [] }]]);
+  assert.deepEqual(pickByAi(card(), "cards.test", { ...c, ai }, "US"), refused);
+  // Without the judge each of them took it; with TCGplayer's own photo of the pack the title is not asked.
+  assert.deepEqual(pickId(card({ handle: "qui-gon-jinn-612346" }), ctx), { id: 612346 });
+  assert.deepEqual(pickByTitle(card(), { ...c, singleCard: undefined }, "US"), { id: 612346 });
+  assert.deepEqual(pickByAi(card(), "cards.test", { ...c, ai, singleCard: undefined }, "US"), { id: 612346 });
+  assert.deepEqual(pickId(card({ images: [{ src: "https://cdn.shopify.com/files/612346_in_1000x1000.jpg" }] }), c), { id: 612346 });
+});
+
 // ── Gap games: a sister's game at the stores its sister does not list (2026-11-18) ─────────────────
 
 test("gap games: only the thin sisters' games (Bandai's three, Gundam), with their own-store words, never a crawl word", () => {

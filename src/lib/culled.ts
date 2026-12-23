@@ -5,11 +5,11 @@
 // that gets its page back leaves the file and keeps its URL.
 import fs from "node:fs";
 import path from "node:path";
-import { culledTarget, type CulledMap } from "@/lib/import/continuity";
+import { culledSet, culledTarget, type CulledMap } from "@/lib/import/continuity";
 
 let map: CulledMap | null = null;
 
-export function culledEntry(slug: string): { set: string; line: string | null } | null {
+function culled(): CulledMap {
   if (!map) {
     try {
       map = JSON.parse(fs.readFileSync(path.join(process.cwd(), "data", "public", "culled.json"), "utf8")) as CulledMap;
@@ -17,7 +17,18 @@ export function culledEntry(slug: string): { set: string; line: string | null } 
       map = {};
     }
   }
-  return Object.prototype.hasOwnProperty.call(map, slug) ? culledTarget(map[slug]) : null;
+  return map;
+}
+
+export function culledEntry(slug: string): { set: string; line: string | null } | null {
+  return Object.prototype.hasOwnProperty.call(culled(), slug) ? culledTarget(culled()[slug]) : null;
+}
+
+/** Where the address of a set goes when its last product lost its page and the set left the catalogue: its game's hub, else /sealed.
+ *  Null for a set that never had a page. */
+export function culledSetRedirect(setSlug: string, hubOfLine: (lineId: string) => string | null): string | null {
+  const gone = culledSet(culled(), setSlug);
+  return gone ? ((gone.line ? hubOfLine(gone.line) : null) ?? "/sealed") : null;
 }
 
 /** Where a culled product's URL goes: its set while it has a page, else its game's hub, else the set's game hub. */

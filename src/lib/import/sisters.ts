@@ -371,7 +371,15 @@ function readRift(root: string, src: SisterSource, book: StoreBook, add: (id: nu
 }
 
 /** Reads every sister under `root`. A sister that is missing, unreadable or stale is reported and skipped. */
-export function loadSisterOffers(root: string, now = new Date(), sources: SisterSource[] = SISTERS, names?: (id: number) => string | undefined, nativeLanguage?: (id: number) => boolean): SisterResult {
+export function loadSisterOffers(
+  root: string,
+  now = new Date(),
+  sources: SisterSource[] = SISTERS,
+  names?: (id: number) => string | undefined,
+  nativeLanguage?: (id: number) => boolean,
+  /** The card a row without a title is, by its link's words (lib/import/single-card.ts); null when it is the product. */
+  singleCard?: (id: number, url: string) => string | null,
+): SisterResult {
   const book = new StoreBook();
   const refusedWrongProduct: { id: number; source: string; reason: string; url: string }[] = [];
   const offers = new Map<number, Offer[]>();
@@ -381,7 +389,8 @@ export function loadSisterOffers(root: string, now = new Date(), sources: Sister
     const mine = new Map<number, Map<string, Offer>>();
     const add = (id: number, o: Offer) => {
       // Another product than the one the id names (a half box, a German or Chinese box): refused, never priced.
-      const reason = wrongProductReason(o.title ?? "", o.url, names?.(id), nativeLanguage?.(id) ?? false);
+      // Nor is a card out of it. A sister that hands on the shop's titles has read them by its own rules already.
+      const reason = wrongProductReason(o.title ?? "", o.url, names?.(id), nativeLanguage?.(id) ?? false) ?? (!o.title && singleCard?.(id, o.url) ? "single-card" : null);
       if (reason) {
         refusedWrongProduct.push({ id, source: o.source, reason, url: o.url });
         return;
@@ -428,7 +437,7 @@ export function loadSisterOffers(root: string, now = new Date(), sources: Sister
       console.warn(`[sister] ${src.id} SKIPPED: ${msg}`);
     }
   }
-  if (refusedWrongProduct.length) console.log(`[sister] ${refusedWrongProduct.length} rows refused as another product (half, other language, other pack count)`);
+  if (refusedWrongProduct.length) console.log(`[sister] ${refusedWrongProduct.length} rows refused as another product (half, other language, other pack count, one card)`);
   return { offers, ebay, stores: book.list(), status, refusedWrongProduct };
 }
 

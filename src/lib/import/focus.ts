@@ -10,8 +10,8 @@
 //   age (an old box shops keep on the shelf is one people still buy).
 //
 // A set that is not out yet has no sales, so its headline products stay when a store lists them or TCGplayer shows a
-// market price. Inserts and accessories never; a single card TCGplayer filed among the sealed (it carries a rarity)
-// never; any page Search Console shows people finding always (the demand branch).
+// market price. Inserts and accessories never; a single card TCGplayer filed among the sealed (`singleCardIds`) never;
+// any page Search Console shows people finding always (the demand branch).
 //
 // Hysteresis: a product the last import kept stays while it still has a market price and is inside its age window
 // plus `GRACE_MONTHS`, so a page does not flap between a 301 and a 200 on the day it crosses a line.
@@ -44,6 +44,26 @@ export function marketCents(t: Record<string, TcgPrice> | undefined): number | n
   return vals.length ? Math.min(...vals) : null;
 }
 
+/** A set of this many single cards and nothing with a kind of its own holds nothing else. */
+const ONLY_CARDS = 10;
+
+/**
+ * The single cards among the products TCGplayer gave no card number: it still files a rarity or a card's type with them (a Digimon box
+ * topper, Sorcery's avatars, Palworld's prototypes; 32 of 5,061 pages on 2026-12-23, and no sealed product has either). In a set of
+ * nothing but such cards, one that lacks both is a card too ("Soul" of the Palworld Prototype Cards).
+ */
+export function singleCardIds(products: readonly Product[]): Set<number> {
+  const isCard = (p: Product) => !!p.rarity || !!p.attrs.CardType;
+  const cards = new Map<number, number>();
+  const sealed = new Set<number>();
+  for (const p of products) {
+    if (isCard(p)) cards.set(p.setId, (cards.get(p.setId) ?? 0) + 1);
+    else if ((p.sealedType ?? "Other") !== "Other") sealed.add(p.setId);
+  }
+  const onlyCards = (setId: number) => (cards.get(setId) ?? 0) >= ONLY_CARDS && !sealed.has(setId);
+  return new Set(products.filter((p) => p.kind === "sealed" && (isCard(p) || onlyCards(p.setId))).map((p) => p.id));
+}
+
 export function focusCatalog(args: {
   products: Product[];
   sets: SetInfo[];
@@ -61,10 +81,11 @@ export function focusCatalog(args: {
   const setById = new Map(sets.map((s) => [s.id, s]));
   const ageMonths = (s: SetInfo | undefined): number | null =>
     s?.releasedOn ? (now.getTime() - new Date(s.releasedOn).getTime()) / MONTH : null;
+  const single = singleCardIds(products);
   const kept = products.filter((p) => {
     if (p.kind !== "sealed") return false;
     if (demand.has(p.slug)) return true;
-    if (p.sealedType === "Insert" || p.rarity) return false;
+    if (p.sealedType === "Insert" || single.has(p.id)) return false;
     const set = setById.get(p.setId);
     const o = offers.get(p.id) ?? [];
     const isHeadline = headline.has(p.sealedType ?? "");
@@ -85,7 +106,7 @@ export function focusCatalog(args: {
   const boxes = new Set(kept.map((p) => (boxStem(p) ? `${p.setId}|${boxStem(p)}` : null)).filter((x): x is string => !!x));
   const keptIds = new Set(kept.map((p) => p.id));
   const packs = products.filter((p) => {
-    if (p.kind !== "sealed" || keptIds.has(p.id) || p.rarity || !packStem(p) || !boxes.has(`${p.setId}|${packStem(p)}`)) return false;
+    if (p.kind !== "sealed" || keptIds.has(p.id) || single.has(p.id) || !packStem(p) || !boxes.has(`${p.setId}|${packStem(p)}`)) return false;
     const o = offers.get(p.id) ?? [];
     return marketCents(tcg[p.id]) != null || storesInOneMarket(o, false) >= 1;
   });

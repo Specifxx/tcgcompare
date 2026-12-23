@@ -4167,3 +4167,16 @@ The header's shortlist icon opens a drawer that is empty for nearly everyone. It
 the rows have had no such button since 12 December (`CART_ADD_ON`, the owner's cut). The drawer and `/cart` now lead to Best Basket, which
 has its own product search, then to today's deals. Prices saved before 12 December still show and still check out. DexCompare and MTG
 Compare changed the same way on the same day. `tests/shortlist-empty.test.ts` fails if the save button comes back without its words.
+
+## 2026-12-23: One card out of a deck is not the deck
+
+Shops file a single under its set's words, and the import read those words: the card "Dan Yuki" (US$0.40) was the cheapest shop price of the Digimon Time Stranger Promo Pack, "Concoct Agony" (CA$4.50) that of the FaB Mastery Pack Assassin. A card's code in the title gives some away (`namesCardCode`); most titles carry none, and rows from the sister sites that share the card engine carry no title at all.
+
+- **Read against TCGplayer's own card names** (`lib/import/single-card.ts`). The import already downloads every card of every set it reads and threw the names away; it now keeps them as a list of words. A title, or the link of a row without one, that OPENS with a card's name and then says what the card came out of is that card.
+- **What a card's name alone does not prove.** Decks and tins are named after cards, and cards after sets. The name must share no word with the product or its set, be no set's name and not open with the game's own name; a title that holds a deck's whole name stays the deck ("Isperia, Supreme Judge - First Flight - Starter Commander Deck"); a box, a case or a bundle is never judged; nor is a link the shop copied from an older listing ("...-copy").
+- **Asked everywhere a row can come in by words:** a sister's row without a title, and our own crawl's pick by id (unless TCGplayer's photo proves the id), by title and by the AI pass. The words "single card" in a link are enough by themselves (`wrong-product.ts`).
+- **Read by eye before it went in.** Over 79,793 shop links 28 are refused, over 6,961 titles the AI pass placed 1, over the 1,591 titles that open with a card's name and that the matcher would place 106: every one is a single card. In the last export 42 rows on 23 products go, 12 of them the cheapest in stock on their page.
+- **33 product pages were a single card themselves:** Sorcery's Gothic avatars (16), Palworld's prototype cards (15) and two Digimon promos. TCGplayer gives them no card number, so they passed as sealed, but it files a card's type with them (`singleCardIds`, `lib/import/focus.ts`). Their addresses go to their set or their game.
+- **A set without products no longer answers 404.** A set leaves the catalogue with its last product, and its address then led nowhere: 30 sets on 23 December. `culled.json` already knew each one's game, so the address goes to the game's hub (`culledSetRedirect`).
+
+Known and left: a link that puts the set in front of the card ("gundam-promotional-cards-elan-ceres-…-store-tournament-participation-pack-05-common", CA$0.25) is not caught, and a re-used link is not judged. `tests/single-card.test.ts`, `tests/crawl.test.ts`, `tests/sister-snapshot.test.ts`, `tests/continuity.test.ts`.

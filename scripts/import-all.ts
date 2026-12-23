@@ -24,6 +24,7 @@ import { closedShopHosts, DAILY_CLOSED_SHOPS_URL, dailyClosedHosts, loadSisterOf
 import { carryDownSisters, groupsToKeep, heldForDownSisters, updateCulled, type CulledMap, type SisterMemo } from "@/lib/import/continuity";
 import { OFFER_FLOOR, vetStores, type Refusal } from "@/lib/import/vet";
 import { NATIVE_LANGUAGE_LINES } from "@/lib/import/wrong-product";
+import { singleCardJudge } from "@/lib/import/single-card";
 import { addCrawlOffers, carryCrawl, crawlIndex, crawlStoreKeys, storeIdentity, takeCrawl, type CrawlRun, type CrawlStore, type PickContext } from "@/lib/import/crawl";
 import type { CrawlMeta } from "@/lib/site-types";
 import { sisterHostsByLine } from "./crawl-probe";
@@ -163,7 +164,17 @@ async function main() {
   if (process.env.SISTER_DIR) {
     // Store rows come from our sister sites' published data, by TCGplayer product id (lib/import/sisters.ts).
     const lineOfSet = new Map(sets.map((st) => [st.id, st.line] as const));
-    const res = loadSisterOffers(process.env.SISTER_DIR, now, undefined, (id) => byId.get(id)?.name, (id) => NATIVE_LANGUAGE_LINES.has(lineOfSet.get(byId.get(id)?.setId ?? -1) ?? ""));
+    // One card out of a deck or a pack is not the deck or the pack (lib/import/single-card.ts).
+    const setNameById = new Map(sets.map((st) => [st.id, st.name] as const));
+    const singleCard = singleCardJudge({ names: loaded.names, lines: SITE.lines ?? [], lineOf: (p) => lineOfSet.get(p.setId), setNameOf: (p) => setNameById.get(p.setId) ?? "" });
+    const res = loadSisterOffers(
+      process.env.SISTER_DIR,
+      now,
+      undefined,
+      (id) => byId.get(id)?.name,
+      (id) => NATIVE_LANGUAGE_LINES.has(lineOfSet.get(byId.get(id)?.setId ?? -1) ?? ""),
+      (id, url) => (byId.has(id) ? singleCard("", url, byId.get(id)!) : null),
+    );
     // A sister that is down: its stores' rows from the previous import, for at most 72 hours after its data was last
     // fresh (lib/import/continuity.ts). They go through the same vetting and price band as live rows.
     const carry = carryDownSisters({
@@ -186,7 +197,7 @@ async function main() {
     // and left its listings in data/crawl/listings.json. Each is taken only by the TCGplayer id it carries, then goes
     // through the same vetting and price band as a sister's row below.
     crawlMeta = mergeOwnCrawl({
-      res, products, sets, prevMeta, prevById: prevPrices.byId, now, crawlOffers,
+      res, products, sets, prevMeta, prevById: prevPrices.byId, now, crawlOffers, singleCard,
       // A crawled listing taken by title must sit at 40-250% (owner, 2026-11-16: widened from 60-160%) of TCGplayer's market price (lib/import/crawl.ts pickByTitle).
       inBand: (id, cents, market) => {
         const ref = byId.has(id) ? referenceCents(tcg[id]) : null;
@@ -613,6 +624,7 @@ function mergeOwnCrawl(a: {
   inBand: (id: number, cents: number, market: Market) => boolean;
   inBandWide: (id: number, cents: number, market: Market) => boolean;
   launch?: PickContext["launch"];
+  singleCard?: PickContext["singleCard"];
 }): CrawlMeta {
   const { res, products, sets, prevMeta, now } = a;
   // The shops that sent a Google Shopping feed (data/crawl/feeds.json) are own stores too: listed here so their rows are
@@ -672,7 +684,7 @@ function mergeOwnCrawl(a: {
     const hosts = hostsByLine.get(line);
     return !!from && !!hosts && !hosts.has(host) && lines.some((x) => from.has(x));
   };
-  const got = run ? takeCrawl(run, { products: all, lineOf, indexOf, inBand: a.inBand, ai, inBandWide: a.inBandWide, alsoTake, launch: a.launch }, keyOf) : { offers: new Map<number, Offer[]>(), fresh: new Map<string, Set<number>>(), taken: 0, refused: {}, listings: 0 };
+  const got = run ? takeCrawl(run, { products: all, lineOf, indexOf, inBand: a.inBand, ai, inBandWide: a.inBandWide, alsoTake, launch: a.launch, singleCard: a.singleCard }, keyOf) : { offers: new Map<number, Offer[]>(), fresh: new Map<string, Set<number>>(), taken: 0, refused: {}, listings: 0 };
   const readOk = new Set((run?.stores ?? []).filter((s) => s.ok).map((s) => storeIdentity(s.base, s.market)));
   const seen: Record<string, string> = { ...(prevMeta?.crawl?.seen ?? {}) };
   for (const id of readOk) seen[id] = run!.at;

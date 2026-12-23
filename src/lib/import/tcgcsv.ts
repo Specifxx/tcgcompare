@@ -8,6 +8,7 @@ import type { Product, SetInfo, TcgPrice } from "@/lib/site-types";
 import { slugify } from "@/lib/slug";
 import { fetchJson, sleep } from "./http";
 import { groupIsRead } from "./continuity";
+import { cardNameOf, setNamesOf, type GameNames } from "./single-card";
 
 const BASE = "https://tcgcsv.com/tcgplayer";
 // TCGCSV blocks browser-like User-Agents (HTTP 401, seen 2026-10-26) and asks
@@ -110,7 +111,16 @@ export async function loadTcgcsv(now = new Date(), keepGroups: ReadonlySet<numbe
   /** Games (SITE.lines ids) whose listing could not be read today, and how many single sets failed. */
   failedLines: string[];
   failedSets: number;
+  /** What TCGplayer calls the cards (of the sets read) and the sets (all of them) of each game, by its SITE.lines id: the names a
+   *  listing is read against to tell one card from the deck it came out of (lib/import/single-card.ts). */
+  names: Map<string, GameNames>;
 }> {
+  const names = new Map<string, GameNames>();
+  const namesOf = (line: string | undefined): GameNames => {
+    const key = line ?? "";
+    if (!names.has(key)) names.set(key, { cards: new Set(), sets: new Set() });
+    return names.get(key)!;
+  };
   const failedLines: string[] = [];
   let failedSets = 0;
   // One TCGplayer category, or one per game on a multi-game site (SITE.lines).
@@ -128,6 +138,7 @@ export async function loadTcgcsv(now = new Date(), keepGroups: ReadonlySet<numbe
       const recent = all.filter((g) => groupIsRead(g, oldest, keepGroups));
       console.log(`[tcgcsv] category ${c.cat}${c.line ? ` (${c.line})` : ""}: ${recent.length} of ${all.length} sets read`);
       for (const g of recent) groups.push({ ...g, ...c });
+      for (const g of all) for (const n of setNamesOf(setNameOf(g.name))) namesOf(c.line).sets.add(n);
     } catch (e) {
       // One game's listing failing must not lose the other games; a single-game site still fails.
       if (!c.line) throw e;
@@ -196,7 +207,11 @@ export async function loadTcgcsv(now = new Date(), keepGroups: ReadonlySet<numbe
     for (const p of prods.results) {
       const ext = Object.fromEntries((p.extendedData ?? []).map((e) => [e.name, e.value]));
       const isCard = !!ext.Number;
-      // Sealed only: a card is never kept, so it costs no slug and no memory (Magic alone lists 100,000).
+      if (isCard || ext.CardType) {
+        const card = cardNameOf(p.name);
+        if (card) namesOf(g.line).cards.add(card);
+      }
+      // Sealed only: a card is never kept beyond its name, so it costs no slug and little memory (Magic alone lists 100,000).
       if (SITE.sealedOnly && isCard) continue;
       let slug = slugify(p.name) || String(p.productId);
       if (SITE.slugStyle === "name-number") {
@@ -240,14 +255,14 @@ export async function loadTcgcsv(now = new Date(), keepGroups: ReadonlySet<numbe
   if (SITE.sealedOnly) {
     const kept = products.filter((p) => p.kind === "sealed");
     for (const s of sets) s.productCount = kept.filter((p) => p.setId === s.id).length;
-    return { sets, products: kept, tcg, failedLines, failedSets };
+    return { sets, products: kept, tcg, failedLines, failedSets, names };
   }
   if (SITE.catalogMinCardCents) {
     const kept = applyCatalogFloor(products, sets, tcg, SITE.catalogMinCardCents, now);
     for (const s of sets) s.productCount = kept.filter((p) => p.setId === s.id).length;
-    return { sets, products: kept, tcg, failedLines, failedSets };
+    return { sets, products: kept, tcg, failedLines, failedSets, names };
   }
-  return { sets, products, tcg, failedLines, failedSets };
+  return { sets, products, tcg, failedLines, failedSets, names };
 }
 
 /** TCGplayer's typos in a set's name, fixed before the slug is made (2026-11-24). A store titles the set correctly, so the

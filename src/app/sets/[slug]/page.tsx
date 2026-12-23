@@ -4,7 +4,8 @@ import { money } from "@/lib/format";
 import type { Metadata } from "next";
 import Link from "@/components/Link";
 import { notFound, permanentRedirect } from "next/navigation";
-import { gameHubOfSet } from "@/lib/data";
+import { gameHubOfLine, gameHubOfSet } from "@/lib/data";
+import { culledSetRedirect } from "@/lib/culled";
 import { SITE } from "@/site.config";
 import { shortDate } from "@/lib/format";
 import { canon } from "@/lib/site";
@@ -68,7 +69,12 @@ export function generateMetadata({ params }: { params: { slug: string } }): Meta
 
 export default function SetPage({ params }: { params: { slug: string } }) {
   const s = setBySlug(params.slug);
-  if (!s) notFound();
+  if (!s) {
+    // A set whose last product lost its page is in no list any more (30 of them answered 404 on 2026-12-23).
+    const to = culledSetRedirect(params.slug, gameHubOfLine);
+    if (to) permanentRedirect(to);
+    notFound();
+  }
   const sealed = sealedInSet(s.id);
   if (!sealed.length) permanentRedirect(gameHubOfSet(s.slug));
   const line = lineOfSet(s);

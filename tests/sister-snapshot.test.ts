@@ -52,6 +52,25 @@ test("a snapshot sister's store rows are taken by product id, sealed, fresh and 
   assert.deepEqual(r.stores.map((s) => s.base).sort(), ["https://goodshop.com", "https://northshop.ca"]);
 });
 
+test("a row without a title is asked whether its link is one card, and one that is leaves (2026-12-23)", () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "sis-"));
+  const snap = path.join(root, "OpCompare-snapshot");
+  fs.mkdirSync(path.join(snap, "o"), { recursive: true });
+  fs.mkdirSync(path.join(root, "OpCompare/src/lib"), { recursive: true });
+  fs.writeFileSync(path.join(root, "OpCompare/src/lib/stores.ts"), `export const STORES = [\n  { key: "goodshop", name: "Good Shop", base: "https://goodshop.com/", country: "US", collections: ["x"] },\n  { key: "othershop", name: "Other Shop", base: "https://othershop.com/", country: "US", collections: ["x"] },\n];\n`);
+  const at = "2026-11-14T00:30:00Z";
+  fs.writeFileSync(path.join(snap, "meta.json"), JSON.stringify({ lastImportAt: at }));
+  fs.writeFileSync(path.join(snap, "sealed.json.gz"), gz([{ id: 704756 }]));
+  const row = (shop: string, cents: number, slug: string) => ({ source: `store:${shop}`, market: "US", priceCents: cents, currency: "USD", url: `https://${shop}.com/products/${slug}`, inStock: true, condition: null, updatedAt: at });
+  fs.writeFileSync(path.join(snap, "o", "688.json.gz"), gz({ "704756": [row("goodshop", 1999, "starter-deck-22"), row("othershop", 75, "nami-starter-deck-22")] }));
+  const asked: string[] = [];
+  const judge = (id: number, url: string) => { asked.push(`${id} ${url}`); return url.includes("nami") ? "nami" : null; };
+  const r = loadSisterOffers(root, new Date("2026-11-14T06:00:00Z"), SISTERS.filter((s) => s.id === "op"), undefined, undefined, judge);
+  assert.equal(asked.length, 2);
+  assert.deepEqual(r.offers.get(704756)!.map((o) => o.source), ["goodshop"]);
+  assert.deepEqual(r.refusedWrongProduct?.map((x) => [x.source, x.reason]), [["othershop", "single-card"]]);
+});
+
 test("a stale snapshot is skipped whole", () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "sis-"));
   const snap = path.join(root, "OpCompare-snapshot");

@@ -272,6 +272,9 @@ export interface PickContext {
    * "other-game".
    */
   alsoTake?: (line: string, lines: readonly string[], host: string) => boolean;
+  /** The card a listing is when it is one card out of this product, by TCGplayer's own card names (lib/import/single-card.ts);
+   *  null when it is not. Left out, never asked. */
+  singleCard?: (title: string, url: string, p: Product) => string | null;
   /**
    * An upcoming set's product (lib/import/sanity.ts launchReferenceCents): TCGplayer's pre-order "market" is a few early
    * sales, so a title or AI pick refused only by its price band is held and judged again against the lower of that market
@@ -363,6 +366,8 @@ export function pickId(l: CrawlListing, ctx: PickContext): IdPick {
   // promo collection may name its card: "Mew ex Premium Collection (SVP053)").
   if (!photo && (namesCardCode(l.title) || namesCardCode(rawHandleOf(l.url)))) return { refuse: "unfit", detail: "single card code" };
   if (!photo && !m && !namesSet(l.title, p, idx)) return { refuse: "unconfirmed" };
+  const card = photo ? null : ctx.singleCard?.(l.title, l.url, p);
+  if (card) return { refuse: "unfit", detail: `single card: ${card}` };
   return { id };
 }
 
@@ -398,6 +403,8 @@ export function pickByTitle(l: CrawlListing, ctx: PickContext, market: Market): 
   if (isMulti(l.title) !== isMulti(p.name)) return { refuse: "multiple" };
   if (said !== sealedTypeOf(p.name)) return { refuse: "type-differs", detail: `${said} / ${sealedTypeOf(p.name)}` };
   if (l.variantKind && l.variantKind !== sealedTypeOf(p.name)) return { refuse: "type-differs", detail: l.variantKind };
+  const card = ctx.singleCard?.(l.title, l.url, p);
+  if (card) return { refuse: "unfit", detail: `single card: ${card}` };
   if (!ctx.inBand(p.id, l.cents, market)) return { refuse: "unconfirmed", detail: "price outside 40-250% of market", held: p.id };
   return { id: p.id };
 }
@@ -423,6 +430,8 @@ export function pickByAi(l: CrawlListing, host: string, ctx: PickContext, market
   if (!p || p.kind !== "sealed" || p.sealedType === "Insert") return { refuse: "not-sealed" };
   const line = ctx.lineOf(p);
   if (!line || !l.lines.includes(line)) return { refuse: "other-game" };
+  const card = ctx.singleCard?.(l.title, l.url, p);
+  if (card) return { refuse: "unfit", detail: `single card: ${card}` };
   if (!ctx.inBandWide?.(p.id, l.cents, market)) return { refuse: "unconfirmed", detail: "ai: price outside 40-250% of market", held: p.id };
   return { id: p.id };
 }
