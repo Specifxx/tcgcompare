@@ -4129,8 +4129,11 @@ products from the day's data, `lib/answer-lines.ts` has the words), and the sent
   the two lines of the sentence it replaces, because the chart has to start on a phone's first screen.
 - **`/tools/deal-finder`**: the US store deal people want most. **`/black-friday`, `/cyber-monday`**: the deal people want most in the US,
   the UK and Canada, as the other sale pages have since the 22nd. `saleDealRows` keeps those three in the list whatever their percentage.
-- **`/restocks`**: two products back in stock in the last two days that the same store still has at the same price.
+- **`/restocks`**: two products back in stock in the last two days that the same store still has at the same price, at most a fifth above
+  the market's cheapest store (`nearLowest`). 256 of that day's 662 restocks were dearer than that: the list has them, the line does not.
 - **`/singles`**: the most valuable card of the first three games whose dearest cards we list, each game named.
+- **On a phone each restock has its product's name on a line of its own**, the shop and the price under it. One long shop name had cut
+  every name to four letters ("Spar…").
 
 Reading every line against the product's own page changed three rules, for the lines of the 22nd as well:
 

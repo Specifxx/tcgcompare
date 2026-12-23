@@ -6,7 +6,7 @@ import { readFileSync } from "node:fs";
 import * as React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { AnswerLine, AnswerParts } from "@/components/AnswerLine";
-import { byMarket, dayOf, dealAnswer, gameAnswer, hotAnswer, lowest, moversAnswer, plainBox, preordersAnswer, productAnswer, restocksAnswer, saleAnswer, setAnswer, singlesGameAnswer, singlesHomeAnswer, singlesSetAnswer, singleStoreAnswer, wantedAnswer, withoutSet, type AnswerProduct, type SetInput, type WantedBox } from "@/lib/answer-lines";
+import { byMarket, dayOf, dealAnswer, gameAnswer, hotAnswer, lowest, moversAnswer, nearLowest, plainBox, preordersAnswer, productAnswer, restocksAnswer, saleAnswer, setAnswer, singlesGameAnswer, singlesHomeAnswer, singlesSetAnswer, singleStoreAnswer, wantedAnswer, withoutSet, type AnswerProduct, type SetInput, type WantedBox } from "@/lib/answer-lines";
 import { partsText } from "@/lib/answer-parts";
 import type { HubItem } from "@/lib/hub-snippet";
 import { movers, priceOf } from "@/lib/data";
@@ -168,6 +168,9 @@ test("a price no other store comes near is not named, and one a second store bac
   assert.match(wanted([[odd, lone, backed]]), /^Cheapest Pokémon Chaos Rising Booster Box in US stores, .*: US\$149\.00 at Shop A\.$/);
   assert.match(wanted([[odd, lone]]), /^Cheapest Pokémon Delta Reign Booster Box in US stores, /);
   assert.equal(wanted([[odd]]), "");
+  // A restock at US$129.99 is no news to a buyer who finds the box at US$73.99 one shop further.
+  const rows = [o("a", 7399), o("b", 7999), o("c", 12999), o("a", 9000, "UK")];
+  assert.deepEqual(rows.map((x) => nearLowest(x, rows)), [true, true, false, true]);
 });
 
 test("the list pages open with their own first answer", () => {

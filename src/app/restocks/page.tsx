@@ -39,9 +39,9 @@ export default function Restocks() {
   const list = (items: typeof rows) => (
     <ol className="card-surface divide-y divide-ink-800">
       {items.slice(0, 60).map((r) => (
-        <li key={`${r.e.p}|${r.e.s}|${r.e.r}|${r.e.t}`} className="flex items-center justify-between gap-3 p-3 text-sm">
-          <Link className="min-w-0 flex-1 truncate hover:underline" href={`/card/${r.p.slug}`}>{shortName(r.p.name)}</Link>
-          <span className="shrink-0 text-muted">{r.s.name}</span>
+        <li key={`${r.e.p}|${r.e.s}|${r.e.r}|${r.e.t}`} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5 p-3 text-sm sm:flex-nowrap">
+          <Link className="w-full min-w-0 truncate hover:underline sm:w-auto sm:flex-1" href={`/card/${r.p.slug}`}>{shortName(r.p.name)}</Link>
+          <span className="min-w-0 truncate text-muted sm:shrink-0">{r.s.name}</span>
           <span className="shrink-0 tabular-nums">{money(r.e.c, CURRENCY[r.s.market])}</span>
         </li>
       ))}

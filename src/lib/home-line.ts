@@ -2,7 +2,7 @@
 // (2026-12-22, AEO; DECISIONS.md, "The home page opens with prices" and "The list pages open with their answer"). ChatGPT's readers opened
 // the home page more than any other page of the site, 55 times in the day we counted, and it said how many stores we read and never a price.
 // The words are lib/answer-lines.ts's; this picks the products from today's data, the most opened first.
-import { byMarket, dayOf, dealAnswer, hotAnswer, lowest, moversAnswer, restocksAnswer, saleAnswer, wantedAnswer, withoutSet, type Moved, type SaleDeal, type WantedBox } from "@/lib/answer-lines";
+import { byMarket, dayOf, dealAnswer, hotAnswer, lowest, moversAnswer, nearLowest, restocksAnswer, saleAnswer, wantedAnswer, withoutSet, type Moved, type SaleDeal, type WantedBox } from "@/lib/answer-lines";
 import type { MarketLines, Part } from "@/lib/answer-parts";
 import { deals, meta, priceOf, productById, products, setById, storeDealsIn, worthFeaturing, type Mover } from "@/lib/data";
 import { gameViews } from "@/lib/game-hubs";
@@ -84,7 +84,8 @@ export const moversLine = (w: { up: readonly Mover[]; down: readonly Mover[] }):
 export const hotLine = (top: { item: Product; cents: number; change: number }, day: string): Part[] => hotAnswer(asMoved({ ...top, p: top.item }), day);
 
 const TWO_DAYS = 2 * 86_400_000;
-/** /restocks: of the last two days' rows, what people open most and the same store still has at the same price. */
+/** /restocks: of the last two days' rows, what people open most and the same store still has at the same price. Two in five came back far
+ *  dearer than another store sells them (2026-12-22: a US$129.99 box of US$73.99): the list has them, the line does not. */
 export function restocksLine(): MarketLines {
   const file = readRestocks();
   if (!file) return {};
@@ -93,7 +94,7 @@ export function restocksLine(): MarketLines {
     const p = Date.parse(e.t) >= since ? productById(e.p) : undefined;
     const offers = p ? priceOf(p.id).offers : [];
     const o = offers.find((x) => x.source === e.s && x.cents === e.c && x.inStock && !x.stale && !x.preorder && x.currency === CURRENCY[x.market]);
-    return p && o && lowest(offers, o.market) ? [{ p, o }] : [];
+    return p && o && nearLowest(o, offers) ? [{ p, o }] : [];
   });
   const ranked = rankBy(back, (b) => b.p).filter((b, k, all) => all.findIndex((x) => x.p.id === b.p.id && x.o.market === b.o.market) === k);
   const day = checkedDay();
