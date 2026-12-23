@@ -2,22 +2,25 @@ import type { Metadata } from "next";
 import Link from "@/components/Link";
 import { SITE } from "@/site.config";
 import { canon } from "@/lib/site";
-import { deals, meta, storeDealsIn, type Deal, type StoreDeal } from "@/lib/data";
+import { deals, meta, setById, storeDealsIn, type Deal, type StoreDeal } from "@/lib/data";
 import { money } from "@/lib/format";
-import { shortName } from "@/lib/names";
-import { sourceNameServer } from "@/lib/sources";
 import { splitDeals } from "@/lib/black-friday";
 import { AnswerParts } from "@/components/AnswerLine";
+import { SaleRows, type SaleRow } from "@/components/SaleRows";
+import { YourCountryFirst } from "@/components/YourCountryFirst";
+import { rankBy } from "@/lib/home-demand";
 import { saleDeals, saleLine } from "@/lib/home-line";
+import { isPreorder } from "@/lib/preorders";
+import { FIRST_IN } from "@/lib/visitor-market";
 import { listRegions, saleHeading, saleIntro, saleWhen, saleYear, SALE_SEASONS, type SaleSlug, saleIndexable } from "@/lib/sale-seasons";
-import type { Market } from "@/lib/site-types";
+import type { Market, Product } from "@/lib/site-types";
 
 // The seasonal sale pages (DECISIONS.md, "Seasonal sale pages", 2026-11-02): /boxing-day,
 // /january-sales and /lunar-new-year, one URL each kept every year, like /black-friday. Each lists
 // today's real store deals in every market the site has stores in, in that market's own currency:
 // US prices under TCGplayer's market price (the Black Friday page's deals()), and in every market the
 // cheapest in-stock store at least 10% under the median of that market's stores. Never a "was" price,
-// a countdown or an invented sale.
+// a countdown or an invented sale. The visitor's own country stands first (2026-12-23, YourCountryFirst), what people open most first in it.
 
 const today = () => (meta()?.updatedAt ?? new Date().toISOString()).slice(0, 10);
 
@@ -51,7 +54,9 @@ export function SaleSeasonPage({ slug }: { slug: SaleSlug }) {
   const year = saleYear(slug, today());
   const markets = marketsFor(slug);
   const regions = listRegions(markets.map((m) => IN[m]));
-  const us = splitDeals(deals(400).filter((d) => d.offer.source !== "ebay" && d.offer.source !== "amazon"));
+  const countries = markets.map((m) => ({ m, lists: listsOf(m) }));
+  const open = countries.filter((c) => c.lists.length > 0);
+  const quiet = countries.filter((c) => !c.lists.length);
   const asOf = meta()?.updatedAt
     ? new Date(meta()!.updatedAt).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })
     : null;
@@ -64,18 +69,23 @@ export function SaleSeasonPage({ slug }: { slug: SaleSlug }) {
         <p className="max-w-3xl text-muted" data-answer="">
           <AnswerParts parts={saleLine(saleDeals(markets))} /> {saleWhen(slug, year)} Updated every day through the sales.
         </p>
-        {markets.length > 1 && (
+        {open.length > 1 && (
           <p className="flex flex-wrap gap-2 text-sm">
-            {markets.map((m) => (
+            {open.map(({ m }) => (
               <a key={m} className="chip" href={`#${m.toLowerCase()}`}>{IN[m].replace(/^the /, "")}</a>
             ))}
           </p>
         )}
       </header>
 
-      {markets.map((m) => (
-        <MarketSection key={m} m={m} us={m === "US" ? us : null} />
-      ))}
+      <YourCountryFirst className="gap-8">
+        {open.map((c) => (
+          <MarketSection key={c.m} {...c} />
+        ))}
+        {quiet.length > 0 && (
+          <p className="text-sm text-muted">Nothing in stock is 10% under the other stores in {listRegions(quiet.map((c) => IN[c.m]))} today. This fills in as stores cut prices.</p>
+        )}
+      </YourCountryFirst>
 
       <section className="card-surface flex flex-col gap-2 p-4 text-sm">
         <h2 className="text-lg font-bold">How to read this</h2>
@@ -88,8 +98,8 @@ export function SaleSeasonPage({ slug }: { slug: SaleSlug }) {
           TCGplayer&apos;s market price (8% to 60% under it). A US price that TCGplayer&apos;s own listing beats by more than 5% is left out. Stores only: eBay and Amazon are never counted as a store or a deal.
         </p>
         <p>
-          We only see what a store asks when we read its prices, so a sale can start or end between updates. There are no &ldquo;was&rdquo; prices here:
-          always check the price on the store&apos;s page before you buy.
+          The products people open most come first, and nothing that is not out yet is listed. We only see what a store asks when we read its prices, so a sale can start or end between updates.
+          There are no &ldquo;was&rdquo; prices here: always check the price on the store&apos;s page before you buy.
         </p>
         <p>
           <Link className="link" href="/black-friday">Black Friday deals →</Link> · <Link className="link" href="/tools/deal-finder">Deal Finder →</Link> ·{" "}
@@ -100,77 +110,54 @@ export function SaleSeasonPage({ slug }: { slug: SaleSlug }) {
   );
 }
 
-function MarketSection({ m, us }: { m: Market; us: { sealed: Deal[]; cards: Deal[] } | null }) {
-  const sealed = storeDealsIn(m, 16, "sealed");
-  // A sealed-only site (SITE.sealedOnly) has no card rows to show.
-  const cards = SITE.sealedOnly ? [] : storeDealsIn(m, 16, "card");
+/** The products people open most, first: the widest gaps are dear cases nobody asks for. */
+const PER_LIST = 24;
+
+/** One list of a country: `heading` where it is not the country's first, `what` in one line, then its rows. */
+interface SaleList {
+  heading?: string;
+  what: string;
+  rows: SaleRow[];
+}
+
+/** A pre-order is no sale: nobody can have it this month, and TCGplayer's price of it has not settled. */
+const isOut = (d: { p: Product }) => !isPreorder(setById(d.p.setId) ?? { upcoming: false, releasedOn: null });
+
+/** What a deal's price is measured against: the middle of the stores that have it there, or TCGplayer's market price. */
+export const underMiddle = (d: StoreDeal): SaleRow => ({ p: d.p, offer: d.offer, saving: d.saving, against: `middle of ${d.stores} stores: ${money(d.median, d.offer.currency)}` });
+export const underMarket = (d: Deal): SaleRow => ({ p: d.p, offer: d.offer, saving: d.saving, against: `TCGplayer market price: ${money(d.market)}` });
+
+/** Sealed product under the other stores of a country (and cards, on a site that has them); in the US then what is under TCGplayer. */
+function listsOf(m: Market): SaleList[] {
+  const underStores = (kind: "sealed" | "card") => rankBy(storeDealsIn(m, 400, kind).filter(isOut), (d) => d.p).slice(0, PER_LIST);
+  const sealed = underStores("sealed");
+  const cards = SITE.sealedOnly ? [] : underStores("card");
+  const rule = `10% or more under the middle ${ADJ[m]} store, before shipping.`;
+  const lists: SaleList[] = [
+    { what: `Sealed product ${rule}`, rows: sealed.map(underMiddle) },
+    { heading: `Cards in ${ADJ[m]} stores`, what: `Cards ${rule}`, rows: cards.map(underMiddle) },
+  ];
+  if (m === "US") {
+    const shown = new Set([...sealed, ...cards].map((d) => d.p.id));
+    const tcg = splitDeals(deals(400).filter((d) => d.offer.source !== "ebay" && d.offer.source !== "amazon" && !shown.has(d.p.id) && isOut(d)), Infinity);
+    const under = (list: Deal[]) => rankBy(list, (d) => d.p).slice(0, PER_LIST).map(underMarket);
+    lists.push({ heading: "Under TCGplayer's market price", what: "More sealed product at US stores, 8% or more under what it sells for on TCGplayer, before shipping.", rows: under(tcg.sealed) });
+    if (!SITE.sealedOnly) lists.push({ heading: "Cards under TCGplayer's market price", what: "Cards at US stores, 8% or more under what they sell for on TCGplayer, before shipping.", rows: under(tcg.cards) });
+  }
+  return lists.filter((l) => l.rows.length > 0);
+}
+
+function MarketSection({ m, lists }: { m: Market; lists: SaleList[] }) {
   return (
-    <section id={m.toLowerCase()} className="flex flex-col gap-4 scroll-mt-20">
-      <h2 className="text-2xl font-bold">Deals in {ADJ[m]} stores</h2>
-      {us && <UnderTcg title="Sealed product under TCGplayer today" rows={us.sealed} />}
-      {us && !SITE.sealedOnly && <UnderTcg title="Cards under TCGplayer today" rows={us.cards} />}
-      <UnderStores title={`Sealed product under other ${ADJ[m]} stores`} rows={sealed} m={m} />
-      {!SITE.sealedOnly && <UnderStores title={`Cards under other ${ADJ[m]} stores`} rows={cards} m={m} />}
+    <section id={m.toLowerCase()} className={`flex scroll-mt-20 flex-col gap-6 ${FIRST_IN[m]}`}>
+      {lists.map((l, i) => (
+        <div key={l.what} className="flex flex-col gap-2">
+          {i === 0 && <h2 className="text-2xl font-bold">Deals in {ADJ[m]} stores</h2>}
+          {l.heading && <h3 className="text-lg font-bold">{l.heading}</h3>}
+          <p className="text-sm text-muted">{l.what}</p>
+          <SaleRows rows={l.rows} />
+        </div>
+      ))}
     </section>
-  );
-}
-
-export function UnderStores({ title, rows, m }: { title: string; rows: StoreDeal[]; m: Market }) {
-  return (
-    <div className="flex flex-col gap-2">
-      <h3 className="text-lg font-bold">{title}</h3>
-      {!rows.length ? (
-        <p className="text-sm text-muted">Nothing is 10% under the other stores in {IN[m]} today. This fills in as stores cut prices.</p>
-      ) : (
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[520px] text-left text-sm">
-            <thead className="text-xs uppercase text-muted">
-              <tr><th className="py-1 pr-3">Product</th><th className="py-1 pr-3 text-right">Middle store price</th><th className="py-1 pr-3 text-right">Cheapest</th><th className="py-1 pr-3">Store</th><th className="py-1 text-right">Under</th></tr>
-            </thead>
-            <tbody>
-              {rows.map((d) => (
-                <tr key={d.p.id} className="border-t border-ink-800">
-                  <td className="py-1.5 pr-3"><Link className="hover:underline" href={`/card/${d.p.slug}`}>{shortName(d.p.name)}</Link></td>
-                  <td className="py-1.5 pr-3 text-right tabular-nums">{money(d.median, d.offer.currency)} <span className="text-xs text-muted">({d.stores} stores)</span></td>
-                  <td className="py-1.5 pr-3 text-right tabular-nums font-semibold">{money(d.offer.cents, d.offer.currency)}</td>
-                  <td className="py-1.5 pr-3">{sourceNameServer(d.offer)}</td>
-                  <td className="py-1.5 text-right tabular-nums text-up">{d.saving}%</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
-    </div>
-  );
-}
-
-function UnderTcg({ title, rows }: { title: string; rows: Deal[] }) {
-  return (
-    <div className="flex flex-col gap-2">
-      <h3 className="text-lg font-bold">{title}</h3>
-      {!rows.length ? (
-        <p className="text-sm text-muted">Nothing worth $5 or more is under TCGplayer&apos;s market price in a US store today.</p>
-      ) : (
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[520px] text-left text-sm">
-            <thead className="text-xs uppercase text-muted">
-              <tr><th className="py-1 pr-3">Product</th><th className="py-1 pr-3 text-right">TCGplayer market</th><th className="py-1 pr-3 text-right">Store price</th><th className="py-1 pr-3">Store</th><th className="py-1 text-right">Under market</th></tr>
-            </thead>
-            <tbody>
-              {rows.map((d) => (
-                <tr key={d.p.id} className="border-t border-ink-800">
-                  <td className="py-1.5 pr-3"><Link className="hover:underline" href={`/card/${d.p.slug}`}>{shortName(d.p.name)}</Link></td>
-                  <td className="py-1.5 pr-3 text-right tabular-nums">{money(d.market)}</td>
-                  <td className="py-1.5 pr-3 text-right tabular-nums font-semibold">{money(d.offer.cents, d.offer.currency)}</td>
-                  <td className="py-1.5 pr-3">{sourceNameServer(d.offer)}</td>
-                  <td className="py-1.5 text-right tabular-nums text-up">{d.saving}%</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
-    </div>
   );
 }
