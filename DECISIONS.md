@@ -4219,3 +4219,21 @@ have failed.
 
 - `outputFileTracingIncludes` now names them for every `opengraph-image`. A trial build holds all four.
 - `tests/picture-files.test.ts` follows each drawn picture's code and fails when it opens a file that is not named there.
+
+## 2026-12-23: The sale pages fit a phone, your own country first
+
+The bar on every home page leads to /boxing-day from 24 to 31 December and to /january-sales in the new year. On a phone those pages were six
+tables 520 px wide: the store and the saving lay beyond the screen's edge, and in the UK section the price was cut in half.
+
+- **One row a deal** (`components/SaleRows.tsx`), the same on a phone and a computer: photo, name, store, "middle of 28 stores: £149.99", the
+  price and how far under it is. A row opens the product's page, where every store stands.
+- **The visitor's own country first** (`components/YourCountryFirst.tsx`). The page is one file for everyone and began with Australia for all.
+  A small script marks the visitor's country while the page is still being read and CSS puts that part on top, so nothing moves; the words
+  keep their order for search engines. The rule (link's region, saved choice, time zone) is `lib/visitor-market.ts`, which the header's market
+  button now uses too. A country with nothing to list is one line at the end.
+- **What people open most, first**, 24 a country (`rankBy`), as the page's first line already picked its deals. The old order was the widest gap in
+  money: cases of A$1,900 that nobody asks for.
+- **Nothing that is not out yet.** Five of the 24 rows "under TCGplayer" were pre-orders for February and April, on a page that says every price
+  is in stock.
+
+The Black Friday page keeps its cards and filters (`SaleDeals.tsx`). `tests/sale-rows.test.ts`, `tests/visitor-market.test.ts`.
