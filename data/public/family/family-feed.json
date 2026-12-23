@@ -1,7 +1,7 @@
 {
  "v": 1,
  "site": "sealed",
- "generatedAt": "2026-12-23T18:11:10.568Z",
+ "generatedAt": "2026-12-23T22:17:12.766Z",
  "links": {
   "US": {
    "deals": "https://tcgprices.app/black-friday",
@@ -13,29 +13,29 @@
    "kind": "deal",
    "cluster": "cards",
    "region": "US",
-   "title": "Persona 30th Anniversary Booster Box Case",
-   "url": "https://tcgprices.app/card/persona-30th-anniversary-booster-box-case",
-   "cents": 54999,
-   "currency": "USD",
-   "store": "GuuBuu Hobby",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/716029_200w.jpg",
-   "refCents": 73349,
-   "refLabel": "TCGplayer market price",
-   "savingPct": 25
-  },
-  {
-   "kind": "deal",
-   "cluster": "cards",
-   "region": "US",
    "title": "Romance Dawn - Booster Box (Wave 2 - White)",
    "url": "https://tcgprices.app/card/romance-dawn-booster-box-wave-2-white",
    "cents": 100875,
    "currency": "USD",
    "store": "Common Lands",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/557280_200w.jpg",
-   "refCents": 133046,
+   "refCents": 131142,
    "refLabel": "TCGplayer market price",
-   "savingPct": 24
+   "savingPct": 23
+  },
+  {
+   "kind": "deal",
+   "cluster": "cards",
+   "region": "US",
+   "title": "Perfect Order Booster Bundle Case",
+   "url": "https://tcgprices.app/card/perfect-order-booster-bundle-case",
+   "cents": 77500,
+   "currency": "USD",
+   "store": "Realgoodeal",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/672397_200w.jpg",
+   "refCents": 91983,
+   "refLabel": "TCGplayer market price",
+   "savingPct": 16
   },
   {
    "kind": "deal",
@@ -57,13 +57,13 @@
    "region": "US",
    "title": "Nauctis: The Sunken Realm - Collector Booster Display Case",
    "url": "https://tcgprices.app/card/nauctis-the-sunken-realm-collector-booster-display-case",
-   "cents": 239995,
+   "cents": 234995,
    "currency": "USD",
-   "store": "Lazarus Games",
+   "store": "Realgoodeal",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/733555_200w.jpg",
    "refCents": 272775,
    "refLabel": "TCGplayer market price",
-   "savingPct": 12
+   "savingPct": 14
   },
   {
    "kind": "deal",
@@ -89,9 +89,9 @@
    "currency": "USD",
    "store": "Common Lands",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/450086_200w.jpg",
-   "refCents": 405130,
+   "refCents": 401138,
    "refLabel": "TCGplayer market price",
-   "savingPct": 9
+   "savingPct": 8
   },
   {
    "kind": "preorder",
@@ -126,6 +126,7 @@
    "cents": 11999,
    "currency": "USD",
    "store": "The Collection Realm",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/736144_200w.jpg",
    "releaseDate": "2027-01-22"
   },
   {
