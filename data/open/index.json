@@ -5916,7 +5916,7 @@
   {
    "d": "2026-12-23",
    "all": {
-    "n": 3418,
+    "n": 3412,
     "median": 4999,
     "level": 100
    },
@@ -5952,7 +5952,7 @@
      "level": 100
     },
     "disney-lorcana": {
-     "n": 107,
+     "n": 108,
      "median": 2899,
      "level": 100
     },
@@ -5997,12 +5997,12 @@
      "level": 100
     },
     "hololive": {
-     "n": 29,
+     "n": 28,
      "median": 1799,
      "level": 100
     },
     "magic-the-gathering": {
-     "n": 1180,
+     "n": 1181,
      "median": 6499,
      "level": 100
     },
@@ -6017,8 +6017,8 @@
      "level": 100
     },
     "pokemon": {
-     "n": 694,
-     "median": 5500,
+     "n": 689,
+     "median": 5499,
      "level": 100
     },
     "pokemon-japan": {
@@ -6028,7 +6028,7 @@
     },
     "riftbound": {
      "n": 42,
-     "median": 2999,
+     "median": 3499,
      "level": 94.52
     },
     "shadowverse-evolve": {
@@ -6067,7 +6067,7 @@
      "level": 100
     },
     "yugioh": {
-     "n": 256,
+     "n": 254,
      "median": 1747,
      "level": 100
     }
