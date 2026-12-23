@@ -1,7 +1,7 @@
 {
  "v": 1,
  "site": "sealed",
- "generatedAt": "2026-12-23T02:54:39.883Z",
+ "generatedAt": "2026-12-23T12:04:27.217Z",
  "links": {
   "US": {
    "deals": "https://tcgprices.app/black-friday",
@@ -69,6 +69,20 @@
    "kind": "deal",
    "cluster": "cards",
    "region": "US",
+   "title": "Universes Beyond: Fallout - Collector Booster Display",
+   "url": "https://tcgprices.app/card/universes-beyond-fallout-collector-booster-display",
+   "cents": 167999,
+   "currency": "USD",
+   "store": "Double Infinity Gaming",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/523185_200w.jpg",
+   "refCents": 185404,
+   "refLabel": "TCGplayer market price",
+   "savingPct": 9
+  },
+  {
+   "kind": "deal",
+   "cluster": "cards",
+   "region": "US",
    "title": "Romance Dawn - Booster Box (Wave 1 - Blue)",
    "url": "https://tcgprices.app/card/romance-dawn-booster-box-wave-1-blue",
    "cents": 369975,
@@ -78,20 +92,6 @@
    "refCents": 405130,
    "refLabel": "TCGplayer market price",
    "savingPct": 9
-  },
-  {
-   "kind": "deal",
-   "cluster": "cards",
-   "region": "US",
-   "title": "A Fist of Divine Speed Booster Box Case",
-   "url": "https://tcgprices.app/card/a-fist-of-divine-speed-booster-box-case",
-   "cents": 629999,
-   "currency": "USD",
-   "store": "Burbank Sportscards",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/620181_200w.jpg",
-   "refCents": 684315,
-   "refLabel": "TCGplayer market price",
-   "savingPct": 8
   },
   {
    "kind": "preorder",
