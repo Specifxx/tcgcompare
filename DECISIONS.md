@@ -4237,3 +4237,14 @@ tables 520 px wide: the store and the saving lay beyond the screen's edge, and i
   is in stock.
 
 The Black Friday page keeps its cards and filters (`SaleDeals.tsx`). `tests/sale-rows.test.ts`, `tests/visitor-market.test.ts`.
+
+## 2026-12-23: One Piece products ask to be indexed here again
+
+The rule of 2026-11-18 holds a game back from Google while its sister ranks, and says to reverse a line when the sister stops. OP Compare
+stopped two days later: about 240 Google impressions a day on 19 November, 36 on the 20th, under 10 since, nearly all for its own name. So
+neither site was showing One Piece boxes to anyone.
+
+- `op` is off `SISTER_RANKED_LINES`. A One Piece product must still pass the normal gate (two stores in stock and a market price, or Search
+  Console already shows it), and its sets follow their products. Magic, Pokémon, Lorcana and Riftbound stay held back: their sisters rank.
+- This is no promise of a return: games we never held back fell here on 25 November too. It only stops us hiding these pages ourselves.
+- Undo: put `op` back, if OP Compare ranks again for its products.
