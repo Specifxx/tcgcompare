@@ -56,6 +56,9 @@ module.exports = {
       // The stores' measured shipping (lib/store-shipping.ts), only where a price table draws it (Best Basket's route already traces it).
       "/card/**": ["./data/shipping/borrowed.json"],
       "/tools/is-this-a-good-price/**": ["./data/shipping/borrowed.json"],
+      // What the Hot 100's link picture opens while it is drawn (lib/og/list-card.tsx). The build does not find a file that shared code
+      // opens, and a picture without its typeface answers with an error (DECISIONS.md, 2026-12-23; tests/picture-files.test.ts).
+      "/**/opengraph-image": ["./src/lib/og/fonts/*.woff", "./public/icon.svg"],
       "/**": ["./data/public/**/*", "./data/history/**/*", "./data/store-lows/**/*", "./data/open/index.json", "./data/spread/*.json", "./data/amazon/*.json", "./data/amazon-live/*.json", "./data/redirects/*.json"],
     },
   },
