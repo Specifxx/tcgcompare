@@ -4160,3 +4160,10 @@ Gundam, Lorcana, YGO and Cyberpunk Compare took this site's title rules (`lib/im
 Not taken from those sites: "a title must name the game". Here it refused about 18 right listings for one wrong one.
 
 Six more of the 2,873 saved rows go, all six wrong; no row that was refused before comes back. Of 783,686 pairs of product names 6 pass as another product's (8 before), and no product's own name is refused (`scripts/ebay-title-audit.ts --pairs`). The number of calls is the same. `tests/ebay-title-sellers.test.ts` holds the new titles, the wrong ones and three right ones that must stay.
+
+## 2026-12-23: The empty shortlist says what works
+
+The header's shortlist icon opens a drawer that is empty for nearly everyone. It told them to "Tap Save beside any store's price", and
+the rows have had no such button since 12 December (`CART_ADD_ON`, the owner's cut). The drawer and `/cart` now lead to Best Basket, which
+has its own product search, then to today's deals. Prices saved before 12 December still show and still check out. DexCompare and MTG
+Compare changed the same way on the same day. `tests/shortlist-empty.test.ts` fails if the save button comes back without its words.

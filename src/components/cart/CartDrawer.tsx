@@ -29,6 +29,9 @@ function track(name: string, params: Record<string, unknown>) {
   }
 }
 
+/** What an empty shortlist says, here and on /cart (CartListView.tsx). */
+export const EMPTY_SHORTLIST = "Buying more than one product? Best Basket works out whether one store or a split order costs less, shipping included. Its totals are free.";
+
 let drawerOwner: symbol | null = null;
 
 export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => void }) {
@@ -173,9 +176,16 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
           <div className="cd-empty">
             <CartIcon size={34} />
             <p className="cd-strong">Your shortlist is empty</p>
-            <p>Tap Save beside any store&apos;s price to keep it here. We sell nothing: you buy at each store on its own site. Save from as many stores as you like and open all of their checkouts in one go.</p>
-            <a className="cd-btn" href="/tools/deal-finder" onClick={onClose}>See today&apos;s deals</a>
-            <button type="button" className="cd-btn" onClick={onClose}>
+            {/* The rows' save button went on 12 December (CART_ADD_ON), so an empty shortlist stays empty: what helps with an order
+                from several stores now is Best Basket, then today's deals. */}
+            <p>{EMPTY_SHORTLIST} We sell nothing: you buy at each store on its own site.</p>
+            <a className="cd-btn" href="/tools/best-basket" onClick={onClose}>
+              Open Best Basket
+            </a>
+            <a className="inline-flex min-h-11 items-center text-sm font-semibold underline underline-offset-2" href="/tools/deal-finder" onClick={onClose}>
+              See today&apos;s deals
+            </a>
+            <button type="button" className="min-h-11 text-sm font-semibold text-muted hover:text-ink" onClick={onClose}>
               Keep browsing
             </button>
           </div>
