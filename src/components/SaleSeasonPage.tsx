@@ -85,7 +85,7 @@ export function SaleSeasonPage({ slug }: { slug: SaleSlug }) {
         <p>
           Every price is a store&apos;s in-stock item price before shipping, in that country&apos;s own currency, never converted. In each country we list
           products whose cheapest store is at least 10% (and at most 45%: past that a listing is more likely the wrong product than a sale) under the middle price of three or more stores there. US prices are also compared with
-          TCGplayer&apos;s market price (8% to 60% under it). Stores only: eBay and Amazon are never counted as a store or a deal.
+          TCGplayer&apos;s market price (8% to 60% under it). A US price that TCGplayer&apos;s own listing beats by more than 5% is left out. Stores only: eBay and Amazon are never counted as a store or a deal.
         </p>
         <p>
           We only see what a store asks when we read its prices, so a sale can start or end between updates. There are no &ldquo;was&rdquo; prices here:

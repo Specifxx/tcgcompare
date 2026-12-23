@@ -3,7 +3,7 @@
 // middle price). Each candidate's ONE row uses the cheapest in-stock store price in its market, and both discounts are measured
 // against that price. Server only (reads the data files).
 import { SITE } from "@/site.config";
-import { deals, historyThrough, meta, priceOf, setById, storeDealsIn, storeLowsOf } from "@/lib/data";
+import { deals, historyThrough, meta, priceOf, setById, storeDealsIn, storeLowsOf, tcgplayerBeats } from "@/lib/data";
 import { ebaySearchUrl, goHref } from "@/lib/affiliate";
 import { isPaidRow } from "@/lib/best-price";
 import { ebayQueryOf, lineOfSet } from "@/lib/lines";
@@ -19,12 +19,14 @@ const SPARK_DAYS = 30;
 const TAKE = 48;
 const EBAY_MARKETS = new Set(["US", "UK", "AU", "CA"]);
 
+/** The cheapest shop that can send it today; a pre-order only where no shop has it in hand (one left up after release day hid the real
+ *  price, 2026-12-23). */
 function cheapestStoreOffer(p: Product, m: Market): Offer | null {
   let best: Offer | null = null;
   for (const o of priceOf(p.id).offers) {
     if (o.market !== m || o.currency !== CURRENCY[m] || !o.inStock) continue;
     if (o.source === "ebay" || o.source === "amazon" || o.source === "tcgplayer") continue;
-    if (!best || o.cents < best.cents) best = o;
+    if (!best || (!!o.preorder === !!best.preorder ? o.cents < best.cents : !o.preorder)) best = o;
   }
   return best;
 }
@@ -51,7 +53,7 @@ export function saleDealRows(page: string, always: ReadonlySet<string> = new Set
     const p = tcgBy.get(id)?.p ?? medBy.get(key)?.p;
     if (!p) continue;
     const offer = cheapestStoreOffer(p, m);
-    if (!offer) continue;
+    if (!offer || tcgplayerBeats(id, m, offer.cents)) continue;
     const price = offer.cents;
     const t = m === "US" ? tcgBy.get(id) : undefined;
     const tPct = t ? Math.round((1 - price / t.market) * 100) : null;

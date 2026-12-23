@@ -1,7 +1,7 @@
 // The tools that were Premium on Rift Compare, free here (owner, 2026-10-25:
 // "all the premium features … just free to use for the public"). Each reads
 // the daily summary only — no shards, no database.
-import { meta, priceOf, productById, products, refCents, setById, summaryOf } from "./data";
+import { meta, priceOf, productById, products, refCents, setById, summaryOf, tcgplayerBeats } from "./data";
 import type { Market, Offer, Product } from "./site-types";
 
 const fxOf = () => meta()?.fx ?? { USD: 1 };
@@ -41,7 +41,7 @@ export function dealRows(): DealRow[] {
       if (o.printing && o.printing !== "Normal" && sm.tcg.Normal) continue;
       const usd = toUsd(o, fx);
       const saving = Math.round((1 - usd / market) * 100);
-      if (saving < 8 || saving > 60) continue;
+      if (saving < 8 || saving > 60 || tcgplayerBeats(p.id, o.market, o.cents)) continue;
       out.push({ id: p.id, slug: p.slug, name: p.name, set: setById(p.setId)?.name ?? "", kind: p.kind, rarity: p.rarity, image: p.image, market, source: o.source, offerMarket: o.market, cents: o.cents, currency: o.currency, usd, saving, url: o.url });
     }
   }
