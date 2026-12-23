@@ -20,7 +20,7 @@ export default function CartPage() {
     <div className="mx-auto w-full max-w-3xl px-4 py-6 sm:py-10">
       <h1 className="text-2xl font-bold sm:text-3xl">Your shortlist</h1>
       <p className="mt-2 text-sm opacity-75">
-        Prices you saved from any product page. We sell nothing: you buy at each store, on its own site, and this list stays in this browser.
+        The store prices you saved, with one checkout for each store. We sell nothing: you buy at each store, on its own site. This list stays in this browser.
       </p>
       <CartListView />
     </div>

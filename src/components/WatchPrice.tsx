@@ -2,38 +2,32 @@
 
 // Lever 1 of the retention programme (owner, 2026-11-18; lib/watch-price.ts): a one-tap "Watch this price" button right under the
 // product's price, opening the same shared alert form (components/PriceAlertForm.tsx, RiftCompare's alert service) in place. The
-// usual alert link under the price table stays for everyone. Half of the visitors are the control arm (localStorage `watch-arm`)
-// and see no button. Events: `watch_eligible` {arm} once a visitor-day on a product page (both arms), `watch_open` and
+// usual alert link under the price table stays for everyone. Until 2026-12-22 half of the visitors saw no button (a test that stopped being read on 2 Dec): everyone
+// sees it now, drawn on the server so it never pushes the page down. Events: `watch_eligible` {arm: "on"} once a visitor-day, `watch_open` and
 // `watch_signup` {arm, from: "top" | "page"} from either form. Never a pop-up, never on its own: it is a button in the page.
 import { useEffect, useState } from "react";
 import { track } from "@vercel/analytics";
 import { PriceAlert } from "./PriceAlert";
 import type { Market } from "@/lib/site-types";
-import { ALERT_EVENT, WATCH_ARM_KEY, WATCH_SEEN_KEY, pickWatchArm, seenToday, type WatchArm } from "@/lib/watch-price";
+import { ALERT_EVENT, WATCH_SEEN_KEY, seenToday } from "@/lib/watch-price";
 
 export function WatchPrice({ site, productId, prices }: { site: string; productId: number; prices: Partial<Record<Market, number>> }) {
-  const [arm, setArm] = useState<WatchArm | null>(null);
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
-    let a: WatchArm = "off";
     try {
       const ls = window.localStorage;
-      const v = ls.getItem(WATCH_ARM_KEY);
-      a = v === "on" || v === "off" ? v : pickWatchArm(Math.random());
-      ls.setItem(WATCH_ARM_KEY, a);
       const day = new Date().toDateString();
       if (!seenToday(ls.getItem(WATCH_SEEN_KEY), day)) {
         ls.setItem(WATCH_SEEN_KEY, day);
-        track("watch_eligible", { arm: a });
+        track("watch_eligible", { arm: "on" });
       }
     } catch {
-      return; // no storage: no test, no button
+      // no storage: the button works, the visit is not counted
     }
-    setArm(a);
     const onAlert = (ev: Event) => {
       const d = (ev as CustomEvent<{ kind?: string; from?: string }>).detail ?? {};
-      const props = { arm: a, from: d.from === "top" ? "top" : "page" };
+      const props = { arm: "on", from: d.from === "top" ? "top" : "page" };
       if (d.kind === "open") track("watch_open", props);
       if (d.kind === "saved") track("watch_signup", props);
     };
@@ -41,7 +35,6 @@ export function WatchPrice({ site, productId, prices }: { site: string; productI
     return () => window.removeEventListener(ALERT_EVENT, onAlert);
   }, []);
 
-  if (arm !== "on") return null;
   if (open) return <PriceAlert site={site} productId={productId} prices={prices} defaultOpen from="top" />;
   return (
     <button

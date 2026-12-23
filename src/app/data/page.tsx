@@ -161,7 +161,7 @@ export default function DataPage() {
           <li>Only in-stock, new, non-pre-order store prices, one row per product and market (the cheapest, with the count of stores that have it in stock). Prices are the listing price: shipping and tax are not included.</li>
           <li>Not included, on purpose: TCGplayer, eBay and Amazon prices and photos belong to their owners&apos; terms, and no store names or store links, so the file credits the comparison and cannot be used as a map of the stores. TCGplayer&apos;s product id is the join key.</li>
           <li>The index is a record from {f?.base ?? date} on. It is never back-filled, and a day the import fails is a gap, not a guess.</li>
-          <li>Credit: <code>{c.attributionHtml}</code>. Questions or a bigger export: <a className="link" href={`mailto:${SITE.supportEmail}`}>{SITE.supportEmail}</a>.</li>
+          <li>Credit: <code className="break-words">{c.attributionHtml}</code>. Questions or a bigger export: <a className="link" href={`mailto:${SITE.supportEmail}`}>{SITE.supportEmail}</a>.</li>
         </ul>
         <p className="text-xs text-muted">{SITE.name} is not affiliated with any game publisher, store or marketplace named in the data.</p>
       </section>

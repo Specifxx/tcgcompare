@@ -12,10 +12,12 @@ import {
   chooseHandles,
   crawlStoreKeys,
   crawlVerdict,
+  foreignPrint,
   idsInListing,
   lineOfCollection,
   MAX_HANDLES_PER_STORE,
   pickByAi,
+  pickByTitle,
   pickId,
   pickOffer,
   takeCrawl,
@@ -202,6 +204,17 @@ test("opened, pre-owned, resealed, empty boxes and break spots are not the seale
   assert.deepEqual(pickId(crawled(listing({ title: "Legends of the Force Booster Box (Unopened)", handle: "lof-booster-box-612345" })), ctx), { id: 612345 });
 });
 
+test("a box the shop hands over its counter only is not one a visitor can order", () => {
+  // Accidentally Cool Games writes it on Pokémon and Magic boxes, Sparks Trading Cards on Riftbound's (22 December 2026).
+  for (const tail of ["Booster Box **In-Store Pick-Up and Purchase Only**", "Booster Box **Local Pick-Up and Purchase Only**", "Booster Box (In-Store Only)", "Booster Box - PICKUP ONLY", "Booster Box (Collection Only)"]) {
+    const l = crawled(listing({ title: `Legends of the Force ${tail}`, handle: "lof-booster-box-612345" }));
+    assert.equal((pickId(l, ctx) as { refuse: string }).refuse, "unfit", tail);
+  }
+  // From the Deep Games' "Ignition of X" box: neither title nor text says so any more, only the web address left from the pre-order.
+  assert.deepEqual(pickId(crawled(listing({ title: "Legends of the Force Booster Box", handle: "lof-booster-box-in-store-only-preorder-612345" })), ctx), { id: 612345 });
+  assert.deepEqual(pickId(crawled(listing({ title: "Legends of the Force Booster Box (pickup available)", handle: "lof-booster-box-612345" })), ctx), { id: 612345 });
+});
+
 test("a title naming another quantity, or a lone variant naming another product, is not the single box", () => {
   // A pack count ("(24 packs)") is left alone: most real box listings state theirs, and the catalogue claims none.
   for (const tail of ["Booster Box (6 Boxes)", "Booster Box - Sealed Display of 6", "Half Booster Box", "6 Boxes of Booster Box"]) {
@@ -221,10 +234,38 @@ test("foreign, unfit and multiple listings: refused", () => {
   const cases: [Partial<ShopifyListing>, string][] = [
     [{ title: "Legends of the Force Booster Box (Japanese)", handle: "lof-box-612345" }, "foreign"],
     [{ title: "Legends of the Force Booster Box", handle: "lof-box-jp-612345" }, "foreign"],
+    [{ title: "Legends of the Force Booster Box - FR", handle: "lof-box-612345" }, "foreign"],
+    [{ title: "Legends of the Force - Display da 24 Buste (ITA)", handle: "lof-box-612345" }, "foreign"],
+    [{ title: "Legends of the Force Booster Box (Non-English)", handle: "lof-box-612345" }, "foreign"],
     [{ title: "Legends of the Force Booster Box - Damaged", handle: "lof-box-612345" }, "unfit"],
     [{ title: "Legends of the Force Booster Box (Pair)", handle: "lof-box-612345" }, "multiple"],
   ];
   for (const [over, why] of cases) assert.equal((pickId(crawled(listing(over)), ctx) as { refuse: string }).refuse, why, over.title);
+});
+
+test("a print's language stated in the page's label, its only option or its article number: refused; a title that says English is not", () => {
+  // Each read in the shops' own products.json on 22 Dec 2026.
+  const of = (title: string, over: Partial<ShopifyListing> = {}) => foreignPrint(listing({ title, ...over }));
+  const variant = (over: Partial<ShopifyListing["variants"][number]>) => ({ variants: [{ id: 1, title: "Default Title", price: "9.90", available: true, ...over }] });
+  const masters = "Dragon Ball Super Masters - Booster de 12 cartes B31 : Impact Beyond Dimensions";
+  assert.equal(of(masters, { body_html: "<ul><li><strong>Langue :</strong> Fran&ccedil;aise</li><li>Contenu : 12 cartes</li></ul>" }), "label");
+  assert.equal(of("Star Wars: Unlimited – Icons 2027 Edition (Starter Box)", { body_html: "<p>Sprache:&nbsp;Deutsch</p>" }), "label");
+  assert.equal(of("Weiss Schwarz | Booster Box 12 Sobres Tales of series", variant({ title: "Japonés" })), "option");
+  assert.equal(of("Inferno X Booster - Inferno X", variant({ title: "Japanisch / Regulär" })), "option");
+  assert.equal(of("Awakening of the New Era Booster Box (Non-English)", variant({ title: "Japanisch / Regulär" })), "option");
+  assert.equal(of("Dragon Ball Super - Booster de 12 cartes B17 : Ultimate Squad", variant({ sku: "DBS-ZBOO-02 / 2022-BT17-FR" })), "sku");
+  // Two languages on one page, an English title over a copied French article number, "ES" for Expansion Set, a sentence about a language.
+  assert.equal(of(masters, { body_html: "<p>Langue : Anglais ou Française</p>" }), undefined);
+  assert.equal(of("Flesh and Blood - Display Omens of the third age EN", variant({ sku: "FAB2607-FR" })), undefined);
+  assert.equal(of("DragonBall Super Card Game - Expansion Set BE14", variant({ sku: "DBS-BE14-ES" })), undefined);
+  assert.equal(of(masters, { body_html: "<p>Ships from our German warehouse. Talents: French artists.</p>" }), undefined);
+  // It is refused by its id, by its title and by the AI pass alike.
+  const said = { ...crawled(listing({ handle: "lof-booster-box-612345", body_html: "Langue : Française" })), ids: [] };
+  assert.equal(said.foreign, "label");
+  assert.deepEqual(pickId(crawled(listing({ handle: "lof-booster-box-612345", body_html: "Langue : Française" })), ctx), { refuse: "foreign", detail: "label" });
+  assert.deepEqual(pickByTitle(said, { ...ctx, inBand: () => true }, "EU"), { refuse: "foreign", detail: "label" });
+  const ai = new Map([[`shop.test|${said.title}`, { id: 612345, pass: true, reasons: [] }]]);
+  assert.deepEqual(pickByAi(said, "shop.test", { ...ctx, ai, inBandWide: () => true }, "EU"), { refuse: "foreign", detail: "label" });
 });
 
 test("variants: the cheapest available one; a listing whose variants are different products is refused", () => {
@@ -686,6 +727,24 @@ test("an AI placement outside the wide price band, on another game's product or 
   assert.ok("refuse" in pickByAi(aiListing(), "cards.test", aiCtx({ inBandWide: () => false }), "US"));
   assert.ok("refuse" in pickByAi(aiListing(), "cards.test", aiCtx({}, { id: 523456, pass: true, reasons: [] }), "US"));
   assert.ok("refuse" in pickByAi(aiListing({ title: "Legends of the Force Display" , lines: ["swu"], refuse: undefined }), "cards.test", aiCtx({ products: new Map() }), "US"));
+});
+
+test("one card out of the product is refused by its id, by its title and by the AI pass, unless TCGplayer's photo proves the id (2026-12-23)", () => {
+  // The judge itself is tests/single-card.test.ts; here it reads any title that opens with this card's name.
+  const singleCard: PickContext["singleCard"] = (title) => (title.startsWith("Qui-Gon Jinn") ? "qui gon jinn" : null);
+  const refused = { refuse: "unfit", detail: "single card: qui gon jinn" };
+  const c: PickContext = { ...ctx, singleCard, inBand: () => true, inBandWide: () => true };
+  const title = "Qui-Gon Jinn - Legends of the Force Booster Pack";
+  const card = (over: Partial<ShopifyListing> = {}) => crawled(listing({ title, handle: "qui-gon-jinn-legends-of-the-force", ...over }));
+  assert.deepEqual(pickId(card({ handle: "qui-gon-jinn-612346" }), c), refused);
+  assert.deepEqual(pickByTitle(card(), c, "US"), refused);
+  const ai = new Map([[`cards.test|${title}`, { id: 612346, pass: true, reasons: [] }]]);
+  assert.deepEqual(pickByAi(card(), "cards.test", { ...c, ai }, "US"), refused);
+  // Without the judge each of them took it; with TCGplayer's own photo of the pack the title is not asked.
+  assert.deepEqual(pickId(card({ handle: "qui-gon-jinn-612346" }), ctx), { id: 612346 });
+  assert.deepEqual(pickByTitle(card(), { ...c, singleCard: undefined }, "US"), { id: 612346 });
+  assert.deepEqual(pickByAi(card(), "cards.test", { ...c, ai, singleCard: undefined }, "US"), { id: 612346 });
+  assert.deepEqual(pickId(card({ images: [{ src: "https://cdn.shopify.com/files/612346_in_1000x1000.jpg" }] }), c), { id: 612346 });
 });
 
 // ── Gap games: a sister's game at the stores its sister does not list (2026-11-18) ─────────────────

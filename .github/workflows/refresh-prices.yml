@@ -24,6 +24,7 @@ concurrency:
 
 permissions:
   contents: write
+  statuses: read
 
 jobs:
   # The import is timed to the build gate (owner's UX review, 2026-11-23, P0 2; freshness.yml says why). A SCHEDULED run whose
@@ -290,8 +291,18 @@ jobs:
             sleep $((2 ** i)); git pull --rebase origin main
           done
           exit 1
-      - name: IndexNow
+      # Bing and the engines that read its index hear about a page once it is live, never before (scripts/wait-release.sh, 2026-12-22):
+      # pinged minutes early, a new product's page was still a 404 and a changed one still its old self. Never fatal.
+      - name: Wait until the release is live
+        id: live
         if: success()
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: bash scripts/wait-release.sh
+      - name: IndexNow
+        if: success() && steps.live.outcome == 'success'
         env:
           INDEXNOW_KEY: ${{ secrets.INDEXNOW_KEY }}
           NEXT_PUBLIC_SITE_URL: ${{ vars.SITE_URL }}

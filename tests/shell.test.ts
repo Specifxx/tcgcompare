@@ -17,7 +17,7 @@ test("the shell is one header row over one centred column: no sidebar, no ad in 
   const layout = readFileSync("src/app/layout.tsx", "utf8");
   assert.doesNotMatch(layout, /max-w-shell|SideNav|navGroups|shopNav/, "no shell beside a sidebar");
   assert.ok(!existsSync("src/components/SideNav.tsx"), "the sidebar is deleted, not hidden");
-  assert.match(layout, /<main id="main" className="relative min-w-0 flex-1">\s*<PhoneTcgProvider [^\n]*>\s*(?:\{\/\*[\s\S]*?\*\/\}\s*)?<div className="page py-6"><PhoneTopAd [^\n]*\/>\{children\}<SiteBanner [^\n]*\/><\/div>\s*<\/PhoneTcgProvider>\s*(?:\{\/\*[\s\S]*?\*\/\}\s*)?<GutterAds [^\n]*sides="both" \/>\s*<\/main>/);
+  assert.match(layout, /<main id="main" className="relative min-h-\[100svh\] min-w-0 flex-1">\s*<PhoneTcgProvider [^\n]*>\s*(?:\{\/\*[\s\S]*?\*\/\}\s*)?<div className="page py-6"><PhoneTopAd [^\n]*\/>\{children\}<SiteBanner [^\n]*\/><\/div>\s*<\/PhoneTcgProvider>\s*(?:\{\/\*[\s\S]*?\*\/\}\s*)?<GutterAds [^\n]*sides="both" \/>\s*<\/main>/);
   assert.match(layout, /<DockAds /);
   assert.doesNotMatch(layout, /sidenav-w|fonts\.googleapis/);
   // One line under the header at most: the sale's strip in its season, else the release on pre-order (its link is in the Deals menu).
@@ -93,9 +93,9 @@ test("every navigation link points at a page of the site, and prices come first"
 
 // The minimal look (owner, 2026-11-13): the hero with no product, ONE tabbed shelf (the deals are one of its lists), the latest
 // sets, the one ad block, then the guides folded and the questions. tests/minimal-look.test.ts reads the rendered page.
-test("the homepage, in order: the banner hero, the rows with the guides after the best sellers (owner, 2026-12-20), the one ad block, the FAQ (owner, 2026-11-28)", () => {
+test("the homepage, in order: the banner hero, the rows with the guides after the one product row (owner, 2026-12-20), the one ad block, the FAQ (owner, 2026-11-28)", () => {
   const src = readFileSync("src/app/page.tsx", "utf8");
-  const order = ["<StoreHero", "</StoreHero>", 'kicker="Best sellers"', "<HomeGuides", "Today's top deals", 'title="Latest sets"', "<InlineAds ", "Frequently asked questions"];
+  const order = ["<StoreHero", "</StoreHero>", 'id="boxes-h"', "<HomeGuides", "Today's top deals", 'title="Latest sets"', "<InlineAds ", "Frequently asked questions"];
   let at = -1;
   for (const o of order) {
     const i = src.indexOf(o, at + 1);

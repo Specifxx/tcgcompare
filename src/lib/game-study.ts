@@ -1,7 +1,7 @@
 // Two data studies behind the guides, computed from the same committed files as every page, so the numbers in a guide
 // are today's (a guide's html uses {{study:...}} tokens, lib/post-render.ts). Pure over the catalogue: no network, no
 // request. Prices are TCGplayer's US market price in dollars and US store prices in dollars, never converted.
-import { priceOf, products, refCents, setById, summaryOf } from "./data";
+import { meta, priceOf, products, refCents, setById, summaryOf } from "./data";
 import { usStoreLow } from "./hub-snippet";
 import { LINES } from "./lines";
 import { money } from "./format";
@@ -10,6 +10,8 @@ import { shortName } from "./names";
 import { escapeHtml } from "./html";
 import type { GameLine, Product } from "./site-types";
 import { buyFact } from "./buy-guide";
+import { dayOf } from "./answer-lines";
+import { seoSet } from "./game-seo";
 
 const median = (xs: number[]): number => {
   const s = xs.slice().sort((a, b) => a - b);
@@ -59,7 +61,8 @@ export function boxRows(minBoxes = 5): BoxRow[] {
   return out.sort((a, b) => b.median - a.median);
 }
 
-export interface BoxBuyRow { line: GameLine; box: Product; storeCents: number; storeCount: number; ref: number }
+/** `backed`: a second US store sells it within a fifth of the cheapest price, so the price can stand alone in a sentence. */
+export interface BoxBuyRow { line: GameLine; box: Product; storeCents: number; storeCount: number; ref: number; backed: boolean }
 
 /**
  * Per game: the newest standard booster box a US store has in stock today (ties: the cheaper store price), its cheapest US
@@ -82,10 +85,26 @@ export function boxBuyRows(): BoxBuyRow[] {
       .sort((a, b) => b.rel.localeCompare(a.rel) || a.low - b.low);
     const top = cands[0];
     if (!top) continue;
-    out.push({ line, box: top.box, storeCents: top.low, storeCount: new Set(top.us.map((o) => o.source)).size, ref: refCents(top.box.id)! });
+    const stores = (max: number) => new Set(top.us.filter((o) => o.cents <= max).map((o) => o.source)).size;
+    out.push({ line, box: top.box, storeCents: top.low, storeCount: stores(Infinity), ref: refCents(top.box.id)!, backed: stores(top.low * 1.2) >= 2 });
   }
   return out.sort((a, b) => a.storeCents - b.storeCents);
 }
+
+/**
+ * The guide's first sentence: the newest box's price in each game named, in the order given (the games people ask about, chosen by
+ * the guide). A game with no box in stock today, or a price no second store backs, is left out; none left is an empty string.
+ */
+export function boxAnswer(rows: readonly BoxBuyRow[], ids: readonly string[], day: string | null): string {
+  const said = ids.flatMap((id) => rows.filter((r) => r.line.id === id && r.backed));
+  if (!said.length) return "";
+  const setName = (r: BoxBuyRow) => { const s = setById(r.box.setId); return s ? seoSet(s).name : shortName(r.box.name); };
+  const part = (r: BoxBuyRow) => `${money(r.storeCents)} for ${escapeHtml(r.line.short)} (<a href="/card/${r.box.slug}">${escapeHtml(setName(r))}</a>)`;
+  const last = said.length - 1;
+  const list = said.map((r, i) => (i === 0 ? part(r) : `${i === last ? (last > 1 ? ", and " : " and ") : ", "}${part(r)}`)).join("");
+  return `The newest booster box costs ${list}, at each game's cheapest US store ${day ? `on ${day}` : "today"}.`;
+}
+export const boxAnswerToday = (ids: string): string => boxAnswer(boxBuyRows(), ids.split(","), dayOf(meta()?.updatedAt));
 
 export function boxBuyTable(): string {
   const rows = boxBuyRows();

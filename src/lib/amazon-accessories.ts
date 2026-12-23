@@ -36,7 +36,11 @@ export const ACCESSORY_PLACEMENT = "amazon-accessory-qv";
 export const ACCESSORY_MARKETS: ReadonlySet<Market> = new Set<Market>(["US", "UK", "CA"]);
 export const ACCESSORY_XMAS_UNTIL = Date.UTC(2026, 11, 26, 13);
 
-export const showsAccessories = (market: Market | null | undefined): boolean => !!market && ACCESSORY_MARKETS.has(market) && !!AMAZON_STORES[market];
+export const accessoryEligible = (market: Market | null | undefined): boolean => !!market && ACCESSORY_MARKETS.has(market) && !!AMAZON_STORES[market];
+// SWITCHED OFF (owner, 2026-12-21: "get rid of" what performs badly, it "repels people"): the card-care picks drew ~0
+// recorded clicks in the 6-20 Dec read (/ops/non-row-ads-2026-12-20). Set true to restore; nothing else was removed.
+export const AMAZON_PICKS_ON: boolean = false;
+export const showsAccessories = (market: Market | null | undefined): boolean => AMAZON_PICKS_ON && accessoryEligible(market);
 export const accessoryXmas = (now: number = Date.now()): boolean => now < ACCESSORY_XMAS_UNTIL;
 
 /** The untagged exact-name search on the market's Amazon (/go tags it), or null where the picks are not shown. */

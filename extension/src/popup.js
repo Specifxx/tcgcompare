@@ -100,7 +100,7 @@
       li.append(a);
       const b = it.b?.[m];
       if (b && c != null) {
-        li.append(Object.assign(document.createElement("a"), { className: "buy", href: goUrl(res.home, b[1], b[0], m, pk.id, `${from}-buy`), target: "_blank", rel: "noopener sponsored", textContent: "Buy", title: `Buy at ${pk.stores?.[b[0]] ?? "the store"}` }));
+        li.append(Object.assign(document.createElement("a"), { className: "buy", href: it.d ? b[1] : goUrl(res.home, b[1], b[0], m, pk.id, `${from}-buy`), target: "_blank", rel: it.d ? "noopener nofollow" : "noopener sponsored", textContent: "Buy", title: `Buy at ${pk.stores?.[b[0]] ?? "the store"}` }));
       }
       if (opts.watch) {
         const rm = Object.assign(document.createElement("button"), { className: "rm", type: "button", textContent: "×", title: "Stop watching" });
@@ -143,7 +143,10 @@
     const r = await send({ type: "search", q, market: market() });
     if (!r?.ok) return;
     rowsOf(r.rows, r, "popup-search");
-    status(r.rows.length ? `${r.rows.length} match${r.rows.length === 1 ? "" : "es"} · tap one to compare every store` : `No match for “${q}”. Try fewer words.`);
+    status(r.rows.length ? `${r.rows.length} sealed match${r.rows.length === 1 ? "" : "es"} · tap one to compare every store` : `No sealed product matches “${q}”.`);
+    if (CONFIG.cardSearch) {
+      $("status").append(" ", Object.assign(document.createElement("a"), { href: tagged(CONFIG.cardSearch.replace("{q}", encodeURIComponent(q)), "popup-card-search"), target: "_blank", rel: "noopener", textContent: `Search single cards for “${q}” →` }));
+    }
   }
   $("q").addEventListener("input", () => {
     clearTimeout(t);
@@ -205,7 +208,10 @@
     $("shopsTip").hidden = true;
     if (r?.res?.single) {
       $("hereTitle").textContent = "On this page";
-      $("hereBody").append(Object.assign(document.createElement("p"), { className: "muted", textContent: "This looks like a single card. We compare sealed product: boxes, packs, bundles, decks and tins." }));
+      const p = Object.assign(document.createElement("p"), { className: "muted", textContent: "This looks like a single card. Open it on TCGplayer and we'll show its price there, or " });
+      const q = String(info?.h1 || info?.title || "").trim().slice(0, 80);
+      p.append(Object.assign(document.createElement("a"), { href: tagged((CONFIG.cardSearch ?? CONFIG.search).replace("{q}", encodeURIComponent(q)), "popup-card-search"), target: "_blank", rel: "noopener", textContent: "search our card prices" }), ".");
+      $("hereBody").append(p);
       here.hidden = false;
       return;
     }

@@ -82,13 +82,13 @@ export function Footer() {
               {SITE.supportEmail}
             </a>
           </p>
-          {/* Our Instagram (owner, 2026-11-29: one account for every card game, a daily price-check reel). A plain link,
+          {/* Our Instagram (owner, 2026-11-29: one account for every card game). A plain link,
               never a prompt. */}
           {SITE.instagram && <p className="mt-3 text-xs text-muted">
             <a href={SITE.instagram} rel="noopener" className="font-semibold text-ink underline decoration-line underline-offset-2 hover:decoration-ink">
               Follow @tcgprices.app on Instagram
             </a>
-            : a daily price check for every game.
+            : prices, releases and giveaways for every card game.
           </p>}
           <p className="mt-3 text-xs text-muted">
             <RateUsLink className="font-semibold text-ink underline decoration-line underline-offset-2 hover:decoration-ink">Rate us</RateUsLink>

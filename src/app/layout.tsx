@@ -41,6 +41,7 @@ import { NavBoost } from "@/components/NavBoost";
 import { AskSheet } from "@/components/AskSheet";
 import { adSearch, cardAds, sealedRailAds } from "@/lib/card-ads";
 import { ReturnBeacon } from "@/components/ReturnBeacon";
+import { VisitSignals } from "@/components/VisitSignals";
 import { XpRoot, XpSeen, XpSeenIf } from "@/components/Xp";
 import { XP_BOOT_SCRIPT } from "@/lib/xp";
 import { BX_BOOT_SCRIPT } from "@/lib/bx-boot";
@@ -107,6 +108,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     // The boot scripts stamp data-theme and data-season on this element before React hydrates; React must not report that.
     <html lang="en" className={`${display.variable} ${sans.variable} ${mono.variable}`} data-festive={CHRISTMAS_FESTIVE_LAYER ? "on" : undefined} suppressHydrationWarning>
       <head>
+        {/* Address-bar search: lets a browser add this site as a search engine (lib/opensearch.ts). */}
+        <link rel="search" type="application/opensearchdescription+xml" title="TCG Prices" href="/opensearch.xml" />
         <script dangerouslySetInnerHTML={{ __html: SEASON_BOOT_SCRIPT }} />
         {/* The test kit (lib/xp.ts): each live test's coin, and the CSS that draws the visitor's arm, before first paint. */}
         <script dangerouslySetInnerHTML={{ __html: XP_BOOT_SCRIPT }} />
@@ -144,7 +147,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               its menus down the left of every desktop page is gone; the page is one centred column (tailwind.config.ts max-w-page). */}
           {/* Retention lever 2 (2026-11-18): a returning visitor's first page of a day, only when something they looked at is cheaper. */}
           {SITE.priceAlerts && <SinceLastVisit wrap="page" />}
-          <main id="main" className="relative min-w-0 flex-1">
+          <main id="main" className="relative min-h-[100svh] min-w-0 flex-1">
             <PhoneTcgProvider tiles={railTiles.tcgplayer}>
               {/* Phones: the TCGplayer strip at the top, in the first screen (owner, 2026-12-10; PhoneTcgAds.tsx PhoneTopAd). */}
               <div className="page py-6"><PhoneTopAd allUrl={adSearch().tcgplayerUrl} />{children}<SiteBanner {...adSearch()} /></div>
@@ -174,6 +177,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <ShareArrival />
         <EmbedArrival />
         <ReturnBeacon />
+        <VisitSignals products={["card"]} />
         <BxTracker />
         <XpRoot />
         <XpSeen id="wt1" deep />

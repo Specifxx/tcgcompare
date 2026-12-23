@@ -12,7 +12,9 @@ import { GAME_TYPE_MIN, gameSealed, gameTypeHubs, gameView, hubItem } from "@/li
 import { gameHubDescription, gameHubTitleLadder } from "@/lib/hub-snippet";
 import { storeName } from "@/lib/share";
 import { todayIso } from "@/lib/preorders";
-import { priceOf, productsInSet, refCents } from "@/lib/data";
+import { meta, priceOf, productsInSet, refCents } from "@/lib/data";
+import { byMarket, dayOf, gameAnswer } from "@/lib/answer-lines";
+import { AnswerLine } from "@/components/AnswerLine";
 import { gameAnswers } from "@/lib/game-answers";
 import { money } from "@/lib/format";
 import { TileGrid } from "@/components/ProductTile";
@@ -58,8 +60,8 @@ export default function GamePage({ params }: { params: { slug: string } }) {
             <span className="game-logo mb-3" aria-hidden="true" style={{ backgroundImage: `url(${line.logo})` }} />
           )}
           <h1 className="font-display text-3xl font-black md:text-4xl">{line.name} prices</h1>
-          <p className="mt-2 max-w-2xl text-muted">{line.blurb}</p>
-          <p className="mt-2 text-sm text-muted">{v.sets.length} sets · {v.sealed} sealed products, compared across TCGplayer, eBay, Amazon and {SITE.stores.length} stores.</p>
+          <AnswerLine lines={byMarket((mk) => gameAnswer({ short: line.seo?.name ?? line.short, items: gameSealed(line).map(hubItem), day: dayOf(meta()?.updatedAt), today: todayIso(), storeName }, mk))} className="mt-2 max-w-3xl" />
+          <p className="mt-2 max-w-3xl text-sm text-muted">{line.blurb} {v.sets.length} sets · {v.sealed} sealed products, compared across TCGplayer, eBay, Amazon and {SITE.stores.length} stores.</p>
           {v.newest && <p className="mt-3"><Link className="btn-primary" href={`/sets/${v.newest.slug}`}>Newest set: {v.newest.name} →</Link></p>}
           <HubOffer products={gameSealed(line)} game />
         </header>

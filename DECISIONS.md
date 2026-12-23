@@ -3572,6 +3572,672 @@ accessible". The folded "Guides" line at the foot of the home page (three text c
 guides this site is the home of (a post with a sister-site canonical is left out), each with a real product photo (content/blog/
 photos.ts). A swipe row on phones, four across from lg. Products keep the first rows; plain links; no new data read.
 
+## The store fold test (f1) ended: every store shows (owner, 2026-12-20)
+
+The owner, 20 Dec: a price comparison site must show every store, not only eBay and TCGplayer; people should be able to click
+the other store prices without pressing "show more". f1's fold arm (18 Dec) hid every store but the cheapest behind "Compare N
+more stores" for half of visitors; its end in `lib/xp.ts` is now 2026-12-20T06:00:00Z, so the boot sets no `data-xp-f1` and the
+full list shows. Released at once on the owner's "Deploy anything urgently" ([owner-now]). Never hide store rows behind a click
+to raise the paid share again.
+
+## 2026-12-21: "Is this a good price?" for one product: pick it, type a price (owner)
+
+Owner, 21 Dec, approved the top growth ideas; this one is a sealed price checker that needs no link. `/tools/is-this-a-good-price/<slug>`
+for every sealed product: the visitor types the price they were quoted and picks their country; the verdict is `priceVerdict`
+(lib/link-check.ts, the link checker's own words) against the cheapest in-stock STORE; under it, every row that beats the price, eBay
+and TCGplayer first with an Ad tag, then every store cheapest first (lib/good-price.ts `cheaperRows`), then the full price table.
+Nothing fetched, nothing stored, no eBay call; the one event is `gp_check` {v, m}, no price. The server HTML carries the answer
+sentence and each country's bands (good / fair / typical / pay less), so an answer engine can quote it.
+- Indexable and in the sitemap only for the top 200 (lib/good-price-list.ts: sealed products ranked by the home page's demand ranking,
+  product page indexable, 2+ stores in stock). Every other sealed product's checker is `noindex, follow`, so a URL that leaves the
+  top 200 never 404s; a culled product's checker 301s to the hub. One CDN copy a day (CDN_PAGES).
+- The hub page gains a product picker (the 200, shipped with the page) and a plain-link list of all 200.
+- The entry line on product pages ("Quoted a different price? Check if it's a good deal") is A/B test gp1 (lib/xp.ts, 22 Dec-5 Jan,
+  sequential, goal buy, guard paid): half the visitors see it. If it costs buy clicks the 20 Dec early-cut rule ends it.
+
+## 2026-12-21: Losing A/B arms cut early (owner, 2026-12-20)
+
+Owner, 20 Dec: "if they're significantly underperforming, we need to cut them early ... the one that fucked everything up is not
+the answer." Under the cut rule (a variant 20%+ under the control on paid or buy clicks at p < 0.01, TCGEmpire experiments.ts
+`harmOf`), two tests end now and everyone gets the control: wt1, the winter look (buy clicks per visitor 48% lower pooled, 64% on
+Dex, a second page 37% lower) and tt1, the "or TCGplayer $…" tile line (buy clicks 49% lower, paid 38% lower; Dex and MTG only).
+Their `end` in `lib/xp.ts` is 2026-12-21T02:00Z; past it no boot draws an arm.
+
+## 2026-12-18: Address-bar search (OpenSearch)
+
+Bill asked how to get people to check us instead of Google. `/opensearch.xml` (lib/opensearch.ts, one static file) and a
+`<link rel="search">` in the root layout let Chrome, Edge and Firefox add the site as a search engine (type the address,
+press Tab, search). The template is the page the site's own search box opens, tagged `utm_source=browser-search` so these
+searches are counted (Vercel query params). No suggestions endpoint: it would be a function per keystroke.
+## 2026-12-18: The extension in Edge and Firefox too
+
+Part of the "first place people check" pass (Bill). The Chrome zip is also the Edge Add-ons upload; `build.mjs --target firefox`
+writes an event-page build with a Gecko id and a no-data-collection declaration (`web-ext lint`: 0 errors, 0 warnings).
+background.js loads its helpers only where `importScripts` exists. Both accounts are free; Bill signs in and uploads
+(extension/sites/tcgprices/stores-edge-firefox.md). `EDGE_EXTENSION_URL` / `FIREFOX_EXTENSION_URL` switch on the /extension buttons.
+
+## 2026-12-18: The extension prices single cards too, and is renamed "TCG Prices: Card & Sealed Price Checker" (1.4.0)
+
+Owner (18 Dec): "the tcgprices extension shouldnt be called sealed price tracker because it should track anything tcg related,
+cards included". Renamed everywhere (manifest name and description, store copy in `extension/sites/tcgprices/listing.md`, the
+/extension page, privacy). On a TCGplayer page whose id is not a sealed product in extension.json, the extension now finds the
+card in TCG Prices Singles' bucket file `/singles/api/open/cards/<id % 512>` (tcgsinglesdb DECISIONS.md 2026-12-18): about 650
+priced cards from every game per file, so our server never learns which card a visitor opened (the extension's promise that
+nothing about browsing leaves the browser stands). Exact id only; a card is never matched by title on other shops (the matcher
+still calls a single card a single card, and the popup now links our card search instead). A card is weighed against
+TCGplayer's market price, never the page's lowest listing (any condition); store rows are Near Mint, US only, and link straight
+to the store (unpaid, nofollow: `it.d`). Watching a card re-reads its bucket at each check (at most 40 cards a run).
+
+## 2026-12-21 — A leaner home page (owner: "yes pls lets do some cutting ill take all your reccs and just deploy it urgently")
+
+The homepage review found the page stacking a dozen blocks before the game list. Cut, all in `src/app/page.tsx`:
+- ONE product row: the most in-demand boxes and cases first (owner, 2026-12-18), then the best sellers it lacks, never a product
+  twice (`mergeShopRow`, `lib/home-layout.ts`, 14 products). The separate "Best sellers" row repeated the same boxes.
+- "Pick your game" lists the first eight games (site.config order) and one "All N games" link on every width (`HOME_GAMES`); the
+  game bar under the header still lists them all.
+- A pre-order row with fewer than three products is left out (`PREORDER_ROW_MIN`): the hero pill and the strip already link it.
+- Penny is one line inside the hero (`MascotGuide compact`: a small Penny and "Try:" with the examples, no speech bubble), here and
+  on Rift and Dex. The flagship sister row (2026-12-17), ad rails, deals, guides row and every price list are unchanged.
+- The read: `home_layout` {v: "lean-2026-12-21", k: "seen" | "buy"} (once a visit on the home page, and each buy click in a visit
+  that saw it; buy_click is at Vercel's 16-property cap). Compare buys per seen visit, and buy clicks per home visitor 14-20 Dec vs
+  22-28 Dec, on 29 Dec. Released urgently on the owner's word.
+
+- 2026-12-21: the leaner home release went out with [owner-now] (the owner said "just deploy it urgently"; the 12-hour code gap had skipped the merge).
+
+
+## 2026-12-21: Amazon card-care picks switched off (owner: get rid of what performs badly, it "repels people")
+
+The accessory picks (strip above the price table, quick-view row, the older card under the rows) drew about 0 recorded clicks
+in the 6-20 Dec non-row ads read, while every pick took space beside the prices. `AMAZON_PICKS_ON = false` in
+`lib/amazon-accessories.ts` turns every one off through `showsAccessories`; `accessoryEligible` keeps the old market rule and
+the render tests skip while it is off. Set it true to restore. Amazon rows in the price table are unchanged.
+
+## 2026-12-21: the top banner ad is gone, and phones see the products sooner
+
+Owner, 21 Dec: a visitor opened the site on a phone and saw "a search bar and 21 things I could either click or toggle" before any
+product, which "made me not want to delve further"; then "The top banner ad … adds nothing … we probably should just get rid of it
+completely". The compact top ad strip of 2026-12-10 is switched off for good (`PHONE_TOP_ON = false`, the same switch pattern as the
+other ad switches; set it back only with the owner). It is not moved anywhere else: phones keep the price rows' paid links and the
+quick views. Where the home hero had extra rows on phones (the season line, Penny's "Try" chips, the market flags, the rating line and
+the sister-sites row), they now show from md (768px) up only, so a phone shows the title, the search, one row of ways in and then the
+products. The header keeps the market switcher and the search.
+
+## 2026-12-22: Nothing uninvited floats over the page any more (owner: "I want all the intrusive stuff removed")
+
+After the pop-ups (2026-12-20) and the top banner (2026-12-21), a live check of every site still found cards that open on their own
+over the page. Off here behind a hard `false`: the sign-in slide in the corner (`SIGNIN_CORNER_ON`) and the deals bubble, db1 ended early (`DB1.end` 2026-12-22T01:00Z); the return and leave nudges were already off. What stays: ads inside the page (price-table rows, in-page rows and
+strips), the bottom nav, the product page's buy bar, and alerts or sign-in a visitor asks for. Turn any back on only with the owner.
+
+## 2026-12-22: Visit signals: steps to a buy click, real page speed, searches that find nothing (owner: "collect more data and keep improving")
+
+We counted buy clicks and page views but not where a visit stops, and robots that only load a page hid it. One visit in three now
+sends (`lib/visit-signals.ts`, `components/VisitSignals.tsx`, the same files on DexCompare, MTG Compare, TCG Prices, OP Compare and
+RiftCompare): `visit_step` {k: "<phone|desk>:<landing page>:<step>", w: 3}, each step once a visit (`act` is the first real tap, key,
+scroll or mouse move, so rates are out of people), and `page_speed` {lcp, inp, cls}, bucketed, once a visit for the page it landed on.
+Searches that find nothing reach Vercel on every one of the five, through `missWords`, which sends nothing when the words hold an
+email address or a long number. No id, no URL, nothing kept past the tab, no visible change. RiftCompare reads them once a day into
+the Monday report's "What the data says, what we change" list. Never add a step or page class without keeping every key under 100
+(Vercel answers 100 groups a query; `tests/visit-signals.test.ts`).
+
+## 2026-12-21: Measured shipping on the store rows; "Price + shipping" or "Item price"; the low and median on one basis
+
+Reddit feedback (owner's reddit-feedback.md, item 3): a buyer found US$20 shipping on boxes a post listed at item price, enough to
+change which deal wins. The table already ranked by delivered total, but only eBay rows carried postage: every store ranked by item
+price. The sisters' measured shipping (data/shipping/borrowed.json, 983 stores, used only by Best Basket since 2026-11-25) now reaches
+the product page, the quick view and the good-price page (`lib/store-shipping.ts`, `tests/store-shipping.test.ts`):
+
+- A store row gets the figure for ONE item at its own price (`quoteAt`): matched by host and market, in the market's currency,
+  measured within 30 days. A free-over-$X threshold counts only when the measured cart at or under this price was quoted free; under
+  the store's cheapest measured cart there is no figure. Across addresses it is a range: ranking and "from" totals use the cheapest
+  address, the row shows the range. A row with its own postage (eBay) is never re-priced; TCGplayer, eBay and Amazon get nothing.
+  Added when the page renders from the bundled file: no fetch, nothing stored. Tiles, alerts, the feed and JSON-LD are unchanged
+  (item price).
+- "Price + shipping" (default) / "Item price" switch over the rows (`lib/ship-mode.ts`, localStorage `ship-mode1`, event
+  `ship_mode`), shown only where a row is measured. The paid rows stay pinned on top in both orders.
+- A store with no measurement says "Shipping unknown", ranks after every known total, is left out of the delivered low and median,
+  and is never called the cheapest delivered (the pill reads "Lowest price" when the cheapest is not on a delivered basis).
+- Over the rows: "Lowest delivered $X · median $Y across N stores · lowest is Z% under the median · M more with shipping unknown"
+  (`priceSummary`), on the item basis in "Item price" mode. Under the rows: where the figures were measured to, when, before tax.
+- No "good deal" tag from the table alone: the lowest of a long list is nearly always 10%+ under its median, so it would say nothing.
+
+## 2026-12-21: A shared link can name its region (?m=)
+
+Reddit feedback: a link shared with UK prices opened in the reader's own region. `PrefsProvider` now honours `?m=US|UK|CA|AU|EU|SG`
+for that visit only (read in the browser, never on the server, so cached pages and canonicals are unchanged) and never overwrites the
+visitor's saved choice. Post kits can add `&m=UK` to a UK post's link.
+
+## 2026-12-22: Pages that hold still, lighter pictures, more life
+
+Owner: "surely opus 5.6 can further help improve other areas of the website", then "easier to use and more inviting and more
+dynamic", with page visitors as the first goal. An audit of Rift, Dex, MTG, TCG Prices and OP (Playwright in Actions, phone at 4x
+CPU slowdown and desktop, axe) set the list. The page body and the pages drawn in the browser keep their height while they load, so
+the footer no longer jumps. The share button says "Share" from the first paint (its "get a deal" label test ended: the longer label
+pushed the price table down on phones; the deal itself stays for everyone). Discord and Telegram buttons, the vote buttons and small
+dots and arrows meet contrast and tap sizes. The search page (the worst jump of the five sites, 0.69 on a phone) holds its place
+with a skeleton. "Watch this price" shows to every visitor from the first paint: half of them had seen no button since 18 Nov, in a
+test nobody read after 2 Dec.
+
+## 2026-12-22: The live checks always run
+
+The monitor's live checks (home page, `/sealed`, eBay's account-deletion endpoint) were skipped as amber because they waited for a
+repository variable, `SITE_URL`, that was never set after launch. On 21 December, 12:04 to 22:07 UTC, Vercel's Bot Protection was on
+"challenge" and turned away about 4,000 of eBay's account-deletion notices; eBay disables a key whose endpoint stops answering, and this
+site's key also feeds WargameCompare. No alarm fired. The checks now always run against the site's own host and need no variable. The
+"Retired card URLs redirect" check is gone: it was YGO Compare's and reads a file this site never had. Bot Protection is back on "log"
+and stays there (TCGEmpire DECISIONS.md, same day). `tests/ops-status.test.ts`.
+
+## 2026-12-22: Held back from Google is not held back from everyone
+
+`robots: noindex` speaks to every engine: Bing (Copilot), ChatGPT's own search index, Brave (Claude) and Perplexity drop the page too.
+Our gates were written for Google: the stock gate on single cards (2026-12-14, 60,310 released cards down to 1,422 and 2,316 sets down
+to 342) and the sister-site gate on sealed products (2026-11-18: two of our hosts must not compete for one product in Google). They now
+say noindex to Googlebot by name (`lib/robots-meta.ts` `robotsFor`) and leave the page open to the rest.
+
+- Why it matters: most ChatGPT answers come from its own index and open no page at all, so a page it may not list cannot be named.
+  Visitors from ChatGPT here fell 88, 65, 53, 45 a day in the four days after the stock gate shipped, while DexCompare and MTG Compare
+  held. Among the 250 pages its crawler read most in a day, 11 reads were of open sealed products and none of a held-back one.
+  Evidence, not proof.
+- Google sees no change: the strictest rule that names it applies, and the sitemaps are as they were. "everyone" adds no robots key at
+  all, because `robots: undefined` drops the layout's large-image tag (the singles pages open to Google had lost it).
+- Still hidden from every engine: single cards the import has not released or worth under US$1, page 2 and on of a set, the six games a
+  sister site serves in the singles (`index: false`, the owner's call), pack inserts, and sealed products with under two stores.
+- IndexNow (Bing and others, never Google) now sends the pages open to them. Read about 5 January: ChatGPT visitors on `/singles` and on
+  sister-game products, and Bing's indexed count (541 on 22 Dec). `tests/robots-meta.test.ts`, `tests/singles-index-gate.test.ts`.
+
+## 2026-12-22: An AI assistant that opens a buy link lands on our product page
+
+Owner: "we need ai agents to come to our websites first before going directly to the merchant". In the 24 hours to 02:00 UTC on 22 Dec
+ChatGPT's page reader opened 131 of this site's `/go` buy links (721 on DexCompare). Each one handed it the shop's page, and a reader
+that ends on the shop's page names and links the shop, not us.
+
+- `lib/ai-reader.ts` names the READERS: they fetch a page to write an answer or build an index (ChatGPT-User, OAI-SearchBot, GPTBot,
+  Claude-User, PerplexityBot…). `/go` sends one to the product page the button sits on. A browser an assistant drives for one person
+  (Google-Agent, Claude-Agent, ChatGPT's own, which looks like Chrome) is not a reader and goes to the shop exactly as before.
+- **The redirect picks by visitor, and the owner chose that** (his card, 22 Dec: "Yes, send AI readers to our page", which said the
+  link picks by visitor type, that some call this cloaking, and that it holds even when the assistant's user asked for the store).
+  The page itself is the same for everyone, with every store, price and link on it. `/go` is disallowed in robots.txt and noindex, so
+  no search result changes. A person's click is unchanged. To undo it, delete the `isAiReader` line in `app/go/route.ts`.
+- MTG Compare links straight to its stores and is left as the comparison. Read about 5 January: ChatGPT visitors for each page it
+  opened (before: DexCompare 2.9%, MTG Compare 2.9%, TCG Prices 3.7%). `tests/ai-reader.test.ts`.
+
+## 2026-12-22: The clean look: one ink, no glow, a menu you can read (Bill: "very clean websites … less like AI slop")
+
+Bill, 22 Dec: "i want these websites to look less like AI slop and more like state of the art with no bugs", "visitor friendly first",
+"apple and google's selling point is that they are clean and easy to understand. We want to be the same". The rules, on DexCompare, MTG
+Compare, TCG Prices and RiftCompare:
+
+- The styles are one block at the end of `globals.css` (`clean-look:start … end`). To undo it, delete the block.
+- Headlines are one ink; labels are words, not small spaced capitals. No glows, rings, dot grids or colour washes behind a page, and no
+  card lifts under the pointer. The brand colour is for what you can press.
+- The phone menu is one list of groups; tap one to open it. The second "Sign in" link in it is gone.
+- The dark shop banner stays (owner-approved, 28 Nov), flat. The saving badge is dark green words on white. `header {}` no longer puts a
+  line under every page's title.
+- Nothing changed in the URLs, titles, headings, prices, ranking, ads or structured data, nor in the palette (test th1 runs to 2 Jan).
+- The approved slogan "Every price. One look." opens the home page's sentence.
+
+## 2026-12-22: A booster TCGplayer gives a card's rarity is still a booster
+
+"Chromatic Ascension Booster Pack" (710674, DBS Masters, US$5.85) had no page from its release on 27 Nov, while its box and case
+did: TCGplayer lists it with the rarity "Common", and `focusCatalog` treats a sealed listing with a rarity as a single card filed
+among the sealed. The rarity is now ignored for a listing with no card number whose name ends in Booster Pack, Booster Box or
+Booster Display, or their case (`isBoosterName`, `lib/import/tcgcsv.ts`). A real single ("Fire Energy", a prize-pack promo) keeps
+its rarity and stays out. `tests/sealed-type.test.ts`.
+
+## 2026-12-22: Crawl audit: pages Google can read whole, and reach
+
+Bill: "I want fully optimised for crawling", and visitors first. From a crawl of the network's sites as phone and desktop Google.
+
+- **Long lists are sent once.** A list drawn by a server component goes out twice: as HTML, then again as React's data. Google reads only the first 2 MB (uncompressed) of a page. /sealed/booster-pack was 2.8 MB and /sealed/booster-box 2.3 MB; they are now 1.75 and 1.46 MB. The rows are now a `"use client"` component fed plain values: the server still writes the same HTML, but the data is only the values. Keep long lists that way; `tests/long-lists.test.ts`.
+- **The seasonal pages have a way in.** /boxing-day, /january-sales and /lunar-new-year were in the sitemap with no followed link to them. The Deal Finder links whichever is in season (`salesInSeason`), as one quiet text line.
+- **Google can fetch "the cards worth pulling".** The browser asks `/singles/api/open/group/<id>` for it and robots.txt blocked that path, so Google drew product and set pages without the list. That one path is now allowed under `*` (noindex, a day in the CDN); the long-tail bots' rule is unchanged.
+- **No link to a type hub that does not exist.** `sealedHref` answers null for a type outside `SEALED_ORDER` ("Bundle" linked /sealed/bundle, a 404).
+
+## 2026-12-22: Search puts what people want first, and the desktop home page no longer scrolls sideways
+
+Live pass, 22 Dec. Two things a visitor meets in the first ten seconds:
+
+- **Search.** Products that matched the words equally were ordered by price, so "booster box" opened with a US$4,051 box from
+  2022, then six more four-figure boxes; the newest sets' boxes were not on the list. The tie-break is now how wanted a
+  product is (`rankProducts`, lib/home-rank.ts: views, buy clicks, stores in stock, how new), built once per instance. The
+  words still decide first; cases still rank under the box unless asked for. The game's name is part of a product's search
+  words too ("one piece booster box", "yugioh tin", "mtg bundle" found little or nothing before).
+- **Home, desktop.** The page scrolled 199px sideways into empty space. The cause was `.hero::after`, a rotated ring pattern
+  hanging 19% past the hero's right edge, on a panel whose overflow is visible. The home panel no longer draws it; any other
+  hero clips it (`overflow-x: clip`).
+
+## 2026-12-22: Primepull TCG removed and blocked
+
+Owner, on the decision card: "Remove and block it". It takes only Zelle, Chime, Revolut, Apple Pay, Wise, bank transfer or crypto, with payment instructions sent after the order; it names no address or
+owner; it has a US$350 minimum order our rows never showed; and it sat at a median 70% of the other US stores on the 59 products we
+could compare. No buyer complaint was found, so no page calls it a scam: it is simply absent.
+
+It is in `data/store-blocklist.json` (the import, the vetting and the probe all read it) and out of `data/crawl/own-stores.json`.
+DexCompare drops it the same day, so no sister feeds its prices here. Its rows leave with the next import.
+- `/stores/primepulltcg` redirects to `/stores` (`RETIRED_STORES`, `lib/store-pages.ts`): a page we published never 404s.
+
+## 2026-12-22: The first line under a heading is the answer
+
+Owner: "we need to focus" on AEO. Free ChatGPT answers mostly from its own index, which keeps a page's address, its title and about 200
+characters from the heading on, and opens no page in nine of ten of those answers (Peec and RESONEO studies, 2026). Our set, pre-order
+and game pages spent those characters on "Every TCG store we track with a … listing, cheapest first". They now open with today's answer:
+"Cheapest Pokémon Flowing Fists pre-orders in the US, checked by TCG Prices on 21 December 2026: Booster Box US$149.97 at Larry's Game
+Store, …. Out 6 February 2027."
+
+- Where: `/preorders` and its releases, `/sets/<set>`, `/games/<game>` and its types, `/card/<product>` (the same sentence as before, moved
+  to straight after the name, from 640px up as before) and the singles' game, set and card pages. Titles, headings and links are unchanged
+  (the core update freeze to 25 Dec).
+- `lib/answer-lines.ts` writes them from what the page already shows. Never a TCGplayer, eBay or Amazon price as a store's, never a stale or
+  converted one, never a pre-order as in stock; no store with it says so and gives TCGplayer's market price, named as that. Our name stands
+  in the line because those pages' titles do not carry it, and an answer can only credit a name it was given.
+- The HTML carries the US line; a visitor elsewhere sees their own market's (`components/AnswerLine.tsx`). The longest of the six versions
+  holds the height and a changed line is a new element: without that the pre-order page jumped 0.17 on a UK phone (0.002 now).
+- The pre-order page's "booster box on TCGplayer" read the first box filed in the set, the US$420 Collector Booster on Nauctis; it is
+  the plain booster box now (US$122).
+- Read about 5 January against MTG Compare and DexCompare, which got the same lines today: ChatGPT visitors for each page it opened (3.7%
+  here before). `tests/answer-lines.test.ts`.
+
+## 2026-12-22: A shop that posts nothing is not the cheapest shop
+
+Larry's Game Store was the cheapest shop here on 150 products and named in the first line of the Flowing Fists pre-order page. Its banner
+says "We are currently doing in-store pickup only. We are not shipping any orders." Gamer's Gauntlet (55), Cosmic Games (29), Columbus Card
+Shop (25) and Game Realm (8) are the same: a feed and a cart that look normal, and no way for a visitor to buy. DexCompare and MTG Compare
+found them the same day (their DECISIONS.md) by opening a page of every shop they read.
+
+- Both now publish the shops whose own words say no online orders, or in-store pickup only: `data/public/closed-shops.json`, shop key and
+  when it last said so. `closedShopHosts` reads the two lists by host and `sellOutClosedShops` writes every row of those shops as sold out,
+  whichever sister or crawl it came from (`lib/import/sisters.ts`, called by `scripts/import-all.ts` before the vetting). No shop is
+  visited from here for it. An entry over 72 hours old is forgotten, and a missing file closes nobody.
+- Their Magic and Pokémon rows arrive sold out from the sisters anyway; the list is for the other games: 108 of the 285 products and
+  markets these shops led. `tests/closed-shops.test.ts`.
+
+## 2026-12-22: The Hot 100 opens on its chart
+
+Bill: "we need to 1. understand why our sites wer eperforming well before / 2. Implement changes to help us reach a higher peak". The
+best week the sites had came from ranked lists opened on a phone, so every such list was opened on one. DexCompare, MTG Compare and OP
+Compare's charts changed the same day.
+
+- Here a phone met three product cards, the email box, then names cut at two lines with no picture and no price that moved. The chart
+  now starts under the heading (first row 221 px down): photo, whole name and game, TCGplayer's market price, the rise, and Buy with the
+  cheapest copy in stock in the visitor's market. "Shop the top risers" stays from 640px up. The email box stands after the tenth row
+  (`HOT_FIRST`); the share button and how it works stand under the lists. The drops are drawn the same way.
+- The dear row is real. "FINAL FANTASY - Collector Booster Display Master Case" shows US$48,000 because that is TCGplayer's market
+  price, and Buy US$50,000 is its lowest listing there.
+- Title, heading, description and address are unchanged. `tests/hot100.test.ts`.
+
+## 2026-12-22: Bing hears about a page when it is live, and again when it says something new
+
+- Owner, 22 December: AI answers matter ("we need to focus"), then "what about yahoo and bing". Copilot, Yahoo and most of DuckDuckGo
+  answer from Bing's index, and IndexNow is how a site tells Bing that a page changed. Google does not take it.
+- What was wrong. The ping ran minutes after the data commit, before Vercel had built it: a new product's page was still a 404 and a
+  changed one still its old self. The 49 pre-order pages, `/sealed/<type>` and most other lists were never on its list. A set, game or
+  type page was sent once and never again, though its prices change every day; and today's new first line on every page would have gone
+  unsaid.
+- Now (`scripts/indexnow-submit.ts`) the list is the sitemap itself plus the set and product pages open to these engines but held back
+  from Google: 4,540 pages. Set, pre-order, game and type pages go again when their first line names another price or shop or is worded
+  anew (its day left out), guides when edited, the home page and the lists of the day's prices once a day, products when their cheapest
+  US store price moves 5% as before, and every product once when the sentence they all carry is worded anew. Still never everything on
+  each refresh, still at most 1,000 a run: this first round takes five runs, a day and a bit.
+- `scripts/wait-release.sh` holds the ping until Vercel says this run's own commit is live (at most 25 minutes). Not live: nothing is
+  sent, nothing is recorded, and the pages stay due. The ops check "Bing ping" is amber after three days without an accepted ping.
+- Read around 5 January in Bing Webmaster: indexed pages (541 on 22 December) and Copilot citations (66 in the week to 20 December).
+
+## 2026-12-22: Released the same day, on the owner's yes
+
+The owner asked for one urgent release of everything merged on 22 December ("When all pending tasks are done do an urgent deploys of all
+these changes"), rather than waiting for the next scheduled build. This entry is that release; no code changes with it.
+
+## 2026-12-22: Every page fits its window
+
+After the day's release every kind of live page was opened at 13 widths, from a 320px phone to a 1440px computer: 53 pages of 35 kinds
+here. Three were wider than the window, so the page slid sideways: the two sale pages by 15px at 320px, and `/data` by 10 to 50px on
+phones up to 360px.
+
+- The sale list was a bare `grid`, whose one column is as wide as its widest row (the email box inside it). It says `grid-cols-1` now,
+  and a row's word column `minmax(0,1fr)`: both shrink.
+- `/data`'s credit line is one long piece of code; it breaks now.
+- `tests/fits-the-window.test.ts`. No words, links or addresses changed.
+
+## 2026-12-22: The quick view's first screen shows a whole shop button
+
+Measured on the live site on 22 Dec (iPhone SE 375x553, iPhone 390x664, tablet, laptop 1366x657) after the "View deal at" button left the quick views: on a phone the first screen of the panel had no whole shop button. Here the name, Share, a 120px band for the photo and the table's summary filled it. Now on a phone the photo is a 64px thumbnail beside the name and the full-page button at the foot is slimmer; from sm nothing changed. No button and no ad was added. Measured on a local run of TCG Prices: 2 whole buttons at 320 and 375px, 4 at 390px, 7 on a tablet, 3 on a laptop.
+
+## 2026-12-22 — The home page opens with prices
+
+We counted which pages ChatGPT opens for its users (Vercel's own request counts, 24 hours to 07:00 UTC, 988 on this site). `/` was the
+page it opened most, 55 times, and the first-line change of the same day had not reached it: it said how many stores we read, and an
+assistant's index keeps about 200 characters from the heading on. The same is true of `/sealed` and the sale pages, four days before
+Boxing Day.
+
+- **`/` and `/sealed`** (`lib/home-line.ts`, `wantedAnswer`): "Cheapest in US stores, checked by TCG Prices on 22 December 2026: MTG Star
+  Trek Play Booster Display US$104.95, Pokémon Delta Reign Booster Box US$149.99, One Piece The Dominance of God (OP18) Booster Box
+  US$149.99." Three games, in the order the hero links them, each with the box people open most that a store in the visitor's market
+  has in stock (the plain box of its three most opened, not the Collector one). Never "the cheapest box": that is often a listing filed
+  as the wrong product. The owner's "Every price. One look." stays first and "Every store we track is listed, paid or not" stays last.
+- **The sale pages** (`saleAnswer`) name one deal in each of the page's first three countries, for Boxing Day Australia, the UK and
+  Canada: the deal people want most, against the middle of five or more stores. Never the widest gap, the likeliest wrong listing. The
+  page then says when the sale is; what the day is and how the page is made moved to "How to read this" at its end.
+- A site of one game (SWUCompare, FabCompare) names its one box and the store.
+- Corrected the same day: the box's price is its cheapest row in stock today. It was the shelf's cheapest row, which counts pre-orders
+  (sold-out ones too), so one shop still taking pre-orders dropped a box from the line. And a product whose name already says its set is
+  named once ("Armory Deck: Boltyn").
+- `/` is a static page: the HTML carries the US line and the browser swaps in the visitor's market, with the longest line's height held.
+- Titles, headings, descriptions and links are unchanged (the core-update freeze ends 25 Dec). `tests/answer-lines.test.ts`. Read about
+  5 January: `ai-reads.json` (TCGEmpire, branch `ai-reads`) counts the opens a day.
+
+## 2026-12-22: A sister's photo is checked against TCGplayer's own row
+
+DexCompare's and MTG Compare's products reach this site by the TCGplayer id in their photo. DexCompare is joining its split pages into
+one page a product (CompareEmpire #725), and four photos would then stand on two of its pages each: an id two products share prices
+neither, so those shops would have gone from this site.
+
+- A photo can also be wrong. DexCompare's page of ONE 30th Celebration mini tin still has the photo of the Sam's Club four-pack, so that
+  four-pack stood here at US$29.99, one tin's price, against TCGplayer's US$57.
+- Now (`tcgIdsOfProducts`, `lib/import/sisters.ts`) TCGplayer's own price row on the sister's page settles it, still an id and never a
+  title. The photo's id is not the product's when the row of that id stands on another product. A product on a shop's photo is read by
+  its own row. An id two products still claim prices neither. A product whose photo and row name two versions of the same box (Chilling
+  Reign's two Elite Trainer Boxes) keeps the photo's, as before.
+- Measured on both sites' data of the day and on a rehearsal of DexCompare's joined pages: no product here changes to another id. 17 of
+  DexCompare's products and 12 of MTG Compare's are read that were not, each read by hand: the Flowing Fists, Nauctis and Darkhold
+  Destiny cases, the Mega Charizard X and Y tins, the Ascended Heroes and Zarude two-pack blisters.
+- The Booster Box Index (`scripts/box-index-edition.ts`) reads New Zealand by the same rule. `tests/sister-tcg-ids.test.ts`.
+
+## 2026-12-22 — The Hot 100's link picture shows the products, and guide photos that exist
+
+A Reddit link post shows its title and one picture. MTG Compare's Hot 100 brought 4,717 phones from one post in November, so the picture is
+part of the post. We opened the link picture of 53 pages here.
+
+- **`/hot-100` drew names in small type that ran over themselves.** It is now three rises beside three drops, each with TCGplayer's photo,
+  its change and its price, in the shop's own light look (`lib/og/list-card.tsx`; Archivo and IBM Plex Mono as static woff files, because
+  the drawer reads neither woff2 nor variable fonts). The rows are the page's own (`hotChart`, `hotDrops`), it is drawn once a day, and a
+  photo that fails leaves its place empty. `/movers`, the Deal Finder and product pages stay text only: one picture a page would be tens of
+  thousands of PNGs (the cost rule of 8 November).
+- **12 guides pointed at products TCGplayer has no picture of** (new boxes and pre-orders: Ignition of X, Umamusume, Gurren Lagann, the
+  Flowing Fists case), so `/blog`, the home page's guides and eight link previews showed a broken picture. The catalogue already knows
+  (`image: null`). A guide whose box has no picture yet shows its set's own cards: Ignition of X its chase cards, the star-rarity guide the SR
+  and the SR*** of the one Rem it writes about, the card-number guide the three games' cards.
+- **Both Flesh and Blood guides showed a Dragon Ball box**, and now show Flesh and Blood's.
+- `tests/blog-photos.test.ts` fails on a product without a picture and on another game's product; `tests/hot100.test.ts` pins the picture.
+
+## 2026-12-22: A title that ends in a language code is that language's print
+
+After Lorcana Compare's check of the day (94 prices on English pages were French, German, Italian, Japanese or Chinese boxes) we looked for
+the same here, over every in-stock store row whose web address names a language, and read the shops' own pages.
+
+- The sisters' rows are clean at the top: apart from Lorcana Compare's, which go with its next run, none was the lowest price in a country.
+  **Our own crawl's were not:** a German "Icons 2027 Edition: Starter Box - DE" at EUR 24.99, a French "Riftbound Origins - display 24 boosters - FR JCC"
+  at EUR 125 (the English box is EUR 149.90), "Armory Deck: Boltyn - ITA" at EUR 29.90, "... Kayo - FR" and "... Twin Suns Deck DE" were each
+  the lowest price in Europe on the English product's page, so also on Flesh and Blood's and Star Wars: Unlimited's own sites.
+- `isForeign` knew the languages' names and a code in brackets, never a code that simply ends the title. It does now (`FOREIGN_END`): a
+  code in capitals, after a dash or bare, with or without "JCC" (French for TCG). A title that says English as well is left alone, and so is
+  a bare "IT" ("CAN YOU MAKE IT").
+- Only refuses. On 158,644 shop titles of DexCompare, MTG Compare and Rift Compare it refuses three more, all Spanish prints, and none of
+  the 5,051 catalogue names. Not a web-address rule: Gamers Academy sells the English "Against the Odds" deck at an address ending "-de-kopie".
+  `tests/match.test.ts`, `tests/crawl.test.ts`.
+
+## 2026-12-22: A shop that says "Langue : Française" on the product's page sells the French print
+
+The rule above reads titles. OP Compare's cheapest "OP-13" box in Europe turned out to be a French one whose title is plain and whose page
+says "Langue : Française", so we read what the 1,042 shops of our own crawl say about language anywhere in a listing (a read-only run over
+253,867 listings, 22 December).
+
+- **Three places are right every time**, and the crawl now refuses a listing by any of them (`foreignPrint`, `lib/import/crawl.ts`): a label in
+  the page's text ("Langue : Française", "Sprache: Deutsch"; `foreignByLabel`), the only option a listing has ("Japonés"), and a French or
+  German article number ("2026-BT30-FR"). A title in the other bracketed codes, "(ITA)", counts as a title does. `products.json` already
+  carries the page's text, so no shop is asked for anything more.
+- **Tags are not read.** They were wrong about as often as right: "Japanese" on Weiss Schwarz boxes titled "English", "Castellano" on a Star
+  Wars pack titled "(Inglés)", "Giapponese" on One Piece boxes titled "(EN)". A shop files a whole game under its tag.
+- A title that says English outranks all three: one shop's English "Omens of the Third Age" display carries the French article number it was
+  copied from. "-ES" is not read as Spanish: "DBS-BE14-ES" is an Expansion Set. "(Non-English)" no longer
+  counts as English.
+- It refuses 437 listings of the run, most of them single cards we never list. 14 were rows here, and eight of those the lowest price we
+  showed in Europe: four Dragon Ball Super Masters packs, Flesh and Blood's Dusk Till Dawn and Bright Lights boxes, and two Weiss Schwarz
+  boxes. `tests/crawl.test.ts`.
+
+## 2026-12-22: Closed shops, from one daily list of every shop
+
+Since this morning a shop on DexCompare's or MTG Compare's list of closed shops is sold out here. Those two sites open a product page and know
+four or five wordings, and they do not read every shop we do.
+
+- **RiftCompare now asks every card and wargame shop once a day,** on its home page and shipping policy (1,658 today, 34 closed), and publishes one
+  list on the `closed-shops` branch of TCGEmpire. `dailyClosedHosts` (`lib/import/sisters.ts`) reads it beside the two it had. Same terms: only the
+  shop's own words, 72 hours, and a list that cannot be read closes nobody.
+- **What it changes here:** 564 in-stock rows, the lowest price on 64 products and the only one on 16. Game Grid Lehi ("We are only able to ship TCG
+  singles at this time") led 37 of them and Dragon Egg Games ("We do not offer shipping") 12: The Lost Caverns of Ixalan's Gift Bundle is $410, not
+  $250.
+- A shop may post some things only, so an entry can name them. We sell sealed product: a shop that posts only single cards is closed here.
+- **One box at a shop that does post:** our own crawl now refuses a title that says "In-Store Only" or "Pick-Up and Purchase Only", as DexCompare and MTG
+  Compare do. The title only: nine products here were led by a listing whose web address says "in-store-only", and the three we opened say nothing of
+  the kind in title or text. The shop had kept the address of its pre-order.
+- `tests/closed-shops.test.ts`, `tests/crawl.test.ts`. Undo: the `dailyClosedHosts` call in `scripts/import-all.ts`.
+
+## 2026-12-22: The booster box guide opens with the games people ask about
+
+"How much is a booster box" had 203 Google impressions in 28 days at position 11 and no click. The guide's answer named the two ends of
+the table, so today it told a Pokémon buyer about hololive and Fusion World.
+
+- `{{boxanswer:pkm,mtg,op,ygo,lor,rb}}` (`boxAnswer`, `lib/game-study.ts`) is one sentence: the newest box's price in each of those games,
+  linked, with the check day. The guide names the games; the engine never does. It is also the first FAQ answer.
+- A game is left out when no US store has a box in stock, or when no second US store is within a fifth of the price.
+- Title, description, heading and URL are unchanged until the core-update freeze ends (25 Dec). `tests/booster-box-cost.test.ts`.
+
+## Blank product photos show the site's mark (Bill, 2026-12-22)
+
+The live audit found dead store photos leaving empty tiles. `ImageFallback` (one listener in the layout) retries a failed photo once,
+then shows the site's mark at 35% on the same plate. It also catches a photo that failed before the script ran. Nothing moves, and
+no store photo is copied or replaced in our data. `tests/image-fallback.test.ts`.
+
+## 2026-12-22: "Cheapest" in the first line means in stores, and TCGplayer's lower price stands beside it
+
+The first line of a product page said "Cheapest in-stock price for X in the US … at Shop B" from store rows only, while the table under it
+calls TCGplayer's row the best price when it asks less. That was 2,262 of the 3,476 products a US store has.
+
+- **"in US stores", never "in the US",** on product, set, game, type and pre-order pages. When TCGplayer's own row is lower the product line
+  gives it too: "US$29.99 at Shop B (US$20.92 on TCGplayer)". eBay's row stays out of it: it is an ad row, and never "the cheapest".
+- **No US store:** the line gave no US price at all on 1,525 products. TCGplayer's price now answers ("X on TCGplayer, checked by TCG Prices on
+  …: US$479.21"), then says that no US store has it, then a store abroad as before. 25 products are left without a price.
+- **The price inside 200 characters.** An assistant's index keeps about that much from the heading on. The heading and the line both say the
+  product's name, so a name over about 50 characters pushed the price out of it on 1,180 of 5,051 products. Then the line leaves the name to
+  the heading right above it. 42 are left, with names over 110 characters.
+- Text under the heading only: titles, headings and descriptions are unchanged (title freeze to 25 Dec). `tests/answer-lines.test.ts`.
+
+## 2026-12-22: A set page's first line leaves a long set name to the heading
+
+The same fault as on product pages, one level up: the heading says the set's name and the line under it said it again, so with a long name the
+first price stood past the 200 characters or so that an assistant's index keeps from the heading on. That was 658 of 1,265 set pages and 7 of 49 pre-order pages.
+
+- `setAnswer` is told the heading it stands under (`SetInput.heading`). When both names and the first price do not fit, the line says "Cheapest
+  prices in US stores, checked by TCG Prices on …" and leaves the name to the heading. 28 set pages are left, each with one very long product name.
+- **No store in the market has any of it:** the line opened with "TCG Prices found no US store with …" and gave TCGplayer's price last. The price
+  comes first now: "TCGplayer's market price for … on …: Booster Box US$99.99. No US store TCG Prices checks has any of it in stock."
+- Text under the heading only: titles, headings and descriptions are unchanged (title freeze to 25 Dec). `tests/answer-lines.test.ts`.
+
+## 2026-12-22: A shop whose pre-orders have closed is not taking pre-orders
+
+"Is it worth it?" on a product page counts the stores that take pre-orders. It counted every row with the pre-order mark, sold out or not. On 25 of the 96 products that only have pre-orders the count was too high: Into the Inkdark's booster box said 42 stores, and 28 take them.
+
+- `openness` (`lib/buyer-read.ts`): a store has it, takes pre-orders today, or is sold out, and a closed pre-order is sold out. A shop with an open and a closed row counts as open.
+- The price table already counted this way, so the two agree now. `tests/buyer-read.test.ts`.
+
+## 2026-12-23: The home page's link picture shows real boxes
+
+Reddit, Discord, X and WhatsApp show this picture with a link to the home page and with every page that has no picture of its own. It was text only. It is now six booster boxes, one per big game, on a white shelf (owner, 2026-12-18: a real product photo, never a text cover).
+
+- One fixed file, not drawn on request (owner, 2026-10-14). `docs/share-image/` draws it, for this site and for Gundam Compare (its Gunpla pages too), Lorcana Compare, YGO Compare, Cyberpunk Compare, FabCompare, SWUCompare, FigureCompare and BrickCompare. Its README says how to draw it again when these boxes are no longer the newest.
+- No price on it. The one count is rounded well down: 1,023 stores have a row today and it says "over 1,000".
+- Reddit keeps the picture a link had when it was posted, so old posts do not change.
+- `tests/home-picture.test.ts`: both files are the same picture, at the declared size, under the 600 KB WhatsApp shows.
+
+## 2026-12-23: An eBay title is read whole before its price opens a price table
+
+The eBay row is the first row of every price table, and its search asks for the cheapest listing first. `listingMatches` only counted the words of the product's name in the title: four in five were enough, and a word too many was never looked at. All 1,153 rows shown on 22 December were read by eye, and 182 were not the product at a true price:
+
+- 92 were another product: "Pitch Black Booster Bundle" at US$38 on the Mega Evolution bundle's page, which 20 shops have from US$57.99.
+- 83 were a part of it, several of it, opened, damaged or graded: "Box Only, No Packs", "Missing Foils", "READ".
+- 7 had a price no shop's market allows: a Phantasmal Flames booster box at US$220 beside 19 shops from US$345.
+
+The same count turned right listings away, because sellers shorten names. Of 7,382 titles DexCompare and MTG Compare had read for the same TCGplayer products it refused about 1,300 right ones ("ETB", "Foil" for "Traditional Foil Edition"), and 293 of the 419 titles OP Compare had read, nearly all because "OP-09" looked like a single card's number. No Japanese Pokémon box could be named "Japanese".
+
+What decides now:
+
+- **The title, read whole** (`lib/import/ebay-title.ts`, in place of the count). It must not say a part, opened, damaged, several, "read", or another finish. A year, a volume or a series number must be the product's. It must not name another product of the game better than this one, nor another set, nor leave out what tells this one from the rest. This is read from the catalogue, so a new set needs no new rule; how a game's sellers write is `GameLine.titles` in `site.config.ts`.
+- **A set's code says the set's name** ("SV8a", "OP-09", "[ST29]"), and "Japanese" is no foreign word on a line that is Japanese.
+- **eBay's own condition:** a listing filed as used, opened, graded or ungraded is passed over.
+- **The price** (`EBAY_BAND`, `lib/import/sanity.ts`), where five or more shops have it in stock: at least three quarters of the lower of the cheapest shop and TCGplayer's market, and at most 1.75 times the shops' median or 1.5 times TCGplayer's market, whichever is more, plus US$8 of postage. With fewer shops nothing changes.
+- A search reads 50 results instead of 25, so a right one is still there below the refused ones. The number of calls is the same.
+- "Extra Booster: … Box" is typed a booster box; it was a pack.
+
+Measured without a call: 438 of the 2,875 saved rows go at the next import (their pages show the tagged search and our labelled estimate until the next search). Products with at least one passing title among the sisters' go from 815 to 1,018 of 1,067 for Magic, 562 to 575 of 587 for Pokémon, 77 to 82 of 82 for Japanese Pokémon and 61 to 86 of 91 for One Piece. Of 784,004 pairs of product names, 8 pass as another product's title (15,048 before), each the same box that TCGplayer lists twice.
+
+- **Refused on purpose:** a title that states no finish on the page of a Non-Foil Secret Lair whose foil is dearer or cheaper, "Unplayed", "Deck Only", "READ", a blister or tin whose design is not named.
+- After changing a rule: `npx tsx scripts/ebay-title-audit.ts --pairs`, and read it by eye. The tests held green all along while one row in six was wrong.
+- `tests/ebay-title.test.ts`, `tests/ebay-title-sellers.test.ts` (104 real titles), `tests/sanity.test.ts`. FabCompare copies these rows, so it gets the same ones.
+
+## 2026-12-22: The price charts forget the prices that were never this product's
+
+The chart's "Low" still remembered what this week's fixes took out: US$94.99, a Japanese box, as the low of a US$150 One Piece OP-18 box; US$100, a shop's "Loyalty Box", for OP-16's; a US$10 single card for a US$40 Gundam starter
+deck. With the right price back it read as a rise that never happened.
+
+- **Every day since 15 November was worked out again from that day's own saved prices** (`data/public/prices` in git), without the listings that the sister sites' rules of 22 December refuse, without other languages and without the shops
+  that post nothing. 2,800 product-days in 169 charts, each one read. 1,617 of those days were another language, the rest single cards, event packs, packs opened on a stream, one pack or one deck of a display. A day changed only where the
+  record still said the wrong price; the days already corrected for closed shops and joined pages were left alone.
+- **An address alone is a poor witness.** A German or French shop often makes its English listing by copying the other one, so "…-display-de" can hold a title that says "EN". A listing that is still here today passed today's rules with its
+  title and was kept; for the older ones the titles DexCompare, MTG Compare and Rift Compare had stored since 18 November were read too. 87 past listings had nothing but their address ("japanisch", "-ita", "-fr"), each one read.
+- Cartes Pokémon and LorenZone sell the Japanese and the French One Piece cards under plain titles (OP Compare's `defaultPrint`): there only an address that says English counted.
+- **Nothing is filled in.** Every new price is one a shop showed that day; where no other shop had the product in stock the line has a gap. 32 charts had held only such prices and show TCGplayer's line alone.
+- `data/` belongs to the import and is never edited by hand. This was a script, run once, merged while no import was going; the next import carries on from the corrected record. Until the sister sites' own next price runs have carried
+  their fixes here, about 50 of these prices can come back for a day: the same script takes those days out afterwards. SWU Compare and FabCompare copy these files with their daily sync. To take it back, revert the pull request.
+
+## 2026-12-23: eBay is asked for English boxes where the Japanese one has the same name
+
+The first eBay row of 115 products of 12 games was read the evening after the title rules went in, by its title and, where its seller had not filed it as English, by its photo: 111 were right. Two were another language that the title never said (a Chinese One Piece "Carrying on his Will" pack, a Japanese Gundam "Clan Unity" deck), one was another deck and one another kind of pack.
+
+- **eBay's own language field** is now part of the search for One Piece, Gundam, Fusion World, Digimon and Union Arena (`GameLine.ebayEnglish`): Bandai sells the same boxes in Japanese and Chinese under the same names and codes. Asking the same products both ways gave 74 of these games' rows as English against 75 without the field: only one product is left without a row.
+- **Not for the other games.** Of the 13 first rows whose seller had not filed them as English, 11 showed no other language in their photo, and Weiss Schwarz and Vanguard would lose a row on 3 of 14 products.
+- "Yugioh" is the game's name, not the Yugi of "Yugi Reloaded": a Kaiba Reloaded deck stood on that page.
+- A booster pack's page refuses the set's other packs (power up, hanger, event, promo, winner, topper) unless its own name says the word. "Structure Decks x 3" and "Promo Pack x 2" are several.
+- Three more of the 2,873 saved rows go; no other row changes, and no product's name passes as another's that did not before (`scripts/ebay-title-audit.ts --pairs`). The number of calls is the same.
+- `tests/ebay-title.test.ts`, `tests/ebay-local.test.ts`. OP Compare asks eBay the same way since the same day, for single cards too, where it mattered far more (44 of 111 cheap first rows were a Japanese or Chinese copy, or a proxy).
+
+## 2026-12-23: The list pages open with their answer
+
+We opened the 25 list and landing pages an assistant's index reads most here: 10 gave a price and a day in their first 200 characters. The
+others said how the page works. Nine kinds of page now start with their own answer, right under the heading (`lib/home-line.ts` picks the
+products from the day's data, `lib/answer-lines.ts` has the words), and the sentence that stood there got shorter, so no page grew:
+
+- **`/sealed/<type>` and `/compare-trading-card-game-prices`**: the cheapest in-stock price of what people open most in three games.
+- **`/movers`**, **`/hot-100`**: the first riser and the first faller of the lists below; the chart's number one. The Hot 100's line takes
+  the two lines of the sentence it replaces, because the chart has to start on a phone's first screen.
+- **`/tools/deal-finder`**: the US store deal people want most. **`/black-friday`, `/cyber-monday`**: the deal people want most in the US,
+  the UK and Canada, as the other sale pages have since the 22nd. `saleDealRows` keeps those three in the list whatever their percentage.
+- **`/restocks`**: two products back in stock in the last two days that the same store still has at the same price, at most a fifth above
+  the market's cheapest store (`nearLowest`). 256 of that day's 662 restocks were dearer than that: the list has them, the line does not.
+- **`/singles`**: the most valuable card of the first three games whose dearest cards we list, each game named.
+- **On a phone each restock has its product's name on a line of its own**, the shop and the price under it. One long shop name had cut
+  every name to four letters ("Spar…").
+
+Reading every line against the product's own page changed three rules, for the lines of the 22nd as well:
+
+- **A deal is not one where TCGplayer asks less.** The "top US deal" was a Glorious Victors box at US$40.99, 39% under the middle of the
+  stores, with TCGplayer's own row at US$31.32 in the same table (`worthNaming`).
+- **A price no second store comes near is not named** (`lowest`: the next store asks at most a fifth more), and a product only one store has
+  gives way to one a second store backs. The home page's line is the same as before in all six markets.
+- **A name that does not open with its set stands alone behind its game** (`named`): "Pokémon Unova Heavy Hitters Premium Collection", not
+  "Pokémon SV: Black Bolt Unova Heavy Hitters ...". Read over all 5,061 products.
+
+`tests/answer-lines.test.ts`. To undo one page, take its `AnswerLine` or `AnswerParts` off.
+
+## 2026-12-23: What four more catalogues taught the eBay title rules
+
+Gundam, Lorcana, YGO and Cyberpunk Compare took this site's title rules (`lib/import/ebay-title.ts`) on 22 December. Run over those sites' 2,617 saved eBay titles, and read by eye, they met ways of writing that this site's own rows had not shown yet, so they come back here with what was learned:
+
+- **Packs taken out of the box:** "Box With 34 Packs", "With 19 Sealed Packs". `NO_FULL_BOX` lists counts that are no full booster box in the games here.
+- **The pack out of a tin** ("2022 Tin of the Pharaoh's Gods 1st Ed English Pack", US$8.99), and a deck's cards in their own wrap without the box ("Artwork and Brick").
+- **Loose packs that add up to a box** ("24X … Sleeved Packs same as Booster box"), a Brazilian box, a line of see-through picture cards ("Clear Card Vol.2 Booster Box").
+- **Another set's code** is read on every page: "G-TB01 Touken Ranbu" is not DZ-TB02. A title that also carries the product's own code is still right.
+- **A second kind under one name** (`GameLine.titles.kinds`): a tin beside its Mega Pack, a Gundam deck beside the Gundam Assemble set with the same number.
+- **Condition words are compared as whole words.** "MP" was let through on a product named "Dual Impact".
+
+Not taken from those sites: "a title must name the game". Here it refused about 18 right listings for one wrong one.
+
+Six more of the 2,873 saved rows go, all six wrong; no row that was refused before comes back. Of 783,686 pairs of product names 6 pass as another product's (8 before), and no product's own name is refused (`scripts/ebay-title-audit.ts --pairs`). The number of calls is the same. `tests/ebay-title-sellers.test.ts` holds the new titles, the wrong ones and three right ones that must stay.
+
+## 2026-12-23: The empty shortlist says what works
+
+The header's shortlist icon opens a drawer that is empty for nearly everyone. It told them to "Tap Save beside any store's price", and
+the rows have had no such button since 12 December (`CART_ADD_ON`, the owner's cut). The drawer and `/cart` now lead to Best Basket, which
+has its own product search, then to today's deals. Prices saved before 12 December still show and still check out. DexCompare and MTG
+Compare changed the same way on the same day. `tests/shortlist-empty.test.ts` fails if the save button comes back without its words.
+
+## 2026-12-23: One card out of a deck is not the deck
+
+Shops file a single under its set's words, and the import read those words: the card "Dan Yuki" (US$0.40) was the cheapest shop price of the Digimon Time Stranger Promo Pack, "Concoct Agony" (CA$4.50) that of the FaB Mastery Pack Assassin. A card's code in the title gives some away (`namesCardCode`); most titles carry none, and rows from the sister sites that share the card engine carry no title at all.
+
+- **Read against TCGplayer's own card names** (`lib/import/single-card.ts`). The import already downloads every card of every set it reads and threw the names away; it now keeps them as a list of words. A title, or the link of a row without one, that OPENS with a card's name and then says what the card came out of is that card.
+- **What a card's name alone does not prove.** Decks and tins are named after cards, and cards after sets. The name must share no word with the product or its set, be no set's name and not open with the game's own name; a title that holds a deck's whole name stays the deck ("Isperia, Supreme Judge - First Flight - Starter Commander Deck"); a box, a case or a bundle is never judged; nor is a link the shop copied from an older listing ("...-copy").
+- **Asked everywhere a row can come in by words:** a sister's row without a title, and our own crawl's pick by id (unless TCGplayer's photo proves the id), by title and by the AI pass. The words "single card" in a link are enough by themselves (`wrong-product.ts`).
+- **Read by eye before it went in.** Over 79,793 shop links 28 are refused, over 6,961 titles the AI pass placed 1, over the 1,591 titles that open with a card's name and that the matcher would place 106: every one is a single card. In the last export 42 rows on 23 products go, 12 of them the cheapest in stock on their page.
+- **33 product pages were a single card themselves:** Sorcery's Gothic avatars (16), Palworld's prototype cards (15) and two Digimon promos. TCGplayer gives them no card number, so they passed as sealed, but it files a card's type with them (`singleCardIds`, `lib/import/focus.ts`). Their addresses go to their set or their game.
+- **A set without products no longer answers 404.** A set leaves the catalogue with its last product, and its address then led nowhere: 30 sets on 23 December. `culled.json` already knew each one's game, so the address goes to the game's hub (`culledSetRedirect`).
+
+Known and left: a link that puts the set in front of the card ("gundam-promotional-cards-elan-ceres-…-store-tournament-participation-pack-05-common", CA$0.25) is not caught, and a re-used link is not judged. `tests/single-card.test.ts`, `tests/crawl.test.ts`, `tests/sister-snapshot.test.ts`, `tests/continuity.test.ts`.
+
+## 2026-12-23: No deal where TCGplayer asks less
+
+27 of the 95 US rows on the Black Friday page, and 205 of the 1,014 US prices the Deal Finder weighs, were "deals" on a box that TCGplayer itself sells for over 5% less (The Hobbit bundle case: US$345.99 at a shop, US$246.89 on TCGplayer). They were real shop prices, well under the other shops or under TCGplayer's average of recent sales, and still nothing a buyer should be sent to first.
+
+- **When a row leaves.** TCGplayer's own row, which stands in the same price table one tap away, asks over 5% less (`tcgplayerBeats` in `lib/data.ts`). Inside a twentieth the two are the same price: a one-cent difference is no reason to hide a shop. The US only: TCGplayer sells in US dollars, and prices are never converted.
+- **Rows only leave.** The shop is not swapped for TCGplayer's row: a paid row is never called the cheapest, and these are lists of what shops ask. 93 US rows remain on /black-friday, because the list is filled up from the ones behind.
+- **Where it holds:** every sale page's list, the seasonal pages' tables, the Deal Finder, the home page's deals and the deals in the alert feed. The pages say so under "How we calculate".
+- **A box left up as a pre-order after release day no longer hides the real price.** The list's one row per product took the cheapest listing, pre-order or not; it now takes a pre-order only where no shop has the box in hand (`cheapestStoreOffer`).
+- **The first line stays stricter:** it names a deal only when TCGplayer asks nothing less at all (`worthNaming` in `lib/home-line.ts`).
+
+`tests/no-deal-tcgplayer-beats.test.ts`. Undo: `tcgplayerBeats` returns false.
+
+## 2026-12-23: Boxing Day sales take over from Christmas Eve
+
+The owner, 23 Dec: "We need to start re theming the site for boxing day", "I don't think any of the Christmas theme is going to
+convert to any money as none will be buying at this time", "We want to leverage as much boxing day promotions as possible".
+
+- **The sale calendar (`lib/offer-calendar.ts`, the same file on every site):** `boxingDay` now runs 24 to 26 December in the
+  visitor's own time (Amazon AU and many AU and UK shops open their Boxing Day sale on Christmas Eve), labelled "Boxing Day
+  sales"; 27 to 31 December is "Boxing Week" (`afterChristmas`). The bar under the header (`OFFER_BAR_PHASES`) now shows on
+  Boxing Day, through Boxing Week and in the January sales' first week (`newYear`, 1 to 7 January), still without the paid button.
+  On a site with a Boxing Day page the bar links it on Boxing Day too (`hrefs.boxingDay`).
+- **The Christmas look ends on 23 December** (`lib/season.ts`): the hat, the red and green line and the gift card go on Christmas
+  Eve, three days early. No palette, snow or new decoration replaces them: the winter look test (wt1, 21 Dec) lost buy clicks.
+- Copy says only what is true: Boxing Day sales, our own prices today, TCGplayer's standing offer. No invented discount.
+- Undo: `if (d >= 24 && d <= 26)` back to `d === 26`, `OFFER_BAR_PHASES` back to the three sale days, the Christmas window back to
+  26 December. Pinned by `tests/offer-calendar.test.ts` and the season tests.
+
+## 2026-12-23: Every file a link picture opens is named in next.config.js
+
+On 22 and 23 December Rift Compare's links to its posts, sets and lists showed no picture for 15 hours: a release had not packed the
+typeface with the functions that draw them, and each answered with an error. Next packs a file with a function by itself only when it can
+follow the read in that function's own code. The Hot 100's picture opens its typefaces and the logo in shared code (`lib/og/list-card.tsx`),
+and a trial build of today's main packed none of the four. The picture is drawn at each release, so it stays up; its daily redraw would
+have failed.
+
+- `outputFileTracingIncludes` now names them for every `opengraph-image`. A trial build holds all four.
+- `tests/picture-files.test.ts` follows each drawn picture's code and fails when it opens a file that is not named there.
+
+## 2026-12-23: The sale pages fit a phone, your own country first
+
+The bar on every home page leads to /boxing-day from 24 to 31 December and to /january-sales in the new year. On a phone those pages were six
+tables 520 px wide: the store and the saving lay beyond the screen's edge, and in the UK section the price was cut in half.
+
+- **One row a deal** (`components/SaleRows.tsx`), the same on a phone and a computer: photo, name, store, "middle of 28 stores: £149.99", the
+  price and how far under it is. A row opens the product's page, where every store stands.
+- **The visitor's own country first** (`components/YourCountryFirst.tsx`). The page is one file for everyone and began with Australia for all.
+  A small script marks the visitor's country while the page is still being read and CSS puts that part on top, so nothing moves; the words
+  keep their order for search engines. The rule (link's region, saved choice, time zone) is `lib/visitor-market.ts`, which the header's market
+  button now uses too. A country with nothing to list is one line at the end.
+- **What people open most, first**, 24 a country (`rankBy`), as the page's first line already picked its deals. The old order was the widest gap in
+  money: cases of A$1,900 that nobody asks for.
+- **Nothing that is not out yet.** Five of the 24 rows "under TCGplayer" were pre-orders for February and April, on a page that says every price
+  is in stock.
+
+The Black Friday page keeps its cards and filters (`SaleDeals.tsx`). `tests/sale-rows.test.ts`, `tests/visitor-market.test.ts`.
+
 ## 2026-12-20: Every game with its own site of ours is noindex here (owner's card)
 
 Owner, 20 Dec, asked whether sharing engines hurts the flagships; the read (Search Console to 18 Dec, code) found no sign of that,
@@ -3579,9 +4245,9 @@ but found pages two of our hosts ask Google to index for the same product: SWUCo
 lines one for one (101 of 101 and 149 of 149 product slugs, same store prices), and YGO, Gundam and Cyberpunk Compare carry the same
 sealed products as this site's ygo, gun and cp lines. The owner tapped "Noindex copies, keep engines".
 
-- `SISTER_RANKED_LINES` (lib/indexing.ts) now holds every game with its own dedicated site: mtg, pkm, pkj, op, lor, rb (since
-  2026-11-18) plus ygo, gun, cp, swu, fab. Their product and set pages stay live and followed, noindex, and out of the sitemap; the
+- `SISTER_RANKED_LINES` (lib/indexing.ts) now holds mtg, pkm, pkj, op, lor, rb (since 2026-11-18) plus cp, swu, fab. Their product and set pages stay live and followed, noindex, and out of the sitemap; the
   impression guard does not restore them. Game hubs are unchanged.
-- The rule is now "a game with its own site", not "a sister that still ranks": a duplicate is filtered whichever host Google picks,
-  and the dedicated site is the one with that game's guides. Bandai's games (ua, dg, fw) merged into this site and stay indexable.
+- ygo and gun were on the PR and came off before it merged (owner's card, 2026-12-23, "Yes, keep them in Google"): YGO and
+  Gundam Compare get about one Google impression a day, so by the 2026-11-18 rule this site's pages are the ones Google can still
+  show (about 300 pages). Bandai's games (ua, dg, fw) merged into this site and stay indexable.
 - Merged after the December core update's rollout ends. `tests/set-index.test.ts` pins the list.

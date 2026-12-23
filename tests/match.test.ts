@@ -274,3 +274,29 @@ test("European shops' Display, Booster and 1. Auflage titles, and bracketed lang
   assert.ok(isForeign("[FR] Union Arena Blue Lock Booster Box"));
   assert.equal(isForeign("Union Arena Blue Lock Booster Box (EN/DE)"), false);
 });
+
+test("a title that ends in a language code is that language's print (read on the shops' own pages, 2026-12-22)", async () => {
+  const { isForeign } = await import("@/lib/import/match");
+  // Each stood on an English product's page (the last one on DexCompare's); the first five as the lowest price in Europe.
+  for (const t of [
+    "Armory Deck: Boltyn - ITA",
+    "Flesh and Blood - Deck Chapitre 1 - Kayo - FR",
+    "Riftbound Origins - display 24 boosters - FR JCC",
+    "Star Wars Unlimited - Master and Apprentice: Count Dooku and Asajj Ventress Twin Suns Deck DE",
+    "FFG - Star Wars: Unlimited - Icons 2027 Edition: Starter Box - DE",
+    "FLESH & BLOOD TCG - PART THE MISTVEIL BOOSTER DISPLAY (24 PACKS) - ITA",
+    "Armory Deck - Olympia - Flesh and Blood - FR",
+    "ETB Pokemon Prismatic Evolutions – ESP",
+  ])
+    assert.ok(isForeign(t), t);
+  // The English one beside it, two languages, an English word in capitals, and a small-letter "de" are not.
+  for (const t of [
+    "Star Wars Unlimited - Against the Odds: Ahsoka Tano and Captain Rex Twin Suns Deck EN",
+    "Riftbound Radiance - Showdown Deck Evelynn vs Seraphine - EN - JCC",
+    "Union Arena Blue Lock Booster Box EN / DE",
+    "Union Arena Blue Lock Display - ENG - DE",
+    "Secret Lair Superdrop: OUR SHOW IS ON FRIDAY, CAN YOU MAKE IT",
+    "Caja de sobres de",
+  ])
+    assert.equal(isForeign(t), false, t);
+});

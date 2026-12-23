@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { sealedTypeOf } from "../src/lib/import/tcgcsv";
+import { readFileSync } from "node:fs";
+import { isBoosterName, sealedTypeOf } from "../src/lib/import/tcgcsv";
 
 test("a Commander Deck Case is a sealed case of decks, a deck case is an accessory", () => {
   assert.equal(sealedTypeOf("Star Trek Commander Deck Case"), "Case");
@@ -40,4 +41,13 @@ test("deck displays have their own sealed hub and fill the home shelf", async ()
   assert.equal(sealedHref("Deck Display"), "/sealed/deck-display");
   const { kindsPhrase } = await import("../src/lib/hub-snippet");
   assert.match(kindsPhrase(["Deck Display"]) ?? "", /Decks/);
+});
+
+test("a booster TCGplayer gives a card's rarity is still sealed, a single is not (2026-12-22)", () => {
+  for (const n of ["Chromatic Ascension Booster Pack", "Flowing Fists Sleeved Booster Pack", "Chromatic Ascension Booster Box", "Chromatic Ascension Booster Box Case"])
+    assert.equal(isBoosterName(n), true, n);
+  for (const n of ["Fire Energy (Prize Pack Series 6)", "Pikachu (Booster Pack Promo)", "Mystery Booster", "Booster Tutor", "Nexus Night Promo Pack", "Leader Pack"])
+    assert.equal(isBoosterName(n), false, n);
+  // The importer drops the rarity only for a listing with no card number.
+  assert.match(readFileSync("src/lib/import/tcgcsv.ts", "utf8"), /isCard \|\| !isBoosterName\(p\.name\)/);
 });

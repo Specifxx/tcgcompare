@@ -22,6 +22,8 @@ import { SealedShelf } from "@/components/home/SealedShelf";
 import { HeroPill, riseAt, WaysIn, type Way, type WayShape } from "@/components/home/Hero";
 import { Row, StoreHero } from "@/components/home/Store";
 import { HomeGuides } from "@/components/home/HomeGuides";
+import { AnswerLine } from "@/components/AnswerLine";
+import { homeLine } from "@/lib/home-line";
 import { Showcase } from "@/components/home/Showcase";
 import { FlagshipSisters } from "@/components/home/FlagshipSisters";
 import { GameBar } from "@/components/GameBar";
@@ -30,12 +32,13 @@ import { inlineReady } from "@/lib/inline-ads";
 import { Section } from "@/components/Section";
 import { adSearch, cardAds } from "@/lib/card-ads";
 import { GameRows } from "@/components/GameRows";
-import { MascotGuide } from "@/components/MascotGuide";
 import { gameViews } from "@/lib/game-hubs";
 import { homeDescription } from "@/lib/site-copy";
 import { HOME_DEMAND, rankBy, rankProducts } from "@/lib/home-demand";
 import { heroGames } from "@/lib/hero-games";
 import { ReturnCard } from "@/components/ReturnCard";
+import { HomeLayoutBeacon } from "@/components/home/HomeLayoutBeacon";
+import { HOME_LAYOUT, mergeShopRow, PREORDER_ROW_MIN } from "@/lib/home-layout";
 
 // The homepage leads with "<game> Booster Box Prices" (sealed only since 2026-11-06) and the number of stores compared.
 export function generateMetadata(): Metadata {
@@ -71,7 +74,7 @@ const shortDate = (iso: string | null) => (iso ? new Date(`${iso}T00:00:00Z`).to
 
 /**
  * The home page as a shop window (owner, 2026-11-28: "it should look more like a store, similar to how TCG Player structures their
- * homepage"; DECISIONS.md). In order: the banner hero (words, the search and Penny, with today's three most-opened products beside
+ * homepage"; DECISIONS.md). In order: the banner hero (words, the search, with today's three most-opened products beside
  * them from lg up), the game tiles on a phone (the game bar under the header does it from md up), two feature banners (the release
  * on pre-order and today's deals), rows of products (best sellers, booster boxes, pre-orders, deals, the newest set), every game,
  * the page's one ad block, the guides folded to a line and the questions. This replaces the minimal look of 2026-11-13.
@@ -104,6 +107,7 @@ export default function Home() {
     (d) => d.p,
   ).slice(0, 8);
   const storeCount = SITE.stores.length;
+  const line = homeLine();
   // The hero's one pill: the Christmas gift guide in its season (owner, 2026-11-12), else the release on pre-order.
   const preorder = openPreorder();
   const ads = cardAds({ limit: 10 });
@@ -140,9 +144,13 @@ export default function Home() {
   const boxes = hubs.some((h) => h.slug === "booster-box");
   // The hero's product window: the three most-opened products with a photo.
   const showcase = popular.filter((i) => i.image).slice(0, 3);
+  // The one product row: boxes and cases, then best sellers it lacks (lib/home-layout.ts).
+  const shopRow = mergeShopRow(hero.featured, popular);
+  const preorderItems = hero.preorders.flatMap((s) => s.items);
 
   return (
     <div className="home-tidy">
+      <HomeLayoutBeacon layout={HOME_LAYOUT} />
       <JsonLd data={{ "@context": "https://schema.org", "@type": "Organization", "@id": `${SITE_URL}/#org`, name: SITE.name, url: SITE_URL, logo: `${SITE_URL}${LOGO_SRC}`, ...(SAME_AS.length ? { sameAs: SAME_AS } : {}) }} />
       <JsonLd data={{ "@context": "https://schema.org", "@type": "WebSite", name: SITE.name, url: SITE_URL, publisher: { "@id": `${SITE_URL}/#org` } }} />
       {/* The products on this page, by their own URLs: the shelf and the newest set's sealed (SEO audit, 2026-11-03). */}
@@ -164,14 +172,20 @@ export default function Home() {
         <h1 className="hero-h1 rise-solid">
           <span className="text-brand">{SITE.gameShort}</span> Booster Box Prices
         </h1>
-        <p className="hero-sub rise" style={riseAt(1)}>
-          Buy {SITE.gameShort} sealed at the best price: today&rsquo;s prices from TCGplayer, eBay and {storeCount.toLocaleString("en")} stores, in your own currency. Every store we track is listed, paid or not, in price order.
-        </p>
+        {/* Prices first (2026-12-22, lib/home-line.ts): this is the page ChatGPT opens most, and it keeps about 200 characters from the h1. */}
+        <div className="rise" style={riseAt(1)}>
+          {line.US ? (
+            <AnswerLine lines={line} lead="Every price. One look." tail="Every store we track is listed, paid or not." className="hero-sub" />
+          ) : (
+            <p className="hero-sub">
+              Every price. One look. Buy {SITE.gameShort} sealed at the best price: today&rsquo;s prices from TCGplayer, eBay and {storeCount.toLocaleString("en")} stores, in your own currency. Every store we track is listed, paid or not, in price order.
+            </p>
+          )}
+        </div>
         <div className="hero-search rise" style={riseAt(2)}>
           <SearchBox big />
         </div>
-        {/* Penny suggests a first search (owner, 2026-11-27: "a little mascot saying, hey, search this term here"). */}
-        <MascotGuide examples={["Prismatic Evolutions", "Elite Trainer Box", "OP-13"]} />
+        {/* Penny (the mascot's search hints) is gone (owner, 2026-12-12 audit: 0.5 taps per 100 home visitors, under the 2 bar). */}
         <p className="hero-meta rise" style={riseAt(5)}>
           {m ? (
             <>
@@ -202,30 +216,30 @@ export default function Home() {
         </div>
       )}
       {/* Our other flagship card sites, one thin row (owner, 2026-12-17; components/home/FlagshipSisters.tsx). */}
-      <FlagshipSisters className="mt-3" />
+      {/* Not on phones (owner, 2026-12-21): the first products come straight after the game chips there. */}
+      <FlagshipSisters className="mt-3 max-md:hidden" />
       {/* Boxes and cases W4 step 2: "Still looking at …?" for a returning visitor, from 2 Jan, bx-only (components/ReturnCard.tsx). */}
       <ReturnCard className="mt-4" />
 
       {/* Boxes and cases first, for every visitor (owner, 2026-12-18: "Lets just change it to boxes for now and see how it performs in
           7 days"; "cases are important"): the most in-demand booster boxes, each followed by its set's case (lib/sealed-hero.ts). */}
-      {hero.featured.length > 0 && (
-        <Row id="boxes-h" kicker={boxes ? "Booster boxes and cases" : "Sealed"} title={boxes ? "The most in-demand booster boxes and cases" : `The newest ${SITE.gameShort} sealed products`} href={boxes ? "/sealed/booster-box" : "/sealed"} linkLabel={boxes ? "All booster boxes" : "All sealed products"}>
-          <SealedShelf items={hero.featured} strip />
-        </Row>
-      )}
-
-      {popular.length > 0 && (
-        <Row id="best-h" kicker="Best sellers" title="What shoppers are buying" href="/sealed" linkLabel="All sealed products">
-          <SealedShelf items={popular} strip />
+      {/* ONE product row (owner, 2026-12-21: "lets do some cutting", the homepage review): the most in-demand booster boxes and cases
+          first (owner, 2026-12-18: "cases are important"), then the best sellers that row does not already show, never a product twice.
+          Until 21 Dec this was two rows, "Booster boxes and cases" and "Best sellers", which repeated the same boxes. */}
+      {shopRow.length > 0 && (
+        <Row id="boxes-h" kicker={boxes ? "Boxes, cases and best sellers" : "Best sellers"} title={boxes ? "The most in-demand booster boxes and cases" : "What shoppers are buying"} href={boxes ? "/sealed/booster-box" : "/sealed"} linkLabel={boxes ? "All booster boxes" : "All sealed products"}>
+          <SealedShelf items={shopRow} strip />
         </Row>
       )}
 
       {/* Guides and price analysis, right after the two product rows (owner, 2026-12-20: "very easily accessible"). */}
       <HomeGuides />
 
-      {hero.preorders.length > 0 && (
+      {/* A pre-order row with fewer than three products is left out (owner, 2026-12-21): the hero's pill and the strip under the
+          header already link the release on pre-order. */}
+      {preorderItems.length >= PREORDER_ROW_MIN && (
         <Row id="pre-h" kicker="Pre-orders" title={`${SITE.gameShort} sets open for pre-order`} href="/preorders" linkLabel="All pre-orders">
-          <SealedShelf items={hero.preorders.flatMap((s) => s.items)} sub={hero.preorders.map((s) => `${s.name} is out ${shortDate(s.releasesOn)}`).join(", ")} strip />
+          <SealedShelf items={preorderItems} sub={hero.preorders.map((s) => `${s.name} is out ${shortDate(s.releasesOn)}`).join(", ")} strip />
         </Row>
       )}
 

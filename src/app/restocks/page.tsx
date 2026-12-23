@@ -10,6 +10,8 @@ import { shortName } from "@/lib/names";
 import { TELEGRAM_URL } from "@/components/DiscordCta";
 import { readDropLog } from "@/lib/sniper-board";
 import { DropVotes, DropViewBeacon } from "@/components/DropVotes";
+import { AnswerLine } from "@/components/AnswerLine";
+import { restocksLine } from "@/lib/home-line";
 
 export const revalidate = 86400;
 export const metadata: Metadata = {
@@ -37,9 +39,9 @@ export default function Restocks() {
   const list = (items: typeof rows) => (
     <ol className="card-surface divide-y divide-ink-800">
       {items.slice(0, 60).map((r) => (
-        <li key={`${r.e.p}|${r.e.s}|${r.e.r}|${r.e.t}`} className="flex items-center justify-between gap-3 p-3 text-sm">
-          <Link className="min-w-0 flex-1 truncate hover:underline" href={`/card/${r.p.slug}`}>{shortName(r.p.name)}</Link>
-          <span className="shrink-0 text-muted">{r.s.name}</span>
+        <li key={`${r.e.p}|${r.e.s}|${r.e.r}|${r.e.t}`} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5 p-3 text-sm sm:flex-nowrap">
+          <Link className="w-full min-w-0 truncate hover:underline sm:w-auto sm:flex-1" href={`/card/${r.p.slug}`}>{shortName(r.p.name)}</Link>
+          <span className="min-w-0 truncate text-muted sm:shrink-0">{r.s.name}</span>
           <span className="shrink-0 tabular-nums">{money(r.e.c, CURRENCY[r.s.market])}</span>
         </li>
       ))}
@@ -50,6 +52,7 @@ export default function Restocks() {
       <header>
         <p className="text-xs uppercase tracking-wide text-brand-400">Restock tracker · checked twice a day</p>
         <h1 className="font-display text-3xl font-black">Back in stock</h1>
+        <AnswerLine lines={restocksLine()} className="mt-2 max-w-3xl text-muted" />
         <p className="mt-2 max-w-3xl text-sm text-muted" title="A row is a store, not a ranking: open the product to compare every store and the TCGplayer price. Stock can sell out between checks.">Sealed product a store had sold out and now lists in stock again. <Link className="link" href="/methodology">How it works</Link></p>
       </header>
       <section aria-label="Restock alerts" className="card-surface flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
@@ -58,8 +61,8 @@ export default function Restocks() {
           <p className="mt-1 max-w-2xl text-sm text-muted">Our Sealed Sniper posts restocks and price drops of 10% or more as they show up, each checked at the store just before it is posted. At most three drops a day, free, no ads.</p>
         </div>
         <div className="flex shrink-0 flex-wrap gap-2">
-          {SITE.discordInvite && <a href={SITE.discordInvite} target="_blank" rel="noopener noreferrer" className="inline-flex items-center rounded-lg bg-[#5865F2] px-4 py-2 text-sm font-semibold text-white hover:bg-[#4752C4]">Join the Discord</a>}
-          <a href={TELEGRAM_URL} target="_blank" rel="noopener noreferrer" className="inline-flex items-center rounded-lg bg-[#229ED9] px-4 py-2 text-sm font-semibold text-white hover:bg-[#1C8BC0]">Telegram</a>
+          {SITE.discordInvite && <a href={SITE.discordInvite} target="_blank" rel="noopener noreferrer" className="inline-flex items-center rounded-lg bg-[#4752C4] px-4 py-2 text-sm font-semibold text-[#ffffff] hover:bg-[#3C45A5]">Join the Discord</a>}
+          <a href={TELEGRAM_URL} target="_blank" rel="noopener noreferrer" className="inline-flex items-center rounded-lg bg-[#1A73A0] px-4 py-2 text-sm font-semibold text-[#ffffff] hover:bg-[#155F85]">Telegram</a>
         </div>
       </section>
       {drops.length > 0 && (

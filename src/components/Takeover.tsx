@@ -42,10 +42,10 @@ import { NoPopupsForPremium } from "@/components/premium/NoPopupsForPremium";
 import { POPUP_UPSELL_TEXT, notePopupUpsellClick } from "@/lib/popup-upsell";
 import { trackPremium } from "@/lib/premium-member";
 import { DealsBubble, type BubbleTile } from "./DealsBubble";
-import { PB1, bubbleDue, bubblePathAllowed, countBubbleView, isPhoneWidth, pb1Live } from "@/lib/deals-bubble";
+import { PB1, bubbleDue, bubblePathAllowed, bubbleStore, countBubbleView, db1Id, db1Live, isPhoneWidth, pb1Live, type BubbleStore } from "@/lib/deals-bubble";
 import { xpArm, xpSeen } from "@/lib/xp";
 import { sealedTier } from "@/lib/sealed-rank";
-import { goHref } from "@/lib/affiliate";
+import { ebaySearchUrl, goHref } from "@/lib/affiliate";
 import type { Market } from "@/lib/site-types";
 
 function send(props: Record<string, string | number>): void {
@@ -226,7 +226,7 @@ function TakeoverShown() {
       onClick={(e) => {
         if (e.target === e.currentTarget) close("outside");
       }}
-      style={{ position: "fixed", inset: 0, zIndex: 90, background: "rgba(9,9,11,.85)", display: "flex", alignItems: "center", justifyContent: "center", padding: "max(10px, env(safe-area-inset-top)) 10px max(10px, env(safe-area-inset-bottom))" }}
+      style={{ position: "fixed", inset: 0, zIndex: 90, background: "rgba(9,9,11,.5)", display: "flex", alignItems: "center", justifyContent: "center", padding: "max(10px, env(safe-area-inset-top)) 10px max(10px, env(safe-area-inset-bottom))" }}
     >
       <div
         ref={panel}
@@ -302,7 +302,7 @@ function TakeoverShown() {
 }
 
 /** TCGplayer's tiles from the takeover's own route (CDN-cached), cases first, then boxes, each in the route's order; /go links re-tagged bubble-tcg. */
-async function bubbleTiles(url: string, market: Market, fx: Record<string, number> | undefined): Promise<BubbleTile[]> {
+async function bubbleTiles(url: string, market: Market, fx: Record<string, number> | undefined, store: BubbleStore = "tcgplayer"): Promise<BubbleTile[]> {
   try {
     const r = await fetch(url, { headers: { Accept: "application/json" } });
     if (!r.ok) return [];
@@ -313,14 +313,26 @@ async function bubbleTiles(url: string, market: Market, fx: Record<string, numbe
       .sort((a, b) => a.tier - b.tier || a.i - b.i)
       .map(({ t }) => ({
         key: t.key,
-        href: t.href.replace("from=takeover-tcg", "from=bubble-tcg"),
+        // eBay half (owner, 2026-12-21: "Yes, 50/50 eBay and TCGplayer"): the same sealed product, a tagged eBay search through /go
+        // (EPN customid tcgprices-<mkt>-bubble-ebay-…), no eBay price of ours.
+        href: store === "ebay" ? goHref({ url: ebaySearchUrl(t.name, ebayMarketFor(market)), source: "ebay", market: ebayMarketFor(market) }, productIdOf(t.key), "bubble-ebay") : t.href.replace("from=takeover-tcg", "from=bubble-tcg"),
         image: t.image || null,
         name: t.name,
-        price: tcgAdPrice(t.cents, market, fx),
+        price: store === "ebay" ? null : tcgAdPrice(t.cents, market, fx),
       }));
   } catch {
     return [];
   }
+}
+
+/** eBay's own sites: US, UK, Australia, Canada; the other markets search eBay US. Pure. */
+function ebayMarketFor(market: Market): "US" | "UK" | "AU" | "CA" {
+  return market === "UK" || market === "AU" || market === "CA" ? market : "US";
+}
+/** A TCGplayer tile's key is `t<product id>`. */
+function productIdOf(key: string): number | undefined {
+  const n = Number(key.replace(/^t/, ""));
+  return Number.isFinite(n) && n > 0 ? n : undefined;
 }
 
 const BUBBLE_ALL = goHref({ url: "https://www.tcgplayer.com/search/all/product?view=grid", source: "tcgplayer", market: "US" }, undefined, "bubble-tcg-all");
@@ -329,6 +341,10 @@ const BUBBLE_ALL = goHref({ url: "https://www.tcgplayer.com/search/all/product?v
  * pb1 (lib/deals-bubble.ts, lib/xp.ts pb1; owner, 2026-12-19): on a phone, the browsers in arm "bubble" get the deals bubble INSTEAD
  * of the pop-up; arm "popup" (the control) and desktop are exactly as before. TCG Prices' takeover has no holdout. The visit's pages
  * are counted for both arms here: the exposure is its 2nd page, `deep` its 3rd. Events: `bubble` {k, v}.
+ *
+ * db1 (lib/deals-bubble.ts, lib/xp.ts db1p/db1d; owner, 2026-12-21): while NO takeover runs, the bubble on its own, phones and desktop,
+ * against nothing: arm "bubble" gets it from the visit's 2nd page, arm "hold" (the control) gets nothing. A coin per device (db1p under
+ * 768px, db1d from 768px), so the two read apart. Both arms count the visit's pages; outside the app only.
  */
 function TakeoverOrBubble() {
   const pathname = usePathname() ?? "/";
@@ -336,9 +352,23 @@ function TakeoverOrBubble() {
   const [mode, setMode] = useState<"kit" | "bubble" | null>(null);
   const [view, setView] = useState(0);
   const [phoneTest, setPhoneTest] = useState(false);
+  const [db1, setDb1] = useState<string | null>(null);
+  const [store, setStore] = useState<BubbleStore>("tcgplayer");
 
   useEffect(() => {
     const now = Date.now();
+    if (!takeoverOn(now)) {
+      if (!db1Live(now) || document.documentElement.matches(".capacitor-native")) return setMode("kit");
+      const id = db1Id(window.innerWidth);
+      const arm = xpArm(id, now);
+      if (!arm) return setMode("kit");
+      setDb1(id);
+      setPhoneTest(true);
+      // Which store fills the bubble: half eBay, half TCGplayer (owner, 2026-12-21), drawn only for a browser that gets one.
+      if (arm === "bubble") setStore(bubbleStore());
+      setMode(arm === "bubble" ? "bubble" : "kit");
+      return;
+    }
     if (!takeoverOn() || !pb1Live(now) || !isPhoneWidth(window.innerWidth) || document.documentElement.matches(".capacitor-native")) {
       setMode("kit");
       return;
@@ -353,26 +383,27 @@ function TakeoverOrBubble() {
   useEffect(() => {
     if (!phoneTest) return;
     const v = countBubbleView();
-    if (bubbleDue(v)) xpSeen(PB1.id, Date.now(), true);
+    if (bubbleDue(v) && (!db1 || (takeoverPathAllowed(pathname) && bubblePathAllowed(pathname)))) xpSeen(db1 ?? PB1.id, Date.now(), true);
     setView(v);
-  }, [phoneTest, pathname]);
+  }, [phoneTest, db1, pathname]);
 
   if (mode === null) return null;
   if (mode === "kit") return <TakeoverShown />;
   if (!view || !takeoverPathAllowed(pathname) || !bubblePathAllowed(pathname)) return null;
   return (
     <DealsBubble
-      key={pathname}
+      key={`${pathname}:${store}`}
       site="tcgp"
       siteName="TCG Prices"
       what="sealed"
+      store={store}
       converted={market !== "US"}
-      allHref={BUBBLE_ALL}
+      allHref={store === "ebay" ? goHref({ url: ebaySearchUrl("sealed trading cards", ebayMarketFor(market)), source: "ebay", market: ebayMarketFor(market) }, undefined, "bubble-ebay-all") : BUBBLE_ALL}
       view={view}
-      load={() => bubbleTiles(takeoverQuery(pathname, [], market), market, fx)}
+      load={() => bubbleTiles(takeoverQuery(pathname, [], market), market, fx, store)}
       onEvent={(k, v) => {
         try {
-          track("bubble", { k, v });
+          track("bubble", { k, v: db1 ? `${v}:${db1}` : v });
         } catch {
           /* analytics never gets in the way */
         }

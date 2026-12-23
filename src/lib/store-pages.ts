@@ -90,6 +90,12 @@ export function storeStats(): Map<string, StoreStats> {
 
 export const storeByKey = (key: string) => SITE.stores.find((s) => s.key === key) ?? null;
 export const storePath = (key: string) => `/stores/${key}`;
+
+/**
+ * Stores taken off the list by our own rules (data/store-blocklist.json says why): a page we published never 404s, so
+ * /stores/<key> goes to the store list. A key leaves this set when the store is listed again.
+ */
+export const RETIRED_STORES: ReadonlySet<string> = new Set(["primepulltcg"]);
 export const storeIndexable = (s: StoreStats | undefined) => !!s && s.inStock >= STORE_INDEX_MIN;
 
 /** The link a store can paste on its own site: plain HTML, one link to its page here. */

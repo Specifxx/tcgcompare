@@ -357,15 +357,65 @@ export interface MatchResult {
 // "JPN" was missing until 2026-11-08 (Gundam Compare: a store's "... [GD06]
 // JPN" box at a third of the price sat on the English box's page). Japanese,
 // Chinese and Korean script count too.
-const FOREIGN = /\b(japanese|japan|jpn|jap|jp|chinese|simplified|traditional|chn|french|fran[cç]ais|german|deutsch|italian|italiano|spanish|espa[nñ]ol|korean|kor|portuguese|thai|indonesian)\b/i;
+const FOREIGN = /\b(non[- ]english|japanese|japan|jpn|jap|jp|chinese|simplified|traditional|chn|french|fran[cç]ais|german|deutsch|italian|italiano|spanish|espa[nñ]ol|korean|kor|portuguese|thai|indonesian)\b/i;
 // "(DE)" and "[FR]" sat inside FOREIGN's \b…\b until 2026-11-29, where a bracket after a space never matched:
-// "Booster Box (DE)" read as English. A bracketed language tag is read on its own; "(EN/DE)" is two languages.
-const FOREIGN_TAG = /[([](fr|de|it|es|pt|jp|cn|kr)[)\]]/i;
+// "Booster Box (DE)" read as English. A bracketed language tag is read on its own; "(EN/DE)" is two languages. "(ITA)" and its like
+// since 2026-12-22 ("Bright Lights - Display da 24 Buste (ITA)" was Europe's cheapest box). Never "[FRA]" or "[POR]", which are Magic's
+// Reality Fracture and Pokemon's Perfect Order.
+const FOREIGN_TAG = /[([](fr|de|it|es|pt|jp|cn|kr|ita|esp|deu|ger)[)\]]/i;
 // The same languages named in a European shop's own language (2026-11-26, Haiku trial: "Japans", "japonais" and
 // "Japanisch" boxes got past the English words). No catalogue name contains one of them.
 const FOREIGN_NAMED = /\b(japanse?|japansk\w*|japon(?:ais|aise|ês|es|és|esa)|japanisch\w*|giapponese|japón|koreanisch\w*|koreaans\w*|koreansk\w*|cor[eé]en(?:ne)?|corean[oa]|chinois(?:e)?|chinesisch\w*|chinees|kinesisk\w*|cinese|chino)\b/i;
 const CJK = /[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/;
-export const isForeign = (title: string) => FOREIGN.test(title) || FOREIGN_TAG.test(title) || FOREIGN_NAMED.test(title) || CJK.test(title);
+// A language code that ENDS a shop's title, in capitals, after a dash or bare (2026-12-22, each read on the shop's own page): "Armory Deck:
+// Boltyn - ITA", "Flesh and Blood - Deck Chapitre 1 - Kayo - FR", "Riftbound Origins - display 24 boosters - FR JCC" (JCC is French for TCG),
+// "... Twin Suns Deck DE". A title that says English as well ("EN / DE") is two languages, and a bare "IT" is a word ("CAN YOU MAKE IT").
+const FOREIGN_END = /\s(?:[-–—|/]\s*)?(?:FR|VF|DE|DEU|GER|ITA|ES|ESP|PT|JP|JPN|CN|CHS|CHT|KR)(?:\s+(?:JCC|TCG|TCC|GCC))?\s*$|\s[-–—|]\s*IT\s*$/;
+const ENGLISH_TOO = /\bENG?\b|(?<![Nn][Oo][Nn][- ])\b(?:[Ee]nglish|ENGLISH|[Ee]nglisch|[Aa]nglais|[Ii]nglese|[Ii]ngl[eé]s|[Ee]ngels)\b/;
+/** The title says English, alone or beside another language: it outranks everything else the listing says about its language. */
+export const saysEnglish = (title: string): boolean => ENGLISH_TOO.test(title);
+const endsForeign = (title: string) => FOREIGN_END.test(title) && !saysEnglish(title);
+export const isForeign = (title: string) =>
+  FOREIGN.test(title) || FOREIGN_TAG.test(title) || FOREIGN_NAMED.test(title) || CJK.test(title) || endsForeign(title);
+
+// The language names shops print beside a product, accents folded ("Française", "JAPONÉS", "Deutsche"). "china" is not one: a figure is
+// "made in China".
+const FOREIGN_NAMES = [
+  "francaise?s?|french|franzosisch\\w*|frances[ae]?|frans(?:e)?",
+  "deutsch\\w*|german|allemande?s?|tedesc[oa]|aleman[ae]?|alemao?|duits(?:e)?",
+  "italien(?:ne)?s?|italian[oa]?|italienisch\\w*|italiaans(?:e)?",
+  "espagnole?s?|espanola?|castellano|spanish|spanisch\\w*|spagnol[oa]|spaans(?:e)?",
+  "portugaise?s?|portugues[ae]?|portuguese|portugiesisch\\w*|portoghese|portugees",
+  "japonaise?s?|japanese|japanisch\\w*|giapponese|japones[ae]?|japans(?:e)?",
+  "chinoise?s?|chinese|chinesisch\\w*|cinese|chino|chinees",
+  "coreen(?:ne)?s?|korean|koreanisch\\w*|corean[oa]|koreaans",
+].join("|");
+const FOREIGN_NAME = new RegExp(`^(?:(?:simplified|traditional) )?(?:${FOREIGN_NAMES})(?![a-z])`);
+const ENGLISH_NAME = /^eng?(?![a-z])|(?<![a-z])(?:english|englisch\w*|anglaise?s?|ingles[ae]?|engels\w*)(?![a-z])/;
+const LANGUAGE_LABEL = /(?<![a-z])(?:langues?|languages?|(?:produkt)?sprachen?|lingua|idiomas?|taal)\s?: ?([^:]{2,40})/g;
+const folded = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/\s+/g, " ").trim();
+
+/** A shop's own words for a print's language (an option's value): a foreign one, English, or neither. */
+export function languageSaid(words: string): "foreign" | "english" | null {
+  const w = folded(words);
+  return ENGLISH_NAME.test(w) ? "english" : FOREIGN_NAME.test(w) ? "foreign" : null;
+}
+
+/**
+ * The print's language as the shop's own page states it in a label ("Langue : Française", "Sprache: Deutsch"). A label that names English
+ * beside another language is no refusal, and neither is a language word anywhere but in a label. Pure.
+ */
+export function foreignByLabel(bodyHtml: string | null | undefined): boolean {
+  if (!bodyHtml) return false;
+  const text = folded(
+    bodyHtml
+      .replace(/<[^>]*>/g, " ")
+      .replace(/&([a-z])(?:acute|grave|circ|cedil|uml|tilde);/gi, "$1")
+      .replace(/&nbsp;|&#160;|\u00a0/gi, " "),
+  );
+  const said = [...text.matchAll(LANGUAGE_LABEL)].map((m) => m[1].trim());
+  return said.some((v) => FOREIGN_NAME.test(v)) && !said.some((v) => ENGLISH_NAME.test(v));
+}
 
 // A single card's own code in a title: "(ST02-002)", "OP09-118", "BT25-104", "(MPW088)", "LOB-EN001",
 // "UE01BT/BLC-1-001". The catalogue here is sealed only and no sealed name carries one (checked 2026-11-26), so a title

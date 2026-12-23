@@ -8,6 +8,8 @@ import { TcgplayerCyberBanner } from "@/components/TcgplayerCyberBanner";
 import { goHref } from "@/lib/affiliate";
 import { SaleDeals } from "@/components/SaleDeals";
 import { SaleNav } from "@/components/SaleNav";
+import { AnswerParts } from "@/components/AnswerLine";
+import { saleDeals, saleLine } from "@/lib/home-line";
 import { saleDealRows } from "@/lib/sale-deals-data";
 import { cyberWeekendState } from "@/lib/cyber-weekend";
 import { DaysUntil } from "@/components/DaysUntil";
@@ -65,10 +67,13 @@ export function HolidayDealsPage({ event }: { event: HolidayEvent }) {
   const page = event;
   // ONE deal list (owner's review, 2026-11-24): the cheapest in-stock store price per product and country, with its saving under
   // TCGplayer's market price (US) and under the middle of the stores (every country); lib/sale-deals*.ts, components/SaleDeals.tsx.
-  const rows = saleDealRows(page);
+  // The three the page opens with (2026-12-22, lib/home-line.ts) are always in the list, whatever their percentage.
+  const top = saleDeals(["US", ...others]);
+  const rows = saleDealRows(page, new Set(top.map((d) => d.key)));
   const us = rows.filter((r) => r.market === "US");
   const best = Math.max(0, ...us.map((r) => Math.max(r.tcg?.pct ?? 0, r.median?.pct ?? 0)));
   const nowDay = new Date().toISOString().slice(0, 10);
+  const line = saleLine(top.filter((d) => rows.some((r) => r.key === d.key && r.priceCents === d.cents)));
 
   return (
     <article className="flex max-w-5xl flex-col gap-6">
@@ -78,8 +83,9 @@ export function HolidayDealsPage({ event }: { event: HolidayEvent }) {
           <span className="tag">Cyber Monday · {longDate(cm)} · <DaysUntil target={cm} initial={daysLabel(daysUntil(nowDay, cm))} /></span>
         </p>
         <h1 className="mt-3 font-display text-3xl font-black sm:text-4xl">{SITE.gameShort} {EVENT_NAME[event]} deals {year}</h1>
+        {line.length > 0 && <p className="mt-2 max-w-3xl text-muted" data-answer=""><AnswerParts parts={line} /></p>}
         <p className="mt-2 max-w-3xl text-muted">
-          {us.length ? `${us.length} US deals today, up to ${best}% off` : "Store prices under the going price"}, from {SITE.stores.length.toLocaleString("en-US")} stores{asOf ? `, updated ${asOf}` : ""}.
+          {us.length ? `${us.length} US deals today, up to ${best}% off` : "Store prices under the going price"}, from {SITE.stores.length.toLocaleString("en-US")} stores{asOf && !line.length ? `, updated ${asOf}` : ""}.
           {before ? " Stores often start their sales early, so the deals show up here first." : ""}{" "}
           <a href="#how-we-calculate" className="link">How we calculate</a>
         </p>
@@ -112,7 +118,7 @@ export function HolidayDealsPage({ event }: { event: HolidayEvent }) {
       <FamilyCluster cluster="cards" kind="deal" />
       <section id="how-we-calculate" className="card-surface flex scroll-mt-28 flex-col gap-2 p-4 text-sm">
         <h2 className="text-lg font-bold">How we calculate</h2>
-        <p>Each row is the cheapest in-stock store price we found for that product in that country (stores only, never eBay or Amazon), and both savings are measured against that one price. &ldquo;Under TCGplayer&rdquo; is 8% to 60% under TCGplayer&apos;s market price, for US products worth $5 or more, in US dollars on both sides.{others.length ? " \u201cUnder other stores today\u201d is at least 10% under the middle price of three or more stores in the same country, in its own currency, never converted." : ""}</p>
+        <p>Each row is the cheapest in-stock store price we found for that product in that country (stores only, never eBay or Amazon), and both savings are measured against that one price. &ldquo;Under TCGplayer&rdquo; is 8% to 60% under TCGplayer&apos;s market price, for US products worth $5 or more, in US dollars on both sides. A US price that TCGplayer&apos;s own listing beats by more than 5% is left out.{others.length ? " \u201cUnder other stores today\u201d is at least 10% under the middle price of three or more stores in the same country, in its own currency, never converted." : ""}</p>
         <p>We only see what a store asks when we read its prices, so a sale can start or end between reads; a row read more than 12 hours ago says so. Shipping is the store&apos;s own where we have read it. Always check the price on the store&apos;s page before you buy.</p>
         <p>
           <Link className="link" href={sister.href}>{sister.label} →</Link> · <Link className="link" href="/tools/deal-finder">Deal Finder, with filters →</Link> ·{" "}

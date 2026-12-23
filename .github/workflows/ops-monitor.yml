@@ -24,7 +24,6 @@ jobs:
           cache: npm
       - run: npm ci
       - env:
-          NEXT_PUBLIC_SITE_URL: ${{ vars.SITE_URL }}
           EBAY_CLIENT_ID: ${{ secrets.EBAY_CLIENT_ID }}
           EBAY_CLIENT_SECRET: ${{ secrets.EBAY_CLIENT_SECRET }}
         run: npx tsx scripts/ops-monitor.ts

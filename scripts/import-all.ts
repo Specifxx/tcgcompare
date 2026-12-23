@@ -20,10 +20,11 @@ import { readDemandSlugs } from "@/lib/import/demand";
 import { dailyCapFromEnv, pacificDay, runBudget, wargameDue } from "@/lib/import/ebay-budget";
 import { demandScores, readWargameDays, type DemandFile } from "@/lib/import/ebay-demand";
 import { focusCatalog, marketCents } from "@/lib/import/focus";
-import { loadSisterOffers, mergedSisterGroups, MAX_AGE_H as SISTER_MAX_AGE_H } from "@/lib/import/sisters";
+import { closedShopHosts, DAILY_CLOSED_SHOPS_URL, dailyClosedHosts, loadSisterOffers, MAX_AGE_H as SISTER_MAX_AGE_H, mergedSisterGroups, sellOutClosedShops } from "@/lib/import/sisters";
 import { carryDownSisters, groupsToKeep, heldForDownSisters, updateCulled, type CulledMap, type SisterMemo } from "@/lib/import/continuity";
 import { OFFER_FLOOR, vetStores, type Refusal } from "@/lib/import/vet";
 import { NATIVE_LANGUAGE_LINES } from "@/lib/import/wrong-product";
+import { singleCardJudge } from "@/lib/import/single-card";
 import { addCrawlOffers, carryCrawl, crawlIndex, crawlStoreKeys, storeIdentity, takeCrawl, type CrawlRun, type CrawlStore, type PickContext } from "@/lib/import/crawl";
 import type { CrawlMeta } from "@/lib/site-types";
 import { sisterHostsByLine } from "./crawl-probe";
@@ -36,10 +37,11 @@ import {
   listingMatches,
   planEbayRefresh,
   searchLowest,
+  useListingNames,
   useSetEditions,
   type EbayState,
 } from "@/lib/import/ebay";
-import { underPeers, ebayReferenceUsd, ebayTrusted, heldCentsFor, heldLaunchReference, LAUNCH_MIN_STORES, launchReferenceCents, nextLaunchRefs, storePriceTrusted, tcgplayerOfferCents, type LaunchRef } from "@/lib/import/sanity";
+import { underPeers, ebayBandOf, ebayReferenceUsd, ebayTrusted, heldCentsFor, heldLaunchReference, LAUNCH_MIN_STORES, launchReferenceCents, nextLaunchRefs, storePriceTrusted, tcgplayerOfferCents, type LaunchRef } from "@/lib/import/sanity";
 import { appendPoint, dayNumber, pctChange, readSetHistory, writeSetHistory } from "@/lib/import/history";
 import { readSetLows, recordLows, storeLowsByMarket, writeSetLows } from "@/lib/import/store-lows";
 import { fetchJson } from "@/lib/import/http";
@@ -162,7 +164,17 @@ async function main() {
   if (process.env.SISTER_DIR) {
     // Store rows come from our sister sites' published data, by TCGplayer product id (lib/import/sisters.ts).
     const lineOfSet = new Map(sets.map((st) => [st.id, st.line] as const));
-    const res = loadSisterOffers(process.env.SISTER_DIR, now, undefined, (id) => byId.get(id)?.name, (id) => NATIVE_LANGUAGE_LINES.has(lineOfSet.get(byId.get(id)?.setId ?? -1) ?? ""));
+    // One card out of a deck or a pack is not the deck or the pack (lib/import/single-card.ts).
+    const setNameById = new Map(sets.map((st) => [st.id, st.name] as const));
+    const singleCard = singleCardJudge({ names: loaded.names, lines: SITE.lines ?? [], lineOf: (p) => lineOfSet.get(p.setId), setNameOf: (p) => setNameById.get(p.setId) ?? "" });
+    const res = loadSisterOffers(
+      process.env.SISTER_DIR,
+      now,
+      undefined,
+      (id) => byId.get(id)?.name,
+      (id) => NATIVE_LANGUAGE_LINES.has(lineOfSet.get(byId.get(id)?.setId ?? -1) ?? ""),
+      (id, url) => (byId.has(id) ? singleCard("", url, byId.get(id)!) : null),
+    );
     // A sister that is down: its stores' rows from the previous import, for at most 72 hours after its data was last
     // fresh (lib/import/continuity.ts). They go through the same vetting and price band as live rows.
     const carry = carryDownSisters({
@@ -185,7 +197,7 @@ async function main() {
     // and left its listings in data/crawl/listings.json. Each is taken only by the TCGplayer id it carries, then goes
     // through the same vetting and price band as a sister's row below.
     crawlMeta = mergeOwnCrawl({
-      res, products, sets, prevMeta, prevById: prevPrices.byId, now, crawlOffers,
+      res, products, sets, prevMeta, prevById: prevPrices.byId, now, crawlOffers, singleCard,
       // A crawled listing taken by title must sit at 40-250% (owner, 2026-11-16: widened from 60-160%) of TCGplayer's market price (lib/import/crawl.ts pickByTitle).
       inBand: (id, cents, market) => {
         const ref = byId.has(id) ? referenceCents(tcg[id]) : null;
@@ -208,6 +220,10 @@ async function main() {
         held: (id, stores) => heldCentsFor(prevLaunch.get(id), stores, now),
       },
     });
+    // A shop whose own pages say it takes no orders, or posts none, is sold out here for every game (lib/import/sisters.ts).
+    const daily = await fetch(DAILY_CLOSED_SHOPS_URL, { signal: AbortSignal.timeout(15_000) }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+    const closedShops = sellOutClosedShops(res, new Set([...closedShopHosts(process.env.SISTER_DIR, now), ...dailyClosedHosts(daily, now)]));
+    if (closedShops.length) console.log(`[sister] written as sold out (no online orders, or nothing posted): ${closedShops.join(", ")}`);
     sisterStores = res.stores;
     // Store vetting (lib/import/vet.ts): a blocked, domain-less or too-cheap-to-be-true store shows no row at all.
     const blocklist = JSON.parse(fs.readFileSync(path.join(process.cwd(), "data", "store-blocklist.json"), "utf8")) as Record<string, string>;
@@ -385,7 +401,11 @@ async function main() {
   const catalog: Catalog = { generatedAt: now.toISOString(), sets, products };
 
   // 3. eBay
+  // The names an eBay title is read against (lib/import/ebay-title.ts): the products and sets that have a page today.
+  useListingNames(products, sets);
   const refUsd = new Map(products.map((p) => [p.id, referenceCents(tcg[p.id])]));
+  // What the product's own shops allow an eBay price to be (lib/import/sanity.ts ebayBand).
+  const ebayBandFor = (id: number, market: Market) => ebayBandOf(storeOffers.get(id), market, refUsd.get(id), fx[CURRENCY[market]] ?? 1);
   const ebayState = readJson<EbayState>(path.join(STATE, "ebay.json"), {});
   const usage = readJson<{ day: string; calls: number }>(path.join(STATE, "ebay-usage.json"), { day: "", calls: 0 });
   // eBay's quota day is Pacific (lib/import/ebay-budget.ts); the owner's script sets TCGPRICES_EBAY_DAILY_CAP with the keys.
@@ -428,7 +448,7 @@ async function main() {
           const ref = refUsd.get(c.product.id) ?? null;
           try {
             usage.calls++;
-            const offer = await searchLowest(token, c.product, c.market, ref, fx[CURRENCY[c.market]] ?? 1);
+            const offer = await searchLowest(token, c.product, c.market, ref, fx[CURRENCY[c.market]] ?? 1, ebayBandFor(c.product.id, c.market));
             (ebayState[c.product.id] ??= {})[c.market] = { at: now.toISOString(), offer };
             refreshed++;
           } catch (e) {
@@ -474,11 +494,14 @@ async function main() {
     // eBay prices from this site's OWN pass only (owner, 2026-12-09: Figure's spare calls on the second account's keyset; before
     // that, 2026-11-14, eBay was a tagged search only). A sister's eBay listing is still never used. A result older than
     // EBAY_MAX_AGE_H is left out (the eBay row falls back to its tagged search), and one outside the sanity band vs the reference
-    // or the store prices is dropped (lib/import/sanity.ts ebayTrusted).
+    // or the store prices is dropped (lib/import/sanity.ts ebayTrusted, ebayBand).
     for (const [market, e] of Object.entries(ebayState[p.id] ?? {}) as [Market, { at: string; offer: Offer | null }][]) {
       if (!e?.offer || now.getTime() - new Date(e.at).getTime() > EBAY_MAX_AGE_H * 3_600_000) continue;
       const ebayRef = ebayReferenceUsd(ref, offers.filter((o) => o.inStock).map((o) => o.cents / (fx[o.currency] ?? 1)));
       if (!ebayTrusted(e.offer.cents / (fx[e.offer.currency] ?? 1), ebayRef)) continue;
+      const band = ebayBandFor(p.id, market);
+      const delivered = e.offer.cents + (e.offer.shippingCents ?? 0);
+      if (delivered < band.min || delivered > band.max) continue;
       offers.push({ ...e.offer, market, checkedAt: e.at });
     }
     const tcgLow = Object.values(t).map((x) => x.low).filter((x): x is number => x != null);
@@ -601,6 +624,7 @@ function mergeOwnCrawl(a: {
   inBand: (id: number, cents: number, market: Market) => boolean;
   inBandWide: (id: number, cents: number, market: Market) => boolean;
   launch?: PickContext["launch"];
+  singleCard?: PickContext["singleCard"];
 }): CrawlMeta {
   const { res, products, sets, prevMeta, now } = a;
   // The shops that sent a Google Shopping feed (data/crawl/feeds.json) are own stores too: listed here so their rows are
@@ -660,7 +684,7 @@ function mergeOwnCrawl(a: {
     const hosts = hostsByLine.get(line);
     return !!from && !!hosts && !hosts.has(host) && lines.some((x) => from.has(x));
   };
-  const got = run ? takeCrawl(run, { products: all, lineOf, indexOf, inBand: a.inBand, ai, inBandWide: a.inBandWide, alsoTake, launch: a.launch }, keyOf) : { offers: new Map<number, Offer[]>(), fresh: new Map<string, Set<number>>(), taken: 0, refused: {}, listings: 0 };
+  const got = run ? takeCrawl(run, { products: all, lineOf, indexOf, inBand: a.inBand, ai, inBandWide: a.inBandWide, alsoTake, launch: a.launch, singleCard: a.singleCard }, keyOf) : { offers: new Map<number, Offer[]>(), fresh: new Map<string, Set<number>>(), taken: 0, refused: {}, listings: 0 };
   const readOk = new Set((run?.stores ?? []).filter((s) => s.ok).map((s) => storeIdentity(s.base, s.market)));
   const seen: Record<string, string> = { ...(prevMeta?.crawl?.seen ?? {}) };
   for (const id of readOk) seen[id] = run!.at;

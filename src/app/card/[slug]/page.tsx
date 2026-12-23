@@ -49,16 +49,21 @@ import { packOfBox } from "@/lib/packs";
 
 import { cardTitleCandidates, fitTitle } from "@/lib/seo-title";
 import { namesGame, productTitleLadder, productSetDetail } from "@/lib/game-seo";
-import { cardIndexable, priceValidUntil } from "@/lib/indexing";
+import { priceValidUntil, productListing } from "@/lib/indexing";
+import { robotsFor } from "@/lib/robots-meta";
 import { gtinLabel, gtinLd } from "@/lib/gtin";
 import { storeCheckedMap } from "@/lib/store-checked";
+import { shippedOffers } from "@/lib/store-shipping";
 import { JumpLinks } from "@/components/JumpLinks";
 import { buyTiming } from "@/lib/buy-timing";
 import { productDescription, productStoreQuote } from "@/lib/hub-snippet";
+import { byMarket, dayOf, productAnswer } from "@/lib/answer-lines";
+import { AnswerLine } from "@/components/AnswerLine";
 import { caseFor } from "@/lib/case-link";
 import { CaseLine } from "@/components/CaseLine";
 import { sealedTier } from "@/lib/sealed-rank";
 import { RememberSealed } from "@/components/ReturnCard";
+import { goodPricePath } from "@/lib/good-price";
 
 export const dynamic = "force-dynamic"; // one CDN copy per URL (next.config.js CDN_PAGES), never ISR
 
@@ -86,8 +91,8 @@ export function generateMetadata({ params }: { params: { slug: string } }): Meta
     description,
     alternates: { canonical: `/card/${p.slug}` },
     // Pack inserts (worth cents, DECISIONS.md 2026-10-28) and cards with no
-    // price and no listing at all (lib/indexing.ts) stay out of the index.
-    ...(cardIndexable(p, indexSignals(p), set) ? {} : { robots: { index: false, follow: true } }),
+    // price and no listing at all (lib/indexing.ts) stay out of the index; a sister site's game stays out of Google's alone.
+    ...robotsFor(productListing(p, indexSignals(p), set)),
     // The image is ./opengraph-image.tsx: the card and its real price gap (lib/share.ts).
     openGraph: { type: "website", siteName: SITE.name, url: `/card/${p.slug}`, title, description },
     twitter: { card: "summary_large_image" },
@@ -228,6 +233,9 @@ export default function CardPage({ params }: { params: { slug: string } }) {
               <h1 className="min-w-[11rem] flex-1 font-display text-2xl font-bold tracking-tight md:text-3xl">{name} {p.number && <span className="text-muted">{p.number}</span>} price</h1>
               <ShareButton path={`/card/${p.slug}`} name={`${name}${p.number ? ` ${p.number}` : ""}`} medium={p.kind === "sealed" ? "sealed" : "card"} offers={e.offers} image={imageAt(p.image, "400w")} refUsd={ref} compact className="mt-1" />
             </div>
+            {/* One quotable sentence, straight after the name (GEO, Bill 18 Dec 2026; the first line since 22 Dec, lib/answer-lines.ts):
+                price, store, the day and who checked. Phones skip it: the price table comes first there. */}
+            <AnswerLine lines={byMarket((mk) => productAnswer({ name, upcoming: !!set && isPreorder(set), offers: e.offers, day: dayOf(m?.updatedAt), dayRead: (o) => dayOf(checked[o.source]), storeName: sourceNameServer }, mk))} className="mt-2 hidden text-sm sm:grid" />
             <div className="mt-3 flex flex-wrap items-baseline gap-x-6 gap-y-2">
               <p><span className="tabular font-display text-3xl font-bold text-ink">{marketPrice(ref)}</span> <span className="text-sm text-muted">TCGplayer market</span></p>
               <p className="text-sm">7d <span className={(e.change7d ?? 0) >= 0 ? "text-up" : "text-down"}>{pct(e.change7d)}</span> · 30d <span className={(e.change30d ?? 0) >= 0 ? "text-up" : "text-down"}>{pct(e.change30d)}</span></p>
@@ -240,15 +248,6 @@ export default function CardPage({ params }: { params: { slug: string } }) {
                 {inStock.length + preorders.length ? " worldwide" : "No current listings"}
               </p>
             </div>
-            {quote && (
-              // One quotable sentence (GEO, Bill 18 Dec 2026): price, store and the full day of the check in ONE sentence, so an answer
-              // engine can lift it whole ("Cheapest in-stock price ... (checked 18 December 2026): $X at Store").
-              <p className="mt-2 hidden text-sm sm:block" data-store-quote="" data-answer="">
-                Cheapest {quote.preorder ? "pre-order" : "in-stock"} price for {name} in the US
-                {checked[quote.source] ? ` (checked ${new Date(checked[quote.source]).toLocaleDateString("en-US", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })})` : ""}:{" "}
-                <strong className="tabular">{marketPrice(quote.cents)}</strong> at {sourceNameServer(quote).trim()}, before shipping.
-              </p>
-            )}
             {pack && packCents != null && (
               <p className="mt-2 text-sm text-muted">Single pack: <b className="tabular text-ink">{marketPrice(packCents)}</b> TCGplayer market · <Link className="link" href={`/card/${pack.slug}`}>compare single pack prices</Link></p>
             )}
@@ -276,7 +275,7 @@ export default function CardPage({ params }: { params: { slug: string } }) {
               <h2 className="text-lg font-bold">{storesOpen > 0 ? `Where to buy it now: ${storesOpen} store${storesOpen === 1 ? "" : "s"} in stock` : storesPre > 0 ? `Pre-order at ${storesPre} store${storesPre === 1 ? "" : "s"} worldwide` : "Compare prices"}</h2>
               <CheckedAgo at={m?.updatedAt} />
             </div>
-            <PriceTable ebayQuery={ebayQuery} tcgUrl={p.tcgUrl || undefined} offers={e.offers} fx={m?.fx ?? { USD: 1 }} productId={p.id} page="card" amazon={amazon} image={p.image ? imageAt(p.image, "200w") : null} product={`${name}${p.number ? ` ${p.number}` : ""}`} checked={checked} />
+            <PriceTable ebayQuery={ebayQuery} tcgUrl={p.tcgUrl || undefined} {...shippedOffers(e.offers)} fx={m?.fx ?? { USD: 1 }} productId={p.id} page="card" amazon={amazon} image={p.image ? imageAt(p.image, "200w") : null} product={`${name}${p.number ? ` ${p.number}` : ""}`} checked={checked} />
               {sameSetCase && sealedTier(p.sealedType ?? "") === 1 && (
                 <CaseLine input={{ box: { priceCents: ref ?? null }, kase: { id: sameSetCase.id, name: sameSetCase.name, tcgUrl: sameSetCase.tcgUrl, priceCents: caseCents ?? null } }} />
               )}
@@ -295,6 +294,17 @@ export default function CardPage({ params }: { params: { slug: string } }) {
             <p className="mt-2 text-xs text-muted">
               Every store we track is listed, whether it pays us or not, sorted by total with delivery. <Link className="link" href="/methodology">How we compare</Link>
             </p>
+            {/* gp1 (lib/xp.ts): the price checker's entry line, held out for half the visitors until buy clicks are proven safe. */}
+            {p.kind === "sealed" && (
+              <>
+                <XpSeen id="gp1" />
+                <XpShow id="gp1" arm="on">
+                  <p className="mt-2 text-sm">
+                    <Link className="link" href={goodPricePath(p.slug)} data-place="gp1">Quoted a different price? Check if it’s a good deal</Link>
+                  </p>
+                </XpShow>
+              </>
+            )}
           </section>
           {/* The alert and the promos: after the price history on a phone, under the prices on a desktop. */}
           <div className="order-4 min-w-0 md:order-none">

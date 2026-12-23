@@ -75,3 +75,8 @@ test("One Piece Japanese and French boxes filed under the English box (Reddit ba
   // A Spanish box under an English title: the handle says so.
   assert.equal(wrongProductReason("Pokémon TCG: Pitch Black Elite Trainer Box", shop("pokemon-tcg-mega-evolution-oscuridad-absoluta-elite-trainer-box-spanish"), "Pitch Black Elite Trainer Box"), "other-language");
 });
+
+test("a link that says it is a single card is refused under the deck's id", () => {
+  assert.equal(wrongProductReason("", shop("sinanju-lr-starter-deck-03-zeons-rush-single-card"), "Starter Deck 03: Zeon's Rush"), "single-card");
+  assert.equal(wrongProductReason("", shop("starter-deck-03-zeons-rush"), "Starter Deck 03: Zeon's Rush"), null);
+});

@@ -26,12 +26,13 @@ test("a set page is indexable exactly when two or more of its products are", () 
 test("the sitemap lists only indexable sets", () => {
   const paths = new Set(sitemap().map((e) => new URL(e.url).pathname));
   for (const s of sealedSets()) assert.equal(paths.has(`/sets/${s.slug}`), setIndexable(s.id), s.slug);
-  assert.match(fs.readFileSync("src/app/sets/[slug]/page.tsx", "utf8"), /setIndexable\(s\.id\) \? \{\} : \{ robots: \{ index: false, follow: true \} \}/);
+  assert.match(fs.readFileSync("src/app/sets/[slug]/page.tsx", "utf8"), /\.\.\.robotsFor\(setListing\(s\.id\)\)/);
 });
 
-test("every game with its own site of ours is noindex here (owner's card, 2026-12-20)", () => {
-  // SWUCompare and FabCompare copy this site's swu/fab pages one for one; YGO, Gundam and Cyberpunk Compare carry the same
-  // sealed products. Two of our hosts never ask Google to index one product.
-  for (const line of ["mtg", "pkm", "pkj", "op", "lor", "rb", "ygo", "gun", "cp", "swu", "fab"]) assert.ok(SISTER_RANKED_LINES.has(line), line);
+test("games whose own site carries the same products are noindex here (owner's cards, 2026-12-20 and 2026-12-23)", () => {
+  // SWUCompare and FabCompare copy this site's swu/fab pages one for one; Cyberpunk Compare carries the same sealed products.
+  // YGO and Gundam stay indexable: their own sites get about one Google impression a day (2026-12-23).
+  for (const line of ["mtg", "pkm", "pkj", "op", "lor", "rb", "cp", "swu", "fab"]) assert.ok(SISTER_RANKED_LINES.has(line), line);
   for (const line of ["ua", "dg", "fw"]) assert.ok(!SISTER_RANKED_LINES.has(line), `${line} merged into this site and stays indexable`);
+  for (const line of ["ygo", "gun"]) assert.ok(!SISTER_RANKED_LINES.has(line), `${line} stays in Google here (owner, 2026-12-23)`);
 });

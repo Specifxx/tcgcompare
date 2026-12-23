@@ -3,7 +3,7 @@ import Link from "@/components/Link";
 import { SITE } from "@/site.config";
 import { canon } from "@/lib/site";
 import { priceOf, refCents } from "@/lib/data";
-import { preorderSetList, sealedInSet } from "@/lib/hubs";
+import { preorderSetList, sealedInSet, setAnswerInput } from "@/lib/hubs";
 import { daysUntil, isPreorder, longDate, preorderPath } from "@/lib/preorders";
 import { fitTitle } from "@/lib/seo-title";
 import { PREORDER_COPY } from "@/content/preorders";
@@ -12,6 +12,8 @@ import { money } from "@/lib/format";
 import { shortName } from "@/lib/names";
 import { imageAt } from "@/lib/image";
 import { FamilyCluster } from "@/components/FamilyCluster";
+import { AnswerLine } from "@/components/AnswerLine";
+import { byMarket, preordersAnswer } from "@/lib/answer-lines";
 
 export const revalidate = 21600;
 
@@ -31,6 +33,7 @@ export default function Preorders() {
   const list = preorderSetList();
   const upcoming = list.filter((s) => isPreorder(s));
   const recent = list.filter((s) => !isPreorder(s));
+  const answers = upcoming.map((s) => setAnswerInput(s));
   const card = (s: (typeof list)[number]) => {
     const sealed = sealedInSet(s.id);
     const box = sealed.find((p) => p.sealedType === "Booster Box") ?? sealed[0];
@@ -57,6 +60,7 @@ export default function Preorders() {
       <header>
         <p className="text-xs uppercase tracking-wide text-brand-400">Pre-order tracker · updated daily</p>
         <h1 className="font-display text-3xl font-black md:text-4xl">{SITE.gameShort} pre-orders</h1>
+        <AnswerLine lines={byMarket((mk) => preordersAnswer(answers, mk))} />
         {PREORDER_COPY.intro && <p className="mt-3 max-w-3xl text-muted" dangerouslySetInnerHTML={{ __html: PREORDER_COPY.intro }} />}
       </header>
       {upcoming.length > 0 && (

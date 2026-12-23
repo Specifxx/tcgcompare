@@ -170,6 +170,7 @@ export function PriceHistory({
         className="relative select-none rounded-md outline-none"
         style={{ height: H, touchAction: "pan-y" }}
         tabIndex={0}
+        role="group"
         aria-label={`${view.map((s) => s.label).join(" and ")}, ${dayIso(xs[0])} to ${dayIso(xs[n - 1])}. Use the left and right arrow keys to read each day.`}
         onPointerMove={(e) => moveTo(e.clientX)}
         onPointerDown={(e) => moveTo(e.clientX)}

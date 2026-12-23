@@ -22,6 +22,8 @@ function amazonLinks(id: number, name: string): Record<string, string> | null {
   return cells ? Object.fromEntries(Object.entries(cells).flatMap(([m, c]) => (c ? [[m, c.url]] : []))) : null;
 }
 
+import { shippedOffers } from "@/lib/store-shipping";
+
 export const dynamic = "force-dynamic";
 
 export async function GET(_req: Request, { params }: { params: { slug: string } }) {
@@ -35,7 +37,8 @@ export async function GET(_req: Request, { params }: { params: { slug: string } 
   return NextResponse.json(
     {
       id: p.id,
-      offers: priceOf(p.id).offers,
+      // Store rows carry their measured shipping (lib/store-shipping.ts), as on the card page.
+      ...shippedOffers(priceOf(p.id).offers),
       fx: meta()?.fx ?? { USD: 1 },
       // The price history chart at the top of the panel (2026-11-17): the card page's own series.
       history: historyOf(p),

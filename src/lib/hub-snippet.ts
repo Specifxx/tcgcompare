@@ -17,7 +17,7 @@ export interface HubItem {
   best: Offer[];
 }
 
-const NOT_A_STORE = new Set(["tcgplayer", "ebay", "amazon"]);
+export const NOT_A_STORE = new Set(["tcgplayer", "ebay", "amazon"]);
 
 /** The cheapest in-stock US store offer in US dollars (never TCGplayer, eBay or Amazon, never a pre-order). */
 export function usStoreLow(best: Offer[]): Offer | null {

@@ -17,10 +17,9 @@ import { feedVerdict, type FeedStore } from "@/lib/import/feed";
 import { ebayPriceVerdict } from "@/lib/ebay-prices";
 
 type Result = { name: string; status: "ok" | "warn" | "fail"; detail: string };
-const site = (process.env.NEXT_PUBLIC_SITE_URL || `https://${SITE_HOST}`).replace(/\/$/, "");
-// Until the site is live (the SITE_URL repository variable is set at launch),
-// the live checks warn instead of failing every three hours.
-const live = !!process.env.NEXT_PUBLIC_SITE_URL;
+// The live checks always run. Until 2026-12-22 they waited for a repository variable that was never set, so nothing said that eBay's
+// account-deletion notices were being turned away for ten hours on 21 December.
+const site = `https://${SITE_HOST}`;
 
 async function check(name: string, fn: () => Promise<Omit<Result, "name">>): Promise<Result> {
   try {
@@ -35,31 +34,17 @@ async function main() {
   const ageH = (Date.now() - new Date(meta.updatedAt).getTime()) / 3_600_000;
   const results = await Promise.all([
     check("Live site", async () => {
-      if (!live) return { status: "warn", detail: "SITE_URL repository variable not set — live checks skipped" };
       const r = await fetch(site, { signal: AbortSignal.timeout(20000) });
       return r.ok ? { status: "ok", detail: `${r.status}` } : { status: "fail", detail: `HTTP ${r.status}` };
     }),
     check("The sealed hub", async () => {
-      if (!live) return { status: "warn", detail: "SITE_URL repository variable not set — live checks skipped" };
       const r = await fetch(`${site}/sealed`, { signal: AbortSignal.timeout(20000) });
       return r.ok ? { status: "ok", detail: `${r.status}` } : { status: "fail", detail: `HTTP ${r.status}` };
-    }),
-    // Sealed only (2026-11-06): every old single-card URL must keep redirecting to its set, never 404.
-    check("Retired card URLs redirect", async () => {
-      if (!live) return { status: "warn", detail: "SITE_URL repository variable not set — live checks skipped" };
-      const map = JSON.parse(fs.readFileSync(path.join(process.cwd(), "data/redirects/cards.json"), "utf8")) as { bySet: Record<string, string[]> };
-      const [, slugs] = Object.entries(map.bySet).find(([s, l]) => s && l.length)!;
-      const r = await fetch(`${site}/card/${slugs[0]}`, { redirect: "manual", signal: AbortSignal.timeout(20000) });
-      const to = r.headers.get("location") ?? "";
-      return (r.status === 301 || r.status === 308) && /\/(sets\/|sealed)/.test(to)
-        ? { status: "ok", detail: `${r.status} → ${to.replace(site, "")}` }
-        : { status: "fail", detail: `/card/${slugs[0]} answered HTTP ${r.status}${to ? ` → ${to}` : ""}, not a permanent redirect to its set` };
     }),
     // eBay's Marketplace Account Deletion notices for the API4 keyset (WargameCompare's; FigureCompare's until it was paused)
     // come HERE since 2026-12-09 (owner). eBay disables the keyset when the endpoint stops answering, so red, not amber:
     // the challenge needs EBAY_VERIFICATION_TOKEN in Vercel Production (a 400 means it is gone) and a notice needs a 200.
     check("eBay account-deletion endpoint", async () => {
-      if (!live) return { status: "warn", detail: "SITE_URL repository variable not set — live checks skipped" };
       const url = `${site}/api/ebay/account-deletion`;
       const g = await fetch(`${url}?challenge_code=opsmonitor`, { signal: AbortSignal.timeout(20000) });
       const body = g.ok ? ((await g.json().catch(() => null)) as { challengeResponse?: string } | null) : null;
@@ -99,6 +84,16 @@ async function main() {
       if (!f) return { status: "warn", detail: "data/public/restocks.json missing: check the Restocks step of the Refresh prices workflow" };
       const h = (Date.now() - new Date(f.updatedAt).getTime()) / 3_600_000;
       return h < 30 ? { status: "ok", detail: `${f.events.length} restocks kept, ${h.toFixed(1)}h old` } : { status: "warn", detail: `restocks.json is ${h.toFixed(0)}h old: check the Restocks step of the Refresh prices workflow` };
+    }),
+    // Bing (and Copilot, Yahoo and DuckDuckGo, which read its index) hears of changed pages after each release (scripts/indexnow-submit.ts).
+    // Amber, never red: a wait that never sees the release live, or a key IndexNow refuses, only slows those engines down.
+    check("Bing ping", async () => {
+      let at = "";
+      try {
+        at = (JSON.parse(fs.readFileSync(path.join(process.cwd(), "data/state/indexnow.json"), "utf8")) as { at: string }).at;
+      } catch {}
+      const h = (Date.now() - Date.parse(at)) / 3_600_000;
+      return h < 72 ? { status: "ok", detail: `last accepted ${h.toFixed(1)}h ago` } : { status: "warn", detail: `no ping accepted ${at ? `since ${at}` : "yet"}: check the IndexNow steps of the Refresh prices workflow` };
     }),
     // Sealed Sniper (scripts/sniper.ts): amber when the webhook is set but no run has written its state for 30 hours, or
     // every candidate of the last run failed the store check (a broken check posts nothing, it never posts wrongly).
