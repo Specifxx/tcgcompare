@@ -626,6 +626,11 @@ test("pickByTitle: one product, its own type, in stock, in the price band; anyth
   const c: PickContext = { ...ctx, inBand: band };
   const l = (over: Partial<ShopifyListing> = {}) => crawled(listing(over));
   assert.deepEqual(pickByTitle(l(), c, "US"), { id: 612345 });
+  // a box the shop calls dented, by its title and by the AI pass alike (2026-12-24)
+  const dented = l({ title: `${listing({}).title} - Dented Box` });
+  assert.deepEqual(pickByTitle(dented, c, "US"), { refuse: "unfit", detail: "damaged" });
+  const placed = new Map([[`shop.test|${dented.title}`, { id: 612345, pass: true, reasons: [] }]]);
+  assert.deepEqual(pickByAi(dented, "shop.test", { ...c, ai: placed, inBandWide: () => true }, "US"), { refuse: "unfit", detail: "damaged" });
   // no market price / price outside the band / out of stock
   assert.equal("refuse" in pickByTitle(l({ variants: [{ id: 11, title: "Default Title", price: "29.99", available: true }] }), c, "US"), true);
   assert.equal("refuse" in pickByTitle(l({ variants: [{ id: 11, title: "Default Title", price: "129.99", available: false }] }), c, "US"), true);

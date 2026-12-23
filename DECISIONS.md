@@ -4237,3 +4237,17 @@ tables 520 px wide: the store and the saving lay beyond the screen's edge, and i
   is in stock.
 
 The Black Friday page keeps its cards and filters (`SaleDeals.tsx`). `tests/sale-rows.test.ts`, `tests/visitor-market.test.ts`.
+
+## 2026-12-24: A deck without its box, a torn box and card sleeves are not the sealed product
+
+Sister rows mostly arrive without a title, so nobody asked what the shop's own link says. The cheapest US shop on two Yu-Gi-Oh! decks (and the
+only one on a third) was a "LOOSE DECK [NO BOX]"; the cheapest Canadian shop on Brilliant Stars' trainer box sold it as "dents & dings discount",
+and Lorcana's 65-pack card sleeves sat under the set's booster pack at US$6.99. `notAsSold` in `lib/import/wrong-product.ts` refuses them, for
+sister rows and for all three ways our own crawl takes a listing: `no-box` (decks only), `damaged` (seal ripped, dented, dents and dings, flawed,
+imperfect box), `no-wrap` (no shrink wrap) and `sleeves` (booster packs only). It only refuses. Read against all 151,712 committed store links: 26
+rows go, every one read by eye, 18 in stock and 6 the cheapest in their country; no sound listing among them.
+
+- **A title beats a link.** Shops reuse a link for another listing, so with a title the link is not read, and a `-copy` link is never judged.
+- **Looked bad, was the product (shop pages opened):** links saying "ticket only", "box break", "live stream break" and "rip or ship" had a sealed
+  box or pack behind them. Those words are not refused. "No box topper", "no promo" and "display case" are not either.
+- The price charts keep the past days of these rows; not corrected here.
