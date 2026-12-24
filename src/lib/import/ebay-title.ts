@@ -55,11 +55,11 @@ const NOT_AS_SOLD: [string, RegExp][] = [
   ["several", /\bbulk\b|\bwholesale\b/gi],
   // Opened, or sold to be opened by the seller. ("Unopened", "never opened" and "ready to open" are praise.)
   ["opened", /(?<!\b(?:never|not|un|to|be|been)[\s-]+)\bopen(?:ed)?\b(?!\s+(?:to|for)\b)|(?<!\b(?:never|not|un)[\s-]+)\bused\b|\bcib\b|\bcomplete\s+in\s+box\b/gi],
-  ["opened", /\bunsealed\b|\bnot\s+(?:factory\s+)?sealed\b|\blive[\s-]+(?:open(?:ing|ed)?|breaks?|rips?)\b|\brip\s*(?:&|and|n|'n'|\+)\s*ship\b|\b(?:box|case|pack|group|team)\s+breaks?\b|\bspots?\b|\bre-?pack(?:ed|s)?\b|\bre-?seal(?:ed)?\b|\bmystery\b|\bunplayed\b|\bplayed\b|\bpre[\s-]?owned\b|\bupgrade[sd]?\b/gi],
+  ["opened", /\bunsealed\b|\bnot\s+(?:factory\s+)?sealed\b|\blive[\s-]+(?:open(?:ing|ed)?|breaks?|rips?|only)\b|\brip(?:s|ped)?\s+live\b|\brip\s*(?:&|and|n|'n'|\+)\s*ship\b|\b(?:box|case|pack|group|team)\s+breaks?\b|\bspots?\b|\bre-?pack(?:ed|s)?\b|\bre-?seal(?:ed)?\b|\bmystery\b|\bunplayed\b|\bplayed\b|\bpre[\s-]?owned\b|\bupgrade[sd]?\b/gi],
   ["opened", /\bmapped\b|\bscaled\b|(?<!\b(?:non|not|un|never)[\s-]+)\bweighed\b|\b(?:light|heavy)\s+packs?\b/gi],
   // Damaged, or a warning to read on.
   ["damaged", /\b(?:small|slight|minor|tiny|little|has|have|with|w\/|some)\s+(?:[a-z]+\s+){0,2}(?:tears?|rips?|dents?|dings?|creases?|damages?|holes?|wear|cuts?)\b/gi],
-  ["damaged", /\b(?:tears?|torn|ripped|dent(?:s|ed)?|ding(?:s|ed)?|damaged?|creased?|bent|crushed|cracked|chipp(?:ed|ing)|peeling|punctured?|warped|faded|scuff(?:s|ed)?|blemish(?:ed)?|imperfect(?:ions?)?|defect(?:s|ive)?|flaw(?:s|ed)?|error)\b/gi],
+  ["damaged", /\b(?:tears?|torn|ripped|dent(?:s|ed)?|ding(?:s|ed)?|damaged?|creased?|bent|crushed|broken?|cracked|chipp(?:ed|ing)|peeling|punctured?|warped|faded|scuff(?:s|ed)?|blemish(?:ed)?|imperfect(?:ions?)?|defect(?:s|ive)?|flaw(?:s|ed)?|error)\b/gi],
   ["damaged", /\bwear\b|\bwater\s+damage\b|\bbroken\s+seal\b|\bseal\s+(?:is\s+)?(?:broken|tear|torn|rip|ripped|loose)\b|\bloose\s+(?:seal|wrap|shrink)\b/gi],
   ["read", /\bread\s+(?:the\s+)?(?:full\s+|entire\s+|item\s+)?desc\w*|\b(?:please|pls|plz|must)\s+read\b|[*(![]\s*read\s*[*)!\]]|\bREAD\s*!|\b(?:see|note|check)\s+(?:the\s+)?(?:desc\w*|photos?|pics?|pictures?)\b|\bas[\s-]is\b|\bminimal\s+pack\w*|\bread\W*$/gi],
   // A played card's grade on a sealed product: it was opened, or it is one card. ("NM" alone is a seller's praise.)
@@ -128,6 +128,9 @@ export function notAsSold(name: string, title: string): string | null {
     if (counted && !new RegExp(`\\b0*${counted[1]}\\b`, "i").test(name)) return `several: ${counted[0]}`;
   }
   if (/\bpair\b/i.test(title) && !/\bpair\b|\bset\s+of\b/i.test(name)) return "several: pair";
+  // "Ghosts from the Past 1 + 2nd Haunting Mini Box": the first and the second, sold together.
+  const both = title.match(/(?<![\w.])1(?:st)?\s*(?:\+|&|and)\s*2(?:nd)?(?![\w.]|[\s-]*players?\b)/i);
+  if (both && !own.includes(flat(both[0]))) return `several: ${both[0]}`;
   // "… & 2 Starter Decks": the product and something else of its own price. ("+ 4 Packs" is what a tin holds.)
   const beside = title.match(/(?:&|\+|\band\b|\bplus\b)\s*\d+\s*x?\s+(?:[a-z]+\s+){0,2}(?:decks?|box(?:es)?|bundles?|tins?|troves?|kits?|displays?)\b/i);
   if (beside && !has(new RegExp(beside[0].replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i"), name)) return `several: ${beside[0]}`;
@@ -157,6 +160,9 @@ export function notAsSold(name: string, title: string): string | null {
   if (type === "Bundle" && !/\bart\b/i.test(name)) {
     const m = title.match(LOOSE_BUNDLE);
     if (m) return `loose packs: ${m[0]}`;
+    // Two blisters, two battle decks or two Jumpstart packs a seller sells together: "2 … 2-Pack Blister Bundle".
+    const inside = title.match(/\bblisters?\b|\bbattle\s+decks?\b|\bjumpstart\b/i);
+    if (inside && !own.includes(flat(inside[0]))) return `a seller's bundle: ${inside[0]}`;
     // "5 Pack Bundle" of a product that is a bundle of its own is a seller's bundle of loose packs. A "Booster Bundle" is
     // packs and nothing else, so there it is only the count it says on the box.
     if (!/\bbooster\s+bundle\b/i.test(name) && /(?<![\d/.])\d{1,2}[\s-]*packs?\s+(?:[a-z]+\s+){0,2}bundle\b/i.test(title)) return "loose packs: N pack bundle";
@@ -179,6 +185,12 @@ export function notAsSold(name: string, title: string): string | null {
     if (lead) packs.push(Number(lead[1]));
     for (const m of title.matchAll(PACK_COUNT)) packs.push(Number(m[1]));
     if (packs.some((n) => n > 1 && !counts.has(n))) return "several packs";
+  }
+  // "Destined Rivals Pack Bundle – Sealed Booster Packs - 5-Pack": no booster bundle holds five packs or fewer. (One sold with a
+  // box beside it, "Booster Bundle + Surprise Box", is a 2-pack.)
+  if (type === "Bundle" && /\bbooster\s+bundle\b/i.test(name) && !name.includes("+")) {
+    const few = packs.find((n) => n > 1 && n <= 5 && !counts.has(n));
+    if (few) return `loose packs: ${few}`;
   }
   if (type === "Booster Box") {
     // A booster box of five packs or fewer is a shop's mini box (its name would say so), unless the title calls it a display.
@@ -224,6 +236,9 @@ export function otherNumber(p: Product, setName: string, title: string): string 
   const ed = editionSaid(p.name);
   const edSaid = editionSaid(title);
   if (ed && edSaid && ed !== edSaid) return edSaid;
+  // A second printing, on the page of the first or the other way round: "Solo Leveling Re-Print Booster Box English".
+  if (ed === "1st edition" && !edSaid && /\bre-?\s?print(?:ed|s)?\b|\b(?:2nd|second)\s+(?:ed(?:ition|\.)?|print(?:ing)?)(?![a-z])/i.test(title)) return "a reprint";
+  if (edSaid === "1st edition" && /\bsecond\s+edition\b/i.test(p.name)) return edSaid;
   const y = years(p.name);
   if (y.size) {
     const said = years(title);
@@ -238,6 +253,9 @@ export function otherNumber(p: Product, setName: string, title: string): string 
     // A second volume of a product whose name counts none is another product; a "Special Series 2" may be its own code.
     if (have ? ![...said].some((n) => have.has(n)) : k === "vol" && [...said].every((n) => Number(n) > 1 && !named(n))) return `${k} ${[...said].join(",")}`;
   }
+  // "Secret Lair Ultimate Edition II": the second of a name that counts none.
+  const sequel = title.match(/\bedition\s+([ivx]{2,5})\b/i);
+  if (sequel && !named(numeral(sequel[1]) ?? "")) return `edition ${sequel[1]}`;
   // The second volume is only a title that says so: the first is what sellers leave unsaid.
   const vol = mine.get("vol");
   if (vol && ![...vol].includes("1")) {
@@ -297,6 +315,8 @@ interface LineNames {
   shortOf: { short: string[]; words: Set<string> }[];
   /** The short names sellers write, spelled out (GameLine.titles.short). */
   short: [RegExp, string][];
+  /** The sets of the same game's list in its own language that this list has not: "Raging Surf" beside "Paradox Rift". */
+  abroad: { name: string; phrase: RegExp }[];
 }
 
 export interface ListingNames {
@@ -360,7 +380,7 @@ export function listingNames(products: Product[], sets: SetInfo[], lines: readon
       const g = info.get(id);
       const called = g ? [g.name, plain(g.name), g.short, plain(g.short), g.ebayQuery, g.seo?.name ?? "", ...(g.amazon?.any ?? []), ...(g.titles?.also ?? [])] : [];
       const game = phraseRe(called);
-      l = { products: [], sets: [], codes: new Set(), game, series: (g?.titles?.series ?? []).map((n) => ({ phrase: phraseRe([n])!, words: wordsOf(n, game) })), optional: new Set([...SHOPS, ...(g?.titles?.optional ?? [])].flatMap((n) => [...wordsOf(n, game)])), kinds: (g?.titles?.kinds ?? []).map((n) => ({ name: n.split("|")[0], phrase: phraseRe(n.split("|"))! })), short: Object.entries(g?.titles?.short ?? {}).map(([k, v]) => [phraseRe([k])!, ` ${k} ${v} `]), shortOf: Object.entries(g?.titles?.short ?? {}).map(([k, v]) => ({ short: tokens(k), words: wordsOf(v, game) })) };
+      l = { products: [], sets: [], codes: new Set(), game, series: (g?.titles?.series ?? []).map((n) => ({ phrase: phraseRe([n])!, words: wordsOf(n, game) })), optional: new Set([...SHOPS, ...(g?.titles?.optional ?? [])].flatMap((n) => [...wordsOf(n, game)])), kinds: (g?.titles?.kinds ?? []).map((n) => ({ name: n.split("|")[0], phrase: phraseRe(n.split("|"))! })), short: Object.entries(g?.titles?.short ?? {}).map(([k, v]) => [phraseRe([k])!, ` ${k} ${v} `]), shortOf: Object.entries(g?.titles?.short ?? {}).map(([k, v]) => ({ short: tokens(k), words: wordsOf(v, game) })), abroad: [] };
       line.set(id, l);
     }
     return l;
@@ -382,6 +402,19 @@ export function listingNames(products: Product[], sets: SetInfo[], lines: readon
     const n: Named = { id: p.id, setId: p.setId, codes: codesOf.get(p.setId) ?? new Set(), name: p.name, type: titleTypeOf(p.name), words, design, holds: holds(p.name) };
     of.set(p.id, n);
     if (p.sealedType !== "Insert") l.products.push(n);
+  }
+  // Read by its whole name, and only where two words of it are no series' ("Violet ex" stands in many a Scarlet & Violet title).
+  for (const [id, l] of line) {
+    const g = info.get(id);
+    if (!g || NATIVE_LANGUAGE_LINES.has(id)) continue;
+    for (const native of NATIVE_LANGUAGE_LINES) {
+      if (!info.get(native)?.name.startsWith(g.name)) continue;
+      for (const s of line.get(native)?.sets ?? []) {
+        const telling = [...s.words].filter((w) => !l.series.some((x) => x.words.has(w)));
+        if (telling.length < 2 || l.sets.some((o) => o.words.size && (subset(o.words, s.words) || subset(s.words, o.words)))) continue;
+        l.abroad.push({ name: s.name, phrase: phraseRe([s.name])! });
+      }
+    }
   }
   return { line, lineOfSet, setName, of };
 }
@@ -418,6 +451,11 @@ export function namesAnother(p: Product, title: string, names: ListingNames): st
   // "Non-Enhanced" on the enhanced box's page; on the plain box's page it says no more than the plain name does.
   for (const w of me.words) if (new RegExp(`(?<![a-z])(?:non|not)[\\s-]+${esc(w)}(?![a-z])`, "i").test(text) && !new RegExp(`(?<![a-z])(?:non|not)[\\s-]+${esc(w)}`, "i").test(me.name)) return `not ${w}`;
   text = text.replace(/(?<![a-z])non[\s-]+([a-z]+)/gi, (said, w) => (me.words.has(singular(w.toLowerCase())) ? said : " "));
+  // "8 Yu-Gi-Oh Star Pack …": a count in front of the game's own name. (A case and a display say how many they are.)
+  const lot = l.game && !/\b(?:case|display|set\s+of)\b/i.test(p.name) ? plain(title).match(/^\W*([2-9]|[12]\d)\s+(.*)/) : null;
+  if (lot && lot[2].search(l.game!) === 0 && !new RegExp(`\\b0*${lot[1]}\\b`).test(p.name)) return `several: ${lot[1]} in front`;
+  // "DUELISTPACK JADEN YUKI 2": two words run together.
+  text = text.replace(/(?<![\p{L}\p{N}])(\p{L}{4,})(pack|deck|box|bundle)(?!\p{L})/giu, (run, a, b) => (me.words.has(singular(run.toLowerCase())) ? run : `${a} ${b}`));
   const t = wordsOf(text, l.game);
   // "ST13" is Starter Deck 13 when that is its set's code; "OP-06" is no "Double Pack Set Volume 6".
   const codes = codesIn(plain(text));
@@ -463,9 +501,15 @@ export function namesAnother(p: Product, title: string, names: ListingNames): st
   const otherKind = (name: string) => l.kinds.some((k) => has(k.phrase, plain(name)) && !has(k.phrase, plain(text)));
   const inOrder = [...t].filter((w) => me.words.has(w)).join(" ");
   const said = ` ${tokens(plain(text)).join(" ")} `;
+  const run = editionSaid(title);
+  for (const s of l.abroad) if (has(s.phrase, plain(text)) && !has(s.phrase, plain(me.name))) return `set ${s.name} (another language)`;
   for (const q of l.products) {
     if (q.id === me.id || q.type !== me.type || !q.words.size) continue;
     if (q.words.size === me.words.size && subset(q.words, me.words)) {
+      // Told apart by the print run: "… Booster Pack Unlimited" is the "[Unlimited Edition]" page's, where there is one, and a
+      // title that states none is the page's whose name states none.
+      if (run && q.holds === me.holds && !editionSaid(me.name) && editionSaid(q.name) === run) return `${q.name} (edition)`;
+      if (!run && q.holds === me.holds && editionSaid(me.name) && !editionSaid(q.name) && !/\b1st\b/i.test(title)) return `${q.name} (no edition said)`;
       // Told apart only by how much it holds: a bundle and a display of ten, a pack and its box. (Cases: wrongCase, ebay.ts.)
       if (me.type !== "Case" && q.holds > me.holds && holds(title) >= q.holds) return `${q.name} (holds more)`;
       if (me.type !== "Case" && q.holds < me.holds && holds(title) < me.holds) return `${q.name} (holds less)`;

@@ -4251,3 +4251,22 @@ rows go, every one read by eye, 18 in stock and 6 the cheapest in their country;
 - **Looked bad, was the product (shop pages opened):** links saying "ticket only", "box break", "live stream break" and "rip or ship" had a sealed
   box or pack behind them. Those words are not refused. "No box topper", "no promo" and "display case" are not either.
 - The price charts keep the past days of these rows; not corrected here.
+
+## 2026-12-24: eBay titles, read again a day after the rules
+
+All 895 US rows that changed since the title rules of 22 December were read by eye. Twelve were not the product or likely not (the rows of 22 December:
+one in six). Each now has its real title in `tests/ebay-title.test.ts` and a rule in `lib/import/ebay-title.ts`; run over all 2,911 saved rows they refuse those
+twelve and no other:
+
+- **A seller's own bundle** on a Booster Bundle's or a Bundle's page: two blisters, two battle decks, two Jumpstart packs, and "Pack Bundle … 5-Pack"
+  or "3-Pack" (a booster bundle of five packs or fewer is not one).
+- **Several, or something bigger:** "8 Yu-Gi-Oh Star Pack …" (a count in front of the game's name), and Magic's Commander Kit on the Commander Deck's page.
+- **The second of its kind:** "Ultimate Edition II"; "Re-Print" on the page of the First Edition.
+- **Opened or broken:** "RIP LIVE ONLY", "Top Seal Tape Broke".
+- **A Japanese set** ("Raging Surf sv3a") on the page of the English Scarlet & Violet case. A game's list now knows the set names of the same game's
+  list in its own language, by their whole name, and only where two of the words are no series' name.
+
+From YGO Compare's rows of the same day, for the Yu-Gi-Oh! list here too: two words run together ("DUELISTPACK JADEN YUKI 2"), the first and the second
+sold at once ("1 + 2nd Haunting"), and a print run said in the title that only another page's name states ("Unlimited").
+
+Left: "Shining Fates Pikachu V Collection Box" on Pikachu V Box. That set is not in our catalogue, so nothing here can tell its name from praise.
