@@ -6076,7 +6076,7 @@
   {
    "d": "2026-12-24",
    "all": {
-    "n": 3410,
+    "n": 3411,
     "median": 4999,
     "level": 100
    },
@@ -6162,7 +6162,7 @@
      "level": 100
     },
     "magic-the-gathering": {
-     "n": 1179,
+     "n": 1178,
      "median": 6499,
      "level": 100
     },
@@ -6177,8 +6177,8 @@
      "level": 100
     },
     "pokemon": {
-     "n": 689,
-     "median": 5499,
+     "n": 690,
+     "median": 5497,
      "level": 100
     },
     "pokemon-japan": {
@@ -6217,7 +6217,7 @@
      "level": 100
     },
     "weiss-schwarz": {
-     "n": 133,
+     "n": 134,
      "median": 2799,
      "level": 100
     },

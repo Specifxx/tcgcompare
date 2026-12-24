@@ -1,7 +1,7 @@
 {
  "v": 1,
  "site": "sealed",
- "generatedAt": "2026-12-24T18:10:10.031Z",
+ "generatedAt": "2026-12-24T22:09:35.005Z",
  "links": {
   "US": {
    "deals": "https://tcgprices.app/black-friday",
@@ -123,9 +123,9 @@
    "region": "US",
    "title": "Malevolent VII Booster Box",
    "url": "https://tcgprices.app/preorders/malevolent-vii",
-   "cents": 11999,
+   "cents": 10000,
    "currency": "USD",
-   "store": "The Collection Realm",
+   "store": "Trading Card Market",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/736144_200w.jpg",
    "releaseDate": "2027-01-22"
   },
