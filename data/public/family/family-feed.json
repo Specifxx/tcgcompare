@@ -1,7 +1,7 @@
 {
  "v": 1,
  "site": "sealed",
- "generatedAt": "2026-12-24T12:13:36.821Z",
+ "generatedAt": "2026-12-24T18:10:10.031Z",
  "links": {
   "US": {
    "deals": "https://tcgprices.app/black-friday",
@@ -9,6 +9,20 @@
   }
  },
  "items": [
+  {
+   "kind": "deal",
+   "cluster": "cards",
+   "region": "US",
+   "title": "Disney Lorcana: Winterspell Booster Box Case",
+   "url": "https://tcgprices.app/card/disney-lorcana-winterspell-booster-box-case",
+   "cents": 51500,
+   "currency": "USD",
+   "store": "ProSoul Games",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/664820_200w.jpg",
+   "refCents": 101576,
+   "refLabel": "TCGplayer market price",
+   "savingPct": 49
+  },
   {
    "kind": "deal",
    "cluster": "cards",
@@ -22,20 +36,6 @@
    "refCents": 131142,
    "refLabel": "TCGplayer market price",
    "savingPct": 23
-  },
-  {
-   "kind": "deal",
-   "cluster": "cards",
-   "region": "US",
-   "title": "Perfect Order Booster Bundle Case",
-   "url": "https://tcgprices.app/card/perfect-order-booster-bundle-case",
-   "cents": 77500,
-   "currency": "USD",
-   "store": "Realgoodeal",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/672397_200w.jpg",
-   "refCents": 91983,
-   "refLabel": "TCGplayer market price",
-   "savingPct": 16
   },
   {
    "kind": "deal",
@@ -85,7 +85,7 @@
    "region": "US",
    "title": "Romance Dawn - Booster Box (Wave 1 - Blue)",
    "url": "https://tcgprices.app/card/romance-dawn-booster-box-wave-1-blue",
-   "cents": 369975,
+   "cents": 369999,
    "currency": "USD",
    "store": "Common Lands",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/450086_200w.jpg",
