@@ -122,6 +122,25 @@ test("underPeers: a box far under every other store in its market is dropped (OP
   assert.deepEqual([...underPeers(list, "The Dominance of God Booster Box", { marketUsdCents: 17994, usd: (x) => x.cents })].map((x) => x.source).sort(), ["ce", "smoke"]);
 });
 
+test("overPeers: with no TCGplayer market, a row over four times the other shops is another product (2026-12-24)", async () => {
+  const { overPeers } = await import("@/lib/import/sanity");
+  const usd = (x: { cents: number }) => x.cents;
+  const o = (source: string, cents: number, market = "US", inStock = true) => ({ source, market, cents, inStock });
+  // The 30th Celebration 2-Pack Blister: the only US shop asks US$180, the others are abroad.
+  const blister = [o("itstimecards", 18000), o("a", 2530, "UK"), o("b", 2771, "AU"), o("c", 2999, "EU")];
+  assert.deepEqual([...overPeers(blister, null, usd)].map((x) => x.source), ["itstimecards"]);
+  // TCGplayer has a market: storePriceTrusted judges, not this.
+  assert.equal(overPeers(blister, 2700, usd).size, 0);
+  // Dear, not another product: Into the Inkdark's collector pack at US$117.46 beside a median of US$40.83.
+  assert.equal(overPeers([o("universe", 11746, "EU"), o("a", 3500), o("b", 4083), o("c", 5189)], null, usd).size, 0);
+  // Two others are too few to judge by, one shop's two rows are one shop, and a sold-out price is nobody's.
+  assert.equal(overPeers([o("x", 18000), o("a", 2530), o("b", 2771)], null, usd).size, 0);
+  assert.equal(overPeers([o("x", 18000), o("a", 2530), o("a", 2600, "UK"), o("b", 2771)], null, usd).size, 0);
+  assert.equal(overPeers([o("x", 18000), o("a", 2530), o("b", 2771), o("c", 2999, "UK", false)], null, usd).size, 0);
+  // Two dear shops do not hide each other.
+  assert.equal(overPeers([o("x", 69535), o("y", 30000), o("a", 600), o("b", 637), o("c", 650), o("d", 700)], null, usd).size, 2);
+});
+
 // The numbers are the site's own of 22 Dec 2026: the shops' in-stock prices in the US and TCGplayer's market, in cents.
 const from = (cheapest: number, median: number) => [cheapest, median - 1, median, median + 1, median + 500];
 

@@ -4270,3 +4270,17 @@ From YGO Compare's rows of the same day, for the Yu-Gi-Oh! list here too: two wo
 sold at once ("1 + 2nd Haunting"), and a print run said in the title that only another page's name states ("Unlimited").
 
 Left: "Shining Fates Pikachu V Collection Box" on Pikachu V Box. That set is not in our catalogue, so nothing here can tell its name from praise.
+
+## 2026-12-24: With no TCGplayer price, the other shops are the upper limit
+
+A store price over four times TCGplayer's market is left out. A product TCGplayer has no market for (179 of the 5,032 today, launches and reprints)
+had no upper limit at all: US$180 was the only US price on the 30th Celebration 2-Pack Blister, which 32 shops elsewhere sell at about US$27;
+CA$999.99 stood on both Into the Inkdark packs; a display of eight was on Yugi Muto's single deck and CA$144.95 on a Malevolent VII pack. Our eBay estimate
+is taken from the cheapest store, so it repeated the first.
+
+- `overPeers` (`lib/import/sanity.ts`): with no market, an in-stock row over four times the median of at least three other shops goes. Every
+  country's shops count, in US dollars, because a launch often has one shop in a country. It only refuses, and never runs where TCGplayer has a market.
+- Read against all 151,912 committed rows: seven go, on six products; three were the first price in their country. The next dearest row that stays is 2.9 times its
+  peers (Into the Inkdark's collector pack in Europe), so nothing sits near the line.
+- **Looked at and left: a link that names another set.** 140 in-stock rows carry another set's name in their link. Of eight shop pages opened, six had
+  the right product under a reused link and one shop had misnamed its own deck; one was another product. A link's set name proves nothing.
