@@ -1,0 +1,121 @@
+{
+  "at": "2026-12-24T09:46:40.153Z",
+  "clips": [
+    {
+      "id": "rift-boxing",
+      "ok": true,
+      "frames": 818,
+      "seconds": 23.902,
+      "steps": [
+        {
+          "i": 0,
+          "ok": true
+        },
+        {
+          "i": 1,
+          "ok": true
+        },
+        {
+          "i": 2,
+          "ok": true
+        },
+        {
+          "i": 3,
+          "ok": true
+        },
+        {
+          "i": 4,
+          "ok": true
+        },
+        {
+          "i": 5,
+          "ok": true
+        },
+        {
+          "i": 6,
+          "ok": true
+        },
+        {
+          "i": 7,
+          "ok": true
+        },
+        {
+          "i": 8,
+          "ok": true
+        }
+      ],
+      "file": "rift-boxing.mp4"
+    },
+    {
+      "id": "tcgp-boxing",
+      "ok": false,
+      "frames": 48,
+      "seconds": 11.681,
+      "steps": [
+        {
+          "i": 0,
+          "ok": true
+        },
+        {
+          "i": 1,
+          "ok": true
+        },
+        {
+          "i": 2,
+          "ok": true
+        },
+        {
+          "i": 3,
+          "ok": false,
+          "err": "locator.waitFor: Timeout 6000ms exceeded.\nCall log:\n  - waiting for getByText('Boxing Day').locator('visible=true').first() to be visible\n"
+        }
+      ],
+      "file": null
+    },
+    {
+      "id": "mtg-boxing",
+      "ok": true,
+      "frames": 184,
+      "seconds": 17.867,
+      "steps": [
+        {
+          "i": 0,
+          "ok": true
+        },
+        {
+          "i": 1,
+          "ok": true
+        },
+        {
+          "i": 2,
+          "ok": true
+        },
+        {
+          "i": 3,
+          "ok": true
+        },
+        {
+          "i": 4,
+          "ok": true
+        },
+        {
+          "i": 5,
+          "ok": true
+        },
+        {
+          "i": 6,
+          "ok": true
+        },
+        {
+          "i": 7,
+          "ok": true
+        },
+        {
+          "i": 8,
+          "ok": true
+        }
+      ],
+      "file": "mtg-boxing.mp4"
+    }
+  ]
+}
