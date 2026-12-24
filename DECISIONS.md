@@ -4274,13 +4274,15 @@ Left: "Shining Fates Pikachu V Collection Box" on Pikachu V Box. That set is not
 ## 2026-12-24: With no TCGplayer price, the other shops are the upper limit
 
 A store price over four times TCGplayer's market is left out. A product TCGplayer has no market for (179 of the 5,032 today, launches and reprints)
-had no upper limit at all: US$180 was the only US price on the 30th Celebration 2-Pack Blister, which 32 shops elsewhere sell at about US$27;
-CA$999.99 stood on both Into the Inkdark packs; a display of eight was on Yugi Muto's single deck and CA$144.95 on a Malevolent VII pack. Our eBay estimate
-is taken from the cheapest store, so it repeated the first.
+had no upper limit at all: US$180 was the only US price on the 30th Celebration 2-Pack Blister, which 32 shops elsewhere sell at about US$27; a
+display of eight stood on Yugi Muto's single deck; sold-out rows at CA$9,999 and CA$999.99 stood on five products. Our eBay estimate is taken from
+the cheapest store, so it repeated the first.
 
-- `overPeers` (`lib/import/sanity.ts`): with no market, an in-stock row over four times the median of at least three other shops goes. Every
-  country's shops count, in US dollars, because a launch often has one shop in a country. It only refuses, and never runs where TCGplayer has a market.
-- Read against all 151,912 committed rows: seven go, on six products; three were the first price in their country. The next dearest row that stays is 2.9 times its
-  peers (Into the Inkdark's collector pack in Europe), so nothing sits near the line.
-- **Looked at and left: a link that names another set.** 140 in-stock rows carry another set's name in their link. Of eight shop pages opened, six had
-  the right product under a reused link and one shop had misnamed its own deck; one was another product. A link's set name proves nothing.
+- `overPeers` (`lib/import/sanity.ts`): with no market, a row over four times the median of at least three other shops that have it in stock goes. Every
+  country's shops count, in US dollars, because a launch often has one shop in a country; one shop with two country sites on one host is one shop.
+  Sold-out rows are judged and never count. It only refuses, never runs where TCGplayer has a market, and does not see a row `underPeers` took out.
+- Read against all 151,912 committed rows: 19 go, on eleven products, four of them in stock and two the first price in their country. The next dearest
+  row that stays is 2.8 times its peers, so nothing sits near the line. Every one was read: boxes on a pack's page, displays, placeholders.
+- **Not caught:** CA$144.95 on a Malevolent VII pack. Only two other shops have the pack in stock, too few to judge by.
+- **Looked at and left: a link that names another set.** Of eight shop pages opened, six had the right product under a reused link and one shop had
+  misnamed its own deck; one was another product (The Chronicles Deck on the old Spirit Charmers Structure Deck). A link's set name proves nothing.

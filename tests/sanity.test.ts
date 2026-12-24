@@ -137,6 +137,10 @@ test("overPeers: with no TCGplayer market, a row over four times the other shops
   assert.equal(overPeers([o("x", 18000), o("a", 2530), o("b", 2771)], null, usd).size, 0);
   assert.equal(overPeers([o("x", 18000), o("a", 2530), o("a", 2600, "UK"), o("b", 2771)], null, usd).size, 0);
   assert.equal(overPeers([o("x", 18000), o("a", 2530), o("b", 2771), o("c", 2999, "UK", false)], null, usd).size, 0);
+  // One shop under two keys is one of the others, not two.
+  assert.equal(overPeers([o("x", 18000), o("hobby", 2530), o("hobbyus", 2600), o("b", 2771)], null, usd, (k) => k.replace(/us$/, "")).size, 0);
+  // A sold-out row is judged (CA$999.99 on a sold-out pre-order) but is never one of the others.
+  assert.deepEqual([...overPeers([o("leo", 69535, "CA", false), o("a", 600), o("b", 695), o("c", 700)], null, usd)].map((x) => x.source), ["leo"]);
   // Two dear shops do not hide each other.
   assert.equal(overPeers([o("x", 69535), o("y", 30000), o("a", 600), o("b", 637), o("c", 650), o("d", 700)], null, usd).size, 2);
 });
