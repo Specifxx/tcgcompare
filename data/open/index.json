@@ -6076,7 +6076,7 @@
   {
    "d": "2026-12-24",
    "all": {
-    "n": 3408,
+    "n": 3410,
     "median": 4999,
     "level": 100
    },
@@ -6117,8 +6117,8 @@
      "level": 100
     },
     "dragon-ball-super-fusion-world": {
-     "n": 24,
-     "median": 13274,
+     "n": 23,
+     "median": 17999,
      "level": 100
     },
     "dragon-ball-super-masters": {
@@ -6162,7 +6162,7 @@
      "level": 100
     },
     "magic-the-gathering": {
-     "n": 1178,
+     "n": 1179,
      "median": 6499,
      "level": 100
     },
@@ -6177,7 +6177,7 @@
      "level": 100
     },
     "pokemon": {
-     "n": 688,
+     "n": 689,
      "median": 5499,
      "level": 100
     },
@@ -6207,8 +6207,8 @@
      "level": 95.59
     },
     "union-arena": {
-     "n": 59,
-     "median": 1499,
+     "n": 60,
+     "median": 1299,
      "level": 100
     },
     "universus": {
