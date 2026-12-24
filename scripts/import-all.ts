@@ -41,7 +41,8 @@ import {
   useSetEditions,
   type EbayState,
 } from "@/lib/import/ebay";
-import { underPeers, ebayBandOf, ebayReferenceUsd, ebayTrusted, heldCentsFor, heldLaunchReference, LAUNCH_MIN_STORES, launchReferenceCents, nextLaunchRefs, storePriceTrusted, tcgplayerOfferCents, type LaunchRef } from "@/lib/import/sanity";
+import { hostOf } from "@/lib/borrowed-shipping";
+import { overPeers, underPeers, ebayBandOf, ebayReferenceUsd, ebayTrusted, heldCentsFor, heldLaunchReference, LAUNCH_MIN_STORES, launchReferenceCents, nextLaunchRefs, storePriceTrusted, tcgplayerOfferCents, type LaunchRef } from "@/lib/import/sanity";
 import { appendPoint, dayNumber, pctChange, readSetHistory, writeSetHistory } from "@/lib/import/history";
 import { readSetLows, recordLows, storeLowsByMarket, writeSetLows } from "@/lib/import/store-lows";
 import { fetchJson } from "@/lib/import/http";
@@ -341,13 +342,22 @@ async function main() {
   // 2a. A store far under every other store selling the product in its market is another product (lib/import/sanity.ts underPeers).
   {
     let n = 0;
+    let dear = 0;
+    // One shop selling in two countries has two keys: its host names it.
+    const shopOf = new Map((sisterStores ?? SITE.stores).map((s) => [s.key, hostOf(s.base) ?? s.key]));
     for (const [id, list] of storeOffers) {
-      const drop = underPeers(list, byId.get(id)?.name, { marketUsdCents: byId.has(id) ? referenceCents(tcg[id]) : null, usd: (o) => o.cents / (fx[o.currency] ?? 1) });
-      if (!drop.size) continue;
-      n += drop.size;
-      storeOffers.set(id, list.filter((o) => !drop.has(o)));
+      const market = byId.has(id) ? referenceCents(tcg[id]) : null;
+      const usd = (o: Offer) => o.cents / (fx[o.currency] ?? 1);
+      const under = underPeers(list, byId.get(id)?.name, { marketUsdCents: market, usd });
+      // And one far over them all, where TCGplayer has no market to hold it to (overPeers).
+      const left = under.size ? list.filter((o) => !under.has(o)) : list;
+      const over = byId.has(id) ? overPeers(left, market, usd, (k) => shopOf.get(k) ?? k) : new Set<Offer>();
+      if (!under.size && !over.size) continue;
+      n += under.size;
+      dear += over.size;
+      storeOffers.set(id, left.filter((o) => !over.has(o)));
     }
-    console.log(`[peers] ${n} store offers dropped, far under every other store in their market`);
+    console.log(`[peers] ${n} store offers dropped, far under every other store in their market; ${dear} far over every other store, with no TCGplayer market`);
   }
 
   // 2b. The sealed focus (SITE.catalogFocus, lib/import/focus.ts): only sealed product with real demand keeps a page.
