@@ -1,7 +1,7 @@
 import Link from "@/components/Link";
 import { DealGrid } from "@/components/ProductTile";
 import { InlineAds } from "@/components/InlineAds";
-import type { BoxingPush } from "@/lib/boxing-push";
+import { pushForMarket, type BoxingPush } from "@/lib/boxing-push";
 import type { CardAds } from "@/lib/card-ads";
 import type { Deal } from "@/lib/data";
 import { money } from "@/lib/format";
@@ -13,7 +13,8 @@ import { imageAt } from "@/lib/image";
 // the page tag "boxing"). Never a "was" price, an invented discount or a pop-up; the band is in the page, never over it.
 
 export function BoxingDayDeals({
-  push,
+  push: season,
+  market,
   deals,
   total,
   ads,
@@ -26,6 +27,8 @@ export function BoxingDayDeals({
 }: {
   part?: "all" | "band" | "ads";
   push: BoxingPush;
+  /** The market the block is drawn for: the US reads "After-Christmas". "all" on the shared Boxing Day page. */
+  market: string;
   deals: Deal[];
   total: number;
   ads: CardAds;
@@ -37,6 +40,7 @@ export function BoxingDayDeals({
   where?: { label: string; basis: "tcgplayer" | "median" };
 }) {
   if (!deals.length) return null;
+  const push = pushForMarket(season, market);
   const four = deals.slice(0, 4);
   const best = Math.max(...deals.map((d) => d.saving));
   const cheapest = four.reduce(
