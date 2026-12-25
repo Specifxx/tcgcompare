@@ -12,6 +12,7 @@ import { isActivePath } from "./NavLink";
 import { MarketChooser } from "./ClientPrefs";
 import { ThemeToggle } from "./ThemeToggle";
 import { MenuAccount } from "@/components/premium/MenuAccount";
+import { PremiumMenuList } from "@/components/plans/PremiumMenu";
 
 /**
  * The menu button and its sheet (the engine's phone menu, from MTG Compare): a native modal <dialog> (showModal: the page behind is
@@ -82,6 +83,7 @@ export function MenuSheet({ groups, pathname, onClose: close }: { groups: NavGro
       <MenuAccount onNavigate={close} />
 
       <nav aria-label="Sections" className="mt-1">
+        <PremiumMenuList onNavigate={close} />
         {/* A few plain rows that open (Bill, 2026-12-22): every link at once was a wall. The group with this page in it starts open. */}
         {groups.map((g) => (
           <details key={g.title} name="site-menu-group" className="menu-group" open={g === here}>

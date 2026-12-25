@@ -213,7 +213,7 @@ test("the home page as a crawler reads it: one h1, every row's products in the H
   assert.equal(h2.at(-1), "Frequently asked questions");
   assert.ok(h2.length <= 10, `${h2.length} headings`);
   // The guides: a row of their own after the two product rows (owner, 2026-12-20), no longer a folded line at the foot.
-  assert.equal(h2[1], "Buying guides and price analysis", "the guides row comes right after the product row");
+  assert.deepEqual(h2.slice(1, 3), ["See what’s moving before you buy", "Buying guides and price analysis"], "the look inside Premium (owner, 2026-12-25), then the guides, right after the product row");
   assert.match(html, /data-home-guides=""[\s\S]*?href="\/blog\//, "the guides row links guides");
   assert.doesNotMatch(html, /<details class="fold"[^>]* open/, "folds start closed");
   assert.ok(count(html, /<details class="faq">/g) >= 2, "the questions open one by one");
