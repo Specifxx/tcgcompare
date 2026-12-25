@@ -1,7 +1,7 @@
 {
  "v": 1,
  "site": "sealed",
- "generatedAt": "2026-12-24T22:09:35.005Z",
+ "generatedAt": "2026-12-25T02:56:44.192Z",
  "links": {
   "US": {
    "deals": "https://tcgprices.app/black-friday",
@@ -41,6 +41,20 @@
    "kind": "deal",
    "cluster": "cards",
    "region": "US",
+   "title": "Nauctis: The Sunken Realm - Collector Booster Display Case",
+   "url": "https://tcgprices.app/card/nauctis-the-sunken-realm-collector-booster-display-case",
+   "cents": 229999,
+   "currency": "USD",
+   "store": "NEXUS Games & Collectibles",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/733555_200w.jpg",
+   "refCents": 272775,
+   "refLabel": "TCGplayer market price",
+   "savingPct": 16
+  },
+  {
+   "kind": "deal",
+   "cluster": "cards",
+   "region": "US",
    "title": "Avatar: The Last Airbender Booster Box Case",
    "url": "https://tcgprices.app/card/avatar-the-last-airbender-booster-box-case",
    "cents": 94999,
@@ -50,20 +64,6 @@
    "refCents": 111498,
    "refLabel": "TCGplayer market price",
    "savingPct": 15
-  },
-  {
-   "kind": "deal",
-   "cluster": "cards",
-   "region": "US",
-   "title": "Nauctis: The Sunken Realm - Collector Booster Display Case",
-   "url": "https://tcgprices.app/card/nauctis-the-sunken-realm-collector-booster-display-case",
-   "cents": 234995,
-   "currency": "USD",
-   "store": "Realgoodeal",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/733555_200w.jpg",
-   "refCents": 272775,
-   "refLabel": "TCGplayer market price",
-   "savingPct": 14
   },
   {
    "kind": "deal",
