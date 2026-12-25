@@ -3,6 +3,9 @@ import Link from "@/components/Link";
 import { SITE } from "@/site.config";
 import { canon } from "@/lib/site";
 import { deals, meta, setById, storeDealsIn, type Deal, type StoreDeal } from "@/lib/data";
+import { BoxingDayDeals } from "@/components/BoxingDayDeals";
+import { boxingPush } from "@/lib/boxing-push";
+import { adSearch, cardAds } from "@/lib/card-ads";
 import { money } from "@/lib/format";
 import { splitDeals } from "@/lib/black-friday";
 import { AnswerParts } from "@/components/AnswerLine";
@@ -57,6 +60,9 @@ export function SaleSeasonPage({ slug }: { slug: SaleSlug }) {
   const countries = markets.map((m) => ({ m, lists: listsOf(m) }));
   const open = countries.filter((c) => c.lists.length > 0);
   const quiet = countries.filter((c) => !c.lists.length);
+  // Boxing Day and Boxing Week (owner, 2026-12-25): the bold band and its eBay and TCGplayer tiles lead this page too.
+  const push = slug === "boxing-day" ? boxingPush() : null;
+  const usDeals = push ? rankBy(deals(400).filter((d, i, all) => isOut(d) && all.findIndex((x) => x.p.id === d.p.id) === i), (d) => d.p) : [];
   const asOf = meta()?.updatedAt
     ? new Date(meta()!.updatedAt).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })
     : null;
@@ -77,6 +83,8 @@ export function SaleSeasonPage({ slug }: { slug: SaleSlug }) {
           </p>
         )}
       </header>
+
+      {push && <BoxingDayDeals push={push} deals={usDeals} total={usDeals.length} ads={cardAds({ limit: 10 })} search={adSearch()} grid={false} />}
 
       <YourCountryFirst className="gap-8">
         {open.map((c) => (

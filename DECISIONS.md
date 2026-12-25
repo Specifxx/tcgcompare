@@ -4314,3 +4314,14 @@ back on once TCG Prices earns impressions again; `tests/good-price.test.ts` pins
 
 Robots for the audit's holds (22 Dec, after `robotsFor` landed in 484): a sister game's pre-order page and the 200 price-checker pages
 are `not-google`; a released set's pre-order page that repeats its indexed set page is `nobody` (`preorderListing`).
+
+## 2026-12-25: A bold Boxing Day deals block, with its own eBay and TCGplayer tiles
+
+Owner, 25 Dec 09:40Z: "boxing day deals need to be more fancy and more ads for the websites to maxiamise our earning potential - we
+dont want to miss it". From 24 to 31 Dec (`lib/boxing-push.ts`: Boxing Day while any of Kiribati, Australia, the UK, the US East or
+Hawaii is on 24-26 Dec, Boxing Week after) the home page shows a red band right above "Today's top deals" and the /boxing-day page
+leads with it: today's real counts (sealed products US stores sell 8%+ under TCGplayer's market price, the biggest gap, the cheapest
+of the four shown) and a link to every deal, then the eBay and TCGplayer tiles, labelled Ad, read under the page tag `boxing`
+(`InlineAds` `boxing` prop: the one mount drawn while `INLINE_ADS_ON` stays false). Browser-only tiles with their height reserved,
+nothing fixed or over the page, no pop-up, no "was" price. The band's title is a `<p>`, so the h2 outline is unchanged. It switches
+itself off on 1 Jan. Read the `boxing-*` clicks on 27 Dec and 2 Jan; delete `BoxingDayDeals` after the sales.
