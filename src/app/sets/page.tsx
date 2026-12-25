@@ -8,6 +8,9 @@ import { JsonLd } from "@/components/JsonLd";
 import { abs } from "@/lib/site";
 import { LINES, isMultiGame } from "@/lib/lines";
 import type { GameLine } from "@/lib/site-types";
+import { SetWall } from "@/components/list/SetWall";
+import { packLine, packPhoto } from "@/lib/pack";
+import { imageAt } from "@/lib/image";
 import { FoldFinder } from "@/components/FoldFinder";
 import { shortDate } from "@/lib/format";
 
@@ -23,7 +26,16 @@ export const metadata: Metadata = {
 const FIRST_MANY = 6;
 const FIRST_ONE = 30;
 
-// Since 2026-11-23: a set finder, a jump row of the games, and each game folded to its newest sets. It was one table per game,
+const setDate = (s: { releasedOn?: string | null }) => (s.releasedOn ? shortDate(s.releasedOn) : "Date to be announced");
+const setCounts = (id: number) => {
+  const sealed = sealedInSet(id);
+  const boxes = sealed.filter((p) => p.sealedType === "Booster Box").length;
+  return `${sealed.length} sealed${boxes ? ` · ${boxes} booster box${boxes === 1 ? "" : "es"}` : ""}`;
+};
+/** The set's picture: its booster box, else its first product with a photo. */
+const setPhoto = (id: number) => imageAt(sealedInSet(id).find((p) => p.image)?.image, "400w");
+
+// Since 2026-12-25: each game's newest sets are photo tiles and the rest are rows. Since 2026-11-23: a set finder, a jump row of the games, and each game folded to its newest sets. It was one table per game,
 // every set open (84,000 px on a phone, the last columns cut off). Every set link is still in the HTML, in release order.
 export default function Sets() {
   const listed = sealedSets();
@@ -38,9 +50,9 @@ export default function Sets() {
       <div className="mt-5 max-w-xl"><FoldFinder placeholder={`Find a set, e.g. ${listed.find((s) => !s.upcoming)?.name ?? "a set name"}`} noun="sets" /></div>
       {groups.length > 1 && (
         <nav aria-label="Jump to a game" className="mt-2">
-          <ul className="scroller -mx-4 scroll-px-4 gap-2 px-4 sm:mx-0 sm:px-0">
+          <ul className="scroller type-row">
             {groups.map(({ line, list }) => (
-              <li key={line!.id}><a href={`#${line!.slug}`} className="chip min-h-10 whitespace-nowrap">{line!.short} <span className="tabular text-xs text-faint">{list.length}</span></a></li>
+              <li key={line!.id}><a href={`#${line!.slug}`} className="type-pill !pl-4">{line!.short} <span className="tabular text-xs text-faint">{list.length}</span></a></li>
             ))}
           </ul>
         </nav>
@@ -54,23 +66,7 @@ export default function Sets() {
                 <span className="text-sm text-muted">{list.length} set{list.length === 1 ? "" : "s"}</span>
               </div>
             )}
-            <ul className="set-list">
-              {list.map((s, i) => {
-                const sealed = sealedInSet(s.id);
-                const boxes = sealed.filter((p) => p.sealedType === "Booster Box").length;
-                return (
-                  <li key={s.id} data-ff={s.name.toLowerCase()} className={i >= FIRST ? "set-row ff-x" : "set-row"}>
-                    <Link href={`/sets/${s.slug}`} className="set-row-link">
-                      <span className="set-row-name">{s.name}</span>
-                      <span className="set-row-meta">
-                        {s.upcoming ? <span className="set-row-soon">Pre-order</span> : null}
-                        {s.releasedOn ? shortDate(s.releasedOn) : "Date to be announced"} · {sealed.length} sealed{boxes ? ` · ${boxes} booster box${boxes === 1 ? "" : "es"}` : ""}
-                      </span>
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
+            <SetWall first={FIRST} sets={list.map((s, i) => packLine([s.slug, s.name, setDate(s), setCounts(s.id), s.upcoming ? "1" : "", i < FIRST ? packPhoto(setPhoto(s.id)) : ""]))} />
             {list.length > FIRST && <button type="button" data-ff-more className="btn-soft mt-4 min-h-11 px-5">Show all {list.length} {line ? `${line.short} ` : ""}sets</button>}
           </section>
         ))}

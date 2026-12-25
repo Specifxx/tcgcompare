@@ -11,7 +11,7 @@ const code = (s: string) => s.replace(/\/\*[\s\S]*?\*\/|^\s*\/\/.*$/gm, "");
 test("the product grid is server HTML: every tile rendered, the fold is a class, and scripts off shows them all", () => {
   const grid = src("components/FilterGrid.tsx");
   assert.doesNotMatch(grid, /^"use client"/, "FilterGrid is a server component");
-  assert.match(grid, /<TileList tiles=\{ranked\.map\(\(p, i\) => tileView\(/, "every product is rendered, none sliced away");
+  assert.match(grid, /<TileList first=\{first\} tiles=\{ranked\.map\(\(p\) => packTile\(tileView\(/, "every product is rendered, none sliced away");
   // Google reads the first 2 MB of a page: a long list sends each card's values, not its markup, the second time.
   assert.match(src("components/TileList.tsx"), /^"use client";/);
   assert.doesNotMatch(src("components/TileFace.tsx"), /@\/lib\/data|^"use client"/m, "the card's markup reads no catalogue, so the browser never gets one");
@@ -36,11 +36,21 @@ test("the type pages use the bar; the sealed hub shows ten of each type, most po
 });
 
 test("the sets and stores directories keep every link in the HTML, folded, with a finder", () => {
-  for (const [file, link] of [["app/sets/page.tsx", "href={`/sets/${s.slug}`}"], ["app/stores/page.tsx", 'href={s.base} rel="noopener nofollow"']] as const) {
+  for (const [file, link] of [["app/sets/page.tsx", "<SetWall first={FIRST}"], ["app/stores/page.tsx", 'href={s.base} rel="noopener nofollow"']] as const) {
     const page = src(file);
     assert.ok(page.includes(link), `${file}: the link is rendered for every row`);
-    assert.match(page, /list\.map\(\(s, i\) =>/, `${file}: every row is rendered`);
-    assert.doesNotMatch(code(page), /list\.slice\(/, `${file}: no row is cut from the HTML`);
+    if (file === "app/sets/page.tsx") {
+      // The newest sets are photo tiles and every other set is a row (2026-12-25, components/list/SetWall.tsx): the two slices are the whole list.
+      assert.match(page, /list\.map\(\(s, i\) => packLine/, `${file}: every set is sent`);
+      assert.doesNotMatch(code(page), /list\.slice\(/, `${file}: no set is left out`);
+      const wall = src("components/list/SetWall.tsx");
+      assert.match(wall, /all\.slice\(0, first\)\.map/);
+      assert.match(wall, /all\.slice\(first\)\.map/);
+      assert.equal(wall.match(/href=\{`\/sets\/\$\{s\.slug\}`\}/g)?.length, 2);
+    } else {
+      assert.match(page, /list\.map\(\(s, i\) =>/, `${file}: every row is rendered`);
+      assert.doesNotMatch(code(page), /list\.slice\(/, `${file}: no row is cut from the HTML`);
+    }
     assert.match(page, /<noscript><style>\{`\.ff-x\{display:flex!important\}/, `${file}: without scripts every row shows`);
     assert.match(page, /<FoldFinder /);
   }
