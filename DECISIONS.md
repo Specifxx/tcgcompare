@@ -4396,3 +4396,10 @@ Unchanged: every URL, title, h1, h2 and JSON-LD, the ads and their places, the f
 
 Long lists are sent as one line per item (`lib/pack.ts`, `lib/tile-pack.ts`), and a folded card's photo, stock line and button are drawn once the page is
 awake; its link, name and price stay in the server's HTML. /sealed/booster-box: 1,033 KB of HTML live before, 694 KB; /sets: 1,525 KB before, 1,054 KB.
+
+## 2026-12-25: US visitors read "After-Christmas deals", not "Boxing Day"
+
+Owner: "I'm really focused on the US." Americans do not shop "Boxing Day"; the days after Christmas are after-Christmas sales. The deals
+band and the offer bar keep their dates, deals, links and placements, and only the name changes for the US (`pushForMarket` by the
+market on the page, `usTimeZone` in the offer bar, which knows no market). Canada and every other market keep Boxing Day and Boxing
+Week. The page stays `/boxing-day`. `tests/boxing-push.test.ts`.

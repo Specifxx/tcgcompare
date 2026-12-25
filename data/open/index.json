@@ -6236,14 +6236,14 @@
   {
    "d": "2026-12-25",
    "all": {
-    "n": 3413,
+    "n": 3401,
     "median": 4999,
     "level": 100
    },
    "games": {
     "alpha-clash": {
-     "n": 8,
-     "median": 2060,
+     "n": 7,
+     "median": 1995,
      "level": 100
     },
     "battle-spirits-saga": {
@@ -6267,23 +6267,23 @@
      "level": 100
     },
     "digimon-card-game": {
-     "n": 92,
+     "n": 91,
      "median": 1299,
      "level": 100
     },
     "disney-lorcana": {
-     "n": 108,
-     "median": 2924,
+     "n": 107,
+     "median": 2899,
      "level": 100
     },
     "dragon-ball-super-fusion-world": {
-     "n": 24,
-     "median": 13557,
+     "n": 23,
+     "median": 17573,
      "level": 100
     },
     "dragon-ball-super-masters": {
-     "n": 14,
-     "median": 13047,
+     "n": 13,
+     "median": 15999,
      "level": 100
     },
     "elestrals": {
@@ -6292,8 +6292,8 @@
      "level": 100
     },
     "final-fantasy-tcg": {
-     "n": 30,
-     "median": 4650,
+     "n": 29,
+     "median": 4500,
      "level": 100
     },
     "flesh-and-blood": {
@@ -6322,7 +6322,7 @@
      "level": 100
     },
     "magic-the-gathering": {
-     "n": 1176,
+     "n": 1175,
      "median": 6499,
      "level": 100
     },
@@ -6337,7 +6337,7 @@
      "level": 100
     },
     "pokemon": {
-     "n": 687,
+     "n": 686,
      "median": 5499,
      "level": 100
     },
@@ -6363,12 +6363,12 @@
     },
     "star-wars-unlimited": {
      "n": 66,
-     "median": 1999,
+     "median": 2299,
      "level": 95.59
     },
     "union-arena": {
-     "n": 63,
-     "median": 1000,
+     "n": 60,
+     "median": 1299,
      "level": 100
     },
     "universus": {
@@ -6387,8 +6387,8 @@
      "level": 100
     },
     "yugioh": {
-     "n": 253,
-     "median": 1695,
+     "n": 252,
+     "median": 1648,
      "level": 100
     }
    }
