@@ -115,7 +115,7 @@ export default function Home() {
   const ads = cardAds({ limit: 10 });
   // Boxing Day and Boxing Week (24-31 Dec; owner, 2026-12-25: "more fancy and more ads"): the bold deals block under the hero.
   const push = boxingPush();
-  const dealCount = push ? new Set(deals(400).map((d) => d.p.id)).size : 0;
+  const dealCount = push ? new Set(deals(Infinity).map((d) => d.p.id)).size : 0;
   const faqs = [
     { q: `What is ${SITE.name}?`, a: `${SITE.name} is a free ${SITE.game} sealed price comparison site. It compares prices for every ${SITE.gameShort} booster box, pack, tin, structure deck and collection across TCGplayer, eBay and ${storeCount} online game stores in the US, UK, Canada, Australia, Europe and Singapore, and updates them twice a day.` },
     { q: `Where is the cheapest place to buy a ${SITE.gameShort} booster box?`, a: `It changes box by box. Search a set on ${SITE.name} to see every store's price for its booster box, cheapest in-stock first, in your own currency, with a direct link to buy.` },
@@ -166,6 +166,8 @@ export default function Home() {
 
       {/* The banner hero (owner, 2026-11-28: "more like a store, similar to how TCG Player structures their homepage"): the words and
           the search on one side, the three products shoppers open most today on the other (components/home/Store.tsx). */}
+      {/* Boxing Day at the very top (owner, 2026-12-25: "the Boxing Day stuff, it should go at the top"); its ad tiles stay lower. */}
+      {push && <BoxingDayDeals part="band" push={push} deals={topDeals} total={dealCount} ads={ads} search={adSearch()} href="/boxing-day" className="mt-4" />}
       <StoreHero aside={showcase.length ? <Showcase items={showcase} /> : undefined}>
         {preorder && (
           <HeroPill href={preorderPath(preorder)}>
@@ -248,7 +250,7 @@ export default function Home() {
         </Row>
       )}
 
-      {push && <BoxingDayDeals push={push} deals={topDeals} total={dealCount} ads={ads} search={adSearch()} href="/boxing-day" grid={false} className="mt-8" />}
+      {push && <BoxingDayDeals part="ads" push={push} deals={topDeals} total={dealCount} ads={ads} search={adSearch()} className="mt-8" />}
       {topDeals.length > 0 && (
         <Row id="deals-h" kicker="Deals" title="Today's top deals" href="/tools/deal-finder" linkLabel="Browse all deals">
           <p className="-mt-1 mb-5 text-sm text-muted">In-stock listings below TCGplayer market, refreshed daily.</p>
