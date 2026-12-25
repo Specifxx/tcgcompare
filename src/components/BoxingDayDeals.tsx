@@ -97,7 +97,7 @@ export function BoxingDayDeals({
               <img
                 key={ph.src}
                 src={ph.src}
-                alt=""
+                alt={ph.alt}
                 width={200}
                 height={200}
                 decoding="async"
