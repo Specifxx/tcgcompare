@@ -7,7 +7,7 @@ import type { Post } from "./types";
 
 export const boxingDayDeals: Post = {
   slug: "boxing-day-tcg-deals-2026",
-  title: "Boxing Day and after-Christmas TCG deals 2026: cheaper than Black Friday?",
+  title: "Boxing Day and after-Christmas TCG deals: cheaper than Black Friday?",
   description: "Pokémon, Magic, One Piece and more: which sealed boxes cost less now than on Black Friday, by game and country, and which card shops have a real sale.",
   date: "2026-12-25",
   keywords: ["boxing day pokemon cards", "boxing day tcg deals", "boxing day trading card sale", "boxing day booster box deals", "after christmas pokemon deals", "after christmas tcg sales", "boxing week pokemon cards canada"],
@@ -30,12 +30,12 @@ export const boxingDayDeals: Post = {
 <li><b>Australia:</b> <a href="https://www.ebgames.com.au/boxing-day-sale" rel="nofollow noopener">EB Games</a> has 40% off its Magic Marvel Super Heroes range and 50% off Yu-Gi-Oh!. Good Games runs an in-store sale from 26 December to 10 January, but its terms leave trading card games out.</li>
 <li><b>Canada:</b> <a href="https://facetofacegames.com/pages/boxing-week-sale-2026" rel="nofollow noopener">Face to Face Games</a> has a Boxing Week sale until noon Eastern on 2 January, with up to 50% off selected Magic, Pokémon, Lorcana and sealed product, and free shipping in Canada over C$200.</li>
 <li><b>UK:</b> <a href="https://elemental.cards/collections/boxing-day-sales" rel="nofollow noopener">Elemental Cards</a> has up to 50% off, including Lorcana's Azurite Sea box at £100. Most of its Pokémon boxes in the sale are Asian-language ones, so check the language first.</li>
-<li><b>US:</b> shops don't call it Boxing Day, and we found no after-Christmas sale across a whole card shop. Compare the price of the box you want instead.</li>
+<li><b>US:</b> shops don't call it Boxing Day, and we found no after-Christmas sale across a whole card shop. Compare the price of the box you want instead, and see <a href="/blog/is-tcgplayer-cheapest-for-sealed-product">how often a US store beats TCGplayer</a>.</li>
 </ul>
 
 <h2>Buy now or wait?</h2>
 <ul>
-<li><b>Buy</b> when the cheapest store is at or under its Black Friday price and more than one store is close to it.</li>
+<li><b>Buy</b> when the cheapest store is at or under its Black Friday price and more than one store is close to it. The <a href="/tools/is-this-a-good-price">good price checker</a> tells you whether a price is good.</li>
 <li><b>Skip it</b> when only one store is far under the rest. Check first that it is the same product, in English, and ready to ship.</li>
 <li><b>Add delivery</b> before you compare. A box that is $5 cheaper with $12 shipping is not cheaper.</li>
 <li><b>Set an alert</b> if the price is not there yet: every product page can email you when a store goes under the price you name.</li>
