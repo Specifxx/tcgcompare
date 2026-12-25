@@ -4326,6 +4326,24 @@ of the four shown) and a link to every deal, then the eBay and TCGplayer tiles, 
 nothing fixed or over the page, no pop-up, no "was" price. The band's title is a `<p>`, so the h2 outline is unchanged. It switches
 itself off on 1 Jan. Read the `boxing-*` clicks on 27 Dec and 2 Jan; delete `BoxingDayDeals` after the sales.
 
+## 2026-12-25: The full-screen hero and scroll motion
+
+Owner, 25 Dec: "I like the old hero was better, where it's just one massive screen, and it filled up the entire screen. And I want
+more scroll animations ... whilst keeping our ads there as well". Ported from DexCompare and MTG Compare (their DECISIONS.md, same
+day). This reverses the dark banner panel of 28 Nov and the "no glows, nothing rises on scroll" line of the clean look (22 Dec).
+
+- The hero fills the window under the header. Same h1, sentence, search and pill; under them a hand of up to five real products, the
+  most opened one of each game with its cheapest price in the visitor's market (`lib/hero-hand.ts`), fanned out by the scroll. The
+  ways in sit in one bar at its foot.
+- One block of `globals.css`, `show:start ... show:end`: blue, cyan and yellow light behind the hero and, softer, behind the top of
+  every other page; rows, tiles, guides and price tables settle into place as they come into view. It uses CSS scroll timelines:
+  no script, transforms only, never opacity, so nothing is ever hidden from a crawler or a browser without them. Reduced motion
+  turns all of it off. Delete the block to undo the look.
+- The page's column is narrower than the window, so the hero's light runs out to the window's edges and `#main` clips it.
+- Removed: the banner panel (`Showcase.tsx`, `.store-hero`), the painted hero art (`public/art/`) and their CSS.
+- Unchanged: URLs, titles, h1, h2 outline, JSON-LD, ads, paid rows, the Boxing Day band above the hero until 1 Jan. This site runs no
+  giveaway round now (owner, 2026-12-03), so the home page shows none.
+
 ## 2026-12-25: Bronze, Silver, Gold and Diamond, and a Premium drop-down (owner)
 
 Bill, 25 Dec 2026: "It should be bronze. Bronze is free tier. Bronze, silver, gold, and then diamond ... diamond is the LGS functionality, and it
