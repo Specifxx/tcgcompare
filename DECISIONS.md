@@ -4367,3 +4367,12 @@ USD there. Like we should indicate it like in the native currency." TCGplayer's 
 takeover, deals bubble) show the US$ price TCGplayer charges, written "US$" outside the US, and say so in the block's note. This reverses
 the ≈ conversion of 2026-12-10 (his earlier ask); a price in a currency the shop does not charge is not a price anyone pays. The history
 chart's TCGplayer line is still converted, and labelled so: two currencies cannot share one axis. `tests/ad-native-currency.test.ts`.
+
+## 2026-12-25: The sitemap offers fewer, better pages with true dates (owner: "completely redesign the way we get SEO"; "make sure we redesign the other sites too")
+
+- **Pages for shops, partners and lawyers are not offered** (contact, creators, widgets, embed, advertise, list your store, legal), nor the Black
+  Friday and Cyber Monday pages outside 1 October to 7 December. They stay live, linked and allowed. One list: `lib/sitemap-rules.ts`,
+  `tests/sitemap-rules.test.ts`.
+- **A date is the day something changed.** Products already carried theirs; set, pre-order and type pages said "today" and now carry their
+  newest product's.
+- **Shop pages are not offered.** There are 222 and Google had shown none in 90 days. They stay live and linked.
