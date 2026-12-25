@@ -62,7 +62,8 @@ export function SaleSeasonPage({ slug }: { slug: SaleSlug }) {
   const quiet = countries.filter((c) => !c.lists.length);
   // Boxing Day and Boxing Week (owner, 2026-12-25): the bold band and its eBay and TCGplayer tiles lead this page too.
   const push = slug === "boxing-day" ? boxingPush() : null;
-  const usDeals = push ? rankBy(deals(400).filter((d, i, all) => isOut(d) && all.findIndex((x) => x.p.id === d.p.id) === i), (d) => d.p) : [];
+  const seen = new Set<number>();
+  const usDeals = push ? rankBy(deals(Infinity).filter((d) => isOut(d) && !seen.has(d.p.id) && !!seen.add(d.p.id)), (d) => d.p) : [];
   const asOf = meta()?.updatedAt
     ? new Date(meta()!.updatedAt).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })
     : null;

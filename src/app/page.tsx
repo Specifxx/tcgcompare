@@ -115,7 +115,7 @@ export default function Home() {
   const ads = cardAds({ limit: 10 });
   // Boxing Day and Boxing Week (24-31 Dec; owner, 2026-12-25: "more fancy and more ads"): the bold deals block under the hero.
   const push = boxingPush();
-  const dealCount = push ? new Set(deals(400).map((d) => d.p.id)).size : 0;
+  const dealCount = push ? new Set(deals(Infinity).map((d) => d.p.id)).size : 0;
   const faqs = [
     { q: `What is ${SITE.name}?`, a: `${SITE.name} is a free ${SITE.game} sealed price comparison site. It compares prices for every ${SITE.gameShort} booster box, pack, tin, structure deck and collection across TCGplayer, eBay and ${storeCount} online game stores in the US, UK, Canada, Australia, Europe and Singapore, and updates them twice a day.` },
     { q: `Where is the cheapest place to buy a ${SITE.gameShort} booster box?`, a: `It changes box by box. Search a set on ${SITE.name} to see every store's price for its booster box, cheapest in-stock first, in your own currency, with a direct link to buy.` },
