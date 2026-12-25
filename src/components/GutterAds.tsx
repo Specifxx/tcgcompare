@@ -13,7 +13,7 @@ import { useEffect, useState } from "react";
 import type { AdTile, CardAds } from "@/lib/card-ads";
 import { goHref } from "@/lib/affiliate";
 import { money } from "@/lib/format";
-import { tcgAdPrice, TCG_FX_NOTE } from "@/lib/ad-price";
+import { tcgAdPrice, TCG_USD_NOTE } from "@/lib/ad-price";
 import { useMarket } from "./ClientPrefs";
 
 /** The narrowest window with room for a rail either side of the page's 1152px content (about 144px each): 1440px laptops up. */
@@ -34,7 +34,7 @@ export function GutterAds(props: { ads: CardAds; search?: { ebayQuery: string; t
 
 function GutterAdsOn({ ads, sides = "both" }: { ads: CardAds; sides?: "both" | "right" }) {
   const [wide, setWide] = useState(false);
-  const { market, fx } = useMarket();
+  const { market } = useMarket();
   useEffect(() => {
     // Premium members see all ads (2026-12-02): no ad-free check here, only the native app.
     if (document.documentElement.matches(".capacitor-native")) return;
@@ -48,8 +48,8 @@ function GutterAdsOn({ ads, sides = "both" }: { ads: CardAds; sides?: "both" | "
 
   const tiles = ads.tcgplayer.filter((t) => t.image).slice(0, GUTTER_TILES);
   const { left, right } = splitSides(tiles);
-  const price = (t: AdTile) => tcgAdPrice(t.cents, market, fx);
-  const note = market === "US" ? undefined : TCG_FX_NOTE;
+  const price = (t: AdTile) => tcgAdPrice(t.cents, market);
+  const note = market === "US" ? undefined : TCG_USD_NOTE;
   return (
     <>
       {sides === "both" && left.length >= PER_SIDE && <Rail side="left" tiles={left} price={price} note={note} />}
