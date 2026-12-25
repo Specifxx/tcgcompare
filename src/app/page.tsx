@@ -28,6 +28,8 @@ import { Showcase } from "@/components/home/Showcase";
 import { FlagshipSisters } from "@/components/home/FlagshipSisters";
 import { GameBar } from "@/components/GameBar";
 import { InlineAds } from "@/components/InlineAds";
+import { BoxingDayDeals } from "@/components/BoxingDayDeals";
+import { boxingPush } from "@/lib/boxing-push";
 import { inlineReady } from "@/lib/inline-ads";
 import { Section } from "@/components/Section";
 import { adSearch, cardAds } from "@/lib/card-ads";
@@ -111,6 +113,9 @@ export default function Home() {
   // The hero's one pill: the Christmas gift guide in its season (owner, 2026-11-12), else the release on pre-order.
   const preorder = openPreorder();
   const ads = cardAds({ limit: 10 });
+  // Boxing Day and Boxing Week (24-31 Dec; owner, 2026-12-25: "more fancy and more ads"): the bold deals block under the hero.
+  const push = boxingPush();
+  const dealCount = push ? new Set(deals(400).map((d) => d.p.id)).size : 0;
   const faqs = [
     { q: `What is ${SITE.name}?`, a: `${SITE.name} is a free ${SITE.game} sealed price comparison site. It compares prices for every ${SITE.gameShort} booster box, pack, tin, structure deck and collection across TCGplayer, eBay and ${storeCount} online game stores in the US, UK, Canada, Australia, Europe and Singapore, and updates them twice a day.` },
     { q: `Where is the cheapest place to buy a ${SITE.gameShort} booster box?`, a: `It changes box by box. Search a set on ${SITE.name} to see every store's price for its booster box, cheapest in-stock first, in your own currency, with a direct link to buy.` },
@@ -243,6 +248,7 @@ export default function Home() {
         </Row>
       )}
 
+      {push && <BoxingDayDeals push={push} deals={topDeals} total={dealCount} ads={ads} search={adSearch()} href="/boxing-day" grid={false} className="mt-8" />}
       {topDeals.length > 0 && (
         <Row id="deals-h" kicker="Deals" title="Today's top deals" href="/tools/deal-finder" linkLabel="Browse all deals">
           <p className="-mt-1 mb-5 text-sm text-muted">In-stock listings below TCGplayer market, refreshed daily.</p>
