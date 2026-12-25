@@ -165,7 +165,7 @@ export interface SiteConfig {
   discordInviteRoomBox?: string;
   /** Deal Planet, the family's global deals server (2026-12-03): one small line in the footer's Discord box. */
   dealPlanetInvite?: string;
-  /** Our Instagram account (owner, 2026-11-29: @tcgprices.app, one account for every game). */
+  /** Our Instagram account (owner, 2026-12-25: back to @riftcompare, @tcgprices.app from 29 Nov). */
   instagram?: string;
   /** Our Trustpilot business profile (owner verified the domain 2026-11-26). Linked on /about and /methodology, and listed
    *  in the Organization's sameAs so answer engines can tie reviews to this site. */
