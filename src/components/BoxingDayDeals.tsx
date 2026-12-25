@@ -19,6 +19,7 @@ export function BoxingDayDeals({
   ads,
   search,
   href,
+  where,
   grid = true,
   part = "all",
   className = "",
@@ -32,6 +33,8 @@ export function BoxingDayDeals({
   href?: string;
   grid?: boolean;
   className?: string;
+  /** Outside the US the deals are store prices 10%+ under the market's median store price (lib/data.ts storeDealsIn): no TCGplayer reference there. */
+  where?: { label: string; basis: "tcgplayer" | "median" };
 }) {
   if (!deals.length) return null;
   const four = deals.slice(0, 4);
@@ -70,8 +73,12 @@ export function BoxingDayDeals({
             <b>
               {total} sealed {total === 1 ? "product" : "products"}
             </b>{" "}
-            in stock at US stores under TCGplayer&apos;s market price today, up
-            to <b>{best}% under</b>. Compare before you spend those gift cards.
+            {where?.basis === "median" ? (
+              <>in stock at {where.label} stores 10% or more under the median store price today, up to </>
+            ) : (
+              <>in stock at US stores under TCGplayer&apos;s market price today, up to </>
+            )}
+            <b>{best}% under</b>. Compare before you spend those gift cards.
           </p>
           <div className="boxing-stats" aria-hidden="true">
             <span>
