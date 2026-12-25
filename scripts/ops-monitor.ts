@@ -33,6 +33,14 @@ async function main() {
   const meta = JSON.parse(fs.readFileSync(path.join(process.cwd(), "data/public/meta.json"), "utf8")) as Meta;
   const ageH = (Date.now() - new Date(meta.updatedAt).getTime()) / 3_600_000;
   const results = await Promise.all([
+    // The Gold and Diamond tools (lib/gold-file.ts, 2026-12-25): people pay for them, so files that stopped being written are red.
+    check("Premium tool files", async () => {
+      const { readGold } = await import("@/lib/gold-file");
+      const f = readGold("US");
+      if (!f) return { status: "fail", detail: "no US file: the Premium tool files step of the price job is failing" };
+      const days = (Date.now() - Date.parse(f.through)) / 86_400_000;
+      return { status: days > 4 ? "fail" : days > 2.5 ? "warn" : "ok", detail: `${f.rows.length} US rows, ${f.through}` };
+    }),
     check("Live site", async () => {
       const r = await fetch(site, { signal: AbortSignal.timeout(20000) });
       return r.ok ? { status: "ok", detail: `${r.status}` } : { status: "fail", detail: `HTTP ${r.status}` };
