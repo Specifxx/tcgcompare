@@ -111,6 +111,7 @@ export function SaleSeasonPage({ slug }: { slug: SaleSlug }) {
           There are no &ldquo;was&rdquo; prices here: always check the price on the store&apos;s page before you buy.
         </p>
         <p>
+          {slug === "boxing-day" && <><Link className="link" href="/blog/boxing-day-tcg-deals-2026">Is it cheaper than Black Friday? →</Link> · </>}
           <Link className="link" href="/black-friday">Black Friday deals →</Link> · <Link className="link" href="/tools/deal-finder">Deal Finder →</Link> ·{" "}
           <Link className="link" href="/sealed">Every sealed product →</Link> · <Link className="link" href="/price-report">Monthly price report →</Link>
         </p>

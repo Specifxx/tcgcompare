@@ -1,4 +1,5 @@
 import type { Post } from "./types";
+import { boxingDayDeals } from "./boxing-day-deals";
 import { boosterBoxCost } from "./booster-box-cost";
 import { tcgplayerVsStores } from "./tcgplayer-vs-stores";
 import { swuCarbonitePrice } from "./swu-carbonite-price";
@@ -37,4 +38,5 @@ import { reachTheGodBoxPrice } from "./reach-the-god-booster-box-price";
 const atYgo = (p: Post): Post => ({ ...p, canonical: `https://ygocompare.com/blog/${p.slug}` });
 
 // A post here answers one question the day's prices answer, written around real numbers (tokens, lib/game-study.ts).
-export const POSTS: Post[] = [...WHICH_PRODUCT_POSTS, reachTheGodBoxPrice, ygoImmortalPhoenix, lastMinuteChristmasGifts, digimonIgnitionOfXBoxPrice, newTcgReleasesJanuary2027, chromaticAscensionBoxPrice, swuHomeworldsPrices, newTcgReleasesDecember2026, heavyHittersPrice, pokemonFlowingFistsPreorderPrices, boosterBoxCost, tcgplayerVsStores, swuCarbonitePrice, fabBoosterBoxPrices, pokemonDeltaReignPrices, magicStarTrekPrices, lorcanaHyperiaCityPrices, bandaiFakeCards, unionArenaStars, bandaiCardNumbers, atYgo(ygoWhereToBuy), atYgo(ygoCardValue), atYgo(ygoEditions), atYgo(ygoRarities), atYgo(ygoFakeCards), atYgo(ygoGiftGuide), atYgo(ygoGloriousVictors), atYgo(ygoMaestros), atYgo(ygoRarityCollection5), atYgo(ygoReleaseSchedule)];
+export const POSTS: Post[] = [  boxingDayDeals,
+...WHICH_PRODUCT_POSTS, reachTheGodBoxPrice, ygoImmortalPhoenix, lastMinuteChristmasGifts, digimonIgnitionOfXBoxPrice, newTcgReleasesJanuary2027, chromaticAscensionBoxPrice, swuHomeworldsPrices, newTcgReleasesDecember2026, heavyHittersPrice, pokemonFlowingFistsPreorderPrices, boosterBoxCost, tcgplayerVsStores, swuCarbonitePrice, fabBoosterBoxPrices, pokemonDeltaReignPrices, magicStarTrekPrices, lorcanaHyperiaCityPrices, bandaiFakeCards, unionArenaStars, bandaiCardNumbers, atYgo(ygoWhereToBuy), atYgo(ygoCardValue), atYgo(ygoEditions), atYgo(ygoRarities), atYgo(ygoFakeCards), atYgo(ygoGiftGuide), atYgo(ygoGloriousVictors), atYgo(ygoMaestros), atYgo(ygoRarityCollection5), atYgo(ygoReleaseSchedule)];
