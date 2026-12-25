@@ -139,7 +139,7 @@ export default function Home() {
     Object.fromEntries(
       MARKETS.map((m) => {
         const b = boxingBy[m];
-        return [m, push && b ? <BoxingDayDeals part={part} push={push} deals={b.deals} total={b.total} where={b.where} ads={ads} search={adSearch()} href={href} className={className} /> : null];
+        return [m, push && b ? <BoxingDayDeals part={part} push={push} market={m} deals={b.deals} total={b.total} where={b.where} ads={ads} search={adSearch()} href={href} className={className} /> : null];
       }),
     );
   const faqs = [

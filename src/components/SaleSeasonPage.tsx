@@ -85,7 +85,7 @@ export function SaleSeasonPage({ slug }: { slug: SaleSlug }) {
         )}
       </header>
 
-      {push && <BoxingDayDeals push={push} deals={usDeals} total={usDeals.length} ads={cardAds({ limit: 10 })} search={adSearch()} grid={false} />}
+      {push && <BoxingDayDeals push={push} market="all" deals={usDeals} total={usDeals.length} ads={cardAds({ limit: 10 })} search={adSearch()} grid={false} />}
 
       <YourCountryFirst className="gap-8">
         {open.map((c) => (
