@@ -275,6 +275,12 @@ jobs:
         if: ${{ !cancelled() }}
         continue-on-error: true
         run: npx tsx scripts/borrow-shipping.ts
+      # The Gold and Diamond tools' files (lib/gold-file.ts, 2026-12-25), from the store prices just written. Never fatal: a run that
+      # fails keeps yesterday's files, and the tools say which day they are from.
+      - name: Premium tool files
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        run: npx tsx scripts/gold.ts
       - name: Commit data (this commit is the daily release)
         run: |
           set -euo pipefail
