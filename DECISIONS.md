@@ -4376,3 +4376,10 @@ chart's TCGplayer line is still converted, and labelled so: two currencies canno
 - **A date is the day something changed.** Products already carried theirs; set, pre-order and type pages said "today" and now carry their
   newest product's.
 - **Shop pages are not offered.** There are 222 and Google had shown none in 90 days. They stay live and linked.
+
+## 2026-12-25: US visitors read "After-Christmas deals", not "Boxing Day"
+
+Owner: "I'm really focused on the US." Americans do not shop "Boxing Day"; the days after Christmas are after-Christmas sales. The deals
+band and the offer bar keep their dates, deals, links and placements, and only the name changes for the US (`pushForMarket` by the
+market on the page, `usTimeZone` in the offer bar, which knows no market). Canada and every other market keep Boxing Day and Boxing
+Week. The page stays `/boxing-day`. `tests/boxing-push.test.ts`.
