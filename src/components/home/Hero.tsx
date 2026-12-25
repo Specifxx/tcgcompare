@@ -1,31 +1,11 @@
 import Link from "@/components/Link";
 import type { CSSProperties, ReactNode } from "react";
 
-// The home page's hero (owner, 2026-11-13: "get rid of the products on the hero … minimalistic, dynamic, aesthetic and smooth
-// without having everything there"). Words, the search and a few ways in, centred, on a ground of two slow glows and a dot grid
-// (globals.css .hero-bg). Since 2026-11-14 (owner: "real images e.g. dragons or fantasy … rather than just a geometric thing")
-// three public-domain paintings fade into one another behind it (.hero-art, CSS backgrounds, public/art/SOURCES.md). Never a product card, a badge for a feature or a second banner: at
-// most one small pill above the headline. Server components: no script of their own.
+// The small parts of the home page's hero (components/home/Store.tsx StoreHero): the pill above the headline and the ways in. Server
+// components: no script of their own.
 
 /** Each part's place in the entrance (globals.css .rise: 70ms apart). */
 export const riseAt = (i: number) => ({ "--i": i }) as CSSProperties;
-
-export function Hero({ children }: { children: ReactNode }) {
-  return (
-    <section className="hero">
-      <div className="hero-bg" aria-hidden="true">
-        <span className="hero-art">
-          <i />
-          <i />
-          <i />
-        </span>
-        <span className="hero-orb" />
-        <span className="hero-floor" />
-      </div>
-      <div className="hero-in">{children}</div>
-    </section>
-  );
-}
 
 /** The one small line above the headline: the single most timely link (a set on pre-order), else a plain label. */
 export function HeroPill({ href, children }: { href?: string; children: ReactNode }) {

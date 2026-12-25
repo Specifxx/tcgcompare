@@ -24,7 +24,8 @@ import { Row, StoreHero } from "@/components/home/Store";
 import { HomeGuides } from "@/components/home/HomeGuides";
 import { AnswerLine } from "@/components/AnswerLine";
 import { homeLine } from "@/lib/home-line";
-import { Showcase } from "@/components/home/Showcase";
+import { HeroHand } from "@/components/home/HeroHand";
+import { heroHand } from "@/lib/hero-hand";
 import { FlagshipSisters } from "@/components/home/FlagshipSisters";
 import { GameBar } from "@/components/GameBar";
 import { InlineAds } from "@/components/InlineAds";
@@ -91,12 +92,12 @@ export default function Home() {
   // across all sites"): every released sealed product worth featuring (Inserts never), ordered by what visitors viewed and bought
   // (lib/home-rank.ts, data/demand.json), twelve of them, the shelf's first tab.
   // Drawn like the box shelf: each at its cheapest in-stock store, "From $x" (heroItem), only products a store sells today.
-  const popular = rankProducts(
+  const inDemand = rankProducts(
     products().filter((p) => p.kind === "sealed" && p.sealedType !== "Insert" && worthFeaturing(p.id) && !setById(p.setId)?.upcoming),
   )
     .map(heroItem)
-    .filter((i) => Object.keys(i.prices).length > 0)
-    .slice(0, 12);
+    .filter((i) => Object.keys(i.prices).length > 0);
+  const popular = inDemand.slice(0, 12);
   const hubs = sealedHubs();
   // The shelf's market-priced lists (lib/sealed-hero.ts): the newest boxes, then each set on pre-order.
   const hero = sealedHero();
@@ -124,21 +125,17 @@ export default function Home() {
     { q: `Is ${SITE.name} free?`, a: `Yes, completely, and you don't need an account. ${SITE.name} is paid for by affiliate commissions: when you buy through some links, the store may pay us a small fee at no cost to you.` },
   ];
 
-  // The hero's ways in: the six pages most visitors want next. Never products.
-  // On this site a visitor's first question is "which game": the five biggest, then all of them. A game hub visitors open this week
-  // (30+ views in 7 days, lib/hero-games.ts) moves ahead of the fixed order: links only, never a product.
+  // The hero's ways in: the pages most visitors want next, by product type. The games are the bar under the header (chips on a phone).
   const games = gameViews();
-  const ways: Way[] = games.length
-    ? [...heroGames(games, HOME_DEMAND).map((v): Way => ({ href: `/games/${v.line.slug}`, label: v.line.short, icon: "box", color: v.line.color, logo: v.line.logo })), { href: "/games", label: "All games", icon: "sets" }]
-    : [
-        ...TYPE_WAYS.flatMap(([slug, icon]): Way[] => {
-          const h = hubs.find((x) => x.slug === slug);
-          return h ? [{ href: `/sealed/${h.slug}`, label: h.label, icon }] : [];
-        }).slice(0, 3),
-        { href: "/preorders", label: "Pre-orders", icon: "calendar" },
-        { href: "/tools/deal-finder", label: "Deals", icon: "tag" },
-        { href: "/sets", label: "All sets", icon: "sets" },
-      ];
+  const ways: Way[] = [
+    ...TYPE_WAYS.flatMap(([slug, icon]): Way[] => {
+      const h = hubs.find((x) => x.slug === slug);
+      return h ? [{ href: `/sealed/${h.slug}`, label: h.label, icon }] : [];
+    }).slice(0, 3),
+    { href: "/preorders", label: "Pre-orders", icon: "calendar" },
+    { href: "/tools/deal-finder", label: "Deals", icon: "tag" },
+    { href: "/sets", label: "All sets", icon: "sets" },
+  ];
 
   // The latest sets: the newest released one first, then the ones on pre-order (soonest first), then the rest. Never a pre-order first.
   const newestSets = sealedSets().slice(0, 4);
@@ -147,14 +144,13 @@ export default function Home() {
   const latestSets = [...releasedSets.slice(0, 1), ...upcomingSets, ...releasedSets.slice(1)];
 
   const boxes = hubs.some((h) => h.slug === "booster-box");
-  // The hero's product window: the three most-opened products with a photo.
-  const showcase = popular.filter((i) => i.image).slice(0, 3);
+  const hand = heroHand(inDemand);
   // The one product row: boxes and cases, then best sellers it lacks (lib/home-layout.ts).
   const shopRow = mergeShopRow(hero.featured, popular);
   const preorderItems = hero.preorders.flatMap((s) => s.items);
 
   return (
-    <div className="home-tidy">
+    <div className="home-tidy home-flow">
       <HomeLayoutBeacon layout={HOME_LAYOUT} />
       <JsonLd data={{ "@context": "https://schema.org", "@type": "Organization", "@id": `${SITE_URL}/#org`, name: SITE.name, url: SITE_URL, logo: `${SITE_URL}${LOGO_SRC}`, ...(SAME_AS.length ? { sameAs: SAME_AS } : {}) }} />
       <JsonLd data={{ "@context": "https://schema.org", "@type": "WebSite", name: SITE.name, url: SITE_URL, publisher: { "@id": `${SITE_URL}/#org` } }} />
@@ -164,11 +160,10 @@ export default function Home() {
       )}
       <JsonLd data={{ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) }} />
 
-      {/* The banner hero (owner, 2026-11-28: "more like a store, similar to how TCG Player structures their homepage"): the words and
-          the search on one side, the three products shoppers open most today on the other (components/home/Store.tsx). */}
+      {/* The full-screen hero (owner, 2026-12-25): the words, the search and the products shoppers open most today. */}
       {/* Boxing Day at the very top (owner, 2026-12-25: "the Boxing Day stuff, it should go at the top"); its ad tiles stay lower. */}
       {push && <BoxingDayDeals part="band" push={push} deals={topDeals} total={dealCount} ads={ads} search={adSearch()} href="/boxing-day" className="mt-4" />}
-      <StoreHero aside={showcase.length ? <Showcase items={showcase} /> : undefined}>
+      <StoreHero hand={<HeroHand items={hand} />} ways={<WaysIn links={ways} label="Popular pages" />}>
         {preorder && (
           <HeroPill href={preorderPath(preorder)}>
             <span>
@@ -214,14 +209,8 @@ export default function Home() {
         </p>
       </StoreHero>
 
-      {/* On a phone the game bar is hidden: the same games as one sideways row of chips under the hero. One game: its ways in. */}
-      {games.length > 1 ? (
-        <GameBar chips />
-      ) : (
-        <div className="store-ways md:hidden">
-          <WaysIn links={ways} label={`Popular ${SITE.gameShort} pages`} />
-        </div>
-      )}
+      {/* On a phone the game bar is hidden: the same games as one sideways row of chips under the hero. */}
+      <GameBar chips />
       {/* Our other flagship card sites, one thin row (owner, 2026-12-17; components/home/FlagshipSisters.tsx). */}
       {/* Not on phones (owner, 2026-12-21): the first products come straight after the game chips there. */}
       <FlagshipSisters className="mt-3 max-md:hidden" />
