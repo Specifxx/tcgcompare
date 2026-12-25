@@ -22,7 +22,6 @@ import { PreorderStrip } from "@/components/PreorderStrip";
 import { HolidayStrip } from "@/components/HolidayStrip";
 import { holidayNav, offerBarSeason } from "@/lib/holiday-nav";
 import { PrefsProvider } from "@/components/ClientPrefs";
-import { meta } from "@/lib/data";
 import { QuickView } from "@/components/QuickView";
 import { RateCard } from "@/components/site-reviews/RateCard";
 import { SignInCorner } from "@/components/account/SignInCorner";
@@ -137,7 +136,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Neo />
         {/* Clicks that feel instant on the real URLs: intent prefetch, the main tabs warmed when idle, a line of light on tap. */}
         <NavBoost warm={["/", "/sealed", "/sets", "/games", "/tools/deal-finder"]} />
-        <PrefsProvider fx={meta()?.fx ?? {}}>
+        <PrefsProvider>
           <Header />
           <GameBar />
           {/* ONE line under the header at most (the minimal look, 2026-11-13: two promo bars sat above every headline): the sale's

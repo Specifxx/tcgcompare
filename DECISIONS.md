@@ -4325,3 +4325,11 @@ of the four shown) and a link to every deal, then the eBay and TCGplayer tiles, 
 (`InlineAds` `boxing` prop: the one mount drawn while `INLINE_ADS_ON` stays false). Browser-only tiles with their height reserved,
 nothing fixed or over the page, no pop-up, no "was" price. The band's title is a `<p>`, so the h2 outline is unchanged. It switches
 itself off on 1 Jan. Read the `boxing-*` clicks on 27 Dec and 2 Jan; delete `BoxingDayDeals` after the sales.
+
+## 2026-12-25: a TCGplayer price stays in US$ in every region (owner)
+
+Owner: "even let's say if rifcompare is in Australian mode ... you can only buy it in USD and it ships to Australia. We should keep the
+USD there. Like we should indicate it like in the native currency." TCGplayer's ad tiles (rails, inline block, phone strips, dock,
+takeover, deals bubble) show the US$ price TCGplayer charges, written "US$" outside the US, and say so in the block's note. This reverses
+the ≈ conversion of 2026-12-10 (his earlier ask); a price in a currency the shop does not charge is not a price anyone pays. The history
+chart's TCGplayer line is still converted, and labelled so: two currencies cannot share one axis. `tests/ad-native-currency.test.ts`.
