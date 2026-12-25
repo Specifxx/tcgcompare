@@ -1,7 +1,7 @@
 {
  "v": 1,
  "site": "sealed",
- "generatedAt": "2026-12-25T02:56:44.192Z",
+ "generatedAt": "2026-12-25T12:19:52.831Z",
  "links": {
   "US": {
    "deals": "https://tcgprices.app/black-friday",
@@ -97,6 +97,18 @@
    "kind": "preorder",
    "cluster": "cards",
    "region": "US",
+   "title": "Story Booster 02 Booster Box",
+   "url": "https://tcgprices.app/preorders/story-booster-02",
+   "cents": 21000,
+   "currency": "USD",
+   "store": "Stomping Grounds",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/735951_200w.jpg",
+   "releaseDate": "2027-01-15"
+  },
+  {
+   "kind": "preorder",
+   "cluster": "cards",
+   "region": "US",
    "title": "Starter Deck 13: The Saiyan Raised on Earth Starter Deck",
    "url": "https://tcgprices.app/preorders/starter-deck-13-the-saiyan-raised-on-earth",
    "cents": 1599,
@@ -133,34 +145,22 @@
    "kind": "preorder",
    "cluster": "cards",
    "region": "US",
+   "title": "UE26BT: GURREN LAGANN Booster Box",
+   "url": "https://tcgprices.app/preorders/ue26bt-gurren-lagann",
+   "cents": 11000,
+   "currency": "USD",
+   "store": "Stomping Grounds",
+   "releaseDate": "2027-01-22"
+  },
+  {
+   "kind": "preorder",
+   "cluster": "cards",
+   "region": "US",
    "title": "BP03: Eternal Ascent Booster Box",
    "url": "https://tcgprices.app/preorders/bp03-eternal-ascent",
    "cents": 3999,
    "currency": "USD",
    "store": "cardboardfiat",
-   "releaseDate": "2027-01-29"
-  },
-  {
-   "kind": "preorder",
-   "cluster": "cards",
-   "region": "US",
-   "title": "Bouncer Bound Booster Box",
-   "url": "https://tcgprices.app/preorders/bouncer-bound",
-   "cents": 4099,
-   "currency": "USD",
-   "store": "cardboardfiat",
-   "releaseDate": "2027-01-29"
-  },
-  {
-   "kind": "preorder",
-   "cluster": "cards",
-   "region": "US",
-   "title": "Immortal Phoenix Booster Box",
-   "url": "https://tcgprices.app/preorders/immortal-phoenix",
-   "cents": 6000,
-   "currency": "USD",
-   "store": "Skybox Collectibles",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/736402_200w.jpg",
    "releaseDate": "2027-01-29"
   }
  ]

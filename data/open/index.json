@@ -6236,14 +6236,14 @@
   {
    "d": "2026-12-25",
    "all": {
-    "n": 3407,
+    "n": 3413,
     "median": 4999,
     "level": 100
    },
    "games": {
     "alpha-clash": {
-     "n": 7,
-     "median": 1995,
+     "n": 8,
+     "median": 2060,
      "level": 100
     },
     "battle-spirits-saga": {
@@ -6267,7 +6267,7 @@
      "level": 100
     },
     "digimon-card-game": {
-     "n": 91,
+     "n": 92,
      "median": 1299,
      "level": 100
     },
@@ -6277,13 +6277,13 @@
      "level": 100
     },
     "dragon-ball-super-fusion-world": {
-     "n": 23,
-     "median": 17999,
+     "n": 24,
+     "median": 13557,
      "level": 100
     },
     "dragon-ball-super-masters": {
-     "n": 13,
-     "median": 15999,
+     "n": 14,
+     "median": 13047,
      "level": 100
     },
     "elestrals": {
@@ -6337,8 +6337,8 @@
      "level": 100
     },
     "pokemon": {
-     "n": 688,
-     "median": 5497,
+     "n": 687,
+     "median": 5499,
      "level": 100
     },
     "pokemon-japan": {
@@ -6363,12 +6363,12 @@
     },
     "star-wars-unlimited": {
      "n": 66,
-     "median": 2234,
+     "median": 1999,
      "level": 95.59
     },
     "union-arena": {
-     "n": 60,
-     "median": 1299,
+     "n": 63,
+     "median": 1000,
      "level": 100
     },
     "universus": {
