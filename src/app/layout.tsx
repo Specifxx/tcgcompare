@@ -1,3 +1,4 @@
+import { CLICK_BAR_SCRIPT } from "@/lib/click-bar";
 import { SiteSponsorAds } from "@/components/advertise/SiteSponsorAds";
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
@@ -111,6 +112,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head>
         {/* Address-bar search: lets a browser add this site as a search engine (lib/opensearch.ts). */}
         <link rel="search" type="application/opensearchdescription+xml" title="TCG Prices" href="/opensearch.xml" />
+        {/* A thin bar from a click on a link to the next page (lib/click-bar.ts). */}
+        <script dangerouslySetInnerHTML={{ __html: CLICK_BAR_SCRIPT }} />
         <script dangerouslySetInnerHTML={{ __html: SEASON_BOOT_SCRIPT }} />
         {/* The test kit (lib/xp.ts): each live test's coin, and the CSS that draws the visitor's arm, before first paint. */}
         <script dangerouslySetInnerHTML={{ __html: XP_BOOT_SCRIPT }} />

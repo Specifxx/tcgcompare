@@ -4429,3 +4429,12 @@ that we got the homepage right."
 - **Guide page.** Its product photos sit on a light gradient instead of a grey box.
 - **Unchanged:** addresses, titles, headings, structured data, price tables, paid rows and their order, ads.
 - Styles are one block, `stage:start ... stage:end`, near the end of `globals.css`.
+
+## 2026-12-25: A click answers at once
+
+Links are never fetched ahead (cost), so between a click and the new page nothing on the screen moved. Measured on the live site from
+a US runner: 0.2 to 0.5 s on a desktop, 0.6 to 1 s on a mid-range phone, longer from Asia. `src/lib/click-bar.ts` is an inline script
+in `<head>` that draws a thin bar in the brand colour from the click until the address changes. It waits 120 ms first, so a quick page
+never flashes it; it is fixed, so nothing moves; it stays still for visitors who ask for less motion; and it draws nothing for the
+quick view, a button inside a tile, a new tab or another site. No library, no request, no prefetching. Rift Compare and OP Compare
+already had one. `tests/click-bar.test.ts`.
