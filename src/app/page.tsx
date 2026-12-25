@@ -5,7 +5,7 @@ import { SITE } from "@/site.config";
 import { SearchBox } from "@/components/SearchBox";
 import { MarketChooser } from "@/components/ClientPrefs";
 import { DealGrid } from "@/components/ProductTile";
-import { deals, latestReleasedSet, meta, products, refCents, setById, worthFeaturing } from "@/lib/data";
+import { deals, storeDealsIn, type Deal, latestReleasedSet, meta, products, refCents, setById, worthFeaturing } from "@/lib/data";
 import { ago, money } from "@/lib/format";
 import { LiveAgo } from "@/components/LiveAgo";
 import { posts } from "@/lib/posts";
@@ -31,6 +31,8 @@ import { FlagshipSisters } from "@/components/home/FlagshipSisters";
 import { GameBar } from "@/components/GameBar";
 import { InlineAds } from "@/components/InlineAds";
 import { BoxingDayDeals } from "@/components/BoxingDayDeals";
+import { MarketSlot } from "@/components/MarketSlot";
+import { MARKETS, type Market } from "@/lib/site-types";
 import { boxingPush } from "@/lib/boxing-push";
 import { inlineReady } from "@/lib/inline-ads";
 import { Section } from "@/components/Section";
@@ -83,6 +85,8 @@ const shortDate = (iso: string | null) => (iso ? new Date(`${iso}T00:00:00Z`).to
  * on pre-order and today's deals), rows of products (best sellers, booster boxes, pre-orders, deals, the newest set), every game,
  * the page's one ad block, the guides folded to a line and the questions. This replaces the minimal look of 2026-11-13.
  */
+const MARKET_ADJ: Record<Market, string> = { US: "US", UK: "UK", CA: "Canadian", AU: "Australian", EU: "European", SG: "Singapore" };
+
 export default function Home() {
   const m = meta();
   const latest = latestReleasedSet();
@@ -118,6 +122,26 @@ export default function Home() {
   // Boxing Day and Boxing Week (24-31 Dec; owner, 2026-12-25: "more fancy and more ads"): the bold deals block under the hero.
   const push = boxingPush();
   const dealCount = push ? new Set(deals(Infinity).map((d) => d.p.id)).size : 0;
+  // Every market its own band (owner, 2026-12-25: "the boxing day deals should also be region agnostic ... right now it says US for all
+  // regions"): the US against TCGplayer's market price, every other market its stores 10%+ under its own median store price (storeDealsIn);
+  // the visitor's market is shown (MarketSlot).
+  const boxingBy: Partial<Record<Market, { deals: Deal[]; total: number; where?: { label: string; basis: "tcgplayer" | "median" } }>> = push
+    ? Object.fromEntries(
+        MARKETS.map((m) => {
+          if (m === "US") return [m, { deals: topDeals, total: dealCount }];
+          const all = storeDealsIn(m, Infinity);
+          const asDeals: Deal[] = all.map((d) => ({ p: d.p, offer: d.offer, market: d.median, saving: d.saving }));
+          return [m, { deals: rankBy(asDeals, (d) => d.p).slice(0, 8), total: new Set(all.map((d) => d.p.id)).size, where: { label: MARKET_ADJ[m], basis: "median" as const } }];
+        }),
+      )
+    : {};
+  const boxingSlots = (part: "band" | "ads", className: string, href?: string) =>
+    Object.fromEntries(
+      MARKETS.map((m) => {
+        const b = boxingBy[m];
+        return [m, push && b ? <BoxingDayDeals part={part} push={push} deals={b.deals} total={b.total} where={b.where} ads={ads} search={adSearch()} href={href} className={className} /> : null];
+      }),
+    );
   const faqs = [
     { q: `What is ${SITE.name}?`, a: `${SITE.name} is a free ${SITE.game} sealed price comparison site. It compares prices for every ${SITE.gameShort} booster box, pack, tin, structure deck and collection across TCGplayer, eBay and ${storeCount} online game stores in the US, UK, Canada, Australia, Europe and Singapore, and updates them twice a day.` },
     { q: `Where is the cheapest place to buy a ${SITE.gameShort} booster box?`, a: `It changes box by box. Search a set on ${SITE.name} to see every store's price for its booster box, cheapest in-stock first, in your own currency, with a direct link to buy.` },
@@ -163,7 +187,7 @@ export default function Home() {
 
       {/* The full-screen hero (owner, 2026-12-25): the words, the search and the products shoppers open most today. */}
       {/* Boxing Day at the very top (owner, 2026-12-25: "the Boxing Day stuff, it should go at the top"); its ad tiles stay lower. */}
-      {push && <BoxingDayDeals part="band" push={push} deals={topDeals} total={dealCount} ads={ads} search={adSearch()} href="/boxing-day" className="mt-4" />}
+      {push && <MarketSlot slots={boxingSlots("band", "mt-4", "/boxing-day")} />}
       <StoreHero hand={<HeroHand items={hand} />} ways={<WaysIn links={ways} label="Popular pages" />}>
         {preorder && (
           <HeroPill href={preorderPath(preorder)}>
@@ -243,7 +267,7 @@ export default function Home() {
         </Row>
       )}
 
-      {push && <BoxingDayDeals part="ads" push={push} deals={topDeals} total={dealCount} ads={ads} search={adSearch()} className="mt-8" />}
+      {push && <MarketSlot slots={boxingSlots("ads", "mt-8")} />}
       {topDeals.length > 0 && (
         <Row id="deals-h" kicker="Deals" title="Today's top deals" href="/tools/deal-finder" linkLabel="Browse all deals">
           <p className="-mt-1 mb-5 text-sm text-muted">In-stock listings below TCGplayer market, refreshed daily.</p>
