@@ -4,15 +4,15 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
-import { carryDownSisters, culledTarget, groupIsRead, groupsToKeep, heldForDownSisters, updateCulled, type SisterMemo } from "../src/lib/import/continuity";
-import { culledRedirect } from "../src/lib/culled";
-import { focusCatalog } from "../src/lib/import/focus";
+import { carryDownSisters, culledSet, culledTarget, groupIsRead, groupsToKeep, heldForDownSisters, updateCulled, type SisterMemo } from "../src/lib/import/continuity";
+import { culledRedirect, culledSetRedirect } from "../src/lib/culled";
+import { focusCatalog, singleCardIds } from "../src/lib/import/focus";
 import { SITE } from "../src/site.config";
 import type { Offer, Product, SetInfo, StoreConfig } from "../src/lib/site-types";
 
 const set = (id: number, slug: string, line?: string, releasedOn = "2026-01-01"): SetInfo => ({ id, name: slug, code: slug, slug, releasedOn, productCount: 1, upcoming: false, ...(line ? { line } : {}) });
 const prod = (id: number, slug: string, setId: number, extra: Partial<Product> = {}): Product =>
-  ({ id, slug, name: slug, kind: "sealed", setId, sealedType: "Booster Box", image: null, tcgUrl: "https://tcgplayer.com/x", printings: [], ...extra }) as unknown as Product;
+  ({ id, slug, name: slug, kind: "sealed", setId, sealedType: "Booster Box", rarity: null, attrs: {}, image: null, tcgUrl: "https://tcgplayer.com/x", printings: [], ...extra }) as unknown as Product;
 const offer = (source: string, inStock = true, market: Offer["market"] = "US"): Offer => ({ source, market, currency: "USD", cents: 10_000, inStock, url: `https://${source}.test/p`, title: "" });
 const store = (key: string, base = `https://${key}.test`): StoreConfig => ({ key, name: key, base, market: "US", collections: [], kind: "sealed" });
 
@@ -70,6 +70,22 @@ test("a culled product goes to its set, else its game's hub, else the set's hub"
   assert.equal(culledRedirect({ set: "battle-academy-2024", line: "pkm" }, () => false, hub, ofSet), "/games/pokemon");
   assert.equal(culledRedirect({ set: "x", line: null }, () => false, hub, ofSet), "/sealed");
   assert.equal(culledRedirect({ set: "x", line: "nope" }, () => false, hub, ofSet), "/sealed");
+});
+
+test("a set whose last product lost its page goes to its game's hub, never a 404 (2026-12-23)", () => {
+  const map = { "a-pack": "old-set", "b-pack": { set: "old-set", line: "ygo" }, "c-box": { set: "plain-set" } };
+  assert.deepEqual(culledSet(map, "old-set"), { line: "ygo" });
+  assert.deepEqual(culledSet(map, "plain-set"), { line: null });
+  assert.equal(culledSet(map, "never-a-set"), null);
+  // The page's own reading of today's list: every set in it without a page answers with a redirect.
+  const file = path.join(process.cwd(), "data", "public", "culled.json");
+  if (!fs.existsSync(file)) return;
+  const hub = (id: string) => (id === "nowhere" ? null : `/games/${id}`);
+  for (const e of Object.values(JSON.parse(fs.readFileSync(file, "utf8")) as Record<string, { set: string; line?: string }>))
+    assert.ok(culledSetRedirect(e.set, hub)?.startsWith("/"), e.set);
+  assert.equal(culledSetRedirect("never-a-set", hub), null);
+  const page = fs.readFileSync(path.join(process.cwd(), "src/app/sets/[slug]/page.tsx"), "utf8");
+  assert.match(page, /culledSetRedirect\(params\.slug, gameHubOfLine\);\s+if \(to\) permanentRedirect\(to\);\s+notFound\(\);/);
 });
 
 test("every entry in the committed culled.json reads in either format", () => {
@@ -148,4 +164,25 @@ test("a generic Deck of a set not out yet stays when TCGplayer prices it (FaB Ou
   const tcg = { 70: { Normal: { market: 3499, low: 3000, mid: 3500 } }, 71: { Normal: { market: 3499, low: 3000, mid: 3500 } } };
   const kept = focusCatalog({ products: [deck, pack], sets: [upcoming], offers: new Map(), tcg, rule: SITE.catalogFocus!, now });
   assert.deepEqual(kept.map((p) => p.slug), ["outbreak-deck-mortimer-living-virus"]);
+});
+
+test("a single card TCGplayer filed among the sealed gets no page: a card's type or rarity, or a set of nothing else (2026-12-23)", () => {
+  const now = new Date("2026-12-23T00:00:00Z");
+  const card = (id: number, slug: string, setId: number, sealedType = "Other") => prod(id, slug, setId, { sealedType, attrs: { CardType: "Avatar" } });
+  // Sorcery's Gothic: avatars beside the set's own pack and decks. Palworld's prototypes: cards, and one ("Soul") TCGplayer says nothing of.
+  const gothic = [card(1, "animist-foil", 10), card(2, "duplicator", 10), prod(3, "gothic-booster-pack", 10, { sealedType: "Booster Pack" }), prod(4, "prophets-of-doom", 10, { sealedType: "Other" })];
+  const prototypes = [...Array.from({ length: 10 }, (_, i) => card(20 + i, `prototype-${i}`, 11)), prod(40, "soul", 11, { sealedType: "Other" })];
+  // A few cards and one unnamed product are not "nothing else"; a Digimon box topper is filed as a Collection.
+  const few = [card(50, "promo-a", 12), prod(51, "gem-pack-5-corner", 12, { sealedType: "Other" })];
+  const topper = card(60, "petrification-box-topper", 13, "Collection");
+  const rare = prod(61, "lee-sin", 13, { sealedType: "Collection", rarity: "Rare" });
+  const products = [...gothic, ...prototypes, ...few, topper, rare];
+  assert.deepEqual([...singleCardIds(products)].sort((a, b) => a - b), [1, 2, ...Array.from({ length: 10 }, (_, i) => 20 + i), 40, 50, 60, 61]);
+  const tcg = Object.fromEntries(products.map((p) => [p.id, { Normal: { market: 2000, low: 1800, mid: 2000 } }]));
+  const offers = new Map(products.map((p) => [p.id, [offer("shopa"), offer("shopb")]]));
+  const sets = [10, 11, 12, 13].map((id) => set(id, `set-${id}`, "x", "2026-10-01"));
+  const args = { products, sets, offers, tcg, rule: SITE.catalogFocus!, now };
+  assert.deepEqual(focusCatalog(args).map((p) => p.slug).sort(), ["gem-pack-5-corner", "gothic-booster-pack", "prophets-of-doom"]);
+  // A page people find in Google stays whatever it is.
+  assert.ok(focusCatalog({ ...args, demand: new Set(["soul"]) }).some((p) => p.slug === "soul"));
 });

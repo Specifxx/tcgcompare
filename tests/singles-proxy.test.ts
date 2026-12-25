@@ -48,6 +48,7 @@ test("robots lists the singles sitemap and keeps their API, out-links and search
   const r = robots();
   assert.ok((r.sitemap as string[]).some((s) => s.endsWith("/singles/sitemap.xml")));
   const star = (Array.isArray(r.rules) ? r.rules : [r.rules]).find((x) => x.userAgent === "*")!;
+  assert.ok([star.allow].flat().includes("/singles/api/open/group/"), "Google can draw the cards worth pulling");
   for (const p of ["/singles/api/", "/singles/out/", "/singles/search"]) assert.ok((star.disallow as string[]).includes(p), p);
 });
 

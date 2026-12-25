@@ -128,6 +128,48 @@ export function tcgIdOfImage(url: string | null | undefined): number | null {
   return m ? Number(m[1]) : null;
 }
 
+/** TCGplayer's own product id in a tcgplayer.com/product/<id>/… link, or null. */
+export function tcgIdOfProductUrl(url: string | null | undefined): number | null {
+  const m = /^https:\/\/(?:www\.)?tcgplayer\.com\/product\/(\d+)(?:[/?#]|$)/.exec(url ?? "");
+  return m ? Number(m[1]) : null;
+}
+
+/**
+ * Which TCGplayer product each product of a sealed sister is: by TCGplayer's own ids only, never by a title. Its photo
+ * names it. Two things can go wrong with a photo, and TCGplayer's own price row on the sister's page settles both:
+ * - The row of that id stands on ANOTHER product (the sister read the photo's product here once, and reads it there now):
+ *   the id is that product's, not this one's.
+ * - The photo is a shop's, so it names nobody: the product is the one its TCGplayer row names.
+ * An id two products still claim is ambiguous and prices neither.
+ */
+export function tcgIdsOfProducts(
+  products: { id: string; imageUrl?: string | null }[],
+  offers: { productId: string; store: string; url: string }[],
+): Map<string, number> {
+  const rowOf = new Map<string, number | null>();
+  const holder = new Map<number, string | null>();
+  for (const o of offers) {
+    const id = o.store === "tcgplayer" ? tcgIdOfProductUrl(o.url) : null;
+    if (id == null) continue;
+    // Two ids on one product, or one id on two: the row says nothing.
+    rowOf.set(o.productId, rowOf.has(o.productId) && rowOf.get(o.productId) !== id ? null : id);
+    holder.set(id, holder.has(id) && holder.get(id) !== o.productId ? null : o.productId);
+  }
+  const claimed = new Map<string, number>();
+  const claims = new Map<number, number>();
+  for (const p of products) {
+    const photo = tcgIdOfImage(p.imageUrl);
+    const row = rowOf.get(p.id) ?? null;
+    const mine = (id: number) => (holder.get(id) ?? p.id) === p.id;
+    const id = photo != null && mine(photo) ? photo : row != null && holder.get(row) === p.id ? row : null;
+    if (id == null) continue;
+    claimed.set(p.id, id);
+    claims.set(id, (claims.get(id) ?? 0) + 1);
+  }
+  for (const [product, id] of claimed) if (claims.get(id)! > 1) claimed.delete(product);
+  return claimed;
+}
+
 /**
  * One store directory for the whole site. A shop keeps one key however many sisters list it: stores are told apart by
  * host + market (a shop with a .com and a .ca front is two stores), and a key two different shops would share takes the
@@ -216,20 +258,10 @@ function readSealed(root: string, src: SisterSource, book: StoreBook, add: (id: 
     return fresh.get(store)!;
   };
   const products = readJson<{ id: string; imageUrl?: string | null }[]>(path.join(root, src.data, "products.json"));
-  // One TCGplayer id, one sister product: an id two of them share is ambiguous and prices neither.
-  const count = new Map<number, number>();
-  for (const p of products) {
-    const id = tcgIdOfImage(p.imageUrl);
-    if (id != null) count.set(id, (count.get(id) ?? 0) + 1);
-  }
-  const tcgId = new Map<string, number>();
-  for (const p of products) {
-    const id = tcgIdOfImage(p.imageUrl);
-    if (id != null && count.get(id) === 1) tcgId.set(p.id, id);
-  }
   const offers = readJson<{ productId: string; store: string; market: string; title?: string; url: string; priceCents: number; inStock: boolean }[]>(
     path.join(root, src.data, "offers.json"),
   );
+  const tcgId = tcgIdsOfProducts(products, offers);
   const seen = new Set<number>();
   for (const o of offers) {
     const id = tcgId.get(o.productId);
@@ -291,12 +323,6 @@ interface RiftListing {
   country: string;
 }
 
-/** TCGplayer's own product id in a tcgplayer.com/product/<id>/… link, or null. */
-export function tcgIdOfProductUrl(url: string | null | undefined): number | null {
-  const m = /^https:\/\/(?:www\.)?tcgplayer\.com\/product\/(\d+)(?:[/?#]|$)/.exec(url ?? "");
-  return m ? Number(m[1]) : null;
-}
-
 /** Rift Compare's marketplace and reference rows: never a store here. */
 const RIFT_NOT_STORES = /^(?:ebay(?:_[a-z]+)?|tcgplayer|amazon(?:_[a-z]+)?|cardmarket)$/;
 
@@ -345,7 +371,15 @@ function readRift(root: string, src: SisterSource, book: StoreBook, add: (id: nu
 }
 
 /** Reads every sister under `root`. A sister that is missing, unreadable or stale is reported and skipped. */
-export function loadSisterOffers(root: string, now = new Date(), sources: SisterSource[] = SISTERS, names?: (id: number) => string | undefined, nativeLanguage?: (id: number) => boolean): SisterResult {
+export function loadSisterOffers(
+  root: string,
+  now = new Date(),
+  sources: SisterSource[] = SISTERS,
+  names?: (id: number) => string | undefined,
+  nativeLanguage?: (id: number) => boolean,
+  /** The card a row without a title is, by its link's words (lib/import/single-card.ts); null when it is the product. */
+  singleCard?: (id: number, url: string) => string | null,
+): SisterResult {
   const book = new StoreBook();
   const refusedWrongProduct: { id: number; source: string; reason: string; url: string }[] = [];
   const offers = new Map<number, Offer[]>();
@@ -355,7 +389,8 @@ export function loadSisterOffers(root: string, now = new Date(), sources: Sister
     const mine = new Map<number, Map<string, Offer>>();
     const add = (id: number, o: Offer) => {
       // Another product than the one the id names (a half box, a German or Chinese box): refused, never priced.
-      const reason = wrongProductReason(o.title ?? "", o.url, names?.(id), nativeLanguage?.(id) ?? false);
+      // Nor is a card out of it. A sister that hands on the shop's titles has read them by its own rules already.
+      const reason = wrongProductReason(o.title ?? "", o.url, names?.(id), nativeLanguage?.(id) ?? false) ?? (!o.title && singleCard?.(id, o.url) ? "single-card" : null);
       if (reason) {
         refusedWrongProduct.push({ id, source: o.source, reason, url: o.url });
         return;
@@ -402,6 +437,46 @@ export function loadSisterOffers(root: string, now = new Date(), sources: Sister
       console.warn(`[sister] ${src.id} SKIPPED: ${msg}`);
     }
   }
-  if (refusedWrongProduct.length) console.log(`[sister] ${refusedWrongProduct.length} rows refused as another product (half, other language, other pack count)`);
+  if (refusedWrongProduct.length) console.log(`[sister] ${refusedWrongProduct.length} rows refused as another product (half, other language, other pack count, one card)`);
   return { offers, ebay, stores: book.list(), status, refusedWrongProduct };
+}
+
+/**
+ * The hosts of the shops a visitor cannot order from. DexCompare's and MTG Compare's imports open a page of every shop they read and
+ * publish the ones whose own words say no online orders, or in-store pickup only (their data/public/closed-shops.json: shop key -> when it
+ * last said so). By host, because a shop's key differs between sites. An entry over MAX_AGE_H is forgotten; a missing file closes nobody.
+ */
+export function closedShopHosts(root: string, now = new Date(), sources: SisterSource[] = SISTERS): Set<string> {
+  const out = new Set<string>();
+  for (const src of sources) {
+    if (src.kind !== "sealed") continue;
+    try {
+      const dir = path.join(root, src.dir);
+      const base = new Map(readJson<RawStore[]>(path.join(dir, src.stores)).map((s) => [s.key, s.base]));
+      for (const [key, at] of Object.entries(readJson<Record<string, string>>(path.join(dir, src.data, "closed-shops.json")))) {
+        const host = hostOf(base.get(key) ?? "");
+        if (host && ageHours(at, now) <= MAX_AGE_H) out.add(host);
+      }
+    } catch {
+      /* that sister publishes no list yet */
+    }
+  }
+  return out;
+}
+
+/** RiftCompare's daily list, made from the home page and shipping policy of every shop on every card site (its scripts/closed-shops.ts). */
+export const DAILY_CLOSED_SHOPS_URL = "https://raw.githubusercontent.com/Specifxx/TCGEmpire/closed-shops/closed-shops.json";
+
+/** The hosts on that list that post no sealed product (host -> when the shop's own words last said so, and what it posts all the same). It
+ *  covers the shops neither sister above reads. Pure. */
+export function dailyClosedHosts(file: unknown, now = new Date()): string[] {
+  const shops = (file as { shops?: Record<string, { at: string; posts?: string[] }> } | null)?.shops ?? {};
+  return Object.entries(shops).filter(([, s]) => ageHours(s.at, now) <= MAX_AGE_H && !s.posts?.includes("sealed")).map(([host]) => host);
+}
+
+/** Writes every row of those shops as sold out, whichever sister or crawl it came from (their feeds still say in stock). Returns their keys. */
+export function sellOutClosedShops(res: Pick<SisterResult, "offers" | "stores">, hosts: ReadonlySet<string>): string[] {
+  const closed = new Set(res.stores.filter((s) => hosts.has(hostOf(s.base) ?? "")).map((s) => s.key));
+  if (closed.size) for (const rows of res.offers.values()) for (const o of rows) if (closed.has(o.source)) o.inStock = false;
+  return [...closed].sort();
 }

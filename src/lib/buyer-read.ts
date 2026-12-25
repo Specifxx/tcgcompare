@@ -99,7 +99,10 @@ interface MarketRead {
   listed: number;
 }
 
-/** One row per store per market: its cheapest in-stock (or, failing that, any) offer. */
+/** 2: the store has it. 1: it takes pre-orders today. 0: sold out, and a pre-order that has closed is sold out too. */
+const openness = (o: BuyerOffer) => (!o.inStock ? 0 : o.preorder ? 1 : 2);
+
+/** One row per store per market: its cheapest in-stock offer, failing that its cheapest open pre-order, failing that any offer. */
 function readMarkets(i: BuyerReadInput): MarketRead[] {
   const by = new Map<BuyerMarket, BuyerOffer[]>();
   for (const o of i.offers) {
@@ -116,13 +119,11 @@ function readMarkets(i: BuyerReadInput): MarketRead[] {
     const stores = new Map<string, BuyerOffer>();
     for (const o of list) {
       const prev = stores.get(o.source);
-      const live = o.inStock && !o.preorder;
-      const prevLive = prev ? prev.inStock && !prev.preorder : false;
-      if (!prev || (live && !prevLive) || (live === prevLive && o.cents < prev.cents)) stores.set(o.source, o);
+      if (!prev || openness(o) > openness(prev) || (openness(o) === openness(prev) && o.cents < prev.cents)) stores.set(o.source, o);
     }
     const rows = [...stores.values()];
     const inStock = rows.filter((o) => o.inStock && !o.preorder).sort((a, b) => a.cents - b.cents);
-    out.push({ market: m, currency: inStock[0]?.currency ?? rows[0].currency, inStock, preorders: rows.filter((o) => o.preorder).length, listed: rows.length });
+    out.push({ market: m, currency: inStock[0]?.currency ?? rows[0].currency, inStock, preorders: rows.filter((o) => openness(o) === 1).length, listed: rows.length });
   }
   return out;
 }

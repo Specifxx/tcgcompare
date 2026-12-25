@@ -28,6 +28,44 @@ export function ebayTrusted(usd: number, reference: number | null): boolean {
   return reference != null && usd >= reference * 0.25 && usd <= reference * 4;
 }
 
+/** The right product at the wrong price (2026-12-22, every eBay row read by eye). The eBay row opens the price table, so where
+ *  five or more shops have the product in stock it is held to what they ask, in their own market and currency:
+ *   - under three quarters of the cheapest of them AND of TCGplayer's market, postage included, is too good to be true (a
+ *     Phantasmal Flames booster box at US$220 beside 19 shops from US$345: the price of a fake, not of a bargain);
+ *   - over 1.75 times their median AND over 1.5 times TCGplayer's market is not eBay's price for it, only the cheapest listing
+ *     one search happened to read (a One Piece booster box at US$649.99 beside 18 shops from US$204.99). The shops' prices are
+ *     without postage and eBay's often include it, so a parcel's worth (US$8) comes on top: a US$10 pack is right beside US$5.
+ *  With fewer shops there is nothing to hold it to but ebayTrusted, and a dear row is kept: it may be the only listing there
+ *  is. No row left means the tagged search with our labelled estimate (lib/estimate.ts). */
+export interface EbayBand {
+  min: number;
+  max: number;
+}
+export const EBAY_BAND = { shops: 5, floor: 0.75, median: 1.75, market: 1.5, postageUsd: 800 };
+
+/** The band for one product in one market, in that market's cents. `shops`: the cheapest in-stock price of each shop;
+ *  `marketCents`: TCGplayer's market in the same currency; `rate`: that currency per US dollar. */
+export function ebayBand(shops: readonly number[], marketCents: number | null | undefined, rate = 1): EbayBand {
+  const s = shops.filter((c) => c > 0).sort((a, b) => a - b);
+  if (s.length < EBAY_BAND.shops) return { min: 0, max: Infinity };
+  const median = s.length % 2 ? s[s.length >> 1] : (s[s.length / 2 - 1] + s[s.length / 2]) / 2;
+  return {
+    min: Math.min(s[0], marketCents || Infinity) * EBAY_BAND.floor,
+    max: Math.max(median * EBAY_BAND.median, (marketCents || 0) * EBAY_BAND.market) + EBAY_BAND.postageUsd * rate,
+  };
+}
+
+/** The band from a product's own offers: its in-stock store rows in the market, one price a shop. `usdMarket`: TCGplayer's
+ *  market in US cents. */
+export function ebayBandOf(offers: readonly { source: string; market: string; cents: number; inStock: boolean }[] | undefined, market: string, usdMarket: number | null | undefined, rate: number): EbayBand {
+  const cheapest = new Map<string, number>();
+  for (const o of offers ?? []) {
+    if (!o.inStock || o.market !== market || /^(ebay|tcgplayer|amazon)/.test(o.source)) continue;
+    cheapest.set(o.source, Math.min(o.cents, cheapest.get(o.source) ?? Infinity));
+  }
+  return ebayBand([...cheapest.values()], usdMarket == null ? null : usdMarket * rate, rate);
+}
+
 /** A cheap product (TCGplayer market under US$3) has no low or high band worth judging by ratio, but a store price far above
  *  it is still a different product: a pack priced at the box (US$109.99 against a US$2.19 pack, 2026-11-16 audit). Over
  *  five times the market and over this many cents is not a pack's price. */
@@ -135,3 +173,34 @@ export function underPeers<T extends { source: string; market: string; cents: nu
 
 /** A store row at 75% of TCGplayer's market or more is never dropped by underPeers. */
 export const MARKET_SHARE = 0.75;
+
+/** With no TCGplayer market to hold a store price to, the other shops are the reference: this many of them, and the same four times. */
+export const OVER_PEERS = { others: 3, times: 4 };
+
+/**
+ * storePriceTrusted refuses a store price over four times TCGplayer's market. A product TCGplayer has no market for (a new
+ * launch, a reprint) had no upper limit at all, so a box's price or a placeholder stood on a pack's page: US$180 as the only US
+ * price of the 30th Celebration 2-Pack Blister, which 32 shops elsewhere sell at about US$27, and CA$999.99 on a Lorcana pack
+ * (2026-12-24). A row over four times the median of the other shops that have it in stock, one price a shop, in US dollars and
+ * over every market, is another product; a sold-out row is judged too, as storePriceTrusted does, but never counts as one of
+ * the others. Shops in other countries count: a launch often has one shop in a country. `shopOf` names the shop behind a
+ * source, since one shop selling in two countries has two. Returns the offers to drop. Only refuses. Pure.
+ */
+export function overPeers<T extends { source: string; inStock: boolean }>(
+  list: readonly T[],
+  marketUsdCents: number | null | undefined,
+  usd: (o: T) => number,
+  shopOf: (source: string) => string = (s) => s,
+): Set<T> {
+  const drop = new Set<T>();
+  if (marketUsdCents != null && marketUsdCents > 0) return drop;
+  const cheapest = new Map<string, number>();
+  for (const o of list) if (o.inStock) cheapest.set(shopOf(o.source), Math.min(usd(o), cheapest.get(shopOf(o.source)) ?? Infinity));
+  for (const o of list) {
+    const p = [...cheapest].filter(([k]) => k !== shopOf(o.source)).map(([, c]) => c).sort((a, b) => a - b);
+    if (p.length < OVER_PEERS.others) continue;
+    const mid = p.length % 2 ? p[(p.length - 1) / 2] : (p[p.length / 2 - 1] + p[p.length / 2]) / 2;
+    if (usd(o) > mid * OVER_PEERS.times) drop.add(o);
+  }
+  return drop;
+}

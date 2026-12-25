@@ -276,6 +276,16 @@ export function movers(days: 7 | 30 = 7, minCents = 200): { up: Mover[]; down: M
   };
 }
 
+/** How much less TCGplayer's own row has to ask before a shop's price is no deal: inside a twentieth the two are the same price. */
+const SAME_PRICE = 0.95;
+/** TCGplayer's own row, which stands in the same price table, asks clearly less than this shop. Then the shop is no deal, however far it is
+ *  under the other shops or TCGplayer's market price. The US only: TCGplayer sells in US dollars. DECISIONS.md, 2026-12-23. */
+export function tcgplayerBeats(id: number, market: Market, cents: number): boolean {
+  if (market !== "US") return false;
+  const own = summaryOf(id).best.find((o) => o.source === "tcgplayer" && o.inStock && o.currency === "USD");
+  return !!own && own.cents < cents * SAME_PRICE;
+}
+
 export interface Deal {
   p: Product;
   offer: Offer;
@@ -316,7 +326,7 @@ export function storeDealsIn(m: Market, limit = 24, kind?: Product["kind"]): Sto
     if (median < 500) continue;
     const saving = Math.round((1 - list[0].cents / median) * 100);
     // Over 45% under the middle store is far likelier a wrong match (a single pack, another language) than a sale.
-    if (saving >= 10 && saving <= 45) out.push({ p, offer: list[0], median, stores: list.length, saving });
+    if (saving >= 10 && saving <= 45 && !tcgplayerBeats(p.id, m, list[0].cents)) out.push({ p, offer: list[0], median, stores: list.length, saving });
   }
   return out.sort((a, b) => b.median * b.saving - a.median * a.saving).slice(0, limit);
 }
@@ -333,7 +343,7 @@ export function deals(limit = 40): Deal[] {
       if (o.source === "tcgplayer" || o.source === "ebay" || !o.inStock || o.currency !== "USD") continue;
       if (o.printing && o.printing !== "Normal" && sm.tcg.Normal) continue;
       const saving = Math.round((1 - o.cents / market) * 100);
-      if (saving >= 8 && saving <= 60) out.push({ p, offer: o, market, saving });
+      if (saving >= 8 && saving <= 60 && !tcgplayerBeats(p.id, o.market, o.cents)) out.push({ p, offer: o, market, saving });
     }
   }
   return out.sort((a, b) => b.market * b.saving - a.market * a.saving).slice(0, limit);

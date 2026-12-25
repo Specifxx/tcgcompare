@@ -30,13 +30,16 @@
 //      before any other market's, so a quota stop mid-run cuts the UK and
 //      Australia, never the US, and any slots the other markets leave unused
 //      go back to the US's next-ranked products.
-import { ebayQueryOf } from "@/lib/lines";
+import { ebayQueryOf, lineOfSet } from "@/lib/lines";
 import { SITE } from "@/site.config";
 import { EBAY_CAMPAIGN_ID } from "@/lib/affiliate";
 import type { Market, Offer, Product, SetInfo } from "@/lib/site-types";
 import { hasEditions, markersAgree, numbersInTitle, printingOf, rarityAgrees, rarityPatterns, titleEdition } from "./match";
+import { listingNames, refusedTitle, type ListingNames } from "./ebay-title";
 import { tokens } from "@/lib/slug";
+import type { EbayBand } from "./sanity";
 import { sealedTypeOf } from "./tcgcsv";
+import { NATIVE_LANGUAGE_LINES } from "./wrong-product";
 import { shortName } from "@/lib/names";
 
 // Local sellers only (visitor feedback on WargameCompare, 2026-10-31: overseas sellers' postage made "a lot of wasted
@@ -295,7 +298,14 @@ const JUNK = /\b(proxy|custom|orica|fan ?made|replica|lot of|lot|set of \d+|bund
 // Graded copies: "PSA 10", "PSA10", "P SA10", "BGS 9.5", "CGC", "TAG 10", "ACE 10".
 const GRADED = /\b(p\s?sa|bgs|cgc|tag|ace|sgc|beckett)\s?-?\d{1,2}(\.5)?\b|\b(psa|bgs|cgc|beckett|sgc)\b/i;
 // Non-English copies, in the ways sellers write them.
-const FOREIGN_LISTING = /\b(japanese|japan|jpn|jp|ja|chinese|simplified chinese|traditional chinese|korean|french|german|deutsch|italian|italiano|spanish|español|portuguese|asia|asian)\b|\(jp\)|\[jp\]|日本|中文/i;
+const FOREIGN_LISTING = /\b(japanese|japan|jpn|jpy|jap|jp|ja|thai|indonesian?|chinese|simplified chinese|traditional chinese|korean|french|german|deutsch|italian|italiano|spanish|español|portuguese|brazil(?:ian)?|asia|asian)\b|\(jp\)|\[jp\]|日本|中文/i;
+
+// The same for a game whose catalogue IS another language's (TCGplayer's Pokémon Japan): "Japanese" names the product there, and
+// it was refused until 2026-12-22, so 91 of its 131 products had no eBay price and a Thai box could take a Japanese one's place.
+const OTHER_PRINT = /\b(english|eng|thai|indonesian?|chinese|chn|cn|korean|kor|kr|french|german|deutsch|italian|italiano|spanish|español|portuguese)\b|中文/i;
+
+/** "OP-09", "BT-24", "PRB-01": letters, a hyphen and at most two digits, the way sellers write a set's code. */
+const SET_CODE = /(?<![A-Z0-9-])[A-Z]{2,4}-\d{1,2}(?![A-Z0-9]|-\d)/gi;
 
 // SITE.setEditions (Cyberpunk TCG's Beta and Retail): each set's edition
 // word, filled by useSetEditions() before a pass. Empty for other games.
@@ -314,6 +324,13 @@ export function useSetEditions(sets: SetInfo[]): void {
   }
 }
 export const editionOfProduct = (p: Product): string | null => setEdition.get(p.setId) ?? null;
+
+// The catalogue's own names, so a title can be read as another product or another set (lib/import/ebay-title.ts). Filled by
+// useListingNames() before a pass, from the products that have a page; without it only the title's own words are read.
+let names: ListingNames | null = null;
+export function useListingNames(products: Product[], sets: SetInfo[]): void {
+  names = listingNames(products, sets, SITE.lines);
+}
 
 export function queryFor(p: Product): string {
   // Variant words in parentheses ("(LR+)", "(Enchanted)") are left out: sellers
@@ -384,10 +401,19 @@ export function wrongCase(p: Product, title: string, units = caseUnitsOf(p), pac
   // "36x … Booster Pack (Case)" on a tin or box case: loose packs, not the case.
   if (/\b\d{1,3}\s*x\s.*\bbooster\s+packs?\b/i.test(title) && !/\bpacks?\b/i.test(p.name)) return true;
   // The case's contents must be the product's: "Case of 4 Boxes … Illumineers Trove" is not a Booster Box Case.
-  const inner = (s: string) => sealedTypeOf(s.replace(/\bcases?\b/gi, " "));
+  // "Elite Trainer 10-Box Case" is a case of Elite Trainer Boxes: the count goes too.
+  // A "Booster Case" that says nothing of packs is a case of booster boxes (a sleeved one was judged above); the hundreds of
+  // packs in it are its own count ("Booster Case 216 Packs").
+  const inner = (s: string) => {
+    const t = s.replace(/\b\d{3}\s*(?:x\s*)?(?:booster\s+)?packs?\b/gi, " ").replace(/\bcases?\b|\b\d+[\s-]*(?=box)/gi, " ").replace(/\s+/g, " ");
+    const type = sealedTypeOf(t);
+    return type === "Booster Pack" && !/\bpacks?\b|\bsleeved\b/i.test(t) ? "Booster Box" : type;
+  };
   const want = inner(p.name);
   const got = inner(title);
-  if (want !== "Other" && got !== "Other" && got !== "Collection" && got !== want) return true;
+  // ("Collection" is also a bare "10-Box Case": then the title says no kind, unless it says the word.)
+  const kindless = got === "Other" || (got === "Collection" && (/\bcollection\b/i.test(p.name) || !/\bcollection\b/i.test(title)));
+  if (want !== "Other" && !kindless && got !== want) return true;
   if (units) {
     const stated = [...title.matchAll(CASE_X), ...title.matchAll(CASE_NAMED)].map((m) => Number(m.slice(1).find((g) => g !== undefined))).filter((n) => n > 1);
     if (stated.length && !stated.includes(units)) return true;
@@ -399,9 +425,29 @@ export function wrongCase(p: Product, title: string, units = caseUnitsOf(p), pac
   return false;
 }
 
+/** Is this title's product of that kind? "Case fresh" and "from a sealed case" say where one box came from, not that it is a
+ *  case; boosters by the box with no word of packs are a booster box too ("Extra Booster Heroines Edition Box EB03"); and what
+ *  is inside is not what it is ("Premium Collection Box 5 Booster Packs", "Blister Eevee & Coin"). */
+function typeAgrees(title: string, name: string): boolean {
+  const want = sealedTypeOf(name);
+  const t = title.replace(FROM_CASE, " ");
+  const type = sealedTypeOf(t);
+  if (type === want || (want === "Booster Box" && type === "Booster Pack" && /\bbox\b/i.test(t) && !/\bpacks?\b/i.test(t))) return true;
+  // "Collector Boosters Box", "Draft Box": a box of the kind of booster the product's name says.
+  const kind = want === "Booster Box" && type === "Collection" ? t.match(BOX_OF)?.[1] : undefined;
+  if (kind && new RegExp(`\\b${kind}\\s+booster`, "i").test(name)) return true;
+  // A product whose name says no type ("Draft Night", a Secret Lair) is a box or a set in a seller's words.
+  if (want === "Other" && type === "Collection") return true;
+  return want !== "Booster Pack" && want !== "Insert" && sealedTypeOf(t.replace(CONTENTS, " ")) === want;
+}
+const BOX_OF = /\b(play|collector|draft|set|jumpstart)\s+(?:boosters?\s+)?box\b/i;
+const FROM_CASE = /\bcase[\s-]+fresh\b|\b(?:fresh\s+)?(?:from|out\s+of)\s+(?:an?\s+|the\s+)?(?:(?:new|fresh|sealed|factory)\s+)*case\b/gi;
+const CONTENTS = /\b\d{1,3}\s*(?:x\s*)?(?:(?:play|collector|draft|set|sleeved)\s+)?booster(?:\s+(?:packs?|backs?))?\b|\bpromo\s+booster\b|\b(?:(?:metallic|metal|promo|foil)\s+)*coins?\b|\boversized\b|\bjumbo\s+cards?\b/gi;
+
 /** Does an eBay listing title describe this product? */
 export function listingMatches(p: Product, title: string): boolean {
-  if (GRADED.test(title) || FOREIGN_LISTING.test(title)) return false;
+  const native = NATIVE_LANGUAGE_LINES.has(setLine.get(p.setId)?.line ?? "");
+  if (GRADED.test(title) || (native ? OTHER_PRINT : FOREIGN_LISTING).test(title)) return false;
   // A Beta box listing is never a Retail box's price, nor the other way round.
   const ed = editionOfProduct(p);
   if (ed && SITE.setEditions && titleEdition(title, SITE.setEditions) !== ed) return false;
@@ -432,20 +478,48 @@ export function listingMatches(p: Product, title: string): boolean {
     return ok >= 0.6 && markersAgree(p.name, p.rarity, title) && rarityAgrees(p, title, sellerRarities()) && qualifiersAgree(p.name, have, p.rarity);
   }
   if (p.sealedType === "Insert") return false;
-  // A card number in the title is a single. So is a bare set code with no
-  // product word: "Evil Box Magnificent Maestros MAMS-EN" is a pre-order single,
-  // "Order Of Chaos Booster Box : ORCS-EN" is the box.
-  if (numbersInTitle(title, SITE.numberStyle).length) return false;
+  // A card number in the title is a single ("OP09-118"), and so is a bare set code with no product word: "Evil Box Magnificent
+  // Maestros MAMS-EN" is a pre-order single, "Order Of Chaos Booster Box : ORCS-EN" is the box. A set's code with a hyphen is no
+  // card number ("OP-09 Booster Box", "BT-24"): it was read as one until 2026-12-22, which refused 260 of the 419 eBay titles
+  // One Piece's own site had matched to these products.
+  if (numbersInTitle(title.replace(SET_CODE, " "), SITE.numberStyle).length) return false;
   if (/\b[A-Z0-9]{2,5}-EN(?![A-Z0-9])/.test(title) && !/booster|display|\btins?\b|deck|\bcase\b|\bpacks?\b/i.test(title)) return false;
-  if (sealedTypeOf(title) !== sealedTypeOf(p.name)) return false;
+  if (!typeAgrees(title, p.name)) return false;
   if (wrongCase(p, title)) return false;
+  // A part of it, opened, damaged, another year or volume, another product or set named better (22 Dec 2026).
+  if (refusedTitle(p, title, names)) return false;
   // "Deck ONLY - no bonus pack" is the opposite of a bonus-pack product.
   if (/bonus/i.test(p.name) && /\b(no|without|minus)\s+bonus|deck only|only deck/i.test(title)) return false;
+  // With the catalogue's names loaded, refusedTitle() has judged the words that tell a product from another. Counting all of
+  // them ("Drop", "Edition", "Traditional", "Elite Trainer Box" for "ETB") refused a right listing on a third of the products.
+  if (names?.of.has(p.id)) return true;
   // "Booster Boxes" / "Packs" / "Decks" count as the singular.
-  const sing = (t: string) => t.replace(/xes$/, "x").replace(/s$/, "");
-  const haveS = new Set([...have].map(sing));
+  const sing = (t: string) => t.replace(/xes$/, "x").replace(/s$/, "").replace(/^volume$/, "vol");
+  // "ST29" says the 29 of "Starter Deck 29: Egghead".
+  const haveS = new Set([...have].flatMap((t) => [sing(t), t.match(/^[a-z]{1,4}0*(\d{1,3})$/)?.[1] ?? t]));
   const need = tokens(shortName(p.name)).filter((t) => t.length > 1 && !["disney", "the", "of"].includes(t) && t !== ed);
   return need.filter((t) => haveS.has(sing(t))).length / Math.max(1, need.length) >= 0.8;
+}
+
+/** What one search asks eBay for. `ref`: the price window's middle, in the marketplace's currency; null, no window (a pre-order). */
+export function searchParams(p: Product, market: Market, ref: number | null): URLSearchParams {
+  // Sealed searches the whole Collectible Card Games category (2536): cases,
+  // decks, tins and gift sets are listed outside "Sealed Booster Boxes", and
+  // listingMatches() decides what counts.
+  const category = p.kind === "card" ? SITE.ebay.singlesCategoryId : "2536";
+  return new URLSearchParams({
+    q: queryFor(p),
+    category_ids: category,
+    // The language its seller filed it under, for a game whose Japanese box carries the same name (GameLine.ebayEnglish).
+    ...(lineOfSet(setLine.get(p.setId))?.ebayEnglish ? { aspect_filter: `categoryId:${category},Language:{English}` } : {}),
+    // Under half of market is far likelier a fake, a damaged or foreign copy
+    // than a real bargain on a card this valuable.
+    filter: searchFilter(market, ref),
+    sort: "price",
+    // One call whatever the number: the cheapest listings are where the parts, the lots and the fakes are, so 25 often
+    // ended before the first right one (2026-12-22).
+    limit: "50",
+  });
 }
 
 export async function searchLowest(
@@ -454,24 +528,14 @@ export async function searchLowest(
   market: Market,
   refUsdCents: number | null,
   fxUsd: number,
+  /** What the product's own shops allow (sanity.ts ebayBand); a listing outside it is passed over for the next one. */
+  band?: EbayBand,
 ): Promise<Offer | null> {
   const mp = MARKETPLACE[market];
   if (!mp) return null;
   // No market price yet (a pre-order): no price window, the matcher decides.
   const ref = refUsdCents == null ? null : (refUsdCents / 100) * fxUsd; // in the marketplace currency
-  const params = new URLSearchParams({
-    q: queryFor(p),
-    // Sealed searches the whole Collectible Card Games category (2536): cases,
-    // decks, tins and gift sets are listed outside "Sealed Booster Boxes", and
-    // listingMatches() decides what counts.
-    category_ids: p.kind === "card" ? SITE.ebay.singlesCategoryId : "2536",
-    // Under half of market is far likelier a fake, a damaged or foreign copy
-    // than a real bargain on a card this valuable.
-    filter: searchFilter(market, ref),
-    sort: "price",
-    limit: "25",
-  });
-  const res = await fetch(`https://api.ebay.com/buy/browse/v1/item_summary/search?${params}`, {
+  const res = await fetch(`https://api.ebay.com/buy/browse/v1/item_summary/search?${searchParams(p, market, ref)}`, {
     headers: {
       Authorization: `Bearer ${token}`,
       "X-EBAY-C-MARKETPLACE-ID": mp.id,
@@ -481,14 +545,17 @@ export async function searchLowest(
   if (res.status === 429) throw Object.assign(new Error("eBay quota exhausted (429)"), { quota: true });
   if (!res.ok) throw new Error(`eBay search ${res.status}`);
   const d = (await res.json()) as { itemSummaries?: ItemSummary[] };
-  return pickBest(p, market, d.itemSummaries ?? []);
+  return pickBest(p, market, d.itemSummaries ?? [], band);
 }
+
+/** eBay's own condition field, when the seller set one: a sealed product is new. "Ungraded" and "Graded" are single cards. */
+const NOT_NEW = /\b(?:used|open(?:ed)?[\s-]*box|like new|pre-?owned|refurbished|parts|graded|ungraded|good|acceptable)\b/i;
 
 /**
  * The cheapest delivered listing (item + postage) of one search: a local seller's (the search asks for them; a listing
  * that says it is elsewhere is skipped), and only with postage eBay states, so the row never hides a postage cost.
  */
-export function pickBest(p: Product, market: Market, items: ItemSummary[]): Offer | null {
+export function pickBest(p: Product, market: Market, items: ItemSummary[], band?: EbayBand): Offer | null {
   const mp = MARKETPLACE[market];
   if (!mp) return null;
   let best: Offer | null = null;
@@ -503,8 +570,10 @@ export function pickBest(p: Product, market: Market, items: ItemSummary[]): Offe
     // A sealed product never comes from the singles category: a pre-order
     // single titled "... Box ..." is still one card.
     if (p.kind === "sealed" && it.categories?.some((c) => c.categoryId === SITE.ebay.singlesCategoryId)) continue;
+    if (p.kind === "sealed" && it.condition && NOT_NEW.test(it.condition)) continue;
     const cents = Math.round(Number(it.price.value) * 100);
     const total = cents + shippingCents;
+    if (band && (total < band.min || total > band.max)) continue;
     if (!best || total < best.cents + (best.shippingCents ?? 0)) {
       best = {
         source: "ebay",

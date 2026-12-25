@@ -9,7 +9,7 @@ import path from "node:path";
 import { meta, priceOf, products, setById } from "@/lib/data";
 import { lineOfSet } from "@/lib/lines";
 import { SITE } from "@/site.config";
-import { MAX_AGE_H, tcgIdOfImage } from "@/lib/import/sisters";
+import { MAX_AGE_H, tcgIdsOfProducts } from "@/lib/import/sisters";
 import { BOX_CURRENCY, BOX_MARKETS, buildBoxes, indexOf, type BoxEdition, type BoxIn, type BoxOfferIn } from "@/lib/box-index";
 
 const arg = (k: string) => {
@@ -28,7 +28,7 @@ async function rates(): Promise<{ date: string; perUsd: Record<string, number> }
   return { date: d.date, perUsd: d.rates };
 }
 
-/** New Zealand offers of the sealed sisters, keyed by TCGplayer product id (one sister product per photo id, fresh stores only). */
+/** New Zealand offers of the sealed sisters, keyed by TCGplayer product id (one sister product per id, as the import reads them; fresh stores only). */
 function nzOffers(root: string): Map<number, BoxOfferIn[]> {
   const out = new Map<number, BoxOfferIn[]>();
   const sisters = [
@@ -41,19 +41,10 @@ function nzOffers(root: string): Map<number, BoxOfferIn[]> {
     const m = read<{ generatedAt?: string; seen?: Record<string, string> }>(`${s.data}/meta.json`);
     const now = Date.parse(m.generatedAt ?? "");
     const fresh = (store: string) => (now - Date.parse(m.seen?.[store] ?? m.generatedAt ?? "")) / 3_600_000 <= MAX_AGE_H;
-    const prods = read<{ id: string; imageUrl?: string | null }[]>(`${s.data}/products.json`);
-    const count = new Map<number, number>();
-    for (const p of prods) {
-      const id = tcgIdOfImage(p.imageUrl);
-      if (id != null) count.set(id, (count.get(id) ?? 0) + 1);
-    }
-    const idOf = new Map<string, number>();
-    for (const p of prods) {
-      const id = tcgIdOfImage(p.imageUrl);
-      if (id != null && count.get(id) === 1) idOf.set(p.id, id);
-    }
     type Row = { productId: string; store: string; market: string; url: string; priceCents: number; inStock: boolean; preorder?: boolean };
-    for (const o of read<Row[]>(`${s.data}/offers.json`)) {
+    const rows = read<Row[]>(`${s.data}/offers.json`);
+    const idOf = tcgIdsOfProducts(read<{ id: string; imageUrl?: string | null }[]>(`${s.data}/products.json`), rows);
+    for (const o of rows) {
       const id = idOf.get(o.productId);
       if (o.market !== "NZ" || id == null || !names.has(o.store) || !fresh(o.store)) continue;
       const list = out.get(id) ?? [];

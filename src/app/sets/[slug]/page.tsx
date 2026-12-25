@@ -4,7 +4,8 @@ import { money } from "@/lib/format";
 import type { Metadata } from "next";
 import Link from "@/components/Link";
 import { notFound, permanentRedirect } from "next/navigation";
-import { gameHubOfSet } from "@/lib/data";
+import { gameHubOfLine, gameHubOfSet } from "@/lib/data";
+import { culledSetRedirect } from "@/lib/culled";
 import { SITE } from "@/site.config";
 import { shortDate } from "@/lib/format";
 import { canon } from "@/lib/site";
@@ -68,7 +69,12 @@ export function generateMetadata({ params }: { params: { slug: string } }): Meta
 
 export default function SetPage({ params }: { params: { slug: string } }) {
   const s = setBySlug(params.slug);
-  if (!s) notFound();
+  if (!s) {
+    // A set whose last product lost its page is in no list any more (30 of them answered 404 on 2026-12-23).
+    const to = culledSetRedirect(params.slug, gameHubOfLine);
+    if (to) permanentRedirect(to);
+    notFound();
+  }
   const sealed = sealedInSet(s.id);
   if (!sealed.length) permanentRedirect(gameHubOfSet(s.slug));
   const line = lineOfSet(s);
@@ -84,7 +90,8 @@ export default function SetPage({ params }: { params: { slug: string } }) {
     products: sealed.map((p) => { const sm = summaryOf(p.id); return { name: shortName(p.name), sealedType: p.sealedType, tcgCents: refCents(p.id), best: sm.best, inStockSources: sm.inStockSources }; }),
     storeName,
   });
-  const answer = setAnswerInput(s);
+  const heading = `${seo.game ? `${seo.game} ` : ""}${seo.name} booster box & sealed prices`;
+  const answer = setAnswerInput(s, heading);
   const i = listed.findIndex((x) => x.id === s.id);
   const newer = i > 0 ? listed[i - 1] : null;
   const older = i >= 0 && i < listed.length - 1 ? listed[i + 1] : null;
@@ -124,7 +131,7 @@ export default function SetPage({ params }: { params: { slug: string } }) {
         <Breadcrumbs items={[line ? { name: line.short, href: `/games/${line.slug}` } : { name: "Sets", href: "/sets" }, { name: s.name }]} />
         <header>
           <p className="eyebrow">{isPreorder(s) ? "Upcoming" : "Released"} {s.releasedOn ? shortDate(s.releasedOn) : ""}{seo.code ? ` · ${seo.code}` : ""}</p>
-          <h1 className="mt-2 font-display text-3xl font-bold tracking-tight sm:text-5xl">{seo.game ? `${seo.game} ` : ""}{seo.name} booster box &amp; sealed prices</h1>
+          <h1 className="mt-2 font-display text-3xl font-bold tracking-tight sm:text-5xl">{heading}</h1>
           <AnswerLine lines={byMarket((mk) => setAnswer(answer, mk))} tail={`${sealed.length} sealed product${sealed.length === 1 ? "" : "s"} compared.`} />
           <ShareButton path={`/sets/${s.slug}`} name={`${s.name} sealed prices`} medium="set" text={`${s.name}: every booster box and sealed price, compared on ${SITE.name}`} className="mt-3" />
           {preorderSetList().some((x) => x.id === s.id) && (

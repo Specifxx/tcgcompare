@@ -45,6 +45,19 @@ export function culledTarget(e: CulledEntry | null | undefined): { set: string; 
   return { set: e.set, line: typeof e.line === "string" && e.line ? e.line : null };
 }
 
+/** The game of a set that has no page any more, from the products the list holds of it ({ line: null } when they do not say), or null
+ *  for a set the list never held. */
+export function culledSet(map: CulledMap, setSlug: string): { line: string | null } | null {
+  let found: { line: string | null } | null = null;
+  for (const e of Object.values(map)) {
+    const t = culledTarget(e);
+    if (t?.set !== setSlug) continue;
+    if (t.line) return { line: t.line };
+    found = { line: null };
+  }
+  return found;
+}
+
 /**
  * Today's culled.json. Every product of the previous catalogue that has no page today is added under its previous
  * slug, with its set's slug and game line (today's set, else the previous catalogue's). An old string entry whose set

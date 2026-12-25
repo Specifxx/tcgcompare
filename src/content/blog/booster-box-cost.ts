@@ -7,10 +7,10 @@ export const boosterBoxCost: Post = {
   title: "How Much Is a Booster Box? Every Game's Price Today",
   description: "How much a booster box costs in every card game today: the newest box in stock, its cheapest US store price, and why MSRP is rarely what you pay.",
   date: "2026-11-15",
-  updated: "2026-12-03",
+  updated: "2026-12-22",
   keywords: ["how much is a booster box", "how much does a booster box cost", "how much do booster boxes cost", "booster box msrp", "booster box price", "booster box prices", "cheapest trading card game booster box", "most expensive booster box"],
   html: `
-<p><strong>Short answer:</strong> a new booster box costs anywhere from about {{fact:buyBoxLowPrice}} ({{fact:buyBoxLowGame}}) to about {{fact:buyBoxHighPrice}} ({{fact:buyBoxHighGame}}) at a US store today, depending on the game, and the middle game's newest box costs about {{fact:buyBoxMedian}}. The table below gives the newest box in stock for each of {{fact:buyBoxGames}} games and the cheapest US store selling it, so you can see what you would actually pay right now, not a list price. Further down, each game's typical box across all its released sets shows whether that price is high or low for the game.</p>
+<p><strong>Short answer:</strong> {{boxanswer:pkm,mtg,op,ygo,lor,rb}} Across all {{fact:buyBoxGames}} card games in the table below, the newest box runs from {{fact:buyBoxLowPrice}} ({{fact:buyBoxLowGame}}) to {{fact:buyBoxHighPrice}} ({{fact:buyBoxHighGame}}), and half of them cost {{fact:buyBoxMedian}} or less. These are prices real stores charge, not list prices. Further down, each game's typical box across all its released sets shows whether today's price is high or low for the game.</p>
 
 <h2>What a booster box costs today, by game</h2>
 <p>For each game, the newest standard booster box (no collector, premium or class-pack versions, no deck displays) that at least one US store has in stock today, the cheapest in-stock US store price for it, and TCGplayer's market price for comparison. Prices are US dollars from the stores themselves, never converted, and never eBay or Amazon. Click a box to see every store selling it.</p>
@@ -43,7 +43,7 @@ export const boosterBoxCost: Post = {
 <p>Browse every <a href="/sealed/booster-box">booster box we track</a>, search a specific set in <a href="/sets">sets</a>, or paste a store's link into <a href="/tools/is-this-a-good-price">Is this a good price?</a> to see how it compares with every store we read. To see how often stores beat TCGplayer in each game, read <a href="/blog/is-tcgplayer-cheapest-for-sealed-product">Is TCGplayer the cheapest place to buy sealed product?</a></p>
 `,
   faq: [
-    { q: "How much is a booster box?", a: "It depends on the game. At US stores today the newest booster box in stock runs from about {{fact:buyBoxLowPrice}} ({{fact:buyBoxLowGame}}) to about {{fact:buyBoxHighPrice}} ({{fact:buyBoxHighGame}}). Across all released sets, the typical box is about {{fact:cheapestMedian}} in the cheapest game and {{fact:dearestMedian}} in the dearest." },
+    { q: "How much is a booster box?", a: "It depends on the game. {{boxanswer:pkm,mtg,op,ygo,lor,rb}} Across all released sets, the typical box is about {{fact:cheapestMedian}} in the cheapest game and {{fact:dearestMedian}} in the dearest." },
     { q: "What is the MSRP of a booster box?", a: "MSRP is the publisher's suggested retail price, and stores are free to charge more or less. We only show prices real stores charge today, because that is what you can actually pay. Each box's page lists every store selling it beside TCGplayer's market price." },
     { q: "Which trading card game has the cheapest booster boxes?", a: "{{fact:cheapestGame}} has the lowest median booster box price of the games we track ({{fact:cheapestMedian}}), and {{fact:dearestGame}} has the highest ({{fact:dearestMedian}})." },
     { q: "Is TCGplayer's market price the real price?", a: "It is the average of recent completed sales, so it tracks what boxes have actually sold for. It is a benchmark, not a guarantee: a store can sell the same box above or below it." },

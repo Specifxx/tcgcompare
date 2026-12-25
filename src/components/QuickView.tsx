@@ -172,9 +172,12 @@ export function QuickView() {
     <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-6" role="dialog" aria-modal="true" aria-label={name}>
       <button type="button" aria-label="Close" tabIndex={-1} className="qv-backdrop absolute inset-0 bg-black/50 backdrop-blur-[2px]" onClick={close} />
       <div className="qv-panel relative flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-t-2xl border border-line bg-surface shadow-lift sm:rounded-2xl">
-        <div className="flex items-start gap-4 border-b border-line p-4 sm:p-5">
+        <div className="flex items-start gap-3 border-b border-line p-3 sm:gap-4 sm:p-5">
+          {/* Phones (2026-12-22): the photo is a thumbnail beside the name, not a band of its own, so the price rows and a whole
+              shop button are on the panel's first screen. From sm the big photo stands beside the rows as before. */}
+          {img && <img src={img} alt="" className="h-16 w-16 shrink-0 rounded-lg bg-raised object-contain sm:hidden" />}
           <div className="min-w-0 flex-1">
-            <h2 className="text-xl font-bold leading-snug text-fg">{name || <span className="qv-shimmer inline-block h-5 w-48 rounded" />}</h2>
+            <h2 className="text-lg font-bold leading-snug text-fg sm:text-xl">{name || <span className="qv-shimmer inline-block h-5 w-48 rounded" />}</h2>
             {sub && <p className="mt-0.5 text-sm text-muted">{sub}</p>}
             {name && <ShareButton path={href} name={name} medium="card" offers={got?.offers} className="mt-2" />}
           </div>
@@ -188,10 +191,10 @@ export function QuickView() {
             market switcher and the 365-day chart are on the full page only, so the panel shows one list. Phones (UI pass
             2026-12-16): the picture is 120px, not 200px, so one more price row shows before the panel scrolls. */}
         <div className="flex-1 overflow-y-auto sm:grid sm:grid-cols-[220px_minmax(0,1fr)]">
-          <div className="self-start bg-raised p-2 sm:p-5">
+          <div className="hidden self-start bg-raised p-5 sm:block">
             {img ? <img src={img} alt="" className="mx-auto block aspect-square w-full max-w-[120px] object-contain sm:max-w-[220px]" /> : <span className="p-2 text-center text-[11px] text-muted">No image yet</span>}
           </div>
-          <div className="min-w-0 p-4 sm:p-5">
+          <div className="min-w-0 p-3 sm:p-5">
           {data === "loading" ? (
             <Skeleton />
           ) : data ? (
@@ -208,8 +211,8 @@ export function QuickView() {
           )}
           </div>
         </div>
-        <div className="border-t border-line p-4 sm:px-5">
-          <Link href={href} onClick={hide} data-qv-full-page className="btn-primary flex min-h-14 w-full justify-center px-5 py-3.5 text-base">
+        <div className="border-t border-line p-3 sm:p-4 sm:px-5">
+          <Link href={href} onClick={hide} data-qv-full-page className="btn-primary flex min-h-11 w-full justify-center px-5 py-2 text-sm sm:min-h-14 sm:py-3.5 sm:text-base">
             See full page: price history and details <span aria-hidden>→</span>
           </Link>
         </div>
