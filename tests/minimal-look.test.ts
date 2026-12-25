@@ -254,14 +254,14 @@ test("the product card: a photo, a name, one stock line and a price; a badge onl
   const two = products().slice(0, 2);
   assert.equal(two.length, 2);
   const grid = render(React.createElement(TileGrid, { items: two }));
-  assert.match(grid, /^<div class="pc-grid">/);
+  assert.match(grid, /^<div class="wall pc-grid">/);
   assert.equal(count(grid, /class="group pc-link"/g), 2);
   for (const p of two) assert.match(grid, new RegExp(`<a (?=[^>]*href="/card/${p.slug}")(?=[^>]*data-qv="${p.slug}")(?=[^>]*data-qv-name=")[^>]*>`), `${p.slug} opens the quick view`);
   assert.equal(count(grid, /class="pc-name"/g), 2);
   assert.equal(count(grid, /class="pc-stock /g), 2);
   assert.equal(count(grid, /class="pc-price"/g), 2);
   assert.equal(count(grid, /pc-badge/g), 0, "no badge without a saving");
-  assert.match(render(React.createElement(TileGrid, { items: two, roomy: true })), /^<div class="pc-grid pc-grid-4">/);
+  assert.match(render(React.createElement(TileGrid, { items: two, roomy: true })), /^<div class="wall pc-grid pc-grid-4">/);
   const d = deals(6).filter((x, i, all) => all.findIndex((y) => y.p.id === x.p.id) === i);
   if (d.length) {
     const dg = render(React.createElement(DealGrid, { items: d }));

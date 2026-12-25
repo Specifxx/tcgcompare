@@ -7,6 +7,7 @@ import { caseFor } from "@/lib/case-link";
 import { sealedTier } from "@/lib/sealed-rank";
 import { caseLineOn } from "@/components/CaseLine";
 import { TileFace, type TileView } from "@/components/TileFace";
+import { shapeOf } from "@/components/list/TypeArt";
 import { shortName } from "@/lib/names";
 import { isPreorder } from "@/lib/preorders";
 
@@ -50,6 +51,7 @@ export function tileView({ p, deal, lc, folded, eager }: TileProps): TileView {
     sub: [set, p.number].filter(Boolean).join(" · ") || undefined,
     img,
     alt: p.kind === "card" ? `${name} card` : name,
+    k: p.kind === "sealed" ? shapeOf(p.sealedType ?? "") : undefined,
     lc,
     folded,
     eager,
@@ -73,7 +75,7 @@ export function ProductTile(props: TileProps) {
  */
 export function TileGrid({ items, roomy = false }: { items: Product[]; roomy?: boolean }) {
   return (
-    <div className={roomy ? "pc-grid pc-grid-4" : "pc-grid"}>
+    <div className={roomy ? "wall pc-grid pc-grid-4" : "wall pc-grid"}>
       {items.map((p) => (
         <ProductTile key={p.id} p={p} />
       ))}

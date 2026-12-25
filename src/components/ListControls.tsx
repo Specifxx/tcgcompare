@@ -4,6 +4,7 @@
 // without scripts. This bar only hides tiles (.lc-x) and sets their CSS `order`; it never fetches, never navigates and never
 // changes the URL's path or query (one CDN copy per URL). The choice lives in the hash, so a filtered list can be shared.
 import { useCallback, useEffect, useRef, useState } from "react";
+import { WallView } from "@/components/list/WallView";
 import { usePremium } from "@/components/premium/usePremium";
 import { LockedHint, LockGlyph } from "@/components/premium/LockedHint";
 import { pressLocked, readViews, writeViews, type LockedFeature, type SavedView } from "@/lib/feature-lock";
@@ -131,17 +132,59 @@ export function ListControls({ target, total, games, sets = [], first, noun = "p
     }
   }, [q, sort, stock, game, set, year, band, minUnder, adv, limit, read]);
 
+  // Phones keep the set and year boxes at the end of the chips row; wider windows have them in the bar.
+  const [narrow, setNarrow] = useState(false);
+  useEffect(() => {
+    const m = window.matchMedia("(max-width: 767.98px)");
+    const on = () => setNarrow(m.matches);
+    on();
+    m.addEventListener("change", on);
+    return () => m.removeEventListener("change", on);
+  }, []);
+
   const change = <T,>(set: (v: T) => void) => (v: T) => { set(v); setLimit(first); };
   const filtered = !!(q || stock || game || set || year || band || (adv && minUnder));
   const shown = Math.min(limit, count);
+  const picks = (
+    <>
+      {sets.length > 1 && (
+        <label className="lc-sort">
+          <span className="sr-only">Set</span>
+          <select value={set} onChange={(e) => change(setSet)(e.target.value)} aria-label="Filter by set">
+            <option value="">Every set</option>
+            {sets.map((x) => <option key={x.id} value={x.id}>{x.name} ({x.n})</option>)}
+          </select>
+        </label>
+      )}
+      {years.length > 1 && (
+        <label className="lc-sort">
+          <span className="sr-only">Release year</span>
+          <select value={year} onChange={(e) => change(setYear)(e.target.value)} aria-label="Filter by release year">
+            <option value="">Any year</option>
+            {years.map((y) => <option key={y} value={y}>Released {y}</option>)}
+          </select>
+        </label>
+      )}
+    </>
+  );
   return (
     <div className="lc" data-lc-bar>
-      <div className="lc-row">
+      {games.length > 1 && (
+        <div className="scroller type-row lc-games" role="group" aria-label="Games">
+          {games.map((g) => (
+            <button key={g.id} type="button" aria-pressed={game === g.id} onClick={() => change(setGame)(game === g.id ? "" : g.id)} className="type-pill">
+              {g.name} <span className="tabular text-xs opacity-60">{g.n}</span>
+            </button>
+          ))}
+        </div>
+      )}
+      <div className="lc-row list-bar">
         <label className="lc-search">
           <span className="sr-only">Filter these {noun} by name</span>
           <svg aria-hidden="true" viewBox="0 0 20 20" className="h-4 w-4 shrink-0 text-faint" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="9" cy="9" r="6" /><path d="m14 14 4 4" strokeLinecap="round" /></svg>
           <input type="search" value={q} onChange={(e) => change(setQ)(e.target.value)} placeholder="Filter by name" aria-label={`Filter ${total.toLocaleString()} ${noun} by name`} autoComplete="off" enterKeyHint="search" />
         </label>
+        {!narrow && <div className="lc-wide">{picks}</div>}
         <label className="lc-sort">
           <span className="sr-only">Sort by</span>
           <select value={sort === "under" && !adv ? "pop" : sort} onChange={(e) => (e.target.value === "under" && lockedUi ? lock("under_market") : e.target.value === "under" && !adv ? undefined : change(setSort)(e.target.value as Sort))}>
@@ -170,29 +213,7 @@ export function ListControls({ target, total, games, sets = [], first, noun = "p
             {lockedUi && <LockGlyph />}{n}%+ under market
           </button>
         ))}
-        {sets.length > 1 && (
-          <label className="lc-sort">
-            <span className="sr-only">Set</span>
-            <select value={set} onChange={(e) => change(setSet)(e.target.value)} aria-label="Filter by set">
-              <option value="">Every set</option>
-              {sets.map((x) => <option key={x.id} value={x.id}>{x.name} ({x.n})</option>)}
-            </select>
-          </label>
-        )}
-        {years.length > 1 && (
-          <label className="lc-sort">
-            <span className="sr-only">Release year</span>
-            <select value={year} onChange={(e) => change(setYear)(e.target.value)} aria-label="Filter by release year">
-              <option value="">Any year</option>
-              {years.map((y) => <option key={y} value={y}>Released {y}</option>)}
-            </select>
-          </label>
-        )}
-        {games.length > 1 && games.map((g) => (
-          <button key={g.id} type="button" aria-pressed={game === g.id} onClick={() => change(setGame)(game === g.id ? "" : g.id)} className={`chip min-h-10 whitespace-nowrap ${game === g.id ? "chip-on" : ""}`}>
-            {g.name} <span className="tabular text-xs opacity-60">{g.n}</span>
-          </button>
-        ))}
+        {narrow && picks}
         {/* Save this view sits at the end of the chips row (design pass 2026-12-16): on a phone its own row pushed the grid down. */}
         <button
           type="button"
@@ -222,10 +243,13 @@ export function ListControls({ target, total, games, sets = [], first, noun = "p
         ))}
       </div>}
       {hint && lockedUi && <LockedHint feature={hint} signedIn={pm.status === "free"} onClose={() => setHint(null)} />}
-      <p className="lc-count" aria-live="polite">
-        {count === 0 ? `No ${noun} match.` : `Showing ${shown.toLocaleString()} of ${count.toLocaleString()}${filtered ? ` (${total.toLocaleString()} in all)` : ""}`}
-        {filtered && <button type="button" className="lc-clear" onClick={() => { setQ(""); setStock(false); setGame(""); setSet(""); setYear(""); setBand(""); setMinUnder(0); setLimit(first); }}>Clear filters</button>}
-      </p>
+      <div className="lc-status">
+        <p className="lc-count" aria-live="polite">
+          {count === 0 ? `No ${noun} match.` : `Showing ${shown.toLocaleString()} of ${count.toLocaleString()}${filtered ? ` (${total.toLocaleString()} in all)` : ""}`}
+          {filtered && <button type="button" className="lc-clear" onClick={() => { setQ(""); setStock(false); setGame(""); setSet(""); setYear(""); setBand(""); setMinUnder(0); setLimit(first); }}>Clear filters</button>}
+        </p>
+        <WallView />
+      </div>
       {/* The grid sits between the bar and this foot in the page; `order` in the wrapper (globals.css .lc-wrap) puts it last. */}
       {count > limit && (
         <div className="lc-more">
