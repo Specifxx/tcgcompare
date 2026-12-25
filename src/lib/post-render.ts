@@ -8,6 +8,7 @@
 //   {{card:ID}}              link to a product page with its name
 //   {{study:buy:GAME}}       which product to buy: per kind, the newest in stock (lib/buy-guide.ts)
 //   {{study:boxes}} / {{study:beat}} / {{study:boxbuy}}   per-game tables (lib/game-study.ts); {{fact:KEY}} one figure from them
+//   {{study:blackfriday}} / {{study:blackfridayboxes}} / {{bf:US}}   now against Black Friday weekend (lib/black-friday-check.ts)
 //   {{boxanswer:GAME,GAME}}  one sentence: the newest booster box's price in each of those games (lib/game-study.ts)
 //   {{attrstats:FACET}}      per value of an attribute hub (SITE.cardHubs): cards, median, $10+, most valuable
 import { byValue, priceOf, productById, products, productsInSet, refCents, setById, summaryOf } from "./data";
@@ -19,6 +20,7 @@ import type { Product } from "./site-types";
 import { facetStats } from "./hubs";
 import { beatTable, boxAnswerToday, boxBuyTable, boxTable, fact, productFigure, setBoxTable, variantTable } from "./game-study";
 import { buyTable } from "./buy-guide";
+import { blackFridayBoxes, blackFridayFact, blackFridayTable } from "./black-friday-check";
 
 function table(rows: Product[], withSet: boolean): string {
   // A sealed-only catalogue has no cards: the table is left out rather than drawn empty.
@@ -48,6 +50,9 @@ export function renderPost(html: string): string {
     .replace(/\{\{boxanswer:([a-z0-9,]+)\}\}/g, (_, ids) => boxAnswerToday(ids))
     .replace(/\{\{study:boxes\}\}/g, () => boxTable())
     .replace(/\{\{study:beat\}\}/g, () => beatTable())
+    .replace(/\{\{study:blackfriday\}\}/g, () => blackFridayTable())
+    .replace(/\{\{study:blackfridayboxes\}\}/g, () => blackFridayBoxes())
+    .replace(/\{\{bf:([A-Z]{2})(?::([a-z]+))?\}\}/g, (_, c, w) => blackFridayFact(c, w))
     .replace(/\{\{study:boxbuy\}\}/g, () => boxBuyTable())
     .replace(/\{\{study:buy:([a-z0-9]+)\}\}/g, (_, g) => buyTable(g))
     .replace(/\{\{study:setboxes:([a-z0-9]+)\}\}/g, (_, g) => setBoxTable(g))
