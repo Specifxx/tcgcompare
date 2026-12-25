@@ -4326,6 +4326,22 @@ of the four shown) and a link to every deal, then the eBay and TCGplayer tiles, 
 nothing fixed or over the page, no pop-up, no "was" price. The band's title is a `<p>`, so the h2 outline is unchanged. It switches
 itself off on 1 Jan. Read the `boxing-*` clicks on 27 Dec and 2 Jan; delete `BoxingDayDeals` after the sales.
 
+## 2026-12-25: Bronze, Silver, Gold and Diamond, and a Premium drop-down (owner)
+
+Bill, 25 Dec 2026: "It should be bronze. Bronze is free tier. Bronze, silver, gold, and then diamond ... diamond is the LGS functionality, and it
+should be quite a lot more expensive", "silver should start at our lowest price currently", "a drop-down menu of premium ... for all of our websites".
+
+- **Plans.** Silver is what Premium was (US$4.99 a month or 39.99 a year, 5.99 / 49.99 for new subscribers from 1 January 2027); Gold US$9.99 / 79.99;
+  Diamond, for game stores, US$79.99 / 799.99. The shared account at RiftCompare bills them; a member keeps what they pay for. Passes give Silver.
+- **/premium** is the shared plan page (`components/plans/`, the same files on every site; `lib/plan-config.ts` is this site's own words).
+- **Eleven tools** at `/premium/<tool>` (noindex): Movers Board, Momentum Score, Steady Climbers, Budget Risers, Vanishing Stock, Price Gaps, Floor
+  Finder, Set Heat, Store Match-up (Gold), Store Pricing Report, Stock Gaps (Diamond). Everyone sees the first five rows.
+- **Data: independent stores' own prices only.** TCGplayer's, eBay's and Amazon's terms do not allow a paid tool built on their data, so their rows
+  never reach these files (`NOT_A_STORE`, `tests/gold.test.ts`). `scripts/gold.ts` folds each price update into `data/state/store-history.json` and
+  writes `data/public/gold-<MARKET>.json`. The history was seeded from `data/store-lows/` (prices from 16 November) and from the price files in git
+  (store counts since mid December). The ops check "Premium tool files" is red when they are over four days old.
+- **The header and the phone menu** carry the Premium drop-down with every tool. The cheapest price and every price row stay free.
+
 ## 2026-12-25: a TCGplayer price stays in US$ in every region (owner)
 
 Owner: "even let's say if rifcompare is in Australian mode ... you can only buy it in USD and it ships to Australia. We should keep the
