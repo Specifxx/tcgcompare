@@ -185,7 +185,9 @@ test("the home page as a crawler reads it: one h1, every row's products in the H
   assert.equal(text(/<h1[^>]*>([\s\S]*?)<\/h1>/.exec(html)?.[1] ?? ""), `${SITE.gameShort} Booster Box Prices`, "the same headline");
   const heroAt = html.indexOf('<section class="hero store-hero">');
   assert.ok(heroAt > 0);
-  assert.doesNotMatch(html.slice(0, heroAt).replace(/<script[\s\S]*?<\/script>/g, ""), /<(a|img|h2|section)[ >]/, "nothing but structured data comes before the hero");
+  // The one exception: the Boxing Day band, 24-31 Dec (owner, 2026-12-25: "it should go at the top").
+  const beforeHero = html.slice(0, heroAt).replace(/<script[\s\S]*?<\/script>/g, "").replace(/<section aria-label="Boxing (Day|Week) deals" data-boxing-deals=""[\s\S]*?<\/section>/, "");
+  assert.doesNotMatch(beforeHero, /<(a|img|h2|section)[ >]/, "nothing but structured data comes before the hero");
   const heroEnd = html.indexOf("</section>", heroAt);
   const hero = html.slice(heroAt, heroEnd);
   assert.match(hero, /role="search"/);

@@ -166,6 +166,8 @@ export default function Home() {
 
       {/* The banner hero (owner, 2026-11-28: "more like a store, similar to how TCG Player structures their homepage"): the words and
           the search on one side, the three products shoppers open most today on the other (components/home/Store.tsx). */}
+      {/* Boxing Day at the very top (owner, 2026-12-25: "the Boxing Day stuff, it should go at the top"); its ad tiles stay lower. */}
+      {push && <BoxingDayDeals part="band" push={push} deals={topDeals} total={dealCount} ads={ads} search={adSearch()} href="/boxing-day" className="mt-4" />}
       <StoreHero aside={showcase.length ? <Showcase items={showcase} /> : undefined}>
         {preorder && (
           <HeroPill href={preorderPath(preorder)}>
@@ -248,7 +250,7 @@ export default function Home() {
         </Row>
       )}
 
-      {push && <BoxingDayDeals push={push} deals={topDeals} total={dealCount} ads={ads} search={adSearch()} href="/boxing-day" grid={false} className="mt-8" />}
+      {push && <BoxingDayDeals part="ads" push={push} deals={topDeals} total={dealCount} ads={ads} search={adSearch()} className="mt-8" />}
       {topDeals.length > 0 && (
         <Row id="deals-h" kicker="Deals" title="Today's top deals" href="/tools/deal-finder" linkLabel="Browse all deals">
           <p className="-mt-1 mb-5 text-sm text-muted">In-stock listings below TCGplayer market, refreshed daily.</p>
