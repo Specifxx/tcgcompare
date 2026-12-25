@@ -8,6 +8,8 @@ import { canon } from "@/lib/site";
 import { InlineAds } from "@/components/InlineAds";
 import { adSearch, cardAds } from "@/lib/card-ads";
 import { sealedHubs, sealedHubIndexable } from "@/lib/hubs";
+import { setById } from "@/lib/data";
+import { lineOfSet } from "@/lib/lines";
 import { rankProducts } from "@/lib/home-demand";
 import { typeLine } from "@/lib/home-line";
 import { AnswerLine } from "@/components/AnswerLine";
@@ -19,11 +21,26 @@ export const dynamic = "force-dynamic"; // one CDN copy per URL (next.config.js 
 
 const hub = (slug: string) => sealedHubs().find((h) => h.slug === slug) ?? null;
 
+/** "Lorcana Illumineer's Troves: Prices by Set" when every product is one game's, else "TCG Structure Decks: Prices by Set".
+ *  It read "TCG illumineer's troves by set and price": lower case, and the generic word where a game owns the type (SEO audit
+ *  2026-12-21). */
+function hubTitle(h: { label: string; items: { setId: number }[] }): string {
+  // The game that owns the type: at least 80% of its products (one misfiled product never hides it), else none.
+  const lines = h.items.map((p) => lineOfSet(setById(p.setId)));
+  const count = new Map<string, number>();
+  for (const l of lines) if (l) count.set(l.id, (count.get(l.id) ?? 0) + 1);
+  const [topId, topN] = [...count].sort((a, b) => b[1] - a[1])[0] ?? ["", 0];
+  const line = topN >= 0.8 * h.items.length ? lines.find((l) => l?.id === topId) ?? null : null;
+  const game = line ? line.seo?.name ?? line.short : SITE.gameShort;
+  const label = h.label.replace(/(^|\s)(\p{L})/gu, (_m, sp: string, c: string) => sp + c.toUpperCase());
+  return `${game} ${label}: Prices by Set`;
+}
+
 export function generateMetadata({ params }: { params: { type: string } }): Metadata {
   const h = hub(params.type);
   if (!h) return {};
   return {
-    title: `${SITE.gameShort} ${h.label.toLowerCase()} by set and price`,
+    title: hubTitle(h),
     description: `Compare prices for ${h.items.length} ${SITE.game} ${h.label.toLowerCase()}. Search by name, filter by stock or budget and sort by price to find a store.`,
     ...canon(`/sealed/${h.slug}`),
     ...(sealedHubIndexable(h.slug) ? {} : { robots: { index: false, follow: true } }),

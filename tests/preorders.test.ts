@@ -1,7 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import { daysUntil, inPreorderWindow, isPreorder, preorderSets, preorderTitleCandidates, RELEASED_WINDOW_DAYS } from "@/lib/preorders";
+import { daysUntil, inPreorderWindow, isPreorder, preorderDuplicatesSet, preorderIndexable, preorderListing, preorderSets, preorderTitleCandidates, RELEASED_WINDOW_DAYS } from "@/lib/preorders";
+import { LINES } from "@/lib/lines";
 import { fitTitle, TITLE_MAX } from "@/lib/seo-title";
 import { PREORDER_COPY } from "@/content/preorders";
 import type { SetInfo } from "@/lib/site-types";
@@ -44,6 +45,28 @@ test("titles say pre-order before release and fit 60 characters", () => {
   assert.match(out, /Booster Box Prices/);
   assert.doesNotMatch(out, /Pre-Order/);
   assert.ok(out.length <= TITLE_MAX, out);
+});
+
+test("a pre-order title names the set's own game, never the site's generic word (SEO audit 2026-12-21)", () => {
+  const line = LINES.find((l) => l.id === "gun") ?? LINES[0];
+  const word = line.seo?.name ?? line.short;
+  const t = fitTitle(preorderTitleCandidates({ name: "Stardust Trails", code: "GD06", line: line.id }, true)).absolute;
+  assert.ok(t.startsWith(`${word} Stardust Trails`), t);
+  assert.doesNotMatch(t, /^TCG /);
+});
+
+test("a released set's pre-order page leaves the index once its set page is indexed; upcoming ones never do", () => {
+  const today = "2026-12-21";
+  const out = set("out", "2026-12-01");
+  const soon = set("soon", "2027-01-20", true);
+  assert.equal(preorderDuplicatesSet(out, () => true, today), true);
+  assert.equal(preorderDuplicatesSet(out, () => false, today), false, "no indexed set page: the pre-order page keeps the slot");
+  assert.equal(preorderDuplicatesSet(soon, () => true, today), false);
+  assert.equal(preorderListing(out, () => true, today), "nobody", "a released set that repeats its indexed set page is for nobody");
+  assert.equal(preorderIndexable(soon, () => true, today), true);
+  assert.equal(preorderIndexable({ ...soon, line: "op" }, () => false, today), false, "a game a sister site ranks for stays out, as its product and set pages do");
+  assert.equal(preorderListing(soon, () => true, today), "everyone");
+  assert.equal(preorderListing({ ...soon, line: "op" }, () => false, today), "not-google", "a sister game's page is held back from Google only");
 });
 
 test("days until release", () => {

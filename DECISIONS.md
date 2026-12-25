@@ -4286,3 +4286,31 @@ the cheapest store, so it repeated the first.
 - **Not caught:** CA$144.95 on a Malevolent VII pack. Only two other shops have the pack in stock, too few to judge by.
 - **Looked at and left: a link that names another set.** Of eight shop pages opened, six had the right product under a reused link and one shop had
   misnamed its own deck; one was another product (The Chronicles Deck on the old Spirit Charmers Structure Deck). A link's set name proves nothing.
+## 2026-12-21: Technical SEO audit: pre-order pages, hub and store titles (owner's audit brief)
+
+Owner, 21 Dec: a three-phase technical SEO audit (indexing and crawl, rendering and structured data, links and thin pages) with safe
+fixes. Crawled on a local production build (the container cannot reach tcgprices.app): all 2,221 sitemap URLs answer 200, name
+themselves as canonical and carry no noindex; robots.txt blocks only `/api/`, `/go`, query strings and the singles API; h1, prices
+and links are in the server HTML; Product JSON-LD is an AggregateOffer of US store offers only, no ratings. Changes:
+- A released set's `/preorders/<slug>` page repeats its `/sets/<slug>` page (same products, prices and "<set> Booster Box Prices"
+  title; 16 of 53). Once the set page is indexed the pre-order page is `noindex, follow` and leaves the sitemap
+  (`preorderDuplicatesSet`, lib/preorders.ts). Upcoming releases keep theirs. Live for visitors; no URL changes.
+- Pre-order pages of games a sister site ranks for (`SISTER_RANKED_LINES`: OP18, ME06, Into the Inkdark, Legacy…) were indexable while
+  those sets' product and set pages are not: they follow the same rule now (`preorderIndexable`). Sitemap pre-orders 53 -> about 30.
+- Pre-order titles name the set's own game ("Palworld TCG Eternal Ascent Booster Box Pre-Order Prices", was "TCG BP03: ...").
+- Sealed hub titles: "Lorcana Illumineer's Troves: Prices by Set" (the game that owns 80%+ of the type), else "TCG Booster Boxes:
+  Prices by Set"; they read "TCG illumineer's troves by set and price".
+- Store page titles printed the site name twice ("... (Canada) | TCG Prices | TCG Prices"): the layout's template already adds it.
+- The singles sitemap listed `/singles/about`, a 301 to `/about`; removed.
+Held until the core-update freeze ends (25 Dec): titles and indexing changes, merged with the shared-engine PRs (#456).
+
+## 2026-12-21: The 200 price-checker pages stay out of Google for now (owner's card, SEO audit)
+
+The technical SEO audit found the 200 indexable `/tools/is-this-a-good-price/<slug>` pages (PR 464) repeat each product
+page's store prices under a second URL, on a site Google already rates low (about one impression a day). The owner picked
+"Hold them out for now" (22 Dec). `GOOD_PRICE_PAGES_IN_GOOGLE` in `lib/good-price-list.ts` is false: every checker page is
+held back from Google (`robotsFor("not-google")`, robots-meta.ts, so Bing and other engines may still list it) and none is in the sitemap. The pages stay live and linked, and the gp1 test is untouched. Turn the switch
+back on once TCG Prices earns impressions again; `tests/good-price.test.ts` pins it off.
+
+Robots for the audit's holds (22 Dec, after `robotsFor` landed in 484): a sister game's pre-order page and the 200 price-checker pages
+are `not-google`; a released set's pre-order page that repeats its indexed set page is `nobody` (`preorderListing`).
