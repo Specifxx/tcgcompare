@@ -4248,3 +4248,9 @@ neither site was showing One Piece boxes to anyone.
   Console already shows it), and its sets follow their products. Magic, Pokémon, Lorcana and Riftbound stay held back: their sisters rank.
 - This is no promise of a return: games we never held back fell here on 25 November too. It only stops us hiding these pages ourselves.
 - Undo: put `op` back, if OP Compare ranks again for its products.
+
+## 2026-12-25: One lost script file no longer blanks the page
+
+Google's live test of a DexCompare page (same engine, 25 Dec) came out as an empty `<body>`: two script files did not load and React wiped the page the
+server had sent. `lib/keep-page.ts`, an inline script first in `<head>`, keeps the page as sent when a `/_next/` script fails and puts it back if it is
+wiped. Every browser gets the same; it does nothing while nothing fails. Not proven to be why Google leaves our pages out. `tests/keep-page.test.ts`.
