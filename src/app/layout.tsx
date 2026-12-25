@@ -20,7 +20,7 @@ import { GameBar } from "@/components/GameBar";
 import { Footer } from "@/components/Footer";
 import { PreorderStrip } from "@/components/PreorderStrip";
 import { HolidayStrip } from "@/components/HolidayStrip";
-import { holidayNav } from "@/lib/holiday-nav";
+import { holidayNav, offerBarSeason } from "@/lib/holiday-nav";
 import { PrefsProvider } from "@/components/ClientPrefs";
 import { meta } from "@/lib/data";
 import { QuickView } from "@/components/QuickView";
@@ -142,7 +142,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <GameBar />
           {/* ONE line under the header at most (the minimal look, 2026-11-13: two promo bars sat above every headline): the sale's
               in season, else the open pre-order's. The other keeps its link on every page in the header's Deals menu (lib/nav.ts). */}
-          {holidayNav() ? <HolidayStrip /> : <PreorderStrip />}
+          {holidayNav() || offerBarSeason() ? <HolidayStrip /> : <PreorderStrip />}
           {/* ONE navigation since 2026-11-13 (owner: "we're making things too complicated"): the header. The sidebar that repeated
               its menus down the left of every desktop page is gone; the page is one centred column (tailwind.config.ts max-w-page). */}
           {/* Retention lever 2 (2026-11-18): a returning visitor's first page of a day, only when something they looked at is cheaper. */}
