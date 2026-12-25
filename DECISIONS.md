@@ -4376,3 +4376,13 @@ chart's TCGplayer line is still converted, and labelled so: two currencies canno
 - **A date is the day something changed.** Products already carried theirs; set, pre-order and type pages said "today" and now carry their
   newest product's.
 - **Shop pages are not offered.** There are 222 and Google had shown none in 90 days. They stay live and linked.
+
+
+## 2026-12-25: A click answers at once
+
+Links are never fetched ahead (cost), so between a click and the new page nothing on the screen moved. Measured on the live site from
+a US runner: 0.2 to 0.5 s on a desktop, 0.6 to 1 s on a mid-range phone, longer from Asia. `src/lib/click-bar.ts` is an inline script
+in `<head>` that draws a thin bar in the brand colour from the click until the address changes. It waits 120 ms first, so a quick page
+never flashes it; it is fixed, so nothing moves; it stays still for visitors who ask for less motion; and it draws nothing for the
+quick view, a button inside a tile, a new tab or another site. No library, no request, no prefetching. Rift Compare and OP Compare
+already had one. `tests/click-bar.test.ts`.
