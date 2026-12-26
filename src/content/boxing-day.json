@@ -1,0 +1,16 @@
+{
+  "game": "Trading card",
+  "poster": [712094,657852,693380,711385,706239],
+  "lights": ["36 87 224","255 196 70","130 70 220"],
+  "items": [
+    {"id":683774,"name":"Ninja Spinner Booster Box (Japanese)","slug":"ninja-spinner-booster-box","game":"Pokémon","r":{"US":[60.99,"Blue Mist",68.35],"CA":[99.99,"Overtime Sportscards",104.99],"UK":[49.95,"Collectors Kingdom",63],"EU":[67.5,"Deichcards",69.99],"AU":[99.95,"Low Pop Trading Co",116]}},
+    {"id":657852,"name":"Teenage Mutant Ninja Turtles Collector Booster Box","slug":"teenage-mutant-ninja-turtles-collector-booster-display","game":"Magic","r":{"US":[434.99,"Toynado Alley",413.99],"CA":[479.99,"Carlito's Boardgame Cafe",589.99],"UK":[329.95,"Retro Gamer Bros",300],"EU":[345,"Freakcorp",345],"AU":[599.99,"The Card Cave",599.99]}},
+    {"id":534532,"name":"Rarity Collection II Booster Box","slug":"25th-anniversary-rarity-collection-ii-booster-box","game":"Yu-Gi-Oh!","r":{"US":[74.99,"GuuBuu Hobby",74.99],"CA":[74.99,"Card Dynasty",84.99],"UK":[99.99,"Mega Cards",99.99],"EU":[64.99,"GamerzParadize",64.99],"AU":[215,"Pro Gamers",250]}},
+    {"id":711385,"name":"Heroines Edition Vol. 2 Box (EB05)","slug":"extra-booster-one-piece-heroines-edition-vol-2-booster-box","game":"One Piece","r":{"US":[174.99,"Gamelandia",139.99],"CA":[239.99,"Multivers",296.79],"UK":[120,"Side Quest Games",199],"EU":[149.9,"DEFCON 2.0",169.9],"AU":[395,"Games Portal",399.99]}},
+    {"id":701135,"name":"The Great Hunny Rescue","slug":"illumineers-quest-the-great-hunny-rescue","game":"Lorcana","r":{"US":[22.29,"Gamers Guild AZ",27.75],"CA":[34.9,"The Mana Lounge",44.99],"UK":[34,"Thirsty Meeples",34],"EU":[34.99,"GamerzParadize",39.99],"AU":[75.95,"Gameology",75.95]}},
+    {"id":693380,"name":"Vendetta Booster Box","slug":"vendetta-booster-display","game":"Riftbound","r":{"US":[99.99,"Unplugged Gaming",99.99],"CA":[129.99,"Face to Face Games",130],"UK":[79.99,"Impact League TCG",94.95],"EU":[109.5,"Timetwister Games",120],"AU":[174.95,"Grand J Games",174.95]}},
+    {"id":710652,"name":"Stardust Trails Booster Box","slug":"stardust-trails-booster-box","game":"Gundam","r":{"US":[69.99,"Wolcow Gaming",88.22],"CA":[119.95,"Forest City Collectibles",134.99],"UK":[84.45,"Total Cards",84.45],"EU":[68.9,"Fire & Dice",74.9],"AU":[159,"Spellroo Gaming",169]}},
+    {"id":682814,"name":"Omens of the Third Age Booster Box","slug":"omens-of-the-third-age-booster-box","game":"Flesh and Blood","r":{"US":[35.99,"Blue Mist",39.99],"CA":[54.95,"Invasion Inc",75],"UK":[75,"Lvl Up Gaming UK",null],"EU":[79.99,"Pokeca",89.99],"AU":[73.45,"Gameology",85]}},
+    {"id":721888,"name":"Chewbacca Spotlight Deck","slug":"homeworlds-spotlight-deck-chewbacca","game":"Star Wars: Unlimited","r":{"US":[14.99,"Gaming Giant",14.99],"CA":[21.99,"Boutique Awesome",25.59],"UK":[18,"Grim Dice Tabletop Gaming",19.75],"EU":[22.5,"Card-Knights",21],"AU":[21.99,"Vault Games",35]}}
+  ]
+}
