@@ -1,9 +1,12 @@
+import { CLICK_BAR_SCRIPT } from "@/lib/click-bar";
 import { SiteSponsorAds } from "@/components/advertise/SiteSponsorAds";
 import { KEEP_PAGE_SCRIPT } from "@/lib/keep-page";
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { SiteAnalytics } from "@/components/SiteAnalytics";
 import "./globals.css";
+import "@/components/plans/plans.css";
+import "@/components/plans/member.css";
 // The cart list's styles (components/cart): imported here, never from a component, so node tests can load them.
 import "@/components/cart/cart.css";
 import "@/components/cart/cart-drawer.css";
@@ -21,9 +24,8 @@ import { GameBar } from "@/components/GameBar";
 import { Footer } from "@/components/Footer";
 import { PreorderStrip } from "@/components/PreorderStrip";
 import { HolidayStrip } from "@/components/HolidayStrip";
-import { holidayNav } from "@/lib/holiday-nav";
+import { holidayNav, offerBarSeason } from "@/lib/holiday-nav";
 import { PrefsProvider } from "@/components/ClientPrefs";
-import { meta } from "@/lib/data";
 import { QuickView } from "@/components/QuickView";
 import { RateCard } from "@/components/site-reviews/RateCard";
 import { SignInCorner } from "@/components/account/SignInCorner";
@@ -113,6 +115,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script dangerouslySetInnerHTML={{ __html: KEEP_PAGE_SCRIPT }} />
         {/* Address-bar search: lets a browser add this site as a search engine (lib/opensearch.ts). */}
         <link rel="search" type="application/opensearchdescription+xml" title="TCG Prices" href="/opensearch.xml" />
+        {/* A thin bar from a click on a link to the next page (lib/click-bar.ts). */}
+        <script dangerouslySetInnerHTML={{ __html: CLICK_BAR_SCRIPT }} />
         <script dangerouslySetInnerHTML={{ __html: SEASON_BOOT_SCRIPT }} />
         {/* The test kit (lib/xp.ts): each live test's coin, and the CSS that draws the visitor's arm, before first paint. */}
         <script dangerouslySetInnerHTML={{ __html: XP_BOOT_SCRIPT }} />
@@ -140,12 +144,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Neo />
         {/* Clicks that feel instant on the real URLs: intent prefetch, the main tabs warmed when idle, a line of light on tap. */}
         <NavBoost warm={["/", "/sealed", "/sets", "/games", "/tools/deal-finder"]} />
-        <PrefsProvider fx={meta()?.fx ?? {}}>
+        <PrefsProvider>
           <Header />
           <GameBar />
           {/* ONE line under the header at most (the minimal look, 2026-11-13: two promo bars sat above every headline): the sale's
               in season, else the open pre-order's. The other keeps its link on every page in the header's Deals menu (lib/nav.ts). */}
-          {holidayNav() ? <HolidayStrip /> : <PreorderStrip />}
+          {holidayNav() || offerBarSeason() ? <HolidayStrip /> : <PreorderStrip />}
           {/* ONE navigation since 2026-11-13 (owner: "we're making things too complicated"): the header. The sidebar that repeated
               its menus down the left of every desktop page is gone; the page is one centred column (tailwind.config.ts max-w-page). */}
           {/* Retention lever 2 (2026-11-18): a returning visitor's first page of a day, only when something they looked at is cheaper. */}

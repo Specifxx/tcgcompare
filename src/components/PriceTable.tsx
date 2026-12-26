@@ -155,7 +155,7 @@ export function PriceTable({ ebayQuery, tcgUrl, offers, fx, productId, page, com
         {storesPre > 0 && <> · {storesPre} store{storesPre === 1 ? "" : "s"} taking pre-orders</>}
       </span>
       {measured && !compact && !maxRows && <ShipModeSwitch mode={mode} />}
-      {!compact && switchMarket && <span className="flex flex-wrap gap-1" role="group" aria-label="Show prices for">
+      {!compact && switchMarket && <span className="no-scrollbar flex max-w-full gap-1 overflow-x-auto sm:flex-wrap" role="group" aria-label="Show prices for">
         {MARKETS.map((m) => (
           <button key={m} type="button" onClick={() => setMarket(m)} aria-pressed={m === market} className={`inline-flex min-h-10 items-center gap-1 rounded-full border px-2.5 text-xs font-semibold transition-colors ${m === market ? "border-ink bg-ink text-surface" : "border-line bg-surface text-ink hover:border-ink/30"}`}>
             <Flag code={m} />{m}

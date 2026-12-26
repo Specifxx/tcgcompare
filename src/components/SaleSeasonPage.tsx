@@ -3,6 +3,9 @@ import Link from "@/components/Link";
 import { SITE } from "@/site.config";
 import { canon } from "@/lib/site";
 import { deals, meta, setById, storeDealsIn, type Deal, type StoreDeal } from "@/lib/data";
+import { BoxingDayDeals } from "@/components/BoxingDayDeals";
+import { boxingPush } from "@/lib/boxing-push";
+import { adSearch, cardAds } from "@/lib/card-ads";
 import { money } from "@/lib/format";
 import { splitDeals } from "@/lib/black-friday";
 import { AnswerParts } from "@/components/AnswerLine";
@@ -57,6 +60,10 @@ export function SaleSeasonPage({ slug }: { slug: SaleSlug }) {
   const countries = markets.map((m) => ({ m, lists: listsOf(m) }));
   const open = countries.filter((c) => c.lists.length > 0);
   const quiet = countries.filter((c) => !c.lists.length);
+  // Boxing Day and Boxing Week (owner, 2026-12-25): the bold band and its eBay and TCGplayer tiles lead this page too.
+  const push = slug === "boxing-day" ? boxingPush() : null;
+  const seen = new Set<number>();
+  const usDeals = push ? rankBy(deals(Infinity).filter((d) => isOut(d) && !seen.has(d.p.id) && !!seen.add(d.p.id)), (d) => d.p) : [];
   const asOf = meta()?.updatedAt
     ? new Date(meta()!.updatedAt).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })
     : null;
@@ -77,6 +84,8 @@ export function SaleSeasonPage({ slug }: { slug: SaleSlug }) {
           </p>
         )}
       </header>
+
+      {push && <BoxingDayDeals push={push} market="all" deals={usDeals} total={usDeals.length} ads={cardAds({ limit: 10 })} search={adSearch()} grid={false} />}
 
       <YourCountryFirst className="gap-8">
         {open.map((c) => (
@@ -102,6 +111,7 @@ export function SaleSeasonPage({ slug }: { slug: SaleSlug }) {
           There are no &ldquo;was&rdquo; prices here: always check the price on the store&apos;s page before you buy.
         </p>
         <p>
+          {slug === "boxing-day" && <><Link className="link" href="/blog/boxing-day-tcg-deals-2026">Is it cheaper than Black Friday? →</Link> · </>}
           <Link className="link" href="/black-friday">Black Friday deals →</Link> · <Link className="link" href="/tools/deal-finder">Deal Finder →</Link> ·{" "}
           <Link className="link" href="/sealed">Every sealed product →</Link> · <Link className="link" href="/price-report">Monthly price report →</Link>
         </p>

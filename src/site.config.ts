@@ -180,7 +180,8 @@ const TITLES: Record<string, GameLine["titles"]> = {
   op: { optional: ["Red", "Green", "Blue", "Purple", "Black", "Yellow"] },
   mtg: {
     short: { LOTR: "Lord of the Rings", TMNT: "Teenage Mutant Ninja Turtles", Spiderman: "Spider-Man", Regular: "Non-Foil", "Standard Edition": "Non-Foil" },
-    kinds: ["Gift", "Omega", "Play Pack", "Game Edition"],
+    // A Commander Kit (Costco's) is the deck with packs and more, a product of its own.
+    kinds: ["Gift", "Omega", "Play Pack", "Game Edition", "Commander Kit|Commander Deck Kit|Commander Deluxe Kit|Deluxe Kit"],
     // The sale a Secret Lair came in, half of a set's name, the foil's finish: words TCGplayer writes and sellers leave out.
     optional: ["Marvel's", "Universes Beyond", "Tales of Middle-earth", "House of Horror", "The Last Airbender", "February", "Secretversary", "Summer", "Our Boss is on Vacation", "Chaos Vault", "Showcase", "Rainbow", "Hedgehog", "Squarepants"],
   },
@@ -265,7 +266,7 @@ export const SITE: SiteConfig = {
   // The card page's game-room box alone (2026-12-01): s8YRcSgxRy is shared with the footer and the emails.
   discordInviteRoomBox: "https://discord.gg/4Yk724J47T",
   // No dealPlanetInvite: Deal Planet is folded into the hub (owner, 2026-12-08), so the footer box shows the hub alone.
-  instagram: "https://www.instagram.com/tcgprices.app/",
+  instagram: "https://www.instagram.com/riftcompare/",
   trustpilot: "https://www.trustpilot.com/review/tcgprices.app",
   ownerEmail: "compareempire@gmail.com",
 

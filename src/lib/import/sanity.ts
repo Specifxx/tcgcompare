@@ -173,3 +173,34 @@ export function underPeers<T extends { source: string; market: string; cents: nu
 
 /** A store row at 75% of TCGplayer's market or more is never dropped by underPeers. */
 export const MARKET_SHARE = 0.75;
+
+/** With no TCGplayer market to hold a store price to, the other shops are the reference: this many of them, and the same four times. */
+export const OVER_PEERS = { others: 3, times: 4 };
+
+/**
+ * storePriceTrusted refuses a store price over four times TCGplayer's market. A product TCGplayer has no market for (a new
+ * launch, a reprint) had no upper limit at all, so a box's price or a placeholder stood on a pack's page: US$180 as the only US
+ * price of the 30th Celebration 2-Pack Blister, which 32 shops elsewhere sell at about US$27, and CA$999.99 on a Lorcana pack
+ * (2026-12-24). A row over four times the median of the other shops that have it in stock, one price a shop, in US dollars and
+ * over every market, is another product; a sold-out row is judged too, as storePriceTrusted does, but never counts as one of
+ * the others. Shops in other countries count: a launch often has one shop in a country. `shopOf` names the shop behind a
+ * source, since one shop selling in two countries has two. Returns the offers to drop. Only refuses. Pure.
+ */
+export function overPeers<T extends { source: string; inStock: boolean }>(
+  list: readonly T[],
+  marketUsdCents: number | null | undefined,
+  usd: (o: T) => number,
+  shopOf: (source: string) => string = (s) => s,
+): Set<T> {
+  const drop = new Set<T>();
+  if (marketUsdCents != null && marketUsdCents > 0) return drop;
+  const cheapest = new Map<string, number>();
+  for (const o of list) if (o.inStock) cheapest.set(shopOf(o.source), Math.min(usd(o), cheapest.get(shopOf(o.source)) ?? Infinity));
+  for (const o of list) {
+    const p = [...cheapest].filter(([k]) => k !== shopOf(o.source)).map(([, c]) => c).sort((a, b) => a - b);
+    if (p.length < OVER_PEERS.others) continue;
+    const mid = p.length % 2 ? p[(p.length - 1) / 2] : (p[p.length / 2 - 1] + p[p.length / 2]) / 2;
+    if (usd(o) > mid * OVER_PEERS.times) drop.add(o);
+  }
+  return drop;
+}

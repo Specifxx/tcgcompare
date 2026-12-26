@@ -30,20 +30,24 @@ const sets = [
   set(60, "ws", "Kaguya-Sama: Love is War?"), set(61, "ws", "GODDESS OF VICTORY: NIKKE"), set(62, "ua", "UEX08BT: BLEACH: Thousand-Year Blood War Vol.3"),
   set(70, "fab", "History Pack Vol.1"), set(71, "cfv", "D-TB04: Touken Ranbu ONLINE 2023"), set(72, "ele", "Daybreak [First Edition]"), set(73, "dbs", "Chromatic Ascension"),
   set(74, "rb", "Riftbound Bundles"), set(75, "lor", "Reign of Jafar"),
+  // The rows read on 24 Dec.
+  set(80, "pkj", "SV3a: Raging Surf"), set(81, "ua", "UE17BT: SOLO LEVELING"), set(82, "mtg", "Marvel Super Heroes"), set(83, "lor", "Attack of the Vine!"),
+  set(84, "ygo", "Duelist Pack: Jaden Yuki"), set(85, "ygo", "Duelist Pack: Jaden Yuki 2"), set(86, "ygo", "Dragons of Legend"), set(87, "ygo", "Ghosts From the Past: The 2nd Haunting"),
+  set(88, "ygo", "Ghosts From the Past"), set(89, "ygo", "Star Pack 2014"), set(90, "mtg", "Commander: March of the Machine"), set(91, "mtg", "Commander: Bloomburrow"),
 ];
 const products = [
   ...at(1, "Mega Evolution Booster Bundle"),
   ...at(2, "Phantasmal Flames Booster Box", "Phantasmal Flames Elite Trainer Box", "Phantasmal Flames Pokemon Center Elite Trainer Box (Exclusive)"),
   ...at(3, "Perfect Order Elite Trainer Box", "Perfect Order Pokemon Center Elite Trainer Box"),
   ...at(4, "Pitch Black Booster Bundle", "Pitch Black Elite Trainer Box"),
-  ...at(5, "Scarlet & Violet Booster Bundle"),
+  ...at(5, "Scarlet & Violet Booster Bundle", "Scarlet & Violet Booster Box Case"),
   ...at(6, "Journey Together Booster Bundle"),
-  ...at(7, "Destined Rivals Booster Box"),
+  ...at(7, "Destined Rivals Booster Box", "Destined Rivals Booster Bundle"),
   ...at(8, "Surging Sparks Booster Box Case", "Surging Sparks Elite Trainer Box Case", "Surging Sparks Booster Bundle Case (LGS)"),
   ...at(9, "Black Bolt Elite Trainer Box", "Black Bolt Pokemon Center Elite Trainer Box (Exclusive)"),
   ...at(10, "Lost Origin Elite Trainer Box Case"),
-  ...at(11, "Prismatic Evolutions Surprise Box"),
-  ...at(12, "30th Celebration Ultra-Premium Collection [Day]"),
+  ...at(11, "Prismatic Evolutions Surprise Box", "Prismatic Evolutions Booster Bundle + Surprise Box Bundle (Sam's Club)"),
+  ...at(12, "30th Celebration Ultra-Premium Collection [Day]", "30th Celebration Booster Bundle"),
   ...at(13, "First Partner Illustration Collection (Series 1)", "First Partner Illustration Collection (Series 3)"),
   ...at(14, "Infernape V Box", "Team Rocket Tin [Team Rocket's Mewtwo ex]", "Team Rocket Tin [Team Rocket's Persian ex]", "Mega Battle Deck (Mega Gengar ex)", "Mega Battle Deck (Mega Diancie ex)", "Pokemon TCG: Trainer's Toolkit (2020)", "Pokemon TCG: Trainer's Toolkit (2022)", "Holiday Calendar 2024", "Holiday Calendar 2025", "Pokemon - Poke Ball Tin - Quick Ball"),
   ...at(15, "Ascended Heroes Booster Bundle", "Ascended Heroes Booster Bundle Display"),
@@ -84,6 +88,18 @@ const products = [
   ...at(73, "Chromatic Ascension Booster Pack"),
   ...at(74, "T1 Worlds Champion Signature Edition Bundle"),
   ...at(75, "Disney Lorcana: Reign of Jafar Illumineer's Trove"),
+  ...at(80, "Raging Surf Booster Box"),
+  ...at(81, "SOLO LEVELING - Booster Box (First Edition)", "SOLO LEVELING - Booster Box (Second Edition)"),
+  ...at(82, "Marvel Super Heroes - Bundle"),
+  ...at(83, "Disney Lorcana: Attack of the Vine! Prerelease Box Case"),
+  ...at(84, "Duelist Pack: Jaden Yuki Booster Pack [1st Edition]"),
+  ...at(85, "Duelist Pack: Jaden Yuki 2 Booster Pack [1st Edition]"),
+  ...at(86, "Dragons of Legend Booster Pack", "Dragons of Legend Booster Pack [Unlimited Edition]"),
+  ...at(87, "Ghosts From the Past: The 2nd Haunting Mini Box [1st Edition]"),
+  ...at(88, "Ghosts From the Past Box [1st Edition]"),
+  ...at(89, "Star Pack 2014 Booster Pack"),
+  ...at(90, "March of the Machine Commander Deck - Tinker Time"),
+  ...at(91, "Bloomburrow Commander Deck - Animated Army", "Bloomburrow Deluxe Commander Kit - Animated Army"),
 ];
 const named = (name: string) => products.find((p) => p.name === name) ?? assert.fail(`no product ${name}`);
 const names = listingNames(products, sets, SITE.lines);
@@ -115,6 +131,15 @@ const RIGHT: [string, string][] = [
   ["Compendium of Rathe - Antiquity Pack", "Flesh & Blood Compendium of Rathe Antiquity Box Topper Pack Factory Sealed"],
   ["PR Card Pack Vol.1", "Palworld Official Card Game (OCG / TCG) PR Card Pack Vol. 1 - SEALED Promo Pack"],
   ["Aetherdrift - Finish Line Bundle Case", "Aetherdrift English Finish Line Bundle MTG Case x6 Boxes"],
+  // Read on 24 Dec: words the new rules look for, in titles that are right.
+  ["Prismatic Evolutions Booster Bundle + Surprise Box Bundle (Sam's Club)", "Pokémon Prismatic Evolutions Surprise Box + Booster Bundle 2-Pack Eevee"],
+  ["Destined Rivals Booster Bundle", "Pokémon TCG Destined Rivals Booster Bundle 6 Booster Packs Factory Sealed"],
+  ["SOLO LEVELING - Booster Box (Second Edition)", "Union Arena Solo Leveling Second Edition Booster Box English Sealed"],
+  ["Dragons of Legend Booster Pack [Unlimited Edition]", "Yugioh Dragons of Legend 1 Booster Pack Unlimited Sealed"],
+  ["Duelist Pack: Jaden Yuki 2 Booster Pack [1st Edition]", "Yugioh DUELISTPACK JADEN YUKI 2 Booster Pack 1st Edition Sealed"],
+  ["Raging Surf Booster Box", "Pokemon Raging Surf sv3a Japanese Booster Box Factory Sealed w/ Shrink 30 Packs"],
+  ["Star Pack 2014 Booster Pack", "1 Yu-Gi-Oh! Star Pack 2014 Booster Pack Sealed"],
+  ["Bloomburrow Deluxe Commander Kit - Animated Army", "Magic The Gathering Bloomburrow Deluxe Commander Kit Animated Army NEW"],
 ];
 
 const WRONG: [string, string][] = [
@@ -161,6 +186,27 @@ const WRONG: [string, string][] = [
   ["Starter Deck 29: Egghead", "One Piece Egghead Starter Deck [ST29] DECK BLOCK ONLYx 2"],
   // An opened case.
   ["GODDESS OF VICTORY: NIKKE Booster Box Case", "Weiss Schwarz NIKKE Goddess of Victory Case 24 Boxes 1st Ed Open Shipper"],
+  // Read on 24 Dec: a seller's own bundle of something else, or of fewer packs.
+  ["30th Celebration Booster Bundle", "2 Pokemon TCG 30th Celebration Battle Deck Bundle Umbreon & Espeon ex Sealed New"],
+  ["Ascended Heroes Booster Bundle", "2 Pokemon TCG ME2.5 Ascended Heroes 2-Pack Blister Bundle Larry Erika Sealed New"],
+  ["Marvel Super Heroes - Bundle", "Two MTG Marvel Super Heroes Jumpstart Booster Bundle 2 Pack 40 Cards Sealed NEW"],
+  ["Destined Rivals Booster Bundle", "Pokémon TCG Destined Rivals Pack Bundle – Sealed Booster Packs - 5-Pack"],
+  // To be opened in front of a camera; a broken seal.
+  ["Lost Origin Elite Trainer Box Case", "RIP LIVE ONLY Pokemon TCG Sword & Shield Lost Origin Elite Trainer Box Case"],
+  ["Disney Lorcana: Attack of the Vine! Prerelease Box Case", "Disney Lorcana Attack Of The Vine Pre-release Kit CASE Top Seal Tape Broke"],
+  // The second of two, a second printing, or both at once.
+  ["Secret Lair: Ultimate Edition Box", "MTG Secret Lair Ultimate Edition II (2) Hidden Pathways Box Set SEALED*CCGHouse*"],
+  ["SOLO LEVELING - Booster Box (First Edition)", "Union Arena Solo Leveling Re-Print Booster Box English *New/Sealed*"],
+  ["SOLO LEVELING - Booster Box (Second Edition)", "Union Arena Solo Leveling 1st Edition Booster Box English Sealed"],
+  ["Duelist Pack: Jaden Yuki Booster Pack [1st Edition]", "Yugioh DUELISTPACK JADEN YUKI 2 Booster Pack 1st Edition Sealed"],
+  ["Dragons of Legend Booster Pack", "Yugioh Dragons of Legend 1 Booster Pack Unlimited Sealed"],
+  ["Ghosts From the Past: The 2nd Haunting Mini Box [1st Edition]", "Yu-Gi-Oh! Ghosts from the Past 1 + 2nd Haunting Mini Box Sealed 1st Edition"],
+  // A Japanese set on the page of an English series' first box.
+  ["Scarlet & Violet Booster Box Case", "Pokemon Card Booster Box Raging Surf sv3a Scarlet & Violet  Sealed Case 12 Boxes"],
+  // A count in front of the game's name; Costco's kit, which holds the deck and packs.
+  ["Star Pack 2014 Booster Pack", "8 Yu-Gi-Oh Star Pack VRAINS 1st Edition Booster - Sealed 2014 Gravity Feed Pack"],
+  ["March of the Machine Commander Deck - Tinker Time", "MTG March Of The Machine Tinker Time Deluxe Commander Deck Kit Costco Masters"],
+  ["Bloomburrow Commander Deck - Animated Army", "MTG Bloomburrow Animated Army Deluxe Commander Deck Kit Factory Sealed"],
 ];
 
 test("a right listing keeps its row", () => {

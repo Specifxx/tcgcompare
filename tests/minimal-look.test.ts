@@ -19,7 +19,8 @@ import { HeaderNavItems } from "../src/components/HeaderNav";
 import { Fold, Folds } from "../src/components/Fold";
 import { Tabs } from "../src/components/Tabs";
 import { DealGrid, TileGrid } from "../src/components/ProductTile";
-import { Hero, HeroPill, WaysIn, riseAt } from "../src/components/home/Hero";
+import { HeroPill, WaysIn, riseAt } from "../src/components/home/Hero";
+import { StoreHero } from "../src/components/home/Store";
 
 (globalThis as unknown as { React: typeof React }).React = React;
 
@@ -89,14 +90,14 @@ test("every header link says where it goes: a label that says nothing alone is f
 test("the hero: a section of words, a pill, a search and ways in; server markup, no script of its own", () => {
   const html = render(
     React.createElement(
-      Hero,
-      null,
+      StoreHero,
+      { hand: null, ways: React.createElement(WaysIn, { label: "Popular pages", links: [{ href: "/sealed/booster-box", label: "Booster boxes", icon: "box" }, { href: "/tools/deal-finder", label: "Deals", icon: "tag" }] }) },
       React.createElement(HeroPill, { href: "/preorders/glorious-victors", children: "Glorious Victors pre-orders" }),
       React.createElement("h1", { className: "hero-h1 rise-solid" }, "Headline"),
-      React.createElement(WaysIn, { label: "Popular pages", links: [{ href: "/sealed/booster-box", label: "Booster boxes", icon: "box" }, { href: "/tools/deal-finder", label: "Deals", icon: "tag" }] }),
     ),
   );
-  assert.match(html, /^<section class="hero"><div class="hero-bg" aria-hidden="true"><span class="hero-art"><i><\/i><i><\/i><i><\/i><\/span><span class="hero-orb"><\/span><span class="hero-floor"><\/span><\/div><div class="hero-in">/);
+  assert.match(html, /^<section class="hero hero-full"><div class="show-stage" aria-hidden="true">/);
+  assert.match(html, /<div class="hero-in">/);
   assert.match(html, /<a (?=[^>]*class="hero-pill rise")(?=[^>]*href="\/preorders\/glorious-victors")[^>]*><span class="hero-pill-dot" aria-hidden="true"><\/span>Glorious Victors pre-orders/);
   assert.match(html, /<ul class="ways rise" style="--i:4" aria-label="Popular pages">/);
   assert.match(html, /<li class="flex"><a (?=[^>]*class="way flex-1")(?=[^>]*href="\/sealed\/booster-box")[^>]*><span class="way-icon" aria-hidden="true"><svg /);
@@ -104,20 +105,18 @@ test("the hero: a section of words, a pill, a search and ways in; server markup,
   // A game's wordmark replaces the icon as a plate's background, never an <img>, and the label stays as text.
   const logoWay = render(React.createElement(WaysIn, { label: "Games", links: [{ href: "/games/x", label: "Magic", icon: "box", logo: "/games/mtg.webp" }] }));
   assert.match(logoWay, /<span class="way-logo" aria-hidden="true" style="background-image:url\(\/games\/mtg.webp\)"><\/span><span class="min-w-0">Magic<\/span>/);
-  // The art behind it (owner, 2026-11-14): public-domain paintings as CSS backgrounds, still under reduced motion.
-  const art = css.slice(css.indexOf("\n.hero-art {"));
-  assert.match(art, /url\("\/art\/[a-z-]+(-800)?\.webp"\)/);
-  assert.match(art, /prefers-reduced-motion: reduce\) \{\s*\.hero-art i \{ animation: none; \}/);
   assert.deepEqual(riseAt(3), { "--i": 3 });
   assert.equal(render(React.createElement(HeroPill, null, "United States")), '<p class="hero-pill rise">United States</p>');
   const hero = src("components/home/Hero.tsx");
   assert.doesNotMatch(hero, /^"use client"/, "a server component");
   assert.doesNotMatch(code(hero), /ProductTile|<img|<canvas|useEffect|useState/, "never a product, a photo, a canvas or a script");
-  // Its ground is gradients only: nothing to download, nothing to decode.
-  const bg = css.slice(css.indexOf("\n.hero-bg {"), css.indexOf("\n.hero-in {"));
-  assert.ok(bg.length > 0);
-  assert.match(bg, /radial-gradient/);
-  assert.doesNotMatch(bg, /url\(/, "no image in the hero's ground");
+  // The full-screen hero (owner, 2026-12-25): it fills the window, its light is gradients only, and reduced motion stops all of it.
+  const show = css.slice(css.indexOf("/* show:start"), css.indexOf("/* show:end"));
+  assert.match(show, /\.hero-full \{[^}]*min-height: [^;]*100svh/);
+  assert.match(show, /radial-gradient/);
+  assert.doesNotMatch(show, /url\(/, "no image in the hero's ground");
+  assert.match(show, /prefers-reduced-motion/);
+  assert.doesNotMatch(show, /opacity: 0[;\s}]/, "scroll motion never hides anything");
   // The search's suggestions open over the hero's edge and the sections under it: the hero is never the box that clips them.
   assert.doesNotMatch(/\n\.hero \{[^}]*\}/.exec(css)?.[0] ?? "", /overflow/, ".hero does not clip");
 });
@@ -155,7 +154,7 @@ test("Fold: reading matter stays in the HTML as a closed <details>, its heading 
   assert.doesNotMatch(src("components/Fold.tsx"), /^"use client"|useState|onClick/m, "a native <details>: no script");
 });
 
-test("the home page as a shop window (owner, 2026-11-28): banner hero, feature banners, rows of products, the games, one ad block, the fold, the questions", () => {
+test("the home page as a shop window (owner, 2026-11-28): full-screen hero, feature banners, rows of products, the games, one ad block, the fold, the questions", () => {
   const page = src("app/page.tsx");
   const order = ["<StoreHero", "</StoreHero>", 'id="boxes-h"', "<HomeGuides", 'id="deals-h"', "<GameRows", "<InlineAds", "Frequently asked questions"];
   let at = -1;
@@ -165,7 +164,7 @@ test("the home page as a shop window (owner, 2026-11-28): banner hero, feature b
     at = i;
   }
   const hero = code(page.slice(page.indexOf("<StoreHero"), page.indexOf("</StoreHero>")));
-  // The hero may show today's three most-opened products (owner, 2026-11-28: "like TCG Player"), never an ad.
+  // The hero may show today's most-opened product of each game (owner, 2026-11-28: "like TCG Player"), never an ad.
   assert.doesNotMatch(hero, /InlineAds|EbayCallout|AdSlot|cardAds/, "no ad in the hero");
   assert.match(hero, /<h1 className="hero-h1 rise-solid">\s*<span className="text-brand">\{SITE\.gameShort\}<\/span> Booster Box Prices\s*<\/h1>/, "the same headline");
   assert.match(hero, /<SearchBox big \/>/);
@@ -183,9 +182,11 @@ test("the home page as a crawler reads it: one h1, every row's products in the H
   const html = await home();
   assert.equal(count(html, /<h1[ >]/g), 1, "one h1");
   assert.equal(text(/<h1[^>]*>([\s\S]*?)<\/h1>/.exec(html)?.[1] ?? ""), `${SITE.gameShort} Booster Box Prices`, "the same headline");
-  const heroAt = html.indexOf('<section class="hero store-hero">');
+  const heroAt = html.indexOf('<section class="hero hero-full">');
   assert.ok(heroAt > 0);
-  assert.doesNotMatch(html.slice(0, heroAt).replace(/<script[\s\S]*?<\/script>/g, ""), /<(a|img|h2|section)[ >]/, "nothing but structured data comes before the hero");
+  // The one exception: the Boxing Day band, 24-31 Dec (owner, 2026-12-25: "it should go at the top").
+  const beforeHero = html.slice(0, heroAt).replace(/<script[\s\S]*?<\/script>/g, "").replace(/<section aria-label="(?:Boxing (?:Day|Week)|After-Christmas) deals" data-boxing-deals=""[\s\S]*?<\/section>/, "");
+  assert.doesNotMatch(beforeHero, /<(a|img|h2|section)[ >]/, "nothing but structured data comes before the hero");
   const heroEnd = html.indexOf("</section>", heroAt);
   const hero = html.slice(heroAt, heroEnd);
   assert.match(hero, /role="search"/);
@@ -202,8 +203,8 @@ test("the home page as a crawler reads it: one h1, every row's products in the H
     const row = html.slice(at, html.indexOf("</section>", at));
     assert.ok(count(row, /href="\/card\/[a-z0-9-]+"/g) >= 1, `the ${id} row's products are in the HTML`);
   }
-  // Every product link the quick view can open: the row cards and the hero's three.
-  assert.equal(count(html, /data-qv="[a-z0-9-]+"/g), count(html, /class="group pc-link"/g) + count(html, /class="showcase-link"/g));
+  // Every product link the quick view can open: the row cards and the hero's hand.
+  assert.equal(count(html, /data-qv="[a-z0-9-]+"/g), count(html, /class="group pc-link"/g) + count(html, /class="show-card"/g));
   const h2 = [...html.matchAll(/<h2[^>]*>([\s\S]*?)<\/h2>/g)].map((m) => text(m[1]));
   // ONE product row (owner, 2026-12-21): boxes and cases first (owner, 2026-12-18), then the best sellers it lacks.
   assert.equal(h2[0], "The most in-demand booster boxes and cases", "boxes and cases first (owner, 2026-12-18)");
@@ -212,7 +213,7 @@ test("the home page as a crawler reads it: one h1, every row's products in the H
   assert.equal(h2.at(-1), "Frequently asked questions");
   assert.ok(h2.length <= 10, `${h2.length} headings`);
   // The guides: a row of their own after the two product rows (owner, 2026-12-20), no longer a folded line at the foot.
-  assert.equal(h2[1], "Buying guides and price analysis", "the guides row comes right after the product row");
+  assert.deepEqual(h2.slice(1, 3), ["See what’s moving before you buy", "Buying guides and price analysis"], "the look inside Premium (owner, 2026-12-25), then the guides, right after the product row");
   assert.match(html, /data-home-guides=""[\s\S]*?href="\/blog\//, "the guides row links guides");
   assert.doesNotMatch(html, /<details class="fold"[^>]* open/, "folds start closed");
   assert.ok(count(html, /<details class="faq">/g) >= 2, "the questions open one by one");
@@ -253,14 +254,14 @@ test("the product card: a photo, a name, one stock line and a price; a badge onl
   const two = products().slice(0, 2);
   assert.equal(two.length, 2);
   const grid = render(React.createElement(TileGrid, { items: two }));
-  assert.match(grid, /^<div class="pc-grid">/);
+  assert.match(grid, /^<div class="wall pc-grid">/);
   assert.equal(count(grid, /class="group pc-link"/g), 2);
   for (const p of two) assert.match(grid, new RegExp(`<a (?=[^>]*href="/card/${p.slug}")(?=[^>]*data-qv="${p.slug}")(?=[^>]*data-qv-name=")[^>]*>`), `${p.slug} opens the quick view`);
   assert.equal(count(grid, /class="pc-name"/g), 2);
   assert.equal(count(grid, /class="pc-stock /g), 2);
   assert.equal(count(grid, /class="pc-price"/g), 2);
   assert.equal(count(grid, /pc-badge/g), 0, "no badge without a saving");
-  assert.match(render(React.createElement(TileGrid, { items: two, roomy: true })), /^<div class="pc-grid pc-grid-4">/);
+  assert.match(render(React.createElement(TileGrid, { items: two, roomy: true })), /^<div class="wall pc-grid pc-grid-4">/);
   const d = deals(6).filter((x, i, all) => all.findIndex((y) => y.p.id === x.p.id) === i);
   if (d.length) {
     const dg = render(React.createElement(DealGrid, { items: d }));

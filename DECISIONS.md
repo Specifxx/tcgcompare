@@ -4238,6 +4238,216 @@ tables 520 px wide: the store and the saving lay beyond the screen's edge, and i
 
 The Black Friday page keeps its cards and filters (`SaleDeals.tsx`). `tests/sale-rows.test.ts`, `tests/visitor-market.test.ts`.
 
+## 2026-12-24: A deck without its box, a torn box and card sleeves are not the sealed product
+
+Sister rows mostly arrive without a title, so nobody asked what the shop's own link says. The cheapest US shop on two Yu-Gi-Oh! decks (and the
+only one on a third) was a "LOOSE DECK [NO BOX]"; the cheapest Canadian shop on Brilliant Stars' trainer box sold it as "dents & dings discount",
+and Lorcana's 65-pack card sleeves sat under the set's booster pack at US$6.99. `notAsSold` in `lib/import/wrong-product.ts` refuses them, for
+sister rows and for all three ways our own crawl takes a listing: `no-box` (decks only), `damaged` (seal ripped, dented, dents and dings, flawed,
+imperfect box), `no-wrap` (no shrink wrap) and `sleeves` (booster packs only). It only refuses. Read against all 151,712 committed store links: 26
+rows go, every one read by eye, 18 in stock and 6 the cheapest in their country; no sound listing among them.
+
+- **A title beats a link.** Shops reuse a link for another listing, so with a title the link is not read, and a `-copy` link is never judged.
+- **Looked bad, was the product (shop pages opened):** links saying "ticket only", "box break", "live stream break" and "rip or ship" had a sealed
+  box or pack behind them. Those words are not refused. "No box topper", "no promo" and "display case" are not either.
+- The price charts keep the past days of these rows; not corrected here.
+
+## 2026-12-24: eBay titles, read again a day after the rules
+
+All 895 US rows that changed since the title rules of 22 December were read by eye. Twelve were not the product or likely not (the rows of 22 December:
+one in six). Each now has its real title in `tests/ebay-title.test.ts` and a rule in `lib/import/ebay-title.ts`; run over all 2,911 saved rows they refuse those
+twelve and no other:
+
+- **A seller's own bundle** on a Booster Bundle's or a Bundle's page: two blisters, two battle decks, two Jumpstart packs, and "Pack Bundle … 5-Pack"
+  or "3-Pack" (a booster bundle of five packs or fewer is not one).
+- **Several, or something bigger:** "8 Yu-Gi-Oh Star Pack …" (a count in front of the game's name), and Magic's Commander Kit on the Commander Deck's page.
+- **The second of its kind:** "Ultimate Edition II"; "Re-Print" on the page of the First Edition.
+- **Opened or broken:** "RIP LIVE ONLY", "Top Seal Tape Broke".
+- **A Japanese set** ("Raging Surf sv3a") on the page of the English Scarlet & Violet case. A game's list now knows the set names of the same game's
+  list in its own language, by their whole name, and only where two of the words are no series' name.
+
+From YGO Compare's rows of the same day, for the Yu-Gi-Oh! list here too: two words run together ("DUELISTPACK JADEN YUKI 2"), the first and the second
+sold at once ("1 + 2nd Haunting"), and a print run said in the title that only another page's name states ("Unlimited").
+
+Left: "Shining Fates Pikachu V Collection Box" on Pikachu V Box. That set is not in our catalogue, so nothing here can tell its name from praise.
+
+## 2026-12-24: With no TCGplayer price, the other shops are the upper limit
+
+A store price over four times TCGplayer's market is left out. A product TCGplayer has no market for (179 of the 5,032 today, launches and reprints)
+had no upper limit at all: US$180 was the only US price on the 30th Celebration 2-Pack Blister, which 32 shops elsewhere sell at about US$27; a
+display of eight stood on Yugi Muto's single deck; sold-out rows at CA$9,999 and CA$999.99 stood on five products. Our eBay estimate is taken from
+the cheapest store, so it repeated the first.
+
+- `overPeers` (`lib/import/sanity.ts`): with no market, a row over four times the median of at least three other shops that have it in stock goes. Every
+  country's shops count, in US dollars, because a launch often has one shop in a country; one shop with two country sites on one host is one shop.
+  Sold-out rows are judged and never count. It only refuses, never runs where TCGplayer has a market, and does not see a row `underPeers` took out.
+- Read against all 151,912 committed rows: 19 go, on eleven products, four of them in stock and two the first price in their country. The next dearest
+  row that stays is 2.8 times its peers, so nothing sits near the line. Every one was read: boxes on a pack's page, displays, placeholders.
+- **Not caught:** CA$144.95 on a Malevolent VII pack. Only two other shops have the pack in stock, too few to judge by.
+- **Looked at and left: a link that names another set.** Of eight shop pages opened, six had the right product under a reused link and one shop had
+  misnamed its own deck; one was another product (The Chronicles Deck on the old Spirit Charmers Structure Deck). A link's set name proves nothing.
+## 2026-12-21: Technical SEO audit: pre-order pages, hub and store titles (owner's audit brief)
+
+Owner, 21 Dec: a three-phase technical SEO audit (indexing and crawl, rendering and structured data, links and thin pages) with safe
+fixes. Crawled on a local production build (the container cannot reach tcgprices.app): all 2,221 sitemap URLs answer 200, name
+themselves as canonical and carry no noindex; robots.txt blocks only `/api/`, `/go`, query strings and the singles API; h1, prices
+and links are in the server HTML; Product JSON-LD is an AggregateOffer of US store offers only, no ratings. Changes:
+- A released set's `/preorders/<slug>` page repeats its `/sets/<slug>` page (same products, prices and "<set> Booster Box Prices"
+  title; 16 of 53). Once the set page is indexed the pre-order page is `noindex, follow` and leaves the sitemap
+  (`preorderDuplicatesSet`, lib/preorders.ts). Upcoming releases keep theirs. Live for visitors; no URL changes.
+- Pre-order pages of games a sister site ranks for (`SISTER_RANKED_LINES`: OP18, ME06, Into the Inkdark, Legacy…) were indexable while
+  those sets' product and set pages are not: they follow the same rule now (`preorderIndexable`). Sitemap pre-orders 53 -> about 30.
+- Pre-order titles name the set's own game ("Palworld TCG Eternal Ascent Booster Box Pre-Order Prices", was "TCG BP03: ...").
+- Sealed hub titles: "Lorcana Illumineer's Troves: Prices by Set" (the game that owns 80%+ of the type), else "TCG Booster Boxes:
+  Prices by Set"; they read "TCG illumineer's troves by set and price".
+- Store page titles printed the site name twice ("... (Canada) | TCG Prices | TCG Prices"): the layout's template already adds it.
+- The singles sitemap listed `/singles/about`, a 301 to `/about`; removed.
+Held until the core-update freeze ends (25 Dec): titles and indexing changes, merged with the shared-engine PRs (#456).
+
+## 2026-12-21: The 200 price-checker pages stay out of Google for now (owner's card, SEO audit)
+
+The technical SEO audit found the 200 indexable `/tools/is-this-a-good-price/<slug>` pages (PR 464) repeat each product
+page's store prices under a second URL, on a site Google already rates low (about one impression a day). The owner picked
+"Hold them out for now" (22 Dec). `GOOD_PRICE_PAGES_IN_GOOGLE` in `lib/good-price-list.ts` is false: every checker page is
+held back from Google (`robotsFor("not-google")`, robots-meta.ts, so Bing and other engines may still list it) and none is in the sitemap. The pages stay live and linked, and the gp1 test is untouched. Turn the switch
+back on once TCG Prices earns impressions again; `tests/good-price.test.ts` pins it off.
+
+Robots for the audit's holds (22 Dec, after `robotsFor` landed in 484): a sister game's pre-order page and the 200 price-checker pages
+are `not-google`; a released set's pre-order page that repeats its indexed set page is `nobody` (`preorderListing`).
+
+## 2026-12-25: A bold Boxing Day deals block, with its own eBay and TCGplayer tiles
+
+Owner, 25 Dec 09:40Z: "boxing day deals need to be more fancy and more ads for the websites to maxiamise our earning potential - we
+dont want to miss it". From 24 to 31 Dec (`lib/boxing-push.ts`: Boxing Day while any of Kiribati, Australia, the UK, the US East or
+Hawaii is on 24-26 Dec, Boxing Week after) the home page shows a red band right above "Today's top deals" and the /boxing-day page
+leads with it: today's real counts (sealed products US stores sell 8%+ under TCGplayer's market price, the biggest gap, the cheapest
+of the four shown) and a link to every deal, then the eBay and TCGplayer tiles, labelled Ad, read under the page tag `boxing`
+(`InlineAds` `boxing` prop: the one mount drawn while `INLINE_ADS_ON` stays false). Browser-only tiles with their height reserved,
+nothing fixed or over the page, no pop-up, no "was" price. The band's title is a `<p>`, so the h2 outline is unchanged. It switches
+itself off on 1 Jan. Read the `boxing-*` clicks on 27 Dec and 2 Jan; delete `BoxingDayDeals` after the sales.
+
+## 2026-12-25: The full-screen hero and scroll motion
+
+Owner, 25 Dec: "I like the old hero was better, where it's just one massive screen, and it filled up the entire screen. And I want
+more scroll animations ... whilst keeping our ads there as well". Ported from DexCompare and MTG Compare (their DECISIONS.md, same
+day). This reverses the dark banner panel of 28 Nov and the "no glows, nothing rises on scroll" line of the clean look (22 Dec).
+
+- The hero fills the window under the header. Same h1, sentence, search and pill; under them a hand of up to five real products, the
+  most opened one of each game with its cheapest price in the visitor's market (`lib/hero-hand.ts`), fanned out by the scroll. The
+  ways in sit in one bar at its foot.
+- One block of `globals.css`, `show:start ... show:end`: blue, cyan and yellow light behind the hero and, softer, behind the top of
+  every other page; rows, tiles, guides and price tables settle into place as they come into view. It uses CSS scroll timelines:
+  no script, transforms only, never opacity, so nothing is ever hidden from a crawler or a browser without them. Reduced motion
+  turns all of it off. Delete the block to undo the look.
+- The page's column is narrower than the window, so the hero's light runs out to the window's edges and `#main` clips it.
+- Removed: the banner panel (`Showcase.tsx`, `.store-hero`), the painted hero art (`public/art/`) and their CSS.
+- Unchanged: URLs, titles, h1, h2 outline, JSON-LD, ads, paid rows, the Boxing Day band above the hero until 1 Jan. This site runs no
+  giveaway round now (owner, 2026-12-03), so the home page shows none.
+
+## 2026-12-25: Bronze, Silver, Gold and Diamond, and a Premium drop-down (owner)
+
+Bill, 25 Dec 2026: "It should be bronze. Bronze is free tier. Bronze, silver, gold, and then diamond ... diamond is the LGS functionality, and it
+should be quite a lot more expensive", "silver should start at our lowest price currently", "a drop-down menu of premium ... for all of our websites".
+
+- **Plans.** Silver is what Premium was (US$4.99 a month or 39.99 a year, 5.99 / 49.99 for new subscribers from 1 January 2027); Gold US$9.99 / 79.99;
+  Diamond, for game stores, US$79.99 / 799.99. The shared account at RiftCompare bills them; a member keeps what they pay for. Passes give Silver.
+- **/premium** is the shared plan page (`components/plans/`, the same files on every site; `lib/plan-config.ts` is this site's own words).
+- **Eleven tools** at `/premium/<tool>` (noindex): Movers Board, Momentum Score, Steady Climbers, Budget Risers, Vanishing Stock, Price Gaps, Floor
+  Finder, Set Heat, Store Match-up (Gold), Store Pricing Report, Stock Gaps (Diamond). Everyone sees the first five rows.
+- **Data: independent stores' own prices only.** TCGplayer's, eBay's and Amazon's terms do not allow a paid tool built on their data, so their rows
+  never reach these files (`NOT_A_STORE`, `tests/gold.test.ts`). `scripts/gold.ts` folds each price update into `data/state/store-history.json` and
+  writes `data/public/gold-<MARKET>.json`. The history was seeded from `data/store-lows/` (prices from 16 November) and from the price files in git
+  (store counts since mid December). The ops check "Premium tool files" is red when they are over four days old.
+- **The header and the phone menu** carry the Premium drop-down with every tool. The cheapest price and every price row stay free.
+
+## 2026-12-25: a TCGplayer price stays in US$ in every region (owner)
+
+Owner: "even let's say if rifcompare is in Australian mode ... you can only buy it in USD and it ships to Australia. We should keep the
+USD there. Like we should indicate it like in the native currency." TCGplayer's ad tiles (rails, inline block, phone strips, dock,
+takeover, deals bubble) show the US$ price TCGplayer charges, written "US$" outside the US, and say so in the block's note. This reverses
+the ≈ conversion of 2026-12-10 (his earlier ask); a price in a currency the shop does not charge is not a price anyone pays. The history
+chart's TCGplayer line is still converted, and labelled so: two currencies cannot share one axis. `tests/ad-native-currency.test.ts`.
+
+## 2026-12-25: The sitemap offers fewer, better pages with true dates (owner: "completely redesign the way we get SEO"; "make sure we redesign the other sites too")
+
+- **Pages for shops, partners and lawyers are not offered** (contact, creators, widgets, embed, advertise, list your store, legal), nor the Black
+  Friday and Cyber Monday pages outside 1 October to 7 December. They stay live, linked and allowed. One list: `lib/sitemap-rules.ts`,
+  `tests/sitemap-rules.test.ts`.
+- **A date is the day something changed.** Products already carried theirs; set, pre-order and type pages said "today" and now carry their
+  newest product's.
+- **Shop pages are not offered.** There are 222 and Google had shown none in 90 days. They stay live and linked.
+
+## The sign-in page: a pale, drawn panel and a Google button that is there from the start (2026-12-25)
+
+Owner: "I hate the block on the left where it's just one solid color … it should be a lighter color … even in like dark mode". The panel beside the sign-in form is pale in both themes, with drawings (`JoinArt.tsx`: sealed boxes, cards, an alert envelope) on layered washes of colour; its palette is the `--join-*` list in the `join:start … join:end` block at the end of globals.css. Never one flat colour, never red. On a phone the form comes first and the panel after it.
+
+Owner: "continue with Google always takes a couple milliseconds longer to load … it needs to be the same size". Google's script draws its button inside an iframe, late and at most 400px wide. So our own "Continue with Google" link, the same size as Discord's, is in the page from the start and works by itself (the redirect sign-in); once Google's in-page button has loaded it is laid over the link at the same size (`GoogleLayer.tsx`), and nothing moves. `tests/signin-page.test.ts`.
+
+## The product lists: the photo is the tile (2026-12-25)
+
+Owner: "the other pages can be designed so it's much nicer … probably a better one for SEO as well … we got to redesign all the other pages". On
+the sealed, type, set and sets pages: a product is its photo on a lit plate, no box around the plate, and the plate's floor takes the colour of the
+product's shape (`shapeOf`, `components/list/TypeArt.tsx`). Product types are pills with a small drawing of the shape (ours, never a maker's box). One
+slim bar that stays under the header holds the search, the set, the year and the sort. `WallView` switches between pictures and a price list (CSS from
+`html[data-wall]`, remembered in the browser). The sets page shows each game's newest sets as photo tiles and the rest as rows (`list/SetWall.tsx`).
+All of the styling is one block in `globals.css`, `wall:start … wall:end`.
+
+Unchanged: every URL, title, h1, h2 and JSON-LD, the ads and their places, the filters and what they do.
+
+Long lists are sent as one line per item (`lib/pack.ts`, `lib/tile-pack.ts`), and a folded card's photo, stock line and button are drawn once the page is
+awake; its link, name and price stay in the server's HTML. /sealed/booster-box: 1,033 KB of HTML live before, 694 KB; /sets: 1,525 KB before, 1,054 KB.
+
+## 2026-12-25: US visitors read "After-Christmas deals", not "Boxing Day"
+
+Owner: "I'm really focused on the US." Americans do not shop "Boxing Day"; the days after Christmas are after-Christmas sales. The deals
+band and the offer bar keep their dates, deals, links and placements, and only the name changes for the US (`pushForMarket` by the
+market on the page, `usTimeZone` in the offer bar, which knows no market). Canada and every other market keep Boxing Day and Boxing
+Week. The page stays `/boxing-day`. `tests/boxing-push.test.ts`.
+
+## 2026-12-25: /premium is a member's dashboard (owner)
+
+Owner: "for users who are already premium ... Can we design the premium dashboard a bit better? And like when they click premium, they
+immediately enter the dashboard, and then within the dashboard, they have the option to like change the plan as well."
+
+- **A member's /premium is their home** (`components/plans/MemberHome.tsx`, the same file on every site): their plan and its next date, four
+  counts and a board from today's Gold file, their own watches, and every tool their plan opens. A visitor and a free member still see the plans.
+- **Premium goes straight there.** In the header the word is a link for a member (hovering still opens the list of tools); the phone menu
+  opens with "Premium dashboard".
+- **"Change plan" opens the plans in place.** Up to Gold, over to yearly, down from Gold to Silver, and keeping a plan that is set to end all
+  happen on the subscription the member already has, behind a second press that says what happens to the money. Never a second checkout.
+  RiftCompare's `/api/sister-premium/plan` does the step and says which steps are open; a step it does not offer is not shown.
+- A Silver member sees the free top rows of the Gold tools, labelled so. Only shops' own prices and shop counts, as in the tools.
+
+## 2026-12-25: Product, set and guide pages: the photo leads
+
+Bill, 25 Dec: "Now we've got to focus on our other pages ... So yeah, we got to redesign all the other pages of our websites now
+that we got the homepage right."
+
+- **Product page.** The photo stands on a bright plate with a soft shadow, bigger on phones, and the price is the largest figure.
+- **Set page.** The header has no box; the set's own products are fanned beside its title when three have a photo. The quick-buy rows
+  carry larger photos.
+- **Guide page.** Its product photos sit on a light gradient instead of a grey box.
+- **Unchanged:** addresses, titles, headings, structured data, price tables, paid rows and their order, ads.
+- Styles are one block, `stage:start ... stage:end`, near the end of `globals.css`.
+
+## 2026-12-25: A click answers at once
+
+Links are never fetched ahead (cost), so between a click and the new page nothing on the screen moved. Measured on the live site from
+a US runner: 0.2 to 0.5 s on a desktop, 0.6 to 1 s on a mid-range phone, longer from Asia. `src/lib/click-bar.ts` is an inline script
+in `<head>` that draws a thin bar in the brand colour from the click until the address changes. It waits 120 ms first, so a quick page
+never flashes it; it is fixed, so nothing moves; it stays still for visitors who ask for less motion; and it draws nothing for the
+quick view, a button inside a tile, a new tab or another site. No library, no request, no prefetching. Rift Compare and OP Compare
+already had one. `tests/click-bar.test.ts`.
+
+## 2026-12-25: a Boxing Day guide that answers "is it cheaper than Black Friday?"
+
+Owner: "We need some boxing day guides to capture SEO for our websites that should be indexed ASAP". `/blog/boxing-day-tcg-deals-2026`
+is one address for both names of the sale: Australia, the UK and Canada search "Boxing Day", the US "after Christmas". A list of deals
+is already on `/boxing-day`; the guide answers the buying question instead, from our own daily store prices (`data/store-lows`), per game
+and country (`lib/black-friday-check.ts`, tokens `{{study:blackfriday}}`, `{{study:blackfridayboxes}}`, `{{bf:US}}`). A gap of 40% or more
+is left out as a changed listing, and a game needs 15 products in a country. The shops' sale terms were read on their own pages on
+25 December and carry that date. The two pages link to each other.
+
 ## 2026-12-23: One Piece products ask to be indexed here again
 
 The rule of 2026-11-18 holds a game back from Google while its sister ranks, and says to reverse a line when the sister stops. OP Compare
