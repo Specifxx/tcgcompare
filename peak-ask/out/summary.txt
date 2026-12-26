@@ -1,0 +1,3 @@
+dex og page 200 picture 200 JPEG 114115 0.2s MISS https://dexcompare.io/bd26/share.jpg
+mtg og page 404 picture 200 PNG 134961 0.2s HIT https://mtgcompare.app/opengraph-image?3394dad6351c7a36
+ygo og page 200 picture 200 JPEG 296324 0.4s HIT https://ygocompare.com/opengraph-image.jpg
