@@ -1,1 +1,11 @@
-ygo og page 200 picture 200 JPEG 106702 0.4s MISS https://ygocompare.com/bd26/share.jpg
+dex og page 200 picture 200 JPEG 168859 0.2s MISS https://dexcompare.io/bd26/link.jpg
+mtg og page 200 picture 200 JPEG 100898 0.3s HIT https://mtgcompare.app/bd26/share.jpg
+ygo og page 200 picture 200 JPEG 106702 0.2s HIT https://ygocompare.com/bd26/share.jpg
+rift og page 200 picture 200 JPEG 93495 0.1s HIT https://riftcompare.com/bd26/share.jpg
+lor og page 200 picture 200 JPEG 106187 0.3s HIT https://lorcanacompare.com/bd26/share.jpg
+gun og page 200 picture 200 JPEG 106867 0.1s HIT https://gundamcompare.com/bd26/share.jpg
+swu og page 200 picture 200 JPEG 104315 0.1s HIT https://swucompare.com/bd26/share.jpg
+fab og page 200 picture 200 JPEG 110097 0.1s HIT https://www.fabcompare.app/bd26/share.jpg
+cyb og page 200 picture 200 JPEG 92787 0.1s HIT https://cyberpunkcompare.com/bd26/share.jpg
+op og page 200 picture 200 JPEG 100842 0.1s HIT https://opcompare.app/bd26/share.jpg
+tcgp og page 200 picture 200 JPEG 107190 0.1s HIT https://tcgprices.app/bd26/share.jpg
