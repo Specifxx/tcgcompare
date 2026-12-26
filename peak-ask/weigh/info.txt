@@ -1,6 +1,8 @@
-dex d 200 [129,1440,1440,"US",0]
-dex p 200 [170,390,390,"US",0]
-mtg d 404 "NO .bxl"
-mtg p 404 "NO .bxl"
-ygo d 200 "NO .bxl"
-ygo p 200 "NO .bxl"
+dex d 200 [105,1440,1440,"US",0]
+dex p 200 [149,390,390,"US",0]
+mtg d 200 [105,1440,1440,"US",0]
+mtg p 200 [125,390,390,"US",0]
+ygo d 200 [105,1440,1440,"US",0]
+ygo p 200 [125,390,390,"US",0]
+rift d 200 "NO .bxl"
+rift p 200 "NO .bxl"
