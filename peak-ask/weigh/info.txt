@@ -20,3 +20,7 @@ op d 200 [106,1440,1440,"US",0]
 op p 200 [186,390,390,"US",0]
 tcgp d 200 [150,1440,1440,"US",0]
 tcgp p 200 [125,390,390,"US",0]
+war d 404 "NO .bxl"
+war p 404 "NO .bxl"
+brick d 404 "NO .bxl"
+brick p 404 "NO .bxl"
