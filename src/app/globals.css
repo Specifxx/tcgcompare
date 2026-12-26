@@ -2447,6 +2447,10 @@ table thead th { font-size: 12px !important; letter-spacing: 0; text-transform: 
 .menu-group > summary > svg { color: rgb(var(--muted)); transition: rotate 0.18s ease; }
 .menu-group[open] > summary > svg { rotate: 180deg; }
 @media (prefers-reduced-motion: reduce) { .menu-group > summary > svg { transition: none; } }
+/* The Premium row is one of them: the same height, size, inset and line. */
+.pl-mlist:has(+ .menu-group) { border-bottom: 1px solid rgb(var(--line)); }
+.pl-mlist:has(+ .menu-group) > summary { min-height: 3.5rem; padding-inline: 0.5rem; font-size: 1.1875rem; font-weight: 600; letter-spacing: -0.02em; }
+.pl-mlist:has(+ .menu-group) > summary > svg { width: 20px; height: 20px; }
 /* The old header rule above names every <header>, so each page's title block drew the site bar's line and solid colour. */
 main header:not([class*="border-b"]) { background: none !important; border-bottom: 0 !important; }
 
