@@ -208,7 +208,7 @@ export default function CardPage({ params }: { params: { slug: string } }) {
           above" the email form). From md the columns are boxes again and the orders reset. */}
       <div className="grid gap-6 md:grid-cols-[minmax(0,320px)_1fr] md:gap-8">
         <div className="contents md:order-1 md:flex md:flex-col md:gap-4">
-          {p.image && <img src={imageAt(p.image, "400w")!} alt={`${name} ${SITE.gameShort} card`} className="hidden w-full rounded-xl md:block" width={400} height={560} />}
+          {p.image && <img src={imageAt(p.image, "400w")!} alt={`${name} ${SITE.gameShort} card`} className="pp-photo hidden w-full md:block" width={400} height={560} />}
           {/* Price history beside the best price (P1 13): the left column on a desktop, right under the prices on a phone. */}
           <section id="history" className="card-surface order-3 scroll-mt-28 p-4 md:order-none">
             <h2 className="mb-2 text-lg font-bold">Price history</h2>
@@ -229,15 +229,15 @@ export default function CardPage({ params }: { params: { slug: string } }) {
           <header className="order-1 min-w-0 md:order-none">
             {/* The Share button wraps under the name on a narrow phone rather than sitting on top of it (2026-12-07). */}
             <div className="flex flex-wrap items-start gap-x-3 gap-y-2">
-              {p.image && <img src={imageAt(p.image, "200w")!} alt={name} className="w-20 shrink-0 rounded-md md:hidden" width={80} height={112} />}
-              <h1 className="min-w-[11rem] flex-1 font-display text-2xl font-bold tracking-tight md:text-3xl">{name} {p.number && <span className="text-muted">{p.number}</span>} price</h1>
+              {p.image && <img src={imageAt(p.image, "200w")!} alt={name} className="pp-photo w-28 shrink-0 md:hidden" width={112} height={157} />}
+              <h1 className="min-w-[11rem] flex-1 font-display pp-title">{name} {p.number && <span className="text-muted">{p.number}</span>} price</h1>
               <ShareButton path={`/card/${p.slug}`} name={`${name}${p.number ? ` ${p.number}` : ""}`} medium={p.kind === "sealed" ? "sealed" : "card"} offers={e.offers} image={imageAt(p.image, "400w")} refUsd={ref} compact className="mt-1" />
             </div>
             {/* One quotable sentence, straight after the name (GEO, Bill 18 Dec 2026; the first line since 22 Dec, lib/answer-lines.ts):
                 price, store, the day and who checked. Phones skip it: the price table comes first there. */}
             <AnswerLine lines={byMarket((mk) => productAnswer({ name, upcoming: !!set && isPreorder(set), offers: e.offers, day: dayOf(m?.updatedAt), dayRead: (o) => dayOf(checked[o.source]), storeName: sourceNameServer }, mk))} className="mt-2 hidden text-sm sm:grid" />
             <div className="mt-3 flex flex-wrap items-baseline gap-x-6 gap-y-2">
-              <p><span className="tabular font-display text-3xl font-bold text-ink">{marketPrice(ref)}</span> <span className="text-sm text-muted">TCGplayer market</span></p>
+              <p><span className="pp-price tabular font-display font-bold text-ink">{marketPrice(ref)}</span> <span className="text-sm text-muted">TCGplayer market</span></p>
               <p className="text-sm">7d <span className={(e.change7d ?? 0) >= 0 ? "text-up" : "text-down"}>{pct(e.change7d)}</span> · 30d <span className={(e.change30d ?? 0) >= 0 ? "text-up" : "text-down"}>{pct(e.change30d)}</span></p>
               {/* Phones skip the count and the US quote: the table's heading right below says how many stores, and the quote is
                   US-only for every market (design pass 2026-12-16: the price table started at 831px on a 390px phone). */}

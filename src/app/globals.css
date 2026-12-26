@@ -2812,3 +2812,20 @@ html[data-wall="list"] .wall .pc-per { margin-left: .35rem; }
   .lc-status { margin: .375rem 0 .75rem; }
 }
 /* wall:end */
+
+/* stage:start (owner, 2026-12-25: "redesign all the other pages"): the top of a product, set or guide page. The picture stands on the page with
+   a soft light under it, the name and the price are the large things beside it, and a set opens with three of its boxes. Transforms only. DECISIONS.md. */
+.pp-title { font-weight: 700; font-size: clamp(1.5rem, 1.15rem + 1.5vw, 2.375rem); line-height: 1.08; letter-spacing: -.02em; text-wrap: balance; }
+.pp-price { font-size: clamp(2rem, 1.6rem + 1.5vw, 2.75rem); line-height: 1.1; letter-spacing: -.02em; }
+.pp-photo { height: auto; border-radius: 1.25rem; background: #fff; box-shadow: 0 0 0 1px rgb(15 23 42 / .05), 0 26px 48px -26px rgb(15 23 42 / .5), 0 10px 46px -10px rgb(96 125 255 / .28); }
+.qb-photo { width: 4rem; height: 4rem; flex-shrink: 0; padding: .25rem; border-radius: .75rem; background: #fff; }
+@media (min-width: 640px) { .qb-photo { width: 5rem; height: 5rem; } }
+.guide-photo { aspect-ratio: 1200 / 630; border: 0; border-radius: 1.25rem; background: radial-gradient(70% 110% at 12% 0%, #bfe6ea, transparent), radial-gradient(70% 110% at 95% 100%, #fbdcb0, transparent), #dfe4f7 !important; }
+.guide-photo > img { flex: 0 1 auto; max-height: 100%; width: auto; border-radius: .75rem; background: #fff; }
+@media (min-width: 768px) { .guide-photo { aspect-ratio: 1200 / 480; } }
+@media (max-width: 767px) { .pp-photo { border-radius: .875rem; } }
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.qb-photo:not(img) { background: none; }
+@media (max-width: 639px) { nav[aria-label="Breadcrumb"] + :is(header, p) { margin-top: 1rem; } }
+/* stage:end */

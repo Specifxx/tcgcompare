@@ -4418,6 +4418,18 @@ immediately enter the dashboard, and then within the dashboard, they have the op
   RiftCompare's `/api/sister-premium/plan` does the step and says which steps are open; a step it does not offer is not shown.
 - A Silver member sees the free top rows of the Gold tools, labelled so. Only shops' own prices and shop counts, as in the tools.
 
+## 2026-12-25: Product, set and guide pages: the photo leads
+
+Bill, 25 Dec: "Now we've got to focus on our other pages ... So yeah, we got to redesign all the other pages of our websites now
+that we got the homepage right."
+
+- **Product page.** The photo stands on a bright plate with a soft shadow, bigger on phones, and the price is the largest figure.
+- **Set page.** The header has no box; the set's own products are fanned beside its title when three have a photo. The quick-buy rows
+  carry larger photos.
+- **Guide page.** Its product photos sit on a light gradient instead of a grey box.
+- **Unchanged:** addresses, titles, headings, structured data, price tables, paid rows and their order, ads.
+- Styles are one block, `stage:start ... stage:end`, near the end of `globals.css`.
+
 ## 2026-12-25: A click answers at once
 
 Links are never fetched ahead (cost), so between a click and the new page nothing on the screen moved. Measured on the live site from
