@@ -1,11 +1,1 @@
-dex https://dexcompare.io/boxing-day
-mtg https://mtgcompare.app/boxing-day
 ygo https://ygocompare.com/boxing-day
-rift https://riftcompare.com/boxing-day
-lor https://lorcanacompare.com/boxing-day
-gun https://gundamcompare.com/boxing-day
-swu https://swucompare.com/boxing-day
-fab https://www.fabcompare.app/boxing-day
-cyb https://cyberpunkcompare.com/boxing-day
-op https://opcompare.app/boxing-day
-tcgp https://tcgprices.app/boxing-day
