@@ -5,9 +5,10 @@ import Link from "@/components/Link";
 import { notFound } from "next/navigation";
 import { SITE } from "@/site.config";
 import { canon } from "@/lib/site";
+import { robotsFor } from "@/lib/robots-meta";
 import { InlineAds } from "@/components/InlineAds";
 import { adSearch, cardAds } from "@/lib/card-ads";
-import { sealedHubs, sealedHubIndexable } from "@/lib/hubs";
+import { sealedHubs, sealedHubListing } from "@/lib/hubs";
 import { setById } from "@/lib/data";
 import { lineOfSet } from "@/lib/lines";
 import { rankProducts } from "@/lib/home-demand";
@@ -45,7 +46,7 @@ export function generateMetadata({ params }: { params: { type: string } }): Meta
     title: hubTitle(h),
     description: `Compare prices for ${h.items.length} ${SITE.game} ${h.label.toLowerCase()}. Search by name, filter by stock or budget and sort by price to find a store.`,
     ...canon(`/sealed/${h.slug}`),
-    ...(sealedHubIndexable(h.slug) ? {} : { robots: { index: false, follow: true } }),
+    ...robotsFor(sealedHubListing(h.slug)),
   };
 }
 

@@ -45,7 +45,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...fixed.map((p) => ({ url: `${SITE_URL}${p}`, ...(PROSE_PAGES.has(p) ? {} : { lastModified: at }), changeFrequency: "daily" as const, priority: p === "" ? 1 : 0.8 })),
     // Every game with a product today, and each of its product types with enough products to be a page worth finding.
     ...(gameViews().length ? ["/games", ...gameViews().map((v) => `/games/${v.line.slug}`)] : []).map((p) => ({ url: `${SITE_URL}${p}`, lastModified: at, changeFrequency: "daily" as const, priority: 0.9 })),
-    ...gameViews().flatMap((v) => gameTypeHubs(v.line).filter((h) => typeHubIndexable(v.line.id, h.items.length)).map((h) => ({ url: `${SITE_URL}/games/${v.line.slug}/${h.slug}`, ...dated(h.items), changeFrequency: "daily" as const, priority: 0.8 }))),
+    ...gameViews().flatMap((v) => gameTypeHubs(v.line).filter((h) => typeHubIndexable(v.line.id, h.items.length, h.slug)).map((h) => ({ url: `${SITE_URL}/games/${v.line.slug}/${h.slug}`, ...dated(h.items), changeFrequency: "daily" as const, priority: 0.8 }))),
     ...sealedHubs().filter((h) => sealedHubIndexable(h.slug)).map((h) => ({ url: `${SITE_URL}/sealed/${h.slug}`, ...dated(h.items), changeFrequency: "daily" as const, priority: 0.8 })),
     ...preorderSetList().filter((s) => preorderIndexable(s, setIndexable)).map((s) => ({ url: `${SITE_URL}${preorderPath(s)}`, ...dated(productsInSet(s.id)), changeFrequency: "daily" as const, priority: 0.8 })),
     ...sealedSets().filter((s) => setIndexable(s.id)).map((s) => ({ url: `${SITE_URL}/sets/${s.slug}`, ...dated(productsInSet(s.id)), priority: 0.7 })),

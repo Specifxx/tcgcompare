@@ -12,12 +12,13 @@ import { productOffers } from "@/lib/product-page";
 import { storeName } from "@/lib/share";
 import { PREORDER_COPY } from "@/content/preorders";
 import { slugify } from "@/lib/slug";
+import type { Listing } from "@/lib/robots-meta";
 
 // "LR+" and "LR++" must not share a slug.
 const raritySlug = (r: string) => slugify(r.replace(/\+/g, " plus "));
 
-export const SEALED_ORDER = ["Booster Box", "Case", "Illumineer's Trove", "Booster Pack", "Sleeved Pack", "Starter Deck", "Structure Deck", "Deck Display", "Tin", "Special Edition", "Collection", "Prerelease", "Deck", "Other"];
-export const SEALED_PLURAL: Record<string, string> = { "Booster Box": "Booster boxes", Case: "Cases", "Illumineer's Trove": "Illumineer's Troves", "Booster Pack": "Booster packs", "Sleeved Pack": "Sleeved packs", "Starter Deck": "Starter decks", "Structure Deck": "Structure decks", "Deck Display": "Deck displays", Tin: "Tins", "Special Edition": "Special editions", Collection: "Collections and gift sets", Prerelease: "Prerelease kits", Deck: "Decks", Other: "Other sealed" };
+export const SEALED_ORDER = ["Booster Box", "Case", "Elite Trainer Box", "Bundle", "Illumineer's Trove", "Booster Pack", "Sleeved Pack", "Blister Pack", "Starter Deck", "Structure Deck", "Commander Deck", "Deck Display", "Tin", "Special Edition", "Collection", "Prerelease", "Deck", "Other"];
+export const SEALED_PLURAL: Record<string, string> = { "Booster Box": "Booster boxes", Case: "Cases", "Elite Trainer Box": "Elite Trainer Boxes", Bundle: "Bundles", "Blister Pack": "Blister packs", "Commander Deck": "Commander decks", "Illumineer's Trove": "Illumineer's Troves", "Booster Pack": "Booster packs", "Sleeved Pack": "Sleeved packs", "Starter Deck": "Starter decks", "Structure Deck": "Structure decks", "Deck Display": "Deck displays", Tin: "Tins", "Special Edition": "Special editions", Collection: "Collections and gift sets", Prerelease: "Prerelease kits", Deck: "Decks", Other: "Other sealed" };
 
 export interface Hub { slug: string; label: string; items: Product[] }
 
@@ -40,7 +41,12 @@ export function sealedHubs(): Hub[] {
 
 /** Cross-game type hubs held out of Google (page scorecard 2026-12-14: /sealed/tin ranked 30.9, no clicks; each game's own tin hub serves the query). Live for visitors. */
 export const NOINDEX_SEALED_HUBS: ReadonlySet<string> = new Set(["tin"]);
-export const sealedHubIndexable = (slug: string): boolean => !NOINDEX_SEALED_HUBS.has(slug);
+/** Types that had no page until 26 Dec 2026, with about 540 products between them. Google has this site's trust low and needs fewer list pages,
+ *  not more, so their cross-game hubs are held back from Google alone: people, Bing and the AI indexes get them (lib/robots-meta.ts). */
+export const NOT_GOOGLE_SEALED_HUBS: ReadonlySet<string> = new Set(["elite-trainer-box", "bundle", "commander-deck", "blister-pack"]);
+export const sealedHubListing = (slug: string): Listing => (NOINDEX_SEALED_HUBS.has(slug) ? "nobody" : NOT_GOOGLE_SEALED_HUBS.has(slug) ? "not-google" : "everyone");
+/** In Google, and so in the sitemap. */
+export const sealedHubIndexable = (slug: string): boolean => sealedHubListing(slug) === "everyone";
 
 export const rarityHref = (r: string | null) => (r && !SITE.sealedOnly ? `/cards/rarity/${raritySlug(r)}` : null);
 /** A type's hub, or null when it has none: a type missing from SEALED_ORDER (Yu-Gi-Oh!'s "Bundle") linked a 404 (2026-12-22). */
