@@ -1,0 +1,98 @@
+{
+ "v": 1,
+ "site": "tcgprices.app",
+ "at": "2026-12-26T10:34:28.406Z",
+ "overall": "warn",
+ "checks": [
+  {
+   "name": "Premium tool files",
+   "status": "ok",
+   "detail": "450 US rows, 2026-12-26"
+  },
+  {
+   "name": "Live site",
+   "status": "ok",
+   "detail": "200"
+  },
+  {
+   "name": "The sealed hub",
+   "status": "ok",
+   "detail": "200"
+  },
+  {
+   "name": "eBay account-deletion endpoint",
+   "status": "ok",
+   "detail": "challenge answered, a notice gets 200"
+  },
+  {
+   "name": "Best Basket shipping",
+   "status": "ok",
+   "detail": "985 of 1372 stores measured, 8h old"
+  },
+  {
+   "name": "New games on TCGplayer",
+   "status": "warn",
+   "detail": "New on TCGplayer and not listed here: Hellbreak (category 95, since 2026-12-14, 2 sets). Add it to SITE.lines if it has a market, or to NEW_GAMES_IGNORED with a reason."
+  },
+  {
+   "name": "Daily price import",
+   "status": "ok",
+   "detail": "7.7h old"
+  },
+  {
+   "name": "Restock tracker",
+   "status": "ok",
+   "detail": "800 restocks kept, 7.7h old"
+  },
+  {
+   "name": "Bing ping",
+   "status": "ok",
+   "detail": "last accepted 7.6h ago"
+  },
+  {
+   "name": "Sealed Sniper",
+   "status": "ok",
+   "detail": "4 posted of 5 new candidates, 7.7h ago"
+  },
+  {
+   "name": "Store imports",
+   "status": "ok",
+   "detail": "1372 stores"
+  },
+  {
+   "name": "eBay prices",
+   "status": "ok",
+   "detail": "2656 eBay prices on 2656 products; 4600/4600 calls on 2026-12-25 (Pacific)"
+  },
+  {
+   "name": "Own store crawl",
+   "status": "ok",
+   "detail": "1028 of 1043 stores read, 7919/12000 requests, 12481 of 259840 listings taken, 12160 offers, 25 carried, stopped {\"currency-unknown\":5,\"robots-unreachable\":2,\"blocked\":2,\"currency-mismatch\":6}, 7.7h old"
+  },
+  {
+   "name": "Feed shops",
+   "status": "ok",
+   "detail": "1 feed shops read within 54h"
+  },
+  {
+   "name": "Search Console weekly",
+   "status": "ok",
+   "detail": "last week recorded 2026-12-21, 2988 impressions in 28 days"
+  },
+  {
+   "name": "Index gate",
+   "status": "ok",
+   "detail": "1292 of 5023 sealed product pages qualify for the index and sitemap"
+  },
+  {
+   "name": "Family feed",
+   "status": "ok",
+   "detail": "12 items, 7.7h old; 8 sister feeds (rift, op, dex, mtg, gundam, lorcana, ygo, cyberpunk)"
+  },
+  {
+   "name": "Amazon ASIN finder",
+   "status": "ok",
+   "detail": "AU: off, 8h ago; CA: off, 8h ago; EU: off, 8h ago; UK: off, 8h ago; US: off, 8h ago"
+  }
+ ]
+}
