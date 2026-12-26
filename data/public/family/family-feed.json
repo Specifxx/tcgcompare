@@ -1,7 +1,7 @@
 {
  "v": 1,
  "site": "sealed",
- "generatedAt": "2026-12-26T17:15:40.682Z",
+ "generatedAt": "2026-12-26T21:00:30.338Z",
  "links": {
   "US": {
    "deals": "https://tcgprices.app/black-friday",
@@ -33,7 +33,7 @@
    "currency": "USD",
    "store": "Realgoodeal",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/672397_200w.jpg",
-   "refCents": 91983,
+   "refCents": 92066,
    "refLabel": "TCGplayer market price",
    "savingPct": 16
   },
@@ -75,9 +75,9 @@
    "currency": "USD",
    "store": "Double Infinity Gaming",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/523185_200w.jpg",
-   "refCents": 185404,
+   "refCents": 186424,
    "refLabel": "TCGplayer market price",
-   "savingPct": 9
+   "savingPct": 10
   },
   {
    "kind": "deal",
