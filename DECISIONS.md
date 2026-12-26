@@ -4502,3 +4502,12 @@ follow the rule every type hub follows (`GAME_TYPE_MIN`). Nothing changed for th
 the site's impressions are back.
 
 Same day (owner: "make each thumbnail a different graphic rather than a standard one"): this site's link picture is its own drawing (`public/bd26/link.jpg`), under a new file name so no app keeps the first one. Never reuse another site's.
+
+## 2026-12-26: four more kinds an eBay title can give away
+
+All 2,656 eBay rows shown on 26 December were read again by the words sellers add to a product's name, and the 152 far under or over market by
+eye. The eleven wrong ones of 24 December were gone; five new ones stood first on their page: a three-card fun pack as the Pitch Black and the
+Lost Origin booster pack, a display of checklane blisters as the Chaos Rising booster box (US$119.99 beside US$175), a seller's own "2 Pk. Bundle"
+of two products as the Destined Rivals booster bundle, and an event's basic-land kit as The Hobbit's prerelease pack. `ebay-title.ts` refuses the
+four kinds now ("Pk" and "Pks" are read as packs), each with its real title in `tests/ebay-title-sellers.test.ts`. "Booster Box (+ 2pks)" stays: it
+is the box, and two packs with it. The stored rows go at the next import.

@@ -48,6 +48,8 @@ const NOT_AS_SOLD: [string, RegExp][] = [
   ["part", /\bcode\s+cards?\b|\binstant\s+delivery\b|\bemail(?:ed)?\b|\b(?:complete|full)\s+(?:card\s+)?set\b(?!\s+of\b)|\bcommons\b|\b\d+\s+common\b/gi],
   // The paper that lay in it, or its box folded flat ("Fold-Out Poster Insert **ONLY**", "Beginner's Guide Booklet").
   ["part", /(?<!(?:\bwith|\bw\/|\bplus|\+|&|\band|\bincl(?:udes?|uding|\.)?)\s*(?:an?\s+|free\s+)?(?:[a-z-]+\s+){0,2})\b(?:posters?|booklets?|leaflets?|rule\s?books?)\b|\bflat(?:tened)?\s+(?:booster\s+)?(?:box|display)\b/gi],
+  // The basic lands a shop lays out for an event, sold on their own: "The Hobbit Prerelease Land Kit".
+  ["part", /\bland\s+(?:kits?|stations?)\b/gi],
   // A line of see-through picture cards sold under the set's name: "Oshi no Ko Clear Card Vol.2 Booster Box".
   ["another product", /\bclear\s+cards?\b/gi],
   // Loose packs that add up to one ("24 Packs, same as Booster Box"), or the shop's demo copy.
@@ -72,11 +74,11 @@ const FROM_A_BOX = /\bfrom\s+(?!(?:japan|(?:the\s+)?usa?|uk|factory|case|store|p
 /** Loose packs a seller calls a bundle: "Sleeved Booster Bundle 4 Arts", "Booster Packs 4 Artwork Bundle". */
 const LOOSE_BUNDLE = /\bart(?:s|works?)?\s+(?:set|bundle)\b|\b(?:\d+|all|full|complete)\s+(?:x\s*)?(?:different\s+|unique\s+)?(?:pack\s+)?art(?:s|works?)?\b/i;
 
-/** The kinds of pack that are given away, won or sold beside the booster pack of the same set. */
-const OTHER_PACK = /\b(power[\s-]*up|hanger|promo(?:tion(?:al)?)?|event|winner|prize|tournament|topper|sample|demo)\s+packs?\b/i;
+/** The kinds of pack that are given away, won or sold beside the booster pack of the same set. (A fun pack holds three cards.) */
+const OTHER_PACK = /\b(power[\s-]*up|hanger|promo(?:tion(?:al)?)?|event|winner|prize|tournament|topper|sample|demo|fun(?:\s+booster)?)\s+packs?\b/i;
 
-/** How many packs a title says it holds: "3 Booster Packs", "4 Pack", "(5 Packs)"; never the 17 of "BT17 Booster Pack". */
-const PACKS = /(?<![\w/.-])(\d{1,3})\s*[x-]?\s*(?:(?:sealed|play|collector|draft|set|booster|sleeved)\s+){0,3}packs?\b/gi;
+/** How many packs a title says it holds: "3 Booster Packs", "4 Pack", "(5 Packs)", "2 Pk."; never the 17 of "BT17 Booster Pack". */
+const PACKS = /(?<![\w/.-])(\d{1,3})\s*[x-]?\s*(?:(?:sealed|play|collector|draft|set|booster|sleeved)\s+){0,3}(?:packs?|pks?)\b/gi;
 
 /** The same said as a count: "Booster Pack (24 Count)". (A pack's own cards are counted up to 15 or so.) */
 const PACK_COUNT = /(?<![\w/.-])(1[6-9]|[2-9]\d|\d{3})[\s-]*(?:ct|count)\b/gi;
@@ -146,6 +148,8 @@ export function notAsSold(name: string, title: string): string | null {
   // a box of its own.)
   const boxed = type === "Booster Pack" && !/\bbox\b|\bpromo\b/i.test(name) ? title.match(/\bpacks?\s+(?:display\s+)?box\b(?![\s-]*fresh)|\bbox\s+set\b/i) : null;
   if (boxed) return `holds more: ${boxed[0]}`;
+  // "Premium Checklane - Sealed Display Of 12" on the booster box's page: a display of blisters, the single packs that hang by a till.
+  if (/\bcheck[\s-]?lanes?\b/i.test(title) && !/\bcheck[\s-]?lanes?\b|\bblisters?\b/i.test(name)) return "another product: checklane";
   // One deck, tin or set: "Special Edition Booster Display Box" is a display of them. (A booster box is a display.)
   if (type !== "Booster Pack" && type !== "Booster Box" && type !== "Case" && /\bdisplay\b/i.test(title) && !/\bdisplay\b/i.test(name)) return "holds more: display";
   // A tin: "2022 Tin of the Pharaoh's Gods Booster Pack", "… 1st Ed English Pack" is the pack out of it. ("3 Booster Packs" and
@@ -177,7 +181,9 @@ export function notAsSold(name: string, title: string): string | null {
     if (foil && plainOne.test(name)) return "finish: foil";
     if (plainOne.test(title) && !plainOne.test(name)) return "finish: not foil";
   }
-  const packs = [...title.replace(/([a-z])([A-Z])/g, "$1 $2").matchAll(PACKS)].map((m) => Number(m[1]));
+  const spaced = title.replace(/([a-z])([A-Z])/g, "$1 $2");
+  const said = [...spaced.matchAll(PACKS)];
+  const packs = said.map((m) => Number(m[1]));
   const counts = new Set((name.match(/\d+/g) ?? []).map(Number));
   // One pack is one pack ("2 … Booster Packs", "3 Booster Packs"), and a blister or a bundle holds several.
   if (type === "Booster Pack" && !/\bpacks\b|\bcase\b|\bdisplay\b|\bbox\b|\bblister\b|\bbundle\b/i.test(name)) {
@@ -194,7 +200,9 @@ export function notAsSold(name: string, title: string): string | null {
   }
   if (type === "Booster Box") {
     // A booster box of five packs or fewer is a shop's mini box (its name would say so), unless the title calls it a display.
-    if (!/\bmini\b/i.test(name) && !/\bdisplay\b/i.test(title) && packs.some((n) => n >= 1 && n <= 5 && !counts.has(n))) return "a mini box";
+    // ("Booster Box (+ 2pks)" is the box and two packs with it.)
+    const inBox = said.filter((m) => !/\+\s*$/.test(spaced.slice(0, m.index))).map((m) => Number(m[1]));
+    if (!/\bmini\b/i.test(name) && !/\bdisplay\b/i.test(title) && inBox.some((n) => n >= 1 && n <= 5 && !counts.has(n))) return "a mini box";
     const short = packs.find((n) => NO_FULL_BOX.has(n) && !counts.has(n));
     if (short) return `opened: ${short} packs`;
   }
