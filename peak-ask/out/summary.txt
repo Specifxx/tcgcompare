@@ -1,8 +1,2 @@
-rift og page 200 picture 200 JPEG 93495 0.1s HIT https://riftcompare.com/bd26/share.jpg
-lor og page 200 picture 200 JPEG 106187 0.3s HIT https://lorcanacompare.com/bd26/share.jpg
-swu og page 200 picture 200 JPEG 104315 0.3s HIT https://swucompare.com/bd26/share.jpg
-tcgp og page 200 picture 200 JPEG 107190 0.2s MISS https://tcgprices.app/bd26/share.jpg
-gun og page 200 picture 200 JPEG 106867 0.2s MISS https://gundamcompare.com/bd26/share.jpg
-fab og page 200 picture 200 JPEG 110097 0.2s MISS https://www.fabcompare.app/bd26/share.jpg
-cyb og page 200 picture 200 JPEG 334075 0.2s HIT https://cyberpunkcompare.com/opengraph-image.jpg
-op og page 200 picture 200 PNG 231811 0.2s HIT https://opcompare.app/opengraph-image.png
+cyb og page 200 picture 200 JPEG 92787 0.3s MISS https://cyberpunkcompare.com/bd26/share.jpg
+op og page 200 picture 200 JPEG 100842 0.3s MISS https://opcompare.app/bd26/share.jpg
