@@ -11,3 +11,4 @@ for(const l of readFileSync(process.env.GITHUB_WORKSPACE+"/peak-ask/list.txt","u
  await p.evaluate(()=>document.getElementById("prices")?.scrollIntoView());await p.waitForTimeout(900);await p.screenshot({path:`out/${n}-${k}2.jpg`,type:"jpeg",quality:70});L.push(`${n} ${k} ${r.status()} ${JSON.stringify(info)}`)}catch(e){L.push(`${n} ${k} ERR ${e.message.slice(0,120)}`)}await c.close()}}
 writeFileSync("out/info.txt",L.join("\n"));await b.close();
 // 1798251716
+// 1798251881
