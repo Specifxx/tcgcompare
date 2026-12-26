@@ -1,5 +1,6 @@
 import { CLICK_BAR_SCRIPT } from "@/lib/click-bar";
 import { SiteSponsorAds } from "@/components/advertise/SiteSponsorAds";
+import { KEEP_PAGE_SCRIPT } from "@/lib/keep-page";
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { SiteAnalytics } from "@/components/SiteAnalytics";
@@ -110,6 +111,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     // The boot scripts stamp data-theme and data-season on this element before React hydrates; React must not report that.
     <html lang="en" className={`${display.variable} ${sans.variable} ${mono.variable}`} data-festive={CHRISTMAS_FESTIVE_LAYER ? "on" : undefined} suppressHydrationWarning>
       <head>
+        {/* A script file that fails to load never blanks the page (lib/keep-page.ts): first, so it hears every failure. */}
+        <script dangerouslySetInnerHTML={{ __html: KEEP_PAGE_SCRIPT }} />
         {/* Address-bar search: lets a browser add this site as a search engine (lib/opensearch.ts). */}
         <link rel="search" type="application/opensearchdescription+xml" title="TCG Prices" href="/opensearch.xml" />
         {/* A thin bar from a click on a link to the next page (lib/click-bar.ts). */}

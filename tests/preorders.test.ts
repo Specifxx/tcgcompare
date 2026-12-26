@@ -64,9 +64,9 @@ test("a released set's pre-order page leaves the index once its set page is inde
   assert.equal(preorderDuplicatesSet(soon, () => true, today), false);
   assert.equal(preorderListing(out, () => true, today), "nobody", "a released set that repeats its indexed set page is for nobody");
   assert.equal(preorderIndexable(soon, () => true, today), true);
-  assert.equal(preorderIndexable({ ...soon, line: "op" }, () => false, today), false, "a game a sister site ranks for stays out, as its product and set pages do");
+  assert.equal(preorderIndexable({ ...soon, line: "lor" }, () => false, today), false, "a game a sister site ranks for stays out, as its product and set pages do");
   assert.equal(preorderListing(soon, () => true, today), "everyone");
-  assert.equal(preorderListing({ ...soon, line: "op" }, () => false, today), "not-google", "a sister game's page is held back from Google only");
+  assert.equal(preorderListing({ ...soon, line: "lor" }, () => false, today), "not-google", "a sister game's page is held back from Google only");
 });
 
 test("days until release", () => {
