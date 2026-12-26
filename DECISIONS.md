@@ -4418,6 +4418,18 @@ immediately enter the dashboard, and then within the dashboard, they have the op
   RiftCompare's `/api/sister-premium/plan` does the step and says which steps are open; a step it does not offer is not shown.
 - A Silver member sees the free top rows of the Gold tools, labelled so. Only shops' own prices and shop counts, as in the tools.
 
+## 2026-12-25: Product, set and guide pages: the photo leads
+
+Bill, 25 Dec: "Now we've got to focus on our other pages ... So yeah, we got to redesign all the other pages of our websites now
+that we got the homepage right."
+
+- **Product page.** The photo stands on a bright plate with a soft shadow, bigger on phones, and the price is the largest figure.
+- **Set page.** The header has no box; the set's own products are fanned beside its title when three have a photo. The quick-buy rows
+  carry larger photos.
+- **Guide page.** Its product photos sit on a light gradient instead of a grey box.
+- **Unchanged:** addresses, titles, headings, structured data, price tables, paid rows and their order, ads.
+- Styles are one block, `stage:start ... stage:end`, near the end of `globals.css`.
+
 ## 2026-12-25: A click answers at once
 
 Links are never fetched ahead (cost), so between a click and the new page nothing on the screen moved. Measured on the live site from
@@ -4435,6 +4447,23 @@ is already on `/boxing-day`; the guide answers the buying question instead, from
 and country (`lib/black-friday-check.ts`, tokens `{{study:blackfriday}}`, `{{study:blackfridayboxes}}`, `{{bf:US}}`). A gap of 40% or more
 is left out as a changed listing, and a game needs 15 products in a country. The shops' sale terms were read on their own pages on
 25 December and carry that date. The two pages link to each other.
+
+## 2026-12-23: One Piece products ask to be indexed here again
+
+The rule of 2026-11-18 holds a game back from Google while its sister ranks, and says to reverse a line when the sister stops. OP Compare
+stopped two days later: about 240 Google impressions a day on 19 November, 36 on the 20th, under 10 since, nearly all for its own name. So
+neither site was showing One Piece boxes to anyone.
+
+- `op` is off `SISTER_RANKED_LINES`. A One Piece product must still pass the normal gate (two stores in stock and a market price, or Search
+  Console already shows it), and its sets follow their products. Magic, Pokémon, Lorcana and Riftbound stay held back: their sisters rank.
+- This is no promise of a return: games we never held back fell here on 25 November too. It only stops us hiding these pages ourselves.
+- Undo: put `op` back, if OP Compare ranks again for its products.
+
+## 2026-12-25: One lost script file no longer blanks the page
+
+Google's live test of a DexCompare page (same engine, 25 Dec) came out as an empty `<body>`: two script files did not load and React wiped the page the
+server had sent. `lib/keep-page.ts`, an inline script first in `<head>`, keeps the page as sent when a `/_next/` script fails and puts it back if it is
+wiped. Every browser gets the same; it does nothing while nothing fails. Not proven to be why Google leaves our pages out. `tests/keep-page.test.ts`.
 
 ## 2026-12-26: AI assistants are told an unreleased set is a pre-order
 
