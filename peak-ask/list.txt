@@ -9,3 +9,5 @@ fab https://www.fabcompare.app/boxing-day
 cyb https://cyberpunkcompare.com/boxing-day
 op https://opcompare.app/boxing-day
 tcgp https://tcgprices.app/boxing-day
+war https://wargamecompare.com/boxing-day
+brick https://brickcompare.app/boxing-day
