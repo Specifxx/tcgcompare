@@ -4435,3 +4435,9 @@ is already on `/boxing-day`; the guide answers the buying question instead, from
 and country (`lib/black-friday-check.ts`, tokens `{{study:blackfriday}}`, `{{study:blackfridayboxes}}`, `{{bf:US}}`). A gap of 40% or more
 is left out as a changed listing, and a game needs 15 products in a country. The shops' sale terms were read on their own pages on
 25 December and carry that date. The two pages link to each other.
+
+## 2026-12-26: AI assistants are told an unreleased set is a pre-order
+
+The app inside ChatGPT and Claude has two tools. `get_sealed_prices` said every shop's price for a set that is not out is a pre-order
+(`priceOf` sees to it), but `search_sealed_products` read the summary file and repeated only what the shop's listing said, so Pokémon Flowing Fists
+(out 6 February 2027) came back as in stock today. The search now asks the set's release date too. `tests/mcp.test.ts`.
