@@ -4464,3 +4464,9 @@ neither site was showing One Piece boxes to anyone.
 Google's live test of a DexCompare page (same engine, 25 Dec) came out as an empty `<body>`: two script files did not load and React wiped the page the
 server had sent. `lib/keep-page.ts`, an inline script first in `<head>`, keeps the page as sent when a `/_next/` script fails and puts it back if it is
 wiped. Every browser gets the same; it does nothing while nothing fails. Not proven to be why Google leaves our pages out. `tests/keep-page.test.ts`.
+
+## 2026-12-26: AI assistants are told an unreleased set is a pre-order
+
+The app inside ChatGPT and Claude has two tools. `get_sealed_prices` said every shop's price for a set that is not out is a pre-order
+(`priceOf` sees to it), but `search_sealed_products` read the summary file and repeated only what the shop's listing said, so Pokémon Flowing Fists
+(out 6 February 2027) came back as in stock today. The search now asks the set's release date too. `tests/mcp.test.ts`.
