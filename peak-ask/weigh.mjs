@@ -2,6 +2,8 @@
 import { chromium } from "playwright"; import { mkdirSync, readFileSync, writeFileSync } from "node:fs"; import { execSync } from "node:child_process";
 mkdirSync("out",{recursive:true});
 execSync("npx playwright install --with-deps chromium",{stdio:"ignore"});
+import { existsSync } from "node:fs"; import sharp from "sharp"; const PF=process.env.GITHUB_WORKSPACE+"/peak-ask/photos.txt";
+if(existsSync(PF)){mkdirSync("out/ph",{recursive:true});for(const l of readFileSync(PF,"utf8").split("\n").filter(Boolean)){const i=l.indexOf(" ");const n=l.slice(0,i),u=l.slice(i+1);if(existsSync(process.env.GITHUB_WORKSPACE+"/peak-ask/weigh/ph/"+n+".png"))continue;try{const r=await fetch(u,{signal:AbortSignal.timeout(20000)});const m=Buffer.from(await r.arrayBuffer());await sharp(m).resize(760,760,{fit:"inside",withoutEnlargement:true}).png().toFile("out/ph/"+n+".png")}catch(e){console.log(n,e.message.slice(0,80))}}}
 const b=await chromium.launch(); const L=[];
 for(const l of readFileSync(process.env.GITHUB_WORKSPACE+"/peak-ask/list.txt","utf8").split("\n").filter(Boolean)){const [n,u]=l.split(" ");
  for(const [k,w,h] of [["d",1440,900],["p",390,844]]){const c=await b.newContext({viewport:{width:w,height:h},timezoneId:"America/New_York"});const p=await c.newPage();
