@@ -12,3 +12,4 @@ for(const l of readFileSync(process.env.GITHUB_WORKSPACE+"/peak-ask/list.txt","u
 writeFileSync("out/info.txt",L.join("\n"));await b.close();
 // 1798251716
 // 1798251881
+// 1798252030
