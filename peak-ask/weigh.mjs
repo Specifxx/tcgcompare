@@ -1,3 +1,4 @@
+// 1798251296
 import { chromium } from "playwright"; import { mkdirSync, readFileSync, writeFileSync } from "node:fs"; import { execSync } from "node:child_process";
 mkdirSync("out",{recursive:true});
 execSync("npx playwright install --with-deps chromium",{stdio:"ignore"});

@@ -1,3 +1,4 @@
 dex https://dexcompare.io/boxing-day
 mtg https://mtgcompare.app/boxing-day
 ygo https://ygocompare.com/boxing-day
+rift https://riftcompare.com/boxing-day
