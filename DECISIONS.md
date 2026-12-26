@@ -4511,3 +4511,14 @@ Lost Origin booster pack, a display of checklane blisters as the Chaos Rising bo
 of two products as the Destined Rivals booster bundle, and an event's basic-land kit as The Hobbit's prerelease pack. `ebay-title.ts` refuses the
 four kinds now ("Pk" and "Pks" are read as packs), each with its real title in `tests/ebay-title-sellers.test.ts`. "Booster Box (+ 2pks)" stays: it
 is the box, and two packs with it. The stored rows go at the next import.
+
+## 2026-12-26 · The phone header is one row, and Premium is one steady button
+
+Owner: "Premium is still super glitchy on mobile phones and also I don't want two rows for the header. Fix pls".
+
+- The header was already one row on a phone; only the button changes here.
+- What glitched: the button was a `<button>` until the account answered, then a wider link in its place, so it moved under the finger
+  and a tap in between was lost; and its panel was fixed inside a blurred header, which is the box such a child is placed in.
+- `PremiumMenu` is now ONE link for everyone, the same width before and after the account answers (this browser remembers the last
+  plan). For a visitor a tap opens the list; a member goes to the dashboard. A tap before the scripts arrive still leads there. The
+  list hangs from `<body>` and on a phone is a sheet under the header with its own scroll. `tests/premium-menu-phone.test.ts`.
