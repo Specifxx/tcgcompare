@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import type { ReactNode } from "react";
 import Link from "@/components/Link";
 import { SITE } from "@/site.config";
 import { canon } from "@/lib/site";
@@ -53,7 +54,8 @@ export function saleMetadata(slug: SaleSlug): Metadata {
   };
 }
 
-export function SaleSeasonPage({ slug }: { slug: SaleSlug }) {
+/** `lead` is a page's own opening with its own h1 (/boxing-day, components/boxing): it stands across the page in place of the plain header. */
+export function SaleSeasonPage({ slug, lead }: { slug: SaleSlug; lead?: ReactNode }) {
   const year = saleYear(slug, today());
   const markets = marketsFor(slug);
   const regions = listRegions(markets.map((m) => IN[m]));
@@ -69,54 +71,68 @@ export function SaleSeasonPage({ slug }: { slug: SaleSlug }) {
     : null;
 
   return (
-    <article className="flex max-w-4xl flex-col gap-8">
-      <header className="flex flex-col gap-2">
-        <h1 className="font-display text-3xl font-black">{SITE.gameShort} {saleHeading(slug, year)}</h1>
-        {/* Today's best first; what the day is stands at the end of the page (2026-12-22, lib/home-line.ts saleLine). */}
-        <p className="max-w-3xl text-muted" data-answer="">
-          <AnswerParts parts={saleLine(saleDeals(markets))} /> {saleWhen(slug, year)} Updated every day through the sales.
-        </p>
-        {open.length > 1 && (
-          <p className="flex flex-wrap gap-2 text-sm">
-            {open.map(({ m }) => (
-              <a key={m} className="chip" href={`#${m.toLowerCase()}`}>{IN[m].replace(/^the /, "")}</a>
-            ))}
+    <>
+      {lead}
+      <article className="flex max-w-4xl flex-col gap-8">
+        {lead ? (
+          <header className="mt-8 flex flex-col gap-3">
+            <h2 className="font-display text-3xl font-black">More deals today</h2>
+            <p className="flex flex-wrap gap-2 text-sm">
+              {open.map(({ m }) => (
+                <a key={m} className="chip" href={`#${m.toLowerCase()}`}>{IN[m].replace(/^the /, "")}</a>
+              ))}
+            </p>
+          </header>
+        ) : (
+          <header className="flex flex-col gap-2">
+            <h1 className="font-display text-3xl font-black">{SITE.gameShort} {saleHeading(slug, year)}</h1>
+            {/* Today's best first; what the day is stands at the end of the page (2026-12-22, lib/home-line.ts saleLine). */}
+            <p className="max-w-3xl text-muted" data-answer="">
+              <AnswerParts parts={saleLine(saleDeals(markets))} /> {saleWhen(slug, year)} Updated every day through the sales.
+            </p>
+            {open.length > 1 && (
+              <p className="flex flex-wrap gap-2 text-sm">
+                {open.map(({ m }) => (
+                  <a key={m} className="chip" href={`#${m.toLowerCase()}`}>{IN[m].replace(/^the /, "")}</a>
+                ))}
+              </p>
+            )}
+          </header>
+        )}
+
+        {push && <BoxingDayDeals push={push} market="all" deals={usDeals} total={usDeals.length} ads={cardAds({ limit: 10 })} search={adSearch()} grid={false} />}
+
+        <YourCountryFirst className="gap-8">
+          {open.map((c) => (
+            <MarketSection key={c.m} {...c} />
+          ))}
+          {quiet.length > 0 && (
+            <p className="text-sm text-muted">Nothing in stock is 10% under the other stores in {listRegions(quiet.map((c) => IN[c.m]))} today. This fills in as stores cut prices.</p>
+          )}
+        </YourCountryFirst>
+
+        <section className="card-surface flex flex-col gap-2 p-4 text-sm">
+          <h2 className="text-lg font-bold">How to read this</h2>
+          <p>
+            {saleIntro(slug, year, regions)} Rebuilt from each day&apos;s store prices{asOf ? ` (last updated ${asOf})` : ""}, so bookmark it: the same page updates every day through the sales.
           </p>
-        )}
-      </header>
-
-      {push && <BoxingDayDeals push={push} market="all" deals={usDeals} total={usDeals.length} ads={cardAds({ limit: 10 })} search={adSearch()} grid={false} />}
-
-      <YourCountryFirst className="gap-8">
-        {open.map((c) => (
-          <MarketSection key={c.m} {...c} />
-        ))}
-        {quiet.length > 0 && (
-          <p className="text-sm text-muted">Nothing in stock is 10% under the other stores in {listRegions(quiet.map((c) => IN[c.m]))} today. This fills in as stores cut prices.</p>
-        )}
-      </YourCountryFirst>
-
-      <section className="card-surface flex flex-col gap-2 p-4 text-sm">
-        <h2 className="text-lg font-bold">How to read this</h2>
-        <p>
-          {saleIntro(slug, year, regions)} Rebuilt from each day&apos;s store prices{asOf ? ` (last updated ${asOf})` : ""}, so bookmark it: the same page updates every day through the sales.
-        </p>
-        <p>
-          Every price is a store&apos;s in-stock item price before shipping, in that country&apos;s own currency, never converted. In each country we list
-          products whose cheapest store is at least 10% (and at most 45%: past that a listing is more likely the wrong product than a sale) under the middle price of three or more stores there. US prices are also compared with
-          TCGplayer&apos;s market price (8% to 60% under it). A US price that TCGplayer&apos;s own listing beats by more than 5% is left out. Stores only: eBay and Amazon are never counted as a store or a deal.
-        </p>
-        <p>
-          The products people open most come first, and nothing that is not out yet is listed. We only see what a store asks when we read its prices, so a sale can start or end between updates.
-          There are no &ldquo;was&rdquo; prices here: always check the price on the store&apos;s page before you buy.
-        </p>
-        <p>
-          {slug === "boxing-day" && <><Link className="link" href="/blog/boxing-day-tcg-deals-2026">Is it cheaper than Black Friday? →</Link> · </>}
-          <Link className="link" href="/black-friday">Black Friday deals →</Link> · <Link className="link" href="/tools/deal-finder">Deal Finder →</Link> ·{" "}
-          <Link className="link" href="/sealed">Every sealed product →</Link> · <Link className="link" href="/price-report">Monthly price report →</Link>
-        </p>
-      </section>
-    </article>
+          <p>
+            Every price is a store&apos;s in-stock item price before shipping, in that country&apos;s own currency, never converted. In each country we list
+            products whose cheapest store is at least 10% (and at most 45%: past that a listing is more likely the wrong product than a sale) under the middle price of three or more stores there. US prices are also compared with
+            TCGplayer&apos;s market price (8% to 60% under it). A US price that TCGplayer&apos;s own listing beats by more than 5% is left out. Stores only: eBay and Amazon are never counted as a store or a deal.
+          </p>
+          <p>
+            The products people open most come first, and nothing that is not out yet is listed. We only see what a store asks when we read its prices, so a sale can start or end between updates.
+            There are no &ldquo;was&rdquo; prices here: always check the price on the store&apos;s page before you buy.
+          </p>
+          <p>
+            {slug === "boxing-day" && <><Link className="link" href="/blog/boxing-day-tcg-deals-2026">Is it cheaper than Black Friday? →</Link> · </>}
+            <Link className="link" href="/black-friday">Black Friday deals →</Link> · <Link className="link" href="/tools/deal-finder">Deal Finder →</Link> ·{" "}
+            <Link className="link" href="/sealed">Every sealed product →</Link> · <Link className="link" href="/price-report">Monthly price report →</Link>
+          </p>
+        </section>
+      </article>
+    </>
   );
 }
 
