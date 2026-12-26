@@ -1,4 +1,3 @@
-dex og page 200 picture 200 JPEG 114115 0.2s MISS https://dexcompare.io/bd26/share.jpg
-mtg og page 200 picture 200 JPEG 100898 0.1s MISS https://mtgcompare.app/bd26/share.jpg
-ygo og page 200 picture 200 JPEG 106702 0.2s MISS https://ygocompare.com/bd26/share.jpg
-rift og page 200 picture 200 JPEG 323924 0.2s HIT https://riftcompare.com/opengraph-image.jpg
+rift og page 200 picture 200 JPEG 93495 0.2s MISS https://riftcompare.com/bd26/share.jpg
+lor og page 200 picture 200 JPEG 106187 0.2s MISS https://lorcanacompare.com/bd26/share.jpg
+swu og page 200 picture 200 JPEG 104315 0.2s MISS https://swucompare.com/bd26/share.jpg
