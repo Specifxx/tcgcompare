@@ -5,9 +5,10 @@ import Link from "@/components/Link";
 import { SITE } from "@/site.config";
 import { abs, canon } from "@/lib/site";
 import { lineBySlug } from "@/lib/lines";
-import { GAME_TYPE_MIN, typeHubIndexable, gameTypeHub, gameTypeHubs, hubItem } from "@/lib/game-hubs";
+import { typeHubListing, gameTypeHub, gameTypeHubs, hubItem } from "@/lib/game-hubs";
 import { typeHubDescription, typeHubTitleLadder } from "@/lib/hub-snippet";
 import { fitTitle } from "@/lib/seo-title";
+import { robotsFor } from "@/lib/robots-meta";
 import { storeName } from "@/lib/share";
 import { todayIso } from "@/lib/preorders";
 import { meta, setById } from "@/lib/data";
@@ -34,7 +35,7 @@ export function generateMetadata({ params }: { params: { slug: string; type: str
     title: fitTitle(typeHubTitleLadder(line.name, line.seo?.name ?? line.short, h.type, h.label, h.items.length)),
     description: typeHubDescription({ short: line.seo?.name ?? line.short, label: h.label, items: h.items.map(hubItem), stores: SITE.stores.length, today: todayIso(), storeName }),
     ...canon(`/games/${line.slug}/${h.slug}`),
-    ...(typeHubIndexable(line.id, h.items.length) ? {} : { robots: { index: false, follow: true } }),
+    ...robotsFor(typeHubListing(line.id, h.items.length, h.slug)),
   };
 }
 

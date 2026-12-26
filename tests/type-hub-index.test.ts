@@ -24,3 +24,21 @@ test("the cross-game tin hub stays out of Google; booster boxes stay in", async 
   assert.equal(sealedHubIndexable("tin"), false);
   assert.equal(sealedHubIndexable("booster-box"), true);
 });
+
+// Added 2026-12-26: about 540 products of these types had no list page.
+test("the types without a page until 26 Dec have one, held back from Google where a sister ranks or the hub mixes games", async () => {
+  const { sealedHubs, sealedHubListing, sealedHubIndexable, sealedHref } = await import("../src/lib/hubs");
+  const { typeHubListing } = await import("../src/lib/game-hubs");
+  const live = new Set(sealedHubs().map((h) => h.slug));
+  for (const [type, slug] of [["Elite Trainer Box", "elite-trainer-box"], ["Bundle", "bundle"], ["Commander Deck", "commander-deck"], ["Blister Pack", "blister-pack"]] as const) {
+    assert.ok(live.has(slug), slug);
+    assert.equal(sealedHref(type), `/sealed/${slug}`);
+    assert.equal(sealedHubListing(slug), "not-google");
+    assert.equal(sealedHubIndexable(slug), false, "and out of the sitemap");
+  }
+  assert.equal(typeHubListing("pkm", 69, "elite-trainer-box"), "not-google");
+  assert.equal(typeHubListing("mtg", 151, "commander-deck"), "not-google");
+  assert.equal(typeHubListing("ygo", 14, "blister-pack"), "everyone", "no sister in SISTER_RANKED_LINES");
+  assert.equal(typeHubListing("ygo", 2, "bundle"), "nobody", "thin");
+  assert.equal(typeHubListing("pkm", 40, "booster-box"), "everyone", "the older hubs are as they were");
+});
