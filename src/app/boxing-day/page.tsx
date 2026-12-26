@@ -14,7 +14,7 @@ import type { Market } from "@/lib/site-types";
 export const revalidate = 86400;
 
 const ITEMS = content.items as unknown as BoxingItem[];
-const PICTURE = { url: "/bd26/share.jpg", width: 1200, height: 630, alt: `${content.game} on Boxing Day: today against Black Friday` };
+const PICTURE = { url: "/bd26/link.jpg", width: 1200, height: 630, alt: `${content.game} on Boxing Day: today against Black Friday` };
 
 export const generateMetadata = (): Metadata => ({ ...saleMetadata("boxing-day"), ...canon("/boxing-day", PICTURE) });
 
