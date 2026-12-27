@@ -56,6 +56,47 @@ const countsIn = (s: string): Set<number> => {
   return out;
 };
 
+// The deck without its box ("LOOSE DECK [NO BOX]", US$5.36 on the Space-Time Showdown deck's page, "you will receive ONLY the sealed
+// deck without the outer box"): asked of decks only, a booster box "no box topper" is the box.
+const NO_BOX = /\bloose deck\b|\bboxless\b|\b(?:no|without(?: the)?)(?: outer)? box\b(?! ?(?:toppers?|damaged?|dents?|dings?)\b)/;
+// A box whose seal or carton the shop itself calls broken. "Rip or ship" and "no sealed displays" are not that.
+const DAMAGED = new RegExp(
+  [
+    "\\b(?:ripped|torn|damaged|broken|imperfect) (?:seal|shrink|wrap|shrink ?wrap)\\b",
+    "\\bseal (?:ripped|torn|broken|damaged)\\b",
+    "\\bbox ripped(?: \\d+)?$",
+    "\\b(?:damaged|imperfect|dented) (?:outer )?box\\b",
+    "\\bbox damaged\\b",
+    "\\bdented\\b",
+    "\\bdents? (?:and )?dings?\\b",
+    "\\bdings? (?:and )?dents?\\b",
+    "\\bflawed\\b",
+  ].join("|"),
+);
+// A booster box without its factory wrap ("Nihil Zero Munix Japanese Booster Box (No shrinkwrap)", £54 beside sealed boxes).
+const NO_WRAP = /\b(?:no|without) shrink(?: ?wrap)?\b/;
+// "No dents or dings", "not damaged": the shop says the box is sound.
+const FLAW = "(?:dents?|dings?|dented|flawed|damaged?|torn|ripped|broken)";
+const SOUND = new RegExp(`\\b(?:no|not|without)(?: any)? ${FLAW}\\b(?:(?: (?:or|and|nor))? ${FLAW}\\b)*`, "g");
+// Lorcana's card sleeves are named after a set and sold in a "65 pack": they sat under the set's booster pack (US$6.99, 2026-12-24).
+const SLEEVES = /\b(?:card|art) sleeves\b/;
+// A link the shop copied from another listing keeps that listing's words, so it proves nothing.
+const REUSED_LINK = /(?:^|-)(?:copy|copie|kopie|copia)(?:-|$)/;
+
+/** Not the sealed product as it leaves the factory, by the shop's own words: its title, or the link's words for a row without one.
+ *  A title is newer than its link ("...-ticket-only" is now the whole Build & Battle box), so with a title the link is not read. */
+function notAsSold(title: string, url: string, name: string): string | null {
+  // A Shopify link, another shop's link (its last part: "/producto/<name>/"), or a bare handle.
+  const slug = title ? "" : (url.match(/\/products?\/([^/?#]+)/) ?? url.match(/([^/?#]+)\/?(?:[?#].*)?$/))?.[1].toLowerCase() ?? "";
+  if (REUSED_LINK.test(slug)) return null;
+  const said = (title || slug).toLowerCase().replace(/[^a-z0-9]+/g, " ").replace(SOUND, " ").trim();
+  if (/\bdeck(?:s|sets?)?\b/.test(name) && !/\b(?:display|case)\b/.test(name) && NO_BOX.test(said)) return "no-box";
+  if (DAMAGED.test(said)) return "damaged";
+  if (NO_WRAP.test(said)) return "no-wrap";
+  if (/\bbooster pack\b/.test(name) && SLEEVES.test(said)) return "sleeves";
+  return null;
+}
+
 /** Lines whose catalogue is itself in another language (TCGplayer's Pokémon Japan): a "Japanese" listing is the product. */
 export const NATIVE_LANGUAGE_LINES = new Set(["pkj"]);
 
@@ -71,6 +112,8 @@ export function wrongProductReason(title: string, url: string, productName: stri
   if (/\bhalf\b/.test(words) && !/\bhalf\b/.test(name)) return "half-box";
   // "sinanju-lr-starter-deck-03-zeons-rush-single-card" (US$32 on the deck's page, 2026-12-23).
   if (/\bsingle[ -]card\b/.test(words) && !/\bsingle[ -]card\b/.test(name)) return "single-card";
+  const unsound = notAsSold(title, url, name);
+  if (unsound) return unsound;
   if (!/\bbooster box\b/.test(name) || /\b(display|trainer|bundle|case|tin|collection|deck|jumpstart|starter)\b/.test(name)) return null;
   const listed = countsIn(words);
   if (!listed.size) return null;

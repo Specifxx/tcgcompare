@@ -17,13 +17,14 @@ const CATALOGUE: [string, string, string, ...string[]][] = [
   ["pkm", "Trick or Trade BOOster Bundle 2024", "TTBB24", "Trick or Trade BOOster Bundle 2024 (120 ct)"],
   ["pkm", "SV: Prismatic Evolutions", "PRE", "Prismatic Evolutions 2-Pack Blister [Eevee]"],
   ["pkm", "SV09: Journey Together", "JTG", "Journey Together Booster Box", "Journey Together Enhanced Booster Box"],
-  ["pkm", "SV10: Destined Rivals", "DRI", "Destined Rivals Half Booster Box", "Destined Rivals Booster Box Case", "Destined Rivals Booster Box"],
+  ["pkm", "SV10: Destined Rivals", "DRI", "Destined Rivals Half Booster Box", "Destined Rivals Booster Box Case", "Destined Rivals Booster Box", "Destined Rivals Booster Bundle"],
   ["pkm", "ME01: Mega Evolution", "MEG", "Mega Evolution Single Pack Blister [Drifloon]", "Mega Evolution Single Pack Blister [Drifblim", "Mega Evolution Elite Trainer Box [Mega Gardevoir]", "Mega Evolution Elite Trainer Box [Mega Lucario]"],
   ["pkm", "ME02: Phantasmal Flames", "PFL", "Phantasmal Flames 3 Pack Blister [Weavile]", "Phantasmal Flames 3 Pack Blister [Sneasel]"],
   ["pkm", "ME: Ascended Heroes", "ASC", "Ascended Heroes Pokemon Center Elite Trainer Box (Exclusive)", "Ascended Heroes Focused Fighters Premium Collection (Sam's Club)", "Ascended Heroes Elite Trainer Box"],
   ["pkm", "First Partner Collection 2026", "first-partner-collection-2026", "First Partner Collection 2026 Series 3 Booster Pack"],
-  ["pkm", "ME03: Perfect Order", "POR", "Perfect Order Booster Box", "Perfect Order Elite Trainer Box"],
-  ["pkm", "ME04: Chaos Rising", "CRI", "Chaos Rising Elite Trainer Box Case"],
+  ["pkm", "ME03: Perfect Order", "POR", "Perfect Order Booster Box", "Perfect Order Elite Trainer Box", "Perfect Order Fun Pack"],
+  ["pkm", "ME04: Chaos Rising", "CRI", "Chaos Rising Elite Trainer Box Case", "Chaos Rising Booster Box", "Chaos Rising Premium Checklane Blister [Flygon Line]"],
+  ["pkm", "ME05: Pitch Black", "PBL", "Pitch Black Booster Pack"],
   ["pkm", "ME: 30th Celebration", "30C", "30th Celebration Booster Bundle"],
   ["pkj", "SV1a: Triplet Beat", "SV1a", "Triple Beat Booster Box"],
   ["pkj", "SV2a: Pokemon Card 151", "SV2a", "Pokemon Card 151 Booster Box"],
@@ -53,6 +54,7 @@ const CATALOGUE: [string, string, string, ...string[]][] = [
   ["mtg", "Marvel Super Heroes", "MSH", "Marvel Super Heroes - Beginner Box"],
   ["mtg", "Commander: Marvel Super Heroes", "MSC", "Marvel Super Heroes Commander Deck - Doom Prevails (Collector's Edition)", "Marvel Super Heroes Commander Deck - Doom Prevails"],
   ["mtg", "Star Trek", "TRK", "Star Trek - Collector Booster Display"],
+  ["mtg", "The Hobbit", "HOB", "The Hobbit - Prerelease Pack"],
   ["mtg", "Commander: Star Trek", "TRC", "Star Trek Commander Deck - Landing Party (Collector's Edition)", "Star Trek Commander Deck - Landing Party"],
   ["op", "OP01: Romance Dawn", "OP01", "Romance Dawn - Booster Box (Wave 1 - Blue)"],
   ["op", "OP04: Kingdoms of Intrigue", "OP04", "Kingdoms of Intrigue - Booster Box"],
@@ -106,6 +108,7 @@ const CATALOGUE: [string, string, string, ...string[]][] = [
   ["cfv", "DZ-TB02: Touken Ranbu Online", "DZ-TB02", "Touken Ranbu Booster Box"],
   ["cfv", "DZ-TB01: Future Card Buddyfight", "DZ-TB01"],
   ["ws", "[OSHI NO KO] Vol.2", "OSK", "[OSHI NO KO] Vol. 2 Booster Box"],
+  ["dbs", "Saiyan Showdown", "DBS-B15", "Saiyan Showdown Booster Box"],
 ];
 const sets: SetInfo[] = CATALOGUE.map(([line, name, code], i) => ({ id: i + 1, line, name, code, slug: String(i + 1), releasedOn: null, productCount: 1, upcoming: false }));
 const products: Product[] = CATALOGUE.flatMap(([, , , ...names], i) => names.map((name) => ({ setId: i + 1, name }))).map((p, i) => ({ id: i + 1, slug: "", kind: "sealed", number: null, rarity: null, attrs: {}, sealedType: "x", image: null, tcgUrl: "", printings: [], ...p }));
@@ -179,6 +182,10 @@ const RIGHT: [string, string][] = [
   ["2025 Convention Exclusive Promo Pack", "Star Wars Unlimited  2025 Convention Exclusive Promo Pack Box SEALED!^"],
   ["Pokemon GO Mini Tin [Pikachu]", "Pokémon Trading Card Game Pokémon GO Mini Tin Booster Pack Sealed Pikachu"],
   ["2019 Gold Sarcophagus Tin", "Yu-Gi-Oh! - 2019 Gold Sarcophagus Mega Tin 1st Edition - Factory Sealed"],
+  // Read on 26 Dec 2026: two packs given with a box, and the kinds the new rules below must leave alone on their own pages.
+  ["Saiyan Showdown Booster Box", "🔴 Dragon Ball Super Card Game Saiyan Showdown B15 Sealed Booster Box (+ 2pks)🔴"],
+  ["Chaos Rising Premium Checklane Blister [Flygon Line]", "Pokémon TCG Chaos Rising Premium Checklane Blister Flygon Line Sealed Promo New"],
+  ["Perfect Order Fun Pack", "1 Pokemon perfect order fun pack"],
 ];
 
 const WRONG: [string, string][] = [
@@ -235,6 +242,12 @@ const WRONG: [string, string][] = [
   ["Touken Ranbu Booster Box", "Cardfight!! Vanguard G-TB01 Touken Ranbu Online English Booster Box "],
   ["Disney Lorcana: Fabled Booster Box", "Disney Lorcana Fabled Booster Box 24 Sealed Booster Packs Brazil Version"],
   ["[OSHI NO KO] Vol. 2 Booster Box", "Bushiroad Oshi no Ko Clear Card Vol.2 Booster Box New! US Seller! Fast Ship!"],
+  // First rows read on 26 Dec 2026: the three-card pack, a display of blisters, a seller's own bundle, an event's basic lands.
+  ["Lost Origin Booster Pack", "Pokemon TCG: Sword & Shield - Lost Origin Fun Booster Pack"],
+  ["Pitch Black Booster Pack", "Pokémon TCG Mega Evolution Pitch Black Fun Pack Foil 3 Cards English Brand New"],
+  ["Chaos Rising Booster Box", "Pokemon TCG : ME04 Mega Chaos Rising Premium Checklane - Sealed Display Of 12"],
+  ["Destined Rivals Booster Bundle", "(2 Pk. Bundle) Pokemon 1st PARTNER ILL. COL. SERIES 3 & DESTINED RIVALS 3 PK...."],
+  ["The Hobbit - Prerelease Pack", "Unopened 2026 MTG The Hobbit Prerelease Land Kit Sealed Free Ship & Tracked"],
 ];
 
 test("a seller's own words for a product are read as that product", () => {

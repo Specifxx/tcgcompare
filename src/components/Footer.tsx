@@ -86,7 +86,7 @@ export function Footer() {
               never a prompt. */}
           {SITE.instagram && <p className="mt-3 text-xs text-muted">
             <a href={SITE.instagram} rel="noopener" className="font-semibold text-ink underline decoration-line underline-offset-2 hover:decoration-ink">
-              Follow @tcgprices.app on Instagram
+              Follow @riftcompare on Instagram
             </a>
             : prices, releases and giveaways for every card game.
           </p>}

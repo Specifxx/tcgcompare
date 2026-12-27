@@ -8,6 +8,7 @@ import { rankProducts } from "@/lib/home-demand";
 import { LINES, lineById } from "@/lib/lines";
 import { ProductTile, tileView } from "@/components/ProductTile";
 import { TileList } from "@/components/TileList";
+import { packTile } from "@/lib/tile-pack";
 import { ListControls, type LcGame, type LcSet } from "@/components/ListControls";
 
 /** How far the cheapest in-stock US store sits under TCGplayer's market price, in whole percent (0 when not under). */
@@ -38,13 +39,13 @@ export function FilterGrid({ items, id = "lc-grid", first = 40, games = false, n
     .map(({ id, name, n }) => ({ id, name, n }));
   // A short list needs no bar: nothing to filter, nothing folded.
   if (ranked.length <= 12)
-    return <div className="pc-grid">{ranked.map((p, i) => <ProductTile key={p.id} p={p} eager={i < 4} />)}</div>;
+    return <div className="wall pc-grid">{ranked.map((p, i) => <ProductTile key={p.id} p={p} eager={i < 4} />)}</div>;
   return (
     <div className="lc-wrap">
       <noscript><style>{`.lc-x{display:flex!important}.lc{display:none!important}`}</style></noscript>
       <ListControls target={id} total={ranked.length} games={gameList} sets={setList.length > 1 ? setList : []} first={first} noun={noun} />
-      <div id={id} className="pc-grid lc-grid">
-        <TileList tiles={ranked.map((p, i) => tileView({ p, lc: lcData(p), folded: i >= first || undefined, eager: i < 4 || undefined }))} />
+      <div id={id} className="wall pc-grid lc-grid">
+        <TileList first={first} tiles={ranked.map((p) => packTile(tileView({ p, lc: lcData(p) })))} />
       </div>
     </div>
   );

@@ -160,13 +160,15 @@ on `main` and ride the next import. Previews are off.
 **A shop window, light by default (owner, 2026-11-28: "it should look more like a store, similar to how TCG Player structures
 their homepage"; DECISIONS.md).** The logo is the hand of cards (`public/icon.svg`: three flat outlined cards, red, yellow and
 blue, a small price tag in the front one; the owner picked it from six options), never TCGplayer's own mark. Under the header a dark
-game bar (`GameBar.tsx`, md up; chips under the hero on a phone). The home page: a dark banner hero with the headline, the search
-and Penny, and today's three most-opened products beside them from lg up (`home/Store.tsx`, `home/Showcase.tsx`); two feature
+game bar (`GameBar.tsx`, md up; chips under the hero on a phone). The home page: a hero that fills the screen (owner, 2026-12-25;
+DECISIONS.md): the headline, the search, the most-opened product of up to five games as a hand of cards that opens as you scroll
+(`home/Store.tsx`, `home/HeroHand.tsx`, `lib/hero-hand.ts`) and the ways in; its light and every scroll motion are the one
+`show:start ... show:end` block of `globals.css` (transforms only, nothing fades in, all off for reduced motion); then two feature
 banners (the release on pre-order, today's deals); rows of products (best sellers first, booster boxes, pre-orders, deals, the
 newest set), each a kicker, a title and "See all"; every game; one ad block (never in the hero); the guides folded; the questions.
 Type: Archivo for words, IBM Plex Mono for figures (no Geist). Brand blue `#2457e0`, the logo's red and yellow only as accents.
 The `store` block at the end of `globals.css` draws it; `tests/minimal-look.test.ts` pins the order. Keep the earlier rules that
-still hold: no glows, glass or gradient words, no layout shift, nothing that blurs or rises in on scroll, no row ever marked the
+still hold: no gradient words, no layout shift, nothing hidden until you scroll to it, no solid red block, no row ever marked the
 cheapest, one prompt per visit, and check every change at phone width.
 
 ## Guide and blog thumbnails: a real product photo, always (owner, 2026-12-18)

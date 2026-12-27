@@ -30,7 +30,7 @@ const CDN_CACHE = "public, s-maxage=86400, stale-while-revalidate=86400";
 // crawler's first or daily visit to a card nobody else opens. Its price is the day's TCGplayer market price, so three days is the
 // longest a copy can show an older one (owner, 2026-12-22: Vercel spend over the US$6 cap).
 const CDN_SINGLES_CARD = "public, s-maxage=259200, stale-while-revalidate=86400";
-const CDN_PAGES = ["/singles", "/singles/scan", "/singles/sell", "/singles/sell/list", "/singles/sitemap.xml", "/singles/sitemaps/:file", "/singles/:game", "/singles/:game/:set", "/card/:slug", "/sets/:slug", "/sealed/:type", "/games/:slug", "/games/:slug/:type", "/preorders/:slug", "/stores/:key", "/drops/:id", "/data/reports/:id", "/tools/is-this-a-good-price/:slug"];
+const CDN_PAGES = ["/premium/:tool", "/singles", "/singles/scan", "/singles/sell", "/singles/sell/list", "/singles/sitemap.xml", "/singles/sitemaps/:file", "/singles/:game", "/singles/:game/:set", "/card/:slug", "/sets/:slug", "/sealed/:type", "/games/:slug", "/games/:slug/:type", "/preorders/:slug", "/stores/:key", "/drops/:id", "/data/reports/:id", "/tools/is-this-a-good-price/:slug"];
 
 // Sealed only (owner, 2026-11-06): the card hubs and card tools are gone; each old URL is a 301 to the nearest sealed
 // page, so links and search results keep working. A single card's own URL (/card/<slug>) is redirected by its page

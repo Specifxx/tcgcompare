@@ -8,8 +8,8 @@ import { join } from "node:path";
 const read = (p: string) => readFileSync(p, "utf8");
 const walk = (d: string): string[] => readdirSync(d).flatMap((f) => (statSync(join(d, f)).isDirectory() ? walk(join(d, f)) : [join(d, f)]));
 
-test("no page or component draws a photo with empty alt text (share images and the quick view aside)", () => {
-  for (const f of walk("src").filter((f) => /\.(tsx|ts)$/.test(f) && !f.includes("opengraph-image") && !f.endsWith("QuickView.tsx"))) {
+test("no page or component draws a photo with empty alt text (share images, the quick view and the decorative fan aside)", () => {
+  for (const f of walk("src").filter((f) => /\.(tsx|ts)$/.test(f) && !f.includes("opengraph-image") && !f.endsWith("QuickView.tsx") && !f.endsWith("list/PageFan.tsx"))) {
     assert.ok(!/<img[^>]*alt=""/.test(read(f)), f);
   }
 });
@@ -41,9 +41,9 @@ test("card pages with no price and no listing are kept out of the index", async 
   assert.equal(cardIndexable(card, sig(0, 0, { anyPrice: true }), { upcoming: true }), false); // an upcoming set earns no exception
   assert.equal(cardIndexable(card, sig(0, 0, { searchShown: true, tcgPrice: false }), live), true); // Search Console already shows it
   assert.equal(cardIndexable({ kind: "sealed", sealedType: "Insert" }, sig(3), live), false);
-  // A game whose own site carries the same products is live and noindex here (2026-12-20); Bandai's merged games, YGO and Gundam stay indexable (2026-12-23).
-  for (const line of ["mtg", "pkm", "pkj", "op", "lor", "rb", "cp", "fab", "swu"]) assert.equal(cardIndexable(card, sig(5, 9), { upcoming: false, line }), false, line);
-  for (const line of ["ua", "fw", "dg", "ygo", "gun"]) assert.equal(cardIndexable(card, sig(5, 9), { upcoming: false, line }), true, line);
+  // A game on the list is live and noindex here (2026-11-18, 2026-12-20/23); OP, YGO, Gundam and Bandai's merged games stay indexable.
+  for (const line of ["mtg", "pkm", "pkj", "lor", "rb", "cp", "fab", "swu"]) assert.equal(cardIndexable(card, sig(5, 9), { upcoming: false, line }), false, line);
+  for (const line of ["op", "ygo", "gun", "ua", "fw", "dg"]) assert.equal(cardIndexable(card, sig(5, 9), { upcoming: false, line }), true, line);
   const { isFresh } = await import("../src/lib/indexing");
   const now = Date.UTC(2026, 10, 17);
   assert.equal(isFresh("2026-11-04T00:00:00Z", now), true);

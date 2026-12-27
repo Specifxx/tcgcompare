@@ -32,7 +32,7 @@ test("the sitemap lists only indexable sets", () => {
 test("games whose own site carries the same products are noindex here (owner's cards, 2026-12-20 and 2026-12-23)", () => {
   // SWUCompare and FabCompare copy this site's swu/fab pages one for one; Cyberpunk Compare carries the same sealed products.
   // YGO and Gundam stay indexable: their own sites get about one Google impression a day (2026-12-23).
-  for (const line of ["mtg", "pkm", "pkj", "op", "lor", "rb", "cp", "swu", "fab"]) assert.ok(SISTER_RANKED_LINES.has(line), line);
+  for (const line of ["mtg", "pkm", "pkj", "lor", "rb", "cp", "swu", "fab"]) assert.ok(SISTER_RANKED_LINES.has(line), line);
   for (const line of ["ua", "dg", "fw"]) assert.ok(!SISTER_RANKED_LINES.has(line), `${line} merged into this site and stays indexable`);
-  for (const line of ["ygo", "gun"]) assert.ok(!SISTER_RANKED_LINES.has(line), `${line} stays in Google here (owner, 2026-12-23)`);
+  for (const line of ["ygo", "gun", "op"]) assert.ok(!SISTER_RANKED_LINES.has(line), `${line} stays in Google here (2026-12-23)`);
 });

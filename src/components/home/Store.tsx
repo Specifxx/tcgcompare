@@ -2,18 +2,24 @@ import Link from "@/components/Link";
 import type { ReactNode } from "react";
 
 // The home page as a shop window (owner, 2026-11-28: "it should look more like a store, similar to how TCG Player structures their
-// homepage"; DECISIONS.md). A banner hero with the words and the search on one side and today's most-opened products on the other,
+// homepage"; DECISIONS.md). A full-screen hero with the words, the search and today's most-opened products,
 // then wide feature banners, then rows of products, each with a kicker, a title and "See all". Server components; the prices inside
-// are the existing market-picking islands (Showcase, SealedShelf, DealGrid).
+// are the existing market-picking islands (HeroHand, SealedShelf, DealGrid).
 
-/** The banner hero: words and search left, `aside` (the product window) right from lg up. */
-export function StoreHero({ children, aside }: { children: ReactNode; aside?: ReactNode }) {
+/**
+ * The hero: ONE FULL SCREEN (owner, 2026-12-25: "just one massive screen, and it filled up the entire screen"; DECISIONS.md). The words and
+ * the search on a lit stage, `hand` (today's most-opened products, HeroHand) under them, `ways` as a glass bar over its foot.
+ */
+export function StoreHero({ children, hand, ways }: { children?: ReactNode; hand?: ReactNode; ways?: ReactNode }) {
   return (
-    <section className="hero store-hero">
-      <div className="store-hero-in">
-        <div className="store-hero-copy">{children}</div>
-        {aside && <div className="store-hero-aside">{aside}</div>}
+    <section className="hero hero-full">
+      <div className="show-stage" aria-hidden="true">
+        <div className="show-beam" />
+        <div className="show-floor" />
       </div>
+      <div className="hero-in">{children}</div>
+      {hand}
+      {ways}
     </section>
   );
 }

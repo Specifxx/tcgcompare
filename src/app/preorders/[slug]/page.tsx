@@ -3,9 +3,10 @@ import Link from "@/components/Link";
 import { notFound, permanentRedirect } from "next/navigation";
 import { SITE } from "@/site.config";
 import { canon, abs } from "@/lib/site";
-import { byValue, meta, priceOf, productsInSet, refCents, setBySlug } from "@/lib/data";
+import { byValue, meta, priceOf, productsInSet, refCents, setBySlug, setIndexable } from "@/lib/data";
 import { preorderSetList, sealedInSet, setAnswerInput } from "@/lib/hubs";
-import { daysUntil, isPreorder, longDate, preorderPath, preorderTitleCandidates } from "@/lib/preorders";
+import { daysUntil, isPreorder, longDate, preorderListing, preorderPath, preorderTitleCandidates } from "@/lib/preorders";
+import { robotsFor } from "@/lib/robots-meta";
 import { fitTitle } from "@/lib/seo-title";
 import { postsAbout } from "@/lib/posts";
 import { PREORDER_COPY } from "@/content/preorders";
@@ -55,12 +56,18 @@ export function generateMetadata({ params }: { params: { slug: string } }): Meta
   const s = setBySlug(params.slug);
   if (!s) return {};
   const pre = isPreorder(s);
-  const title = fitTitle(preorderTitleCandidates(s.name, pre));
+  const title = fitTitle(preorderTitleCandidates(s, pre));
   const description = pre
     ? `${s.name} pre-order prices: booster boxes, packs and sealed from every ${SITE.gameShort} store we track, cheapest first, in your currency. Out ${longDate(s.releasedOn)}.`
     : `${s.name} booster box and sealed prices from every ${SITE.gameShort} store we track, in-stock first, in your currency, updated daily. Released ${longDate(s.releasedOn)}.`;
   const path = preorderPath(s);
-  return { title, description, ...canon(path), openGraph: { ...canon(path).openGraph, title: title.absolute, description } };
+  return {
+    title,
+    description,
+    ...canon(path),
+    openGraph: { ...canon(path).openGraph, title: title.absolute, description },
+    ...robotsFor(preorderListing(s, setIndexable)),
+  };
 }
 
 export default function PreorderRelease({ params }: { params: { slug: string } }) {

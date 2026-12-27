@@ -19,7 +19,7 @@ import type { KitAdTile } from "@/lib/kits";
 import { ebaySearchUrl, goHref } from "@/lib/affiliate";
 import { money } from "@/lib/format";
 import { INLINE_H, inlineReady, pickInline } from "@/lib/inline-ads";
-import { tcgAdPrice, TCG_FX_NOTE } from "@/lib/ad-price";
+import { tcgAdPrice, TCG_USD_NOTE } from "@/lib/ad-price";
 import { useMarket } from "./ClientPrefs";
 import { PhoneTcgAds } from "./PhoneTcgAds";
 
@@ -37,7 +37,9 @@ const WORD = "block h-4 truncate text-[10px] font-semibold uppercase leading-4 t
 /** OFF since 2026-12-03 (owner: "remove any of the other ads that aren't getting clicks"): under the bar of 2 clicks per 100 viewers or A$20 a week outside a sale. DECISIONS.md, 2026-12-03. */
 export const INLINE_ADS_ON = false;
 
-export function InlineAds(props: { ads?: CardAds; search?: InlineSearch; kit?: KitAdTile[]; page: string }) {
+export function InlineAds(props: { ads?: CardAds; search?: InlineSearch; kit?: KitAdTile[]; page: string; boxing?: boolean }) {
+  // The Boxing Day block (owner, 2026-12-25: "more ads … we dont want to miss it") draws its tiles while the other mounts stay off.
+  if (props.boxing) return <InlineAdsOn {...props} />;
   // Off on every width since 2026-12-03; under the rails' width the phone TCGplayer strip takes its place (owner, 2026-12-08).
   if (!INLINE_ADS_ON) return props.kit ? null : <PhoneTcgAds page={props.page} allUrl={props.search?.tcgplayerUrl} />;
   return <InlineAdsOn {...props} />;
@@ -45,7 +47,7 @@ export function InlineAds(props: { ads?: CardAds; search?: InlineSearch; kit?: K
 
 function InlineAdsOn({ ads, search, kit, page }: { ads?: CardAds; search?: InlineSearch; kit?: KitAdTile[]; page: string }) {
   useEffect(() => applyAdLook(), []);
-  const { market, fx } = useMarket();
+  const { market } = useMarket();
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
   if (!inlineReady(ads, kit)) return null;
@@ -71,11 +73,11 @@ function InlineAdsOn({ ads, search, kit, page }: { ads?: CardAds; search?: Inlin
           {hasTcg && <AllLink href={tcgAll}>All on TCGplayer →</AllLink>}
         </>
       }
-      note={`Ad: ${SITE.name} may earn a commission from ${hasEbay && hasTcg ? "eBay and TCGplayer" : hasEbay ? "eBay" : "TCGplayer"} purchases, at no cost to you.${hasEbay && ebayMarket !== market ? " eBay tiles from eBay US." : ""}${hasTcg && !us ? ` ${TCG_FX_NOTE}` : ""}`}
+      note={`Ad: ${SITE.name} may earn a commission from ${hasEbay && hasTcg ? "eBay and TCGplayer" : hasEbay ? "eBay" : "TCGplayer"} purchases, at no cost to you.${hasEbay && ebayMarket !== market ? " eBay tiles from eBay US." : ""}${hasTcg && !us ? ` ${TCG_USD_NOTE}` : ""}`}
     >
       {tiles.map(({ source, tile: t }) => {
         const ebay = source === "ebay";
-        const price = ebay ? money(t.cents, t.currency) : tcgAdPrice(t.cents, market, fx);
+        const price = ebay ? money(t.cents, t.currency) : tcgAdPrice(t.cents, market);
         const href = ebay
           ? goHref({ url: t.url, source: "ebay", market: ebayMarket }, t.id, `${page}-inline-ebay`)
           : goHref({ url: t.url, source: "tcgplayer", market: "US" }, t.id, `${page}-inline-tcg`);

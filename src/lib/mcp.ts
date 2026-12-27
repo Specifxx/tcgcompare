@@ -11,6 +11,7 @@
 import { SITE } from "@/site.config";
 import { meta, priceOf, productBySlug, productById, products, setById, summaryOf } from "./data";
 import { cheapestStoreOffers, topStoreOffers } from "./extension-feed";
+import { isPreorder } from "./preorders";
 import { SITE_URL } from "./site";
 import { CURRENCY, MARKETS, type Market, type Product } from "./site-types";
 import { tokens } from "./slug";
@@ -116,6 +117,7 @@ export function searchSealed(args: Json) {
   hits.sort((a, b) => b.score - a.score);
   const results = hits.slice(0, limit).map(({ p }) => {
     const set = setById(p.setId);
+    // A set that is not out yet is a pre-order at every store, whatever the shop's own listing says (as priceOf does for get_sealed_prices).
     const best = cheapestStoreOffers(summaryOf(p.id).best)[market];
     return {
       name: p.name,
@@ -125,7 +127,7 @@ export function searchSealed(args: Json) {
       game: gameName(set?.line),
       releasedOn: set?.releasedOn ?? null,
       page: pageOf(p),
-      cheapestInStock: best ? { price: amount(best.cents), currency: CURRENCY[market], store: storeName(best.source), preorder: !!best.preorder } : null,
+      cheapestInStock: best ? { price: amount(best.cents), currency: CURRENCY[market], store: storeName(best.source), preorder: !!best.preorder || (!!set && isPreorder(set)) } : null,
     };
   });
   return { market, pricesReadAt: meta()?.updatedAt ?? null, results };

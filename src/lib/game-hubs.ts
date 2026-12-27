@@ -5,7 +5,9 @@ import { byValue, products, refCents, setById, sets, summaryOf } from "@/lib/dat
 import { shortName } from "@/lib/names";
 import type { HubItem } from "@/lib/hub-snippet";
 import { LINES } from "@/lib/lines";
-import { SEALED_ORDER, SEALED_PLURAL } from "@/lib/hubs";
+import { NOT_GOOGLE_SEALED_HUBS, SEALED_ORDER, SEALED_PLURAL } from "@/lib/hubs";
+import { SISTER_RANKED_LINES } from "@/lib/indexing";
+import type { Listing } from "@/lib/robots-meta";
 import { slugify } from "@/lib/slug";
 
 /** A product as the hub snippets read it (lib/hub-snippet.ts): its name, type, release, TCGplayer market and best offers. */
@@ -74,8 +76,15 @@ export const GAME_TYPE_MIN = 3;
  *  44 impressions, position 39.8, 0 clicks, verdict noindex). Kept as the switch for any game whose type hubs rank past page 3. */
 export const NOINDEX_TYPE_HUB_LINES: ReadonlySet<string> = new Set<string>(["cfv"]);
 
-/** A type hub is indexed and in the sitemap only with GAME_TYPE_MIN products and not on a game in NOINDEX_TYPE_HUB_LINES. */
-export const typeHubIndexable = (lineId: string, items: number): boolean => items >= GAME_TYPE_MIN && !NOINDEX_TYPE_HUB_LINES.has(lineId);
+/** Who a game's type hub asks to list it. The types added on 26 Dec 2026 (NOT_GOOGLE_SEALED_HUBS) stay out of Google for a game a sister
+ *  site ranks for (Pokémon's Elite Trainer Boxes are DexCompare's, Magic's Commander decks MTG Compare's). */
+export function typeHubListing(lineId: string, items: number, slug = ""): Listing {
+  if (items < GAME_TYPE_MIN || NOINDEX_TYPE_HUB_LINES.has(lineId)) return "nobody";
+  return NOT_GOOGLE_SEALED_HUBS.has(slug) && SISTER_RANKED_LINES.has(lineId) ? "not-google" : "everyone";
+}
+
+/** A type hub is in Google and in the sitemap only with GAME_TYPE_MIN products, off NOINDEX_TYPE_HUB_LINES, and not held back above. */
+export const typeHubIndexable = (lineId: string, items: number, slug = ""): boolean => typeHubListing(lineId, items, slug) === "everyone";
 export interface GameTypeHub { slug: string; label: string; type: string; items: Product[] }
 
 const typeMemo = new Map<string, GameTypeHub[]>();

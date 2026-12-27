@@ -21,7 +21,7 @@ test("the shell is one header row over one centred column: no sidebar, no ad in 
   assert.match(layout, /<DockAds /);
   assert.doesNotMatch(layout, /sidenav-w|fonts\.googleapis/);
   // One line under the header at most: the sale's strip in its season, else the release on pre-order (its link is in the Deals menu).
-  assert.match(layout, /\{holidayNav\(\) \? <HolidayStrip \/> : <PreorderStrip \/>\}/);
+  assert.match(layout, /\{holidayNav\(\) \|\| offerBarSeason\(\) \? <HolidayStrip \/> : <PreorderStrip \/>\}/);
   const header = readFileSync("src/components/Header.tsx", "utf8");
   assert.match(header, /h-\[var\(--hdr\)\]/);
   assert.match(header, /<header className="hdr sticky top-0 /, "the header takes its line on scroll (globals.css .hdr)");

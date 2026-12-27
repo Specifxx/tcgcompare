@@ -2,6 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { handleRpc, resolveGame, searchSealed, sealedPrices, TOOLS } from "../src/lib/mcp";
+import { products, setById } from "../src/lib/data";
+import { isPreorder } from "../src/lib/preorders";
 import { SITE_URL } from "../src/lib/site";
 
 // The ChatGPT / Claude app (owner, 19 Dec 2026): read-only, store prices only, every link our own page.
@@ -66,4 +68,17 @@ test("game filter takes an id or a name, and refuses an unknown one", () => {
   assert.equal(resolveGame("zorblax"), undefined);
   const bad = handleRpc({ jsonrpc: "2.0", id: 9, method: "tools/call", params: { name: "search_sealed_products", arguments: { query: "box", game: "zorblax" } } }) as { result: { isError?: boolean } };
   assert.equal(bad.result.isError, true);
+});
+
+test("search calls every price of an unreleased set a pre-order, as get_sealed_prices does", (t) => {
+  const upcoming = products().filter((p) => p.kind === "sealed" && isPreorder(setById(p.setId)!));
+  let checked = 0;
+  for (const p of upcoming) {
+    const hit = searchSealed({ query: p.name, market: "US", limit: 20 }).results.find((x) => x.product === p.slug);
+    if (!hit?.cheapestInStock) continue;
+    checked++;
+    assert.equal(hit.cheapestInStock.preorder, true, p.name);
+    for (const s of sealedPrices({ product: p.slug, market: "US" })!.stores) assert.equal(s.preorder, true, p.name);
+  }
+  if (!checked) t.skip("no unreleased product has a US store price today");
 });

@@ -17,7 +17,7 @@ import type { AdTile } from "@/lib/card-ads";
 import { goHref } from "@/lib/affiliate";
 import { money } from "@/lib/format";
 import { usePathname } from "next/navigation";
-import { tcgAdPrice, TCG_FX_NOTE } from "@/lib/ad-price";
+import { tcgAdPrice, TCG_USD_NOTE } from "@/lib/ad-price";
 import { useMarket } from "./ClientPrefs";
 import { CORE_QUIET } from "@/lib/core-quiet";
 
@@ -44,7 +44,7 @@ export function phoneTcgTiles(tiles: AdTile[]): AdTile[] {
 export function PhoneTcgAds({ page, allUrl }: { page: string; allUrl?: string }) {
   const tiles = phoneTcgTiles(useContext(Ctx));
   const [narrow, setNarrow] = useState<boolean | null>(null);
-  const { market, fx } = useMarket();
+  const { market } = useMarket();
   useEffect(() => {
     if (document.documentElement.matches(".capacitor-native")) return setNarrow(false);
     const mq = window.matchMedia(`(min-width: ${PHONE_TCG_UNTIL}px)`);
@@ -58,7 +58,7 @@ export function PhoneTcgAds({ page, allUrl }: { page: string; allUrl?: string })
   const box = CORE_QUIET ? "phone-tcg-ads min-[1440px]:hidden" : "phone-tcg-ads max-md:hidden min-[1440px]:hidden"; // core-quiet: phones see this strip while the top strip is off
   if (narrow === null) return <div className={box} style={{ height: PHONE_TCG_H }} aria-hidden="true" />;
   const us = market === "US";
-  const price = (t: AdTile) => tcgAdPrice(t.cents, market, fx);
+  const price = (t: AdTile) => tcgAdPrice(t.cents, market);
   return (
     <aside data-ad="phone-tcg" aria-label="Ad: popular sealed on TCGplayer" className={`${box} flex min-w-0 flex-col overflow-hidden rounded-xl border border-line bg-surface p-3`} style={{ height: PHONE_TCG_H }}>
       <div className="flex h-10 shrink-0 items-center justify-between gap-3">
@@ -67,7 +67,7 @@ export function PhoneTcgAds({ page, allUrl }: { page: string; allUrl?: string })
             <span className="text-[10px] leading-3 text-muted">Ad</span>
             <span className="text-sm font-bold tracking-tight text-ink">Popular sealed on TCGplayer</span>
           </p>
-          <p className="truncate text-[11px] text-muted">Most popular first · TCGplayer{us ? " prices" : " · prices ≈ converted from US$"}</p>
+          <p className="truncate text-[11px] text-muted">Most popular first · TCGplayer{us ? " prices" : " · prices in US$"}</p>
         </div>
         {allUrl && (
           <a href={goHref({ url: allUrl, source: "tcgplayer", market: "US" }, undefined, `${page}-phone-tcg-all`)} rel="sponsored nofollow noopener" target="_blank" className="shrink-0 whitespace-nowrap rounded-full border border-line px-3 py-1.5 text-xs font-semibold text-ink hover:border-ink/40">
@@ -119,7 +119,7 @@ export function PhoneTopAd({ allUrl }: { allUrl?: string }) {
   const tiles = phoneTcgTiles(useContext(Ctx));
   const path = usePathname() || "/";
   const [phone, setPhone] = useState<boolean | null>(null);
-  const { market, fx } = useMarket();
+  const { market } = useMarket();
   useEffect(() => {
     if (document.documentElement.matches(".capacitor-native")) return setPhone(false);
     const mq = window.matchMedia("(max-width: 767px)");
@@ -135,13 +135,13 @@ export function PhoneTopAd({ allUrl }: { allUrl?: string }) {
   if (phone === null) return <div className={box} style={{ height: PHONE_TOP_H }} aria-hidden="true" />;
   const page = topPage(path);
   const us = market === "US";
-  const price = (t: AdTile) => tcgAdPrice(t.cents, market, fx);
+  const price = (t: AdTile) => tcgAdPrice(t.cents, market);
   return (
     <aside data-ad="phone-tcg-top" aria-label="Ad: popular sealed on TCGplayer" className={`${box} flex min-w-0 flex-col overflow-hidden rounded-xl border border-line bg-surface p-2`} style={{ height: PHONE_TOP_H }}>
       <div className="flex h-5 shrink-0 items-center gap-1.5">
         <span className="text-[10px] leading-3 text-muted">Ad</span>
         <span className="min-w-0 flex-1 truncate text-xs font-bold tracking-tight text-ink">
-          Popular sealed on TCGplayer{us ? null : <span className="font-normal text-muted"> · ≈ from US$</span>}
+          Popular sealed on TCGplayer{us ? null : <span className="font-normal text-muted"> · in US$</span>}
         </span>
         {allUrl && (
           <a href={goHref({ url: allUrl, source: "tcgplayer", market: "US" }, undefined, `${page}-phone-tcg-top-all`)} rel="sponsored nofollow noopener" target="_blank" className="shrink-0 whitespace-nowrap text-xs font-semibold text-ink hover:underline">

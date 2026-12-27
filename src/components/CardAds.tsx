@@ -10,7 +10,7 @@ import type { Market } from "@/lib/site-types";
 import type { AdTile, CardAds } from "@/lib/card-ads";
 import { ebaySearchUrl, goHref } from "@/lib/affiliate";
 import { money } from "@/lib/format";
-import { tcgAdPrice, TCG_FX_NOTE } from "@/lib/ad-price";
+import { tcgAdPrice, TCG_USD_NOTE } from "@/lib/ad-price";
 import { useMarket } from "./ClientPrefs";
 import { EbayWord } from "./EbayCallout";
 
@@ -87,7 +87,7 @@ function MiniRow({ brand, tiles, href, accent, tileHref, sub, noPrice, price = (
  * `-mini` in the page name, as before, so earlier reports still line up.
  */
 export function CompactCardAds({ ads, page, ebayQuery, tcgplayerUrl, limit = 10 }: { ads: CardAds; page: string; ebayQuery: string; tcgplayerUrl: string; limit?: number; /** kept for callers: every pair is the big one since 2026-12-03 */ large?: boolean }) {
-  const { market, fx } = useMarket();
+  const { market } = useMarket();
   const own = ads.ebay[market] ?? [];
   const useOwn = own.length >= MIN_TILES;
   const ebayTiles = (useOwn ? own : ads.ebay.US ?? []).slice(0, limit);
@@ -120,7 +120,7 @@ export function CompactCardAds({ ads, page, ebayQuery, tcgplayerUrl, limit = 10 
           accent="#1f6fe5"
           href={goHref({ url: tcgplayerUrl, source: "tcgplayer", market: "US" }, undefined, `${tag}-tcg-strip-all`)}
           tileHref={(t) => goHref({ url: t.url, source: "tcgplayer", market: "US" }, t.id, `${tag}-tcg-strip`)}
-          price={(t) => tcgAdPrice(t.cents, market, fx)}
+          price={(t) => tcgAdPrice(t.cents, market)}
           sub=""
         />
       )}
@@ -137,7 +137,7 @@ export function CompactCardAds({ ads, page, ebayQuery, tcgplayerUrl, limit = 10 
       )}
       <p className="flex items-center gap-2 text-xs leading-tight text-muted">
         <AdLabel />
-        <span>Ad: {SITE.name} may earn a commission from eBay{showAmazon ? ", Amazon" : ""} and TCGplayer purchases, at no cost to you.{showAmazon ? " As an Amazon Associate we earn from qualifying purchases." : ""}{ebayMarket !== market && showEbay ? " eBay tiles from eBay US." : ""}{market !== "US" && showTcg ? ` ${TCG_FX_NOTE}` : ""}</span>
+        <span>Ad: {SITE.name} may earn a commission from eBay{showAmazon ? ", Amazon" : ""} and TCGplayer purchases, at no cost to you.{showAmazon ? " As an Amazon Associate we earn from qualifying purchases." : ""}{ebayMarket !== market && showEbay ? " eBay tiles from eBay US." : ""}{market !== "US" && showTcg ? ` ${TCG_USD_NOTE}` : ""}</span>
       </p>
     </aside>
   );

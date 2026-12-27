@@ -8,6 +8,8 @@ import { adSearch, cardAds } from "@/lib/card-ads";
 import { SEALED_ORDER as ORDER, SEALED_PLURAL as PLURAL, sealedHref } from "@/lib/hubs";
 import Link from "@/components/Link";
 import { AnswerLine } from "@/components/AnswerLine";
+import { PageFan } from "@/components/list/PageFan";
+import { TypeArt } from "@/components/list/TypeArt";
 import { TileGrid } from "@/components/ProductTile";
 import { SealedSearch } from "@/components/SealedSearch";
 import { fitTitle } from "@/lib/seo-title";
@@ -39,17 +41,21 @@ export default function Sealed() {
   const types = groups.filter((g) => sealedHref(g.t));
   return (
     <div className="flex flex-col gap-12 sm:gap-16">
-      <header>
+      <header className="page-fan-host list-head">
+        <PageFan srcs={rankProducts(groups.flatMap((g) => g.items)).slice(0, 12).map((p) => p.image)} />
         <h1 className="font-display text-3xl font-bold tracking-tight sm:text-5xl">{SITE.gameShort} booster box and sealed prices</h1>
         <AnswerLine lines={homeLine()} className="mt-3 max-w-3xl text-muted" />
         <p className="mt-2 text-sm text-muted">The most popular products of each type, from every game. Upcoming sets are on the <Link href="/preorders" className="underline">pre-orders</Link> page.</p>
+      </header>
+      <div>
         {types.length > 1 && (
-          <nav aria-label="Product types" className="mt-5">
+          <nav aria-label="Product types">
             {/* One row that scrolls sideways at every width: a wrapping row changes its line count when the web font arrives. */}
-            <ul className="scroller -mx-4 scroll-px-4 gap-2 px-4 sm:mx-0 sm:px-0">
+            <ul className="scroller type-row">
               {types.map((g) => (
                 <li key={g.t}>
-                  <Link href={sealedHref(g.t)!} className="chip min-h-10 whitespace-nowrap">
+                  <Link href={sealedHref(g.t)!} className="type-pill">
+                    <TypeArt type={g.t} />
                     {PLURAL[g.t] ?? g.t} <span className="tabular text-xs text-faint">{g.items.length}</span>
                   </Link>
                 </li>
@@ -60,7 +66,7 @@ export default function Sealed() {
         <div className="mt-5">
           <SealedSearch placeholder={`Search sealed: a set, a code or “booster box”`} />
         </div>
-      </header>
+      </div>
       {groups.map((g) => {
         const href = sealedHref(g.t);
         return (

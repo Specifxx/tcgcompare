@@ -20,7 +20,8 @@ export function generateMetadata({ params }: { params: { key: string } }): Metad
   const where = MARKET_LABEL[store.market];
   const games = s?.games.slice(0, 3).map(([g]) => g) ?? [];
   return {
-    title: `${store.name} prices compared (${where}) | ${SITE.name}`,
+    // The root layout's template adds " | TCG Prices"; naming the site here printed it twice (SEO audit 2026-12-21).
+    title: `${store.name} prices compared (${where})`,
     description: s?.inStock
       ? `${store.name} has ${s.inStock.toLocaleString("en-US")} sealed products in stock on ${SITE.name} today${games.length ? ` (${games.join(", ")})` : ""}, and the lowest ${where} store price on ${s.lowest.toLocaleString("en-US")} of them. Compare every store.`
       : `${store.name} is one of the ${where} stores ${SITE.name} compares for sealed trading card products.`,

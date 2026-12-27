@@ -403,6 +403,8 @@ export function pickByTitle(l: CrawlListing, ctx: PickContext, market: Market): 
   if (isMulti(l.title) !== isMulti(p.name)) return { refuse: "multiple" };
   if (said !== sealedTypeOf(p.name)) return { refuse: "type-differs", detail: `${said} / ${sealedTypeOf(p.name)}` };
   if (l.variantKind && l.variantKind !== sealedTypeOf(p.name)) return { refuse: "type-differs", detail: l.variantKind };
+  const wrong = wrongProductReason(l.title, l.url, p.name);
+  if (wrong) return { refuse: "unfit", detail: wrong };
   const card = ctx.singleCard?.(l.title, l.url, p);
   if (card) return { refuse: "unfit", detail: `single card: ${card}` };
   if (!ctx.inBand(p.id, l.cents, market)) return { refuse: "unconfirmed", detail: "price outside 40-250% of market", held: p.id };
@@ -430,6 +432,8 @@ export function pickByAi(l: CrawlListing, host: string, ctx: PickContext, market
   if (!p || p.kind !== "sealed" || p.sealedType === "Insert") return { refuse: "not-sealed" };
   const line = ctx.lineOf(p);
   if (!line || !l.lines.includes(line)) return { refuse: "other-game" };
+  const wrong = wrongProductReason(l.title, l.url, p.name);
+  if (wrong) return { refuse: "unfit", detail: wrong };
   const card = ctx.singleCard?.(l.title, l.url, p);
   if (card) return { refuse: "unfit", detail: `single card: ${card}` };
   if (!ctx.inBandWide?.(p.id, l.cents, market)) return { refuse: "unconfirmed", detail: "ai: price outside 40-250% of market", held: p.id };

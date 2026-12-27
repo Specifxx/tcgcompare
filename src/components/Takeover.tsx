@@ -99,7 +99,7 @@ async function loadTiles(url: string): Promise<TakeoverTile[]> {
 
 function TakeoverShown() {
   const pathname = usePathname() ?? "/";
-  const { market, fx } = useMarket();
+  const { market } = useMarket();
   const [tiles, setTiles] = useState<TakeoverTile[]>([]);
   const [open, setOpen] = useState(false);
   const [left, setLeft] = useState(CLOSE_LOCK_MS);
@@ -212,7 +212,7 @@ function TakeoverShown() {
   const mine = tiles.some((t) => t.from !== "hot");
   const us = market === "US";
   const price = (t: TakeoverTile) =>
-    t.src === "tcgplayer" ? tcgAdPrice(t.cents, market, fx) : !us && t.currency === "USD" ? `US${money(t.cents, "USD")}` : money(t.cents, t.currency);
+    t.src === "tcgplayer" ? tcgAdPrice(t.cents, market) : !us && t.currency === "USD" ? `US${money(t.cents, "USD")}` : money(t.cents, t.currency);
   const onTile = (t: TakeoverTile, pos: number) => {
     send({ k: "click", pos: pos + 1, src: t.src, from: t.from, cents: t.cents, nth: nthRef.current });
     // Back from the partner's tab, they can leave at once.
@@ -256,7 +256,7 @@ function TakeoverShown() {
           {mine ? "🔥 Picked for you on TCGplayer and eBay" : "🔥 Hot sealed on TCGplayer and eBay right now"}
         </h2>
         <p style={{ margin: 0, color: "#52525b", fontSize: 13.5 }}>
-          Live listings from today&apos;s check. TCGplayer prices are its market price{us ? "" : ", ≈ converted from US$"}; eBay prices are the listing&apos;s own. Prices can change.
+          Live listings from today&apos;s check. TCGplayer prices are its market price{us ? "" : ", in US$"}; eBay prices are the listing&apos;s own. Prices can change.
         </p>
         <div className="tko-grid">
           {tiles.map((t, i) => (
@@ -302,7 +302,7 @@ function TakeoverShown() {
 }
 
 /** TCGplayer's tiles from the takeover's own route (CDN-cached), cases first, then boxes, each in the route's order; /go links re-tagged bubble-tcg. */
-async function bubbleTiles(url: string, market: Market, fx: Record<string, number> | undefined, store: BubbleStore = "tcgplayer"): Promise<BubbleTile[]> {
+async function bubbleTiles(url: string, market: Market, store: BubbleStore = "tcgplayer"): Promise<BubbleTile[]> {
   try {
     const r = await fetch(url, { headers: { Accept: "application/json" } });
     if (!r.ok) return [];
@@ -318,7 +318,7 @@ async function bubbleTiles(url: string, market: Market, fx: Record<string, numbe
         href: store === "ebay" ? goHref({ url: ebaySearchUrl(t.name, ebayMarketFor(market)), source: "ebay", market: ebayMarketFor(market) }, productIdOf(t.key), "bubble-ebay") : t.href.replace("from=takeover-tcg", "from=bubble-tcg"),
         image: t.image || null,
         name: t.name,
-        price: store === "ebay" ? null : tcgAdPrice(t.cents, market, fx),
+        price: store === "ebay" ? null : tcgAdPrice(t.cents, market),
       }));
   } catch {
     return [];
@@ -348,7 +348,7 @@ const BUBBLE_ALL = goHref({ url: "https://www.tcgplayer.com/search/all/product?v
  */
 function TakeoverOrBubble() {
   const pathname = usePathname() ?? "/";
-  const { market, fx } = useMarket();
+  const { market } = useMarket();
   const [mode, setMode] = useState<"kit" | "bubble" | null>(null);
   const [view, setView] = useState(0);
   const [phoneTest, setPhoneTest] = useState(false);
@@ -397,10 +397,10 @@ function TakeoverOrBubble() {
       siteName="TCG Prices"
       what="sealed"
       store={store}
-      converted={market !== "US"}
+      inUsd={market !== "US"}
       allHref={store === "ebay" ? goHref({ url: ebaySearchUrl("sealed trading cards", ebayMarketFor(market)), source: "ebay", market: ebayMarketFor(market) }, undefined, "bubble-ebay-all") : BUBBLE_ALL}
       view={view}
-      load={() => bubbleTiles(takeoverQuery(pathname, [], market), market, fx, store)}
+      load={() => bubbleTiles(takeoverQuery(pathname, [], market), market, store)}
       onEvent={(k, v) => {
         try {
           track("bubble", { k, v: db1 ? `${v}:${db1}` : v });

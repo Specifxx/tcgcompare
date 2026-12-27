@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { robotsFor } from "@/lib/robots-meta";
 import { shippedOffers } from "@/lib/store-shipping";
 import { notFound, permanentRedirect } from "next/navigation";
 import Link from "@/components/Link";
@@ -20,7 +21,7 @@ import { storeCheckedMap } from "@/lib/store-checked";
 import { fitTitle } from "@/lib/seo-title";
 import { CURRENCY, MARKETS, MARKET_LABEL, type Market } from "@/lib/site-types";
 import { GOOD_PRICE_PATH, goodPricePath, marketFacts, priceBands, type MarketFacts } from "@/lib/good-price";
-import { inGoodPriceTop } from "@/lib/good-price-list";
+import { goodPriceIndexable } from "@/lib/good-price-list";
 
 // One page per product (lib/good-price.ts): type a price, get the verdict. The figures and the price bands are in the server HTML
 // (citable as they stand); the checker is a client island over the same offers. One CDN copy a day (next.config.js CDN_PAGES).
@@ -55,7 +56,7 @@ export function generateMetadata({ params }: { params: { slug: string } }): Meta
     title: { absolute: title },
     description,
     alternates: { canonical: goodPricePath(p.slug) },
-    ...(inGoodPriceTop(p.slug) ? {} : { robots: { index: false, follow: true } }),
+    ...robotsFor(goodPriceIndexable(p.slug) ? "everyone" : "not-google"),
     openGraph: { type: "website", siteName: SITE.name, url: goodPricePath(p.slug), title, description, ...(p.image ? { images: [imageAt(p.image, "in_1000x1000")!] } : {}) },
   };
 }
