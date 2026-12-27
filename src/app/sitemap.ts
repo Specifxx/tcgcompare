@@ -6,7 +6,7 @@ import { editions } from "@/lib/spread-store";
 import { SPREAD_PATH } from "@/lib/spread";
 import { BOX_INDEX_PATH } from "@/lib/box-index";
 import { boxEditions } from "@/lib/box-index-store";
-import { historyOf, indexSignals, meta, products, productsInSet, setById, setIndexable } from "@/lib/data";
+import { historyOf, indexSignals, meta, products, productsInSet, setById, setIndexable, setInGoogle } from "@/lib/data";
 import { productLastmod } from "@/lib/sitemap-lastmod";
 import { posts } from "@/lib/posts";
 import { preorderSetList, sealedHubIndexable, sealedHubs, sealedSets } from "@/lib/hubs";
@@ -15,13 +15,15 @@ import { SITE_URL } from "@/lib/site";
 import type { Product } from "@/lib/site-types";
 import { newestDate, offeredToGoogle } from "@/lib/sitemap-rules";
 import { creatorsOn } from "@/lib/creators";
-import { cardIndexable, rankForSitemap, sitemapProductCap } from "@/lib/indexing";
-import { typeHubIndexable, gameTypeHubs, gameViews } from "@/lib/game-hubs";
+import { cardInGoogle, rankForSitemap, sitemapProductCap } from "@/lib/indexing";
+import { typeHubIndexable, gameListing, gameTypeHubs, gameViews } from "@/lib/game-hubs";
 import { withoutOffSeasonSales } from "@/lib/sale-seasons";
 import { SITE } from "@/site.config";
 
 export const revalidate = 86400;
 
+// SHORT ON PURPOSE since 2026-12-27: only what Google is asked to look at (lib/google-core.ts). scripts/indexnow-submit.ts tells Bing about
+// every other page.
 // Sealed only (owner, 2026-11-06): the sitemap lists the strong pages and nothing else. The home page, the sealed
 // hubs, every set that has sealed product, the pre-order pages, the guides and the few pages people search for, and
 // each sealed product page that asks to be indexed (a reference price or a listing, or an upcoming set; never a pack
@@ -44,11 +46,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return [
     ...fixed.map((p) => ({ url: `${SITE_URL}${p}`, ...(PROSE_PAGES.has(p) ? {} : { lastModified: at }), changeFrequency: "daily" as const, priority: p === "" ? 1 : 0.8 })),
     // Every game with a product today, and each of its product types with enough products to be a page worth finding.
-    ...(gameViews().length ? ["/games", ...gameViews().map((v) => `/games/${v.line.slug}`)] : []).map((p) => ({ url: `${SITE_URL}${p}`, lastModified: at, changeFrequency: "daily" as const, priority: 0.9 })),
+    ...(gameViews().length ? ["/games", ...gameViews().filter((v) => gameListing(v.line.id) === "everyone").map((v) => `/games/${v.line.slug}`)] : []).map((p) => ({ url: `${SITE_URL}${p}`, lastModified: at, changeFrequency: "daily" as const, priority: 0.9 })),
     ...gameViews().flatMap((v) => gameTypeHubs(v.line).filter((h) => typeHubIndexable(v.line.id, h.items.length, h.slug)).map((h) => ({ url: `${SITE_URL}/games/${v.line.slug}/${h.slug}`, ...dated(h.items), changeFrequency: "daily" as const, priority: 0.8 }))),
     ...sealedHubs().filter((h) => sealedHubIndexable(h.slug)).map((h) => ({ url: `${SITE_URL}/sealed/${h.slug}`, ...dated(h.items), changeFrequency: "daily" as const, priority: 0.8 })),
     ...preorderSetList().filter((s) => preorderIndexable(s, setIndexable)).map((s) => ({ url: `${SITE_URL}${preorderPath(s)}`, ...dated(productsInSet(s.id)), changeFrequency: "daily" as const, priority: 0.8 })),
-    ...sealedSets().filter((s) => setIndexable(s.id)).map((s) => ({ url: `${SITE_URL}/sets/${s.slug}`, ...dated(productsInSet(s.id)), priority: 0.7 })),
+    ...sealedSets().filter((s) => setInGoogle(s.id)).map((s) => ({ url: `${SITE_URL}/sets/${s.slug}`, ...dated(productsInSet(s.id)), priority: 0.7 })),
     // Store pages with enough in stock to say something of their own (lib/store-pages.ts, DECISIONS.md 2026-11-28).
     // Shop pages stay out: 222 of them, and Google had shown none in 90 days (2026-12-25). They stay live, linked and allowed.
     ...posts().filter((p) => !p.canonical).map((p) => ({ url: `${SITE_URL}/blog/${p.slug}`, lastModified: new Date(p.updated ?? p.date), priority: 0.6 })),
@@ -58,7 +60,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       products()
         .filter((p) => p.kind === "sealed")
         .map((p) => ({ p, s: indexSignals(p) }))
-        .filter(({ p, s }) => cardIndexable(p, s, setById(p.setId))),
+        .filter(({ p, s }) => cardInGoogle(p, s, setById(p.setId))),
       sitemapProductCap(),
     ).map((p) => {
       // The day this product's reference price last moved, never "today" for every URL (lib/sitemap-lastmod.ts); no history, no lastmod.

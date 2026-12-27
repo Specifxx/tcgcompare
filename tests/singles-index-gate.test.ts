@@ -5,6 +5,11 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { GOOGLE_CORE_ONLY } from "@/lib/google-core";
+
+// Since 2026-12-27 Google is shown no single at all (lib/google-core.ts); the rules below are what comes back when that switch goes off.
+const OPEN = !GOOGLE_CORE_ONLY;
+const TO_ALL = GOOGLE_CORE_ONLY ? "not-google" : "everyone";
 
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), "singles-gate-"));
 process.env.SINGLES_DATA_DIR = dir;
@@ -22,7 +27,7 @@ const set = (slug: string, indexed: number) => ({ slug, name: slug, abbr: null, 
 test("a card asks to be indexed only when released and in stock at a store", async () => {
   const { singleInGoogle } = await import("@/lib/singles/store");
   const row = (s: string, ix: 0 | 1, cents = 500) => card(s, ix, cents) as never;
-  assert.equal(singleInGoogle("pokemon", "stocked", row("a", 1)), true);
+  assert.equal(singleInGoogle("pokemon", "stocked", row("a", 1)), OPEN);
   assert.equal(singleInGoogle("pokemon", "stocked", row("b", 1)), false, "sold out");
   assert.equal(singleInGoogle("pokemon", "stocked", row("c", 0)), false, "not released");
   assert.equal(singleInGoogle("pokemon", "stocked", row("d", 1, 50)), false, "under US$1");
@@ -31,7 +36,7 @@ test("a card asks to be indexed only when released and in stock at a store", asy
 
 test("a set page asks to be indexed only while it holds a released, stocked card", async () => {
   const { setInGoogle } = await import("@/lib/singles/store");
-  assert.equal(setInGoogle("pokemon", set("stocked", 3)), true);
+  assert.equal(setInGoogle("pokemon", set("stocked", 3)), OPEN);
   assert.equal(setInGoogle("pokemon", set("bare", 1)), false);
   assert.equal(setInGoogle("pokemon", set("stocked", 0)), false);
 });
@@ -40,12 +45,12 @@ test("the stock gate is Google's: every other engine may list a released card an
   const { singleListing, setListing } = await import("@/lib/singles/store");
   const row = (s: string, ix: 0 | 1, cents = 500) => card(s, ix, cents) as never;
   const pokemon = { slug: "pokemon" };
-  assert.equal(singleListing(pokemon, "stocked", row("a", 1)), "everyone");
+  assert.equal(singleListing(pokemon, "stocked", row("a", 1)), TO_ALL);
   assert.equal(singleListing(pokemon, "stocked", row("b", 1)), "not-google", "sold out");
   assert.equal(singleListing(pokemon, "bare", row("e", 1)), "not-google", "no store row");
   assert.equal(singleListing(pokemon, "stocked", row("c", 0)), "nobody", "not released");
   assert.equal(singleListing(pokemon, "stocked", row("d", 1, 50)), "nobody", "under US$1");
-  assert.equal(setListing(pokemon, set("stocked", 3), true), "everyone");
+  assert.equal(setListing(pokemon, set("stocked", 3), true), TO_ALL);
   assert.equal(setListing(pokemon, set("bare", 1), true), "not-google");
   assert.equal(setListing(pokemon, set("bare", 1), false), "nobody", "page 2 and on");
   assert.equal(setListing(pokemon, set("stocked", 0), true), "nobody", "no released card");

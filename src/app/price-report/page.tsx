@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "@/components/Link";
 import { SITE } from "@/site.config";
+import { robotsFor } from "@/lib/robots-meta";
 import { canon, SITE_URL } from "@/lib/site";
 import { meta, movers, products, refCents, summaryOf } from "@/lib/data";
 import { money, pct } from "@/lib/format";
@@ -21,8 +22,9 @@ export function generateMetadata(): Metadata {
     description: `How ${SITE.game} prices compare across ${SITE.stores.length} stores in six markets this month: how often a store undercuts TCGplayer, the cheapest sealed boxes and the biggest price movers. Free to cite.`,
     ...canon("/price-report"),
     // Page scorecard 2026-11-30: 79 impressions at position 38 and no clicks. Out of the index (links still followed, it
-    // stays in the nav and is citable by URL); revisit when it ranks.
-    robots: { index: false, follow: true },
+    // stays in the nav and is citable by URL); revisit when it ranks. From Google alone since 2026-12-27: assistants quote dated
+    // reports like this one, and "noindex" for everyone had closed it to Bing, ChatGPT and Brave too.
+    ...robotsFor("not-google"),
   };
 }
 

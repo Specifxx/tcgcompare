@@ -6,7 +6,7 @@
 //
 // IMPRESSION GUARD (free SEO audit, 2026-12-14; replaces the 2026-11-17 rule that restored only after a 25% weekly fall, which
 // never fired, so the top-impression set page sat noindex): every noindexed product page AND set page that had more than 10
-// impressions in the last 28 days goes in restore.json, every week. restore.json is read by indexSignals and setIndexable
+// impressions in the last 28 days goes in restore.json, every week. restore.json is read by indexSignals and setInGoogle
 // (lib/data.ts); a slug on it is indexable whatever the gate says, until the next run drops it. The sister-site rule
 // (SISTER_RANKED_LINES) still wins: a Pokémon, Magic, Lorcana, Riftbound, Cyberpunk, Star Wars: Unlimited or Flesh and Blood
 // page stays with its own site.
@@ -50,8 +50,8 @@ async function main() {
   const raw = process.env.GSC_SERVICE_ACCOUNT_JSON;
   const prop = process.env.GSC_PROPERTY;
   if (!raw || !prop) return console.log("[gsc] GSC_SERVICE_ACCOUNT_JSON / GSC_PROPERTY not set: Bill's Search Console sign-in is needed. Nothing recorded.");
-  const { products, indexSignals, setById, sets, setIndexable } = await import("@/lib/data");
-  const { cardIndexable } = await import("@/lib/indexing");
+  const { products, indexSignals, setById, sets, setInGoogle } = await import("@/lib/data");
+  const { cardInGoogle } = await import("@/lib/indexing");
   const { SITE_URL } = await import("@/lib/site");
   const auth = { Authorization: `Bearer ${await token(JSON.parse(raw))}`, "Content-Type": "application/json" };
   const api = "https://www.googleapis.com/webmasters/v3/sites/" + encodeURIComponent(prop);
@@ -72,7 +72,7 @@ async function main() {
     if (c) sitemap = { submitted: Number(c.submitted ?? 0), indexed: Number(c.indexed ?? 0) };
   } catch {}
   // A sample of the sitemap's product URLs through URL Inspection (2,000 a day per property is the limit; 150 here).
-  const qualifying = products().filter((p) => p.kind === "sealed" && cardIndexable(p, indexSignals(p), setById(p.setId)));
+  const qualifying = products().filter((p) => p.kind === "sealed" && cardInGoogle(p, indexSignals(p), setById(p.setId)));
   const sample = qualifying.filter((_, i) => i % Math.max(1, Math.floor(qualifying.length / 150)) === 0).slice(0, 150);
   const inspected = { n: 0, indexed: 0, crawledNotIndexed: 0, other: 0 };
   for (const p of sample) {
@@ -84,11 +84,11 @@ async function main() {
     else if (/Crawled - currently not indexed/i.test(cov)) inspected.crawledNotIndexed++;
     else inspected.other++;
   }
-  const noindexed = new Set(products().filter((p) => p.kind === "sealed" && !cardIndexable(p, indexSignals(p), setById(p.setId))).map((p) => p.slug));
+  const noindexed = new Set(products().filter((p) => p.kind === "sealed" && !cardInGoogle(p, indexSignals(p), setById(p.setId))).map((p) => p.slug));
   const pages = pageRows.flatMap((r) => { const slug = slugAfter("card", r.keys[0]); return slug ? [{ slug, impressions: r.impressions }] : []; });
   const restore = restoreList(pages, noindexed);
   const setPages = pageRows.flatMap((r) => { const slug = slugAfter("sets", r.keys[0]); return slug ? [{ slug, impressions: r.impressions }] : []; });
-  const noindexedSets = new Set(sets().filter((s) => !setIndexable(s.id)).map((s) => s.slug));
+  const noindexedSets = new Set(sets().filter((s) => !setInGoogle(s.id)).map((s) => s.slug));
   const restoreSets = restoreList(setPages, noindexedSets);
   const row: WeeklyRow = { date: day(0), impressions28d, clicks28d, pagesWithImpressions: pageRows.length, sitemap, inspected, restore, restoreSets };
   fs.appendFileSync(file, JSON.stringify(row) + "\n");

@@ -4,8 +4,9 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { robotsFor } from "@/lib/robots-meta";
-import { cardIndexable, productListing, SISTER_RANKED_LINES } from "@/lib/indexing";
-import { indexSignals, products, setById, setIndexable, setListing } from "@/lib/data";
+import { cardInGoogle, productListing, SISTER_RANKED_LINES } from "@/lib/indexing";
+import { indexSignals, products, setById, setIndexable, setInGoogle, setListing } from "@/lib/data";
+import { productInCore } from "@/lib/google-core";
 import { sealedSets } from "@/lib/hubs";
 
 const NOBODY = { index: false, follow: true };
@@ -24,9 +25,10 @@ test("a sealed product page: open to Google exactly when it was, a sister's game
     const s = indexSignals(p);
     const listing = productListing(p, s, set);
     seen[listing]++;
-    assert.equal(listing === "everyone", cardIndexable(p, s, set), p.slug);
+    assert.equal(listing === "everyone", cardInGoogle(p, s, set), p.slug);
     if (listing === "not-google") {
-      assert.ok(set?.line && SISTER_RANKED_LINES.has(set.line), `${p.slug} is held back from Google for a sister site only`);
+      const sister = !!set?.line && SISTER_RANKED_LINES.has(set.line);
+      assert.ok(sister || !productInCore(p.sealedType, s, set?.releasedOn), `${p.slug} is held back for a sister site or for the short list (lib/google-core.ts)`);
       assert.ok(s.searchShown || (s.storeOffers >= 2 && s.tcgPrice), `${p.slug} has two stores and a market price`);
       assert.notEqual(p.sealedType, "Insert");
     }
@@ -37,8 +39,8 @@ test("a sealed product page: open to Google exactly when it was, a sister's game
 test("a set page follows the same split", () => {
   for (const s of sealedSets()) {
     const listing = setListing(s.id);
-    assert.equal(listing === "everyone", setIndexable(s.id), s.slug);
-    if (listing === "not-google") assert.ok(s.line && SISTER_RANKED_LINES.has(s.line), s.slug);
+    assert.equal(listing === "everyone", setInGoogle(s.id), s.slug);
+    if (setIndexable(s.id)) assert.notEqual(listing, "nobody", `${s.slug} stays open to the other engines`);
   }
 });
 
