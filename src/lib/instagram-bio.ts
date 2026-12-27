@@ -11,7 +11,7 @@ export function dealsLink(day: string): IgItem {
   const md = day.slice(5);
   if (md >= "11-20" && md <= "12-01") return { slot: "deals", title: "Black Friday card deals", what: "Every store's sale, cheapest first", href: "/black-friday", hot: true };
   if (md >= "12-02" && md <= "12-25") return { slot: "deals", title: "Christmas gift deals", what: "Booster boxes and gifts under the usual price", href: "/black-friday", hot: true };
-  if (md >= "12-26" && md <= "12-31") return { slot: "deals", title: "Boxing Day card deals", what: "Every store's sale, cheapest first", href: "/boxing-day", hot: true };
+  if (md === "12-26") return { slot: "deals", title: "Boxing Day card deals", what: "Every store's sale, cheapest first", href: "/boxing-day", hot: true };
   if (md >= "01-01" && md <= "01-20") return { slot: "deals", title: "January sales", what: "Every store's sale, cheapest first", href: "/january-sales", hot: true };
   return { slot: "deals", title: "Today's deals", what: "Sealed product under its usual price", href: "/sealed", hot: true };
 }
