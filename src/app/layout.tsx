@@ -37,6 +37,7 @@ import { ShareArrival } from "@/components/ShareArrival";
 import { EmbedArrival } from "@/components/EmbedArrival";
 import { DockAds } from "@/components/DockAds";
 import { Takeover } from "@/components/Takeover";
+import { SuggestedForYou } from "@/components/SuggestedForYou";
 import { GutterAds } from "@/components/GutterAds";
 import { PhoneTcgProvider, PhoneTopAd } from "@/components/PhoneTcgAds";
 import { BottomNav } from "@/components/BottomNav";
@@ -172,6 +173,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <DockAds ads={cardAds({ limit: 10 })} />
           {/* The takeover test (owner, 2026-12-12; lib/takeover.ts): eBay + TCGplayer pop-up, 12-17 Dec, off switches there. */}
           <Takeover />
+          {/* "Suggested for you" (owner, 2026-12-27): browser only, never on the landing page, never Premium (lib/suggest-panel.ts). */}
+          <SuggestedForYou />
           {(SITE.bottomNav ?? "off") !== "off" && <BottomNav mode={SITE.bottomNav ?? "off"} />}
           {SITE.ask && <AskSheet games={(SITE.lines ?? []).map((l) => ({ slug: l.slug, short: l.short, name: l.name }))} />}
         </PrefsProvider>
