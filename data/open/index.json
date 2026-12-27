@@ -6658,7 +6658,7 @@
     },
     "pokemon": {
      "n": 684,
-     "median": 5480,
+     "median": 5492,
      "level": 100
     },
     "pokemon-japan": {
@@ -6708,7 +6708,7 @@
     },
     "yugioh": {
      "n": 252,
-     "median": 1800,
+     "median": 1848,
      "level": 100
     }
    }
