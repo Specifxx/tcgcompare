@@ -6,6 +6,7 @@ import sitemap from "@/app/sitemap";
 import { indexSignals, products, setById, setIndexable, setListing } from "@/lib/data";
 import { gameListing, typeHubListing } from "@/lib/game-hubs";
 import { CORE_MIN_STORES, CORE_SEALED_TYPE, currentSet, GOOGLE_CORE_ONLY, productInCore } from "@/lib/google-core";
+import { sealedSets } from "@/lib/hubs";
 import { cardIndexable, productListing } from "@/lib/indexing";
 import { robotsFor } from "@/lib/robots-meta";
 
@@ -29,7 +30,7 @@ test("what the core leaves out is hidden from Google alone, never from the other
     const s = indexSignals(p);
     if (cardIndexable(p, s, set)) assert.notEqual(productListing(p, s, set), "nobody", p.slug);
   }
-  assert.equal(setListing(products().map((p) => p.setId).find((id) => setIndexable(id))!), "not-google");
+  assert.equal(setListing(sealedSets().find((s) => setIndexable(s.id))!.id), "not-google");
   assert.equal(typeHubListing("fw", 14, "booster-pack"), "not-google");
   assert.equal(typeHubListing("fw", 14, "booster-box"), "everyone");
   assert.equal(gameListing("pkm"), "not-google", "DexCompare's game");
