@@ -6556,14 +6556,14 @@
   {
    "d": "2026-12-27",
    "all": {
-    "n": 3395,
+    "n": 3396,
     "median": 4999,
     "level": 100
    },
    "games": {
     "alpha-clash": {
-     "n": 7,
-     "median": 1995,
+     "n": 8,
+     "median": 2060,
      "level": 100
     },
     "battle-spirits-saga": {
@@ -6602,8 +6602,8 @@
      "level": 100
     },
     "dragon-ball-super-masters": {
-     "n": 13,
-     "median": 15999,
+     "n": 14,
+     "median": 13047,
      "level": 100
     },
     "elestrals": {
@@ -6623,8 +6623,8 @@
     },
     "godzilla-card-game": {
      "n": 8,
-     "median": 5049,
-     "level": 100
+     "median": 4800,
+     "level": 96.16
     },
     "grand-archive": {
      "n": 48,
@@ -6642,7 +6642,7 @@
      "level": 100
     },
     "magic-the-gathering": {
-     "n": 1172,
+     "n": 1171,
      "median": 6499,
      "level": 100
     },
@@ -6657,8 +6657,8 @@
      "level": 100
     },
     "pokemon": {
-     "n": 684,
-     "median": 5492,
+     "n": 685,
+     "median": 5499,
      "level": 100
     },
     "pokemon-japan": {
@@ -6697,7 +6697,7 @@
      "level": 100
     },
     "weiss-schwarz": {
-     "n": 134,
+     "n": 133,
      "median": 2799,
      "level": 100
     },
@@ -6708,7 +6708,7 @@
     },
     "yugioh": {
      "n": 252,
-     "median": 1848,
+     "median": 1800,
      "level": 100
     }
    }

@@ -1,7 +1,7 @@
 {
  "v": 1,
  "site": "sealed",
- "generatedAt": "2026-12-27T18:00:56.038Z",
+ "generatedAt": "2026-12-27T21:20:35.034Z",
  "links": {
   "US": {
    "deals": "https://tcgprices.app/black-friday",
@@ -33,23 +33,9 @@
    "currency": "USD",
    "store": "Realgoodeal",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/672397_200w.jpg",
-   "refCents": 92066,
+   "refCents": 91617,
    "refLabel": "TCGplayer market price",
-   "savingPct": 16
-  },
-  {
-   "kind": "deal",
-   "cluster": "cards",
-   "region": "US",
-   "title": "Nauctis: The Sunken Realm - Collector Booster Display Case",
-   "url": "https://tcgprices.app/card/nauctis-the-sunken-realm-collector-booster-display-case",
-   "cents": 229999,
-   "currency": "USD",
-   "store": "NEXUS Games & Collectibles",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/733555_200w.jpg",
-   "refCents": 272775,
-   "refLabel": "TCGplayer market price",
-   "savingPct": 16
+   "savingPct": 15
   },
   {
    "kind": "deal",
@@ -69,13 +55,27 @@
    "kind": "deal",
    "cluster": "cards",
    "region": "US",
+   "title": "Nauctis: The Sunken Realm - Collector Booster Display Case",
+   "url": "https://tcgprices.app/card/nauctis-the-sunken-realm-collector-booster-display-case",
+   "cents": 229999,
+   "currency": "USD",
+   "store": "NEXUS Games & Collectibles",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/733555_200w.jpg",
+   "refCents": 268312,
+   "refLabel": "TCGplayer market price",
+   "savingPct": 14
+  },
+  {
+   "kind": "deal",
+   "cluster": "cards",
+   "region": "US",
    "title": "Universes Beyond: Fallout - Collector Booster Display",
    "url": "https://tcgprices.app/card/universes-beyond-fallout-collector-booster-display",
    "cents": 167999,
    "currency": "USD",
    "store": "Double Infinity Gaming",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/523185_200w.jpg",
-   "refCents": 186424,
+   "refCents": 187488,
    "refLabel": "TCGplayer market price",
    "savingPct": 10
   },
