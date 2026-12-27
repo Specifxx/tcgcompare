@@ -119,7 +119,7 @@ export default function Home() {
   // The hero's one pill: the Christmas gift guide in its season (owner, 2026-11-12), else the release on pre-order.
   const preorder = openPreorder();
   const ads = cardAds({ limit: 10 });
-  // Boxing Day and Boxing Week (24-31 Dec; owner, 2026-12-25: "more fancy and more ads"): the bold deals block under the hero.
+  // Boxing Day (24-26 Dec; owner, 2026-12-25: "more fancy and more ads"): the bold deals block under the hero.
   const push = boxingPush();
   const dealCount = push ? new Set(deals(Infinity).map((d) => d.p.id)).size : 0;
   // Every market its own band (owner, 2026-12-25: "the boxing day deals should also be region agnostic ... right now it says US for all
