@@ -1,5 +1,6 @@
 // Per-game views of the catalogue for multi-game sites (SITE.lines): the
 // /games hubs and the homepage's game tiles. Empty on single-game sites.
+import { CORE_TYPE_HUB, GOOGLE_CORE_ONLY } from "./google-core";
 import type { GameLine, Product, SetInfo } from "@/lib/site-types";
 import { byValue, products, refCents, setById, sets, summaryOf } from "@/lib/data";
 import { shortName } from "@/lib/names";
@@ -80,8 +81,12 @@ export const NOINDEX_TYPE_HUB_LINES: ReadonlySet<string> = new Set<string>(["cfv
  *  site ranks for (Pokémon's Elite Trainer Boxes are DexCompare's, Magic's Commander decks MTG Compare's). */
 export function typeHubListing(lineId: string, items: number, slug = ""): Listing {
   if (items < GAME_TYPE_MIN || NOINDEX_TYPE_HUB_LINES.has(lineId)) return "nobody";
-  return NOT_GOOGLE_SEALED_HUBS.has(slug) && SISTER_RANKED_LINES.has(lineId) ? "not-google" : "everyone";
+  if (NOT_GOOGLE_SEALED_HUBS.has(slug) && SISTER_RANKED_LINES.has(lineId)) return "not-google";
+  return GOOGLE_CORE_ONLY && (slug !== CORE_TYPE_HUB || SISTER_RANKED_LINES.has(lineId)) ? "not-google" : "everyone";
 }
+
+/** Who a game's own page asks to list it: a game with its own site of ours is held back from Google (google-core.ts, 2026-12-27). */
+export const gameListing = (lineId: string): Listing => (GOOGLE_CORE_ONLY && SISTER_RANKED_LINES.has(lineId) ? "not-google" : "everyone");
 
 /** A type hub is in Google and in the sitemap only with GAME_TYPE_MIN products, off NOINDEX_TYPE_HUB_LINES, and not held back above. */
 export const typeHubIndexable = (lineId: string, items: number, slug = ""): boolean => typeHubListing(lineId, items, slug) === "everyone";

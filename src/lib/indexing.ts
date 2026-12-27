@@ -12,6 +12,7 @@
 // Everything else stays reachable (noindex, follow: crawlers still walk its links and nothing 404s), and a page whose
 // data went stale is noindex until the next good read. Pack inserts never.
 // Query-string variants never reach the index: robots.txt blocks `/*?` and every page names its clean canonical.
+import { productInCore } from "./google-core";
 import type { Listing } from "./robots-meta";
 
 export const INDEX_MIN_OFFERS = 2;
@@ -48,6 +49,11 @@ export function cardIndexable(p: { kind: "card" | "sealed"; sealedType: string |
   return earnsIndex(p, s);
 }
 
+/** Is the page shown to Google: it stands on its own (cardIndexable) and is one of the few Google is asked to look at (google-core.ts). */
+export function cardInGoogle(p: Parameters<typeof cardIndexable>[0], s: IndexSignals, set: { upcoming: boolean; line?: string; releasedOn?: string | null } | null | undefined): boolean {
+  return cardIndexable(p, s, set) && productInCore(p.sealedType, s, set?.releasedOn);
+}
+
 /** The gate at the top of this file, whichever game the product is from: the page has something of its own to say today. */
 export function earnsIndex(p: { sealedType: string | null }, s: IndexSignals): boolean {
   if (p.sealedType === "Insert") return false; // pack inserts, as before (DECISIONS.md, 2026-10-28)
@@ -56,9 +62,10 @@ export function earnsIndex(p: { sealedType: string | null }, s: IndexSignals): b
   return s.storeOffers >= INDEX_MIN_OFFERS && !!s.tcgPrice;
 }
 
-/** Who a product page asks to list it (lib/robots-meta.ts): a sister's game is held back from Google alone, a thin page from everyone. */
-export function productListing(p: Parameters<typeof cardIndexable>[0], s: IndexSignals, set: Parameters<typeof cardIndexable>[2]): Listing {
-  if (cardIndexable(p, s, set)) return "everyone";
+/** Who a product page asks to list it (lib/robots-meta.ts): a sister's game, and a page outside the Google core, is held back from Google
+ *  alone; a thin page from everyone. */
+export function productListing(p: Parameters<typeof cardIndexable>[0], s: IndexSignals, set: Parameters<typeof cardInGoogle>[2]): Listing {
+  if (cardInGoogle(p, s, set)) return "everyone";
   return earnsIndex(p, s) ? "not-google" : "nobody";
 }
 

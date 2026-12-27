@@ -14,6 +14,7 @@ import { isEbayOffer } from "./price-store";
 import { referenceCents } from "./import/tcgcsv";
 import type { Series } from "./series";
 import type { HotInput } from "./hot100";
+import { GOOGLE_CORE_ONLY } from "./google-core";
 import { INDEX_HISTORY_DAYS, INDEX_MIN_OFFERS, cardIndexable, earnsIndex, isFresh, SISTER_RANKED_LINES, type IndexSignals } from "./indexing";
 import type { Listing } from "./robots-meta";
 import { SITE } from "@/site.config";
@@ -211,9 +212,16 @@ export function setIndexable(setId: number): boolean {
   return productsInSet(setId).filter((p) => p.kind === "sealed" && cardIndexable(p, indexSignals(p), set)).length >= SET_INDEX_MIN;
 }
 
-/** Who a set page asks to list it (2026-12-22): the same rule, but a sister site's game is held back from Google alone. */
+/** Is the set page shown to Google? Not since 2026-12-27 (google-core.ts): a set here has about one booster box, so its page repeated that
+ *  product's. A set Search Console already shows people stays. */
+export function setInGoogle(setId: number): boolean {
+  return setIndexable(setId) && (!GOOGLE_CORE_ONLY || restoredSets().has(setById(setId)?.slug ?? ""));
+}
+
+/** Who a set page asks to list it (2026-12-22): a sister site's game, and a page outside the Google core, is held back from Google alone. */
 export function setListing(setId: number): Listing {
-  if (setIndexable(setId)) return "everyone";
+  if (setInGoogle(setId)) return "everyone";
+  if (setIndexable(setId)) return "not-google";
   return productsInSet(setId).filter((p) => p.kind === "sealed" && earnsIndex(p, indexSignals(p))).length >= SET_INDEX_MIN ? "not-google" : "nobody";
 }
 

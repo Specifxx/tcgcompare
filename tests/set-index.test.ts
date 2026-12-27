@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import sitemap from "../src/app/sitemap";
-import { indexSignals, productsInSet, SET_INDEX_MIN, setById, setIndexable } from "../src/lib/data";
+import { indexSignals, productsInSet, SET_INDEX_MIN, setById, setIndexable, setInGoogle } from "../src/lib/data";
 import { sealedSets } from "../src/lib/hubs";
 import { cardIndexable, SISTER_RANKED_LINES } from "../src/lib/indexing";
 
@@ -23,9 +23,9 @@ test("a set page is indexable exactly when two or more of its products are", () 
   }
 });
 
-test("the sitemap lists only indexable sets", () => {
+test("the sitemap lists only the sets Google is shown", () => {
   const paths = new Set(sitemap().map((e) => new URL(e.url).pathname));
-  for (const s of sealedSets()) assert.equal(paths.has(`/sets/${s.slug}`), setIndexable(s.id), s.slug);
+  for (const s of sealedSets()) assert.equal(paths.has(`/sets/${s.slug}`), setInGoogle(s.id), s.slug);
   assert.match(fs.readFileSync("src/app/sets/[slug]/page.tsx", "utf8"), /\.\.\.robotsFor\(setListing\(s\.id\)\)/);
 });
 
