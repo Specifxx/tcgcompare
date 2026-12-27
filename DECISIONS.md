@@ -4552,3 +4552,20 @@ this one is.
 - Test sg1 (`sg1p` phones, `sg1d` desktops), 29 Dec to 11 Jan, half the visitors get nothing. Both arms are counted from the visit's second page.
   It is judged on buy clicks and estimated earnings of the whole visit, never on the panel's own clicks: earlier pop-ups mostly moved sales
   from the price rows. After 11 Jan nobody sees it unless the test is won. `?sfy=1` shows it at any time, uncounted.
+## 2026-12-27 · Google sees a small site here too
+
+Bill, 27 Dec: "we need to completely redesign it using Opus, as our current strat is not working" (our SEO and AI-answer strategy). The
+same change as DexCompare's (CompareEmpire #806).
+
+- **Why.** Google takes our sites out of its results whole, within a day or two, not page by page. This one went on 26 November and has not
+  come back. It had 1,692 addresses in the sitemap for about 1,100 products, and a set here has about one booster box, so a product, its
+  set and its type list said much the same thing.
+- **What.** `lib/google-core.ts`: Google is shown about 250 pages: booster boxes of the last 24 months' sets that 8 or more stores have
+  (or that Search Console already shows people), the booster-box lists and hubs of games with no site of their own, sets still on
+  pre-order, the guides and the tools. Set pages, packs, decks, singles and the sister games' hubs are held back from Google ALONE.
+- **What does not change.** Nothing is deleted, moved or unlinked. Every page stays open to Bing, ChatGPT, Brave and the rest, and
+  IndexNow now sends them the game and type lists the sitemap no longer holds. `cardIndexable` is still the site's own standard for a page worth
+  reading (the good-price list uses it); `cardInGoogle` is the narrower one.
+- **`/price-report` opens to the assistants.** It was noindex for every engine; they quote dated reports, so it is now held from Google only.
+- **Not proven.** Pruning alone has brought none of our sites back so far. Little is at stake: about three Google clicks in recent weeks.
+  Undo with `GOOGLE_CORE_ONLY = false`. Read on 24 January 2027 and after the next core update.

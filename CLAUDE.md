@@ -21,6 +21,13 @@ Game facts live in `src/site.config.ts`; engine code never names a game.
 - A product the focus drops after it had a page goes to `data/public/culled.json` and must 301 to its set or game
   hub, never 404.
 
+## Google sees about 250 pages, everyone else sees them all (2026-12-27)
+
+`lib/google-core.ts` decides which pages Google is asked to look at: booster boxes of sets from the last 24 months that 8+ stores have,
+the booster-box lists, games without a site of their own, upcoming pre-orders, guides and tools. Every other page is `not-google`
+(`lib/robots-meta.ts`), never `nobody`: Bing, ChatGPT and the rest keep it. `/sitemap.xml` is that short list; IndexNow sends the full
+one. Never add a page type to the sitemap without a line there. Off switch: `GOOGLE_CORE_ONLY`. `tests/google-core.test.ts`.
+
 ## Store prices come from the sister sites, by TCGplayer product id only
 
 BandaiCompare is merged here (owner, 2026-11-26; DECISIONS.md): bandaicompare.com 301s every page to its twin here

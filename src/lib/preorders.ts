@@ -1,3 +1,4 @@
+import { GOOGLE_CORE_ONLY } from "./google-core";
 import type { Listing } from "./robots-meta";
 import { SITE } from "@/site.config";
 import type { SetInfo } from "./site-types";
@@ -66,14 +67,17 @@ export const preorderPath = (s: Pick<SetInfo, "slug">) => `/preorders/${s.slug}`
  *  per set competes in Google (SEO audit 2026-12-21). Upcoming releases keep their pre-order page in the index. */
 export const preorderDuplicatesSet = (s: SetInfo, setIndexed: (id: number) => boolean, today?: string): boolean => !isPreorder(s, today) && setIndexed(s.id);
 
+/** Held back from Google alone: a sister site's game, and since 2026-12-27 a set that is already out (google-core.ts). */
+const heldFromGoogle = (s: SetInfo, today?: string): boolean => !!(s.line && SISTER_RANKED_LINES.has(s.line)) || (GOOGLE_CORE_ONLY && !isPreorder(s, today));
+
 /** Whether a pre-order page asks to be indexed: not when a sister site owns its game in Google (SISTER_RANKED_LINES, the rule
  *  the product and set pages already follow, DECISIONS.md 2026-11-18), and not when it repeats an indexed set page. */
 /** Who may list a pre-order page: a sister site's game is held back from Google only (robots-meta.ts); a released set's page
  *  that repeats its indexed set page has nothing of its own, so nobody. */
 export const preorderListing = (s: SetInfo, setIndexed: (id: number) => boolean, today?: string): Listing =>
-  preorderDuplicatesSet(s, setIndexed, today) ? "nobody" : s.line && SISTER_RANKED_LINES.has(s.line) ? "not-google" : "everyone";
+  preorderDuplicatesSet(s, setIndexed, today) ? "nobody" : heldFromGoogle(s, today) ? "not-google" : "everyone";
 export const preorderIndexable = (s: SetInfo, setIndexed: (id: number) => boolean, today?: string): boolean =>
-  !(s.line && SISTER_RANKED_LINES.has(s.line)) && !preorderDuplicatesSet(s, setIndexed, today);
+  !heldFromGoogle(s, today) && !preorderDuplicatesSet(s, setIndexed, today);
 
 /** The set's name with its game in front unless it already says it: "Shadowverse Evolve BP03: Eternal Ascent", never the
  *  site's generic "TCG BP03: ..." (SEO audit 2026-12-21). `short` drops a leading set code ("Shadowverse Evolve Eternal

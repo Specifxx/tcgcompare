@@ -6,9 +6,10 @@ import Link from "@/components/Link";
 import { notFound } from "next/navigation";
 import { SITE } from "@/site.config";
 import { canon, abs } from "@/lib/site";
+import { robotsFor } from "@/lib/robots-meta";
 import { fitTitle } from "@/lib/seo-title";
 import { lineBySlug } from "@/lib/lines";
-import { GAME_TYPE_MIN, gameSealed, gameTypeHubs, gameView, hubItem } from "@/lib/game-hubs";
+import { GAME_TYPE_MIN, gameListing, gameSealed, gameTypeHubs, gameView, hubItem } from "@/lib/game-hubs";
 import { gameHubDescription, gameHubTitleLadder } from "@/lib/hub-snippet";
 import { storeName } from "@/lib/share";
 import { todayIso } from "@/lib/preorders";
@@ -39,6 +40,7 @@ export function generateMetadata({ params }: { params: { slug: string } }): Meta
     title,
     description: gameHubDescription({ short, items, sets: v.sets.length, stores: SITE.stores.length, today: todayIso(), storeName }),
     ...canon(`/games/${line.slug}`),
+    ...robotsFor(gameListing(line.id)),
     openGraph: { ...canon(`/games/${line.slug}`).openGraph, title: title.absolute },
   };
 }

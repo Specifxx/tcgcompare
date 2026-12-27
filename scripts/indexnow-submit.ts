@@ -15,13 +15,13 @@ import path from "node:path";
 import sitemap from "@/app/sitemap";
 import { gameAnswer, productAnswer, setAnswer } from "@/lib/answer-lines";
 import { partsText, type Part } from "@/lib/answer-parts";
-import { indexSignals, meta, priceOf, products, setById, setListing } from "@/lib/data";
-import { gameSealed, gameTypeHubs, gameViews, hubItem } from "@/lib/game-hubs";
-import { sealedHubs, sealedSets, setAnswerInput } from "@/lib/hubs";
+import { indexSignals, meta, priceOf, products, setById, setIndexable, setListing } from "@/lib/data";
+import { gameSealed, gameTypeHubs, gameViews, hubItem, typeHubListing } from "@/lib/game-hubs";
+import { preorderSetList, sealedHubs, sealedSets, setAnswerInput } from "@/lib/hubs";
 import { productListing } from "@/lib/indexing";
 import { indexNowKey } from "@/lib/indexnow-key";
 import { posts } from "@/lib/posts";
-import { preorderPath, todayIso } from "@/lib/preorders";
+import { preorderListing, preorderPath, todayIso } from "@/lib/preorders";
 import { storeName } from "@/lib/share";
 import { SITE_URL } from "@/lib/site";
 import type { Offer } from "@/lib/site-types";
@@ -87,8 +87,11 @@ export function pages(): Page[] {
     is.set(`/games/${line.slug}`, words(gameSealed(line)));
     for (const h of gameTypeHubs(line)) is.set(`/games/${line.slug}/${h.slug}`, words(h.items, h.type));
   }
+  // The sitemap is Google's short list (lib/google-core.ts), so what it leaves out for Google's sake is added here.
+  const hubs = gameViews().flatMap(({ line }) => [`/games/${line.slug}`, ...gameTypeHubs(line).filter((h) => typeHubListing(line.id, h.items.length, h.slug) !== "nobody").map((h) => `/games/${line.slug}/${h.slug}`)]);
   const open = [
     ...sitemap().map((e) => e.url),
+    ...[...hubs, "/price-report", ...preorderSetList().filter((s) => preorderListing(s, setIndexable) !== "nobody").map(preorderPath)].map((p) => `${SITE_URL}${p}`),
     ...sealedSets().filter((s) => setListing(s.id) !== "nobody").map((s) => `${SITE_URL}/sets/${s.slug}`),
     ...products().filter((p) => p.kind === "sealed" && productListing(p, indexSignals(p), setById(p.setId)) !== "nobody").map((p) => `${SITE_URL}/card/${p.slug}`),
   ];
