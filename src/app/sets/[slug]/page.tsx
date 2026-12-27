@@ -159,7 +159,7 @@ export default function SetPage({ params }: { params: { slug: string } }) {
         <TileGrid items={sealed} />
       </section>
       {!isPreorder(s) && <ChaseCards groupId={s.id} setName={s.name} page="set" />}
-      <InlineAds ads={cardAds({ setId: s.id, fill: true, limit: 10 })} search={adSearch(s.name, s)} page="set" />
+      <InlineAds ads={cardAds({ setId: s.id, fill: true, limit: 10 })} search={adSearch(s.name, s)} page="set" about={{ id: s.id, name: s.name }} />
       {glance.length > 0 && (
         <section className="prose-site max-w-none text-sm">
           <h2>{s.name} prices at a glance</h2>

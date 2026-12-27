@@ -62,7 +62,7 @@ export function SaleSeasonPage({ slug, lead }: { slug: SaleSlug; lead?: ReactNod
   const countries = markets.map((m) => ({ m, lists: listsOf(m) }));
   const open = countries.filter((c) => c.lists.length > 0);
   const quiet = countries.filter((c) => !c.lists.length);
-  // Boxing Day and Boxing Week (owner, 2026-12-25): the bold band and its eBay and TCGplayer tiles lead this page too.
+  // Boxing Day (owner, 2026-12-25): the bold band and its eBay and TCGplayer tiles lead this page too.
   const push = slug === "boxing-day" ? boxingPush() : null;
   const seen = new Set<number>();
   const usDeals = push ? rankBy(deals(Infinity).filter((d) => isOut(d) && !seen.has(d.p.id) && !!seen.add(d.p.id)), (d) => d.p) : [];
