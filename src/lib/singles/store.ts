@@ -3,6 +3,7 @@
 // scripts/fetch-singles.sh copies its catalogue, store rows and totals into the git-ignored singles-data/ at every build, and the
 // price history and TCGplayer's card details (too big to bundle) are read from that repository's raw files at the commit the
 // build copied (singles-data/commit.txt), cached in memory. A missing or unreadable file gives the empty value, never an error.
+import { GOOGLE_CORE_ONLY } from "../google-core";
 import fs from "node:fs";
 import path from "node:path";
 import { cardIndexable, type CardRow, type CardSet, type DetailsFile, type HistoryFile, type Point, type SearchRow, type SetFile, type SetsFile, type TopFile } from "./cards";
@@ -60,13 +61,14 @@ export function inStockSlugs(game: string, set: string): Set<string> {
   for (const [slug, rows] of Object.entries(readOffers(game, set))) if (rows.some((r) => r[3] === 1 && r[2] > 0)) out.add(slug);
   return out;
 }
-/** A card page asks Google to index it: released by the import AND in stock at a store today (cards.ts, 2026-12-14). */
+/** None while GOOGLE_CORE_ONLY (lib/google-core.ts, 2026-12-27): the singles are the longest tail of a site Google has switched off.
+ *  A card page asks Google to index it: released by the import AND in stock at a store today (cards.ts, 2026-12-14). */
 export function singleInGoogle(game: string, set: string, c: CardRow): boolean {
-  return cardIndexable(c) && inStockSlugs(game, set).has(c.s);
+  return !GOOGLE_CORE_ONLY && cardIndexable(c) && inStockSlugs(game, set).has(c.s);
 }
 /** A set page asks Google to index it: it has a released card AND one of those is in stock at a store today. */
 export function setInGoogle(game: string, set: CardSet): boolean {
-  if (!set.indexed) return false;
+  if (GOOGLE_CORE_ONLY || !set.indexed) return false;
   const stocked = inStockSlugs(game, set.slug);
   return stocked.size > 0 && readSet(game, set.slug).some((c) => cardIndexable(c) && stocked.has(c.s));
 }

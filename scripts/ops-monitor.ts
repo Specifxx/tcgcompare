@@ -157,9 +157,9 @@ async function main() {
     // The index gate (lib/indexing.ts): how many product pages ask to be indexed. None means the data is stale or the gate broke.
     check("Index gate", async () => {
       const { products, indexSignals, setById } = await import("@/lib/data");
-      const { cardIndexable } = await import("@/lib/indexing");
+      const { cardInGoogle } = await import("@/lib/indexing");
       const sealed = products().filter((p) => p.kind === "sealed");
-      const n = sealed.filter((p) => cardIndexable(p, indexSignals(p), setById(p.setId))).length;
+      const n = sealed.filter((p) => cardInGoogle(p, indexSignals(p), setById(p.setId))).length;
       return n > 0 ? { status: "ok", detail: `${n} of ${sealed.length} sealed product pages qualify for the index and sitemap` } : { status: "fail", detail: `0 of ${sealed.length} sealed product pages qualify for the index: the data is older than 14 days or the gate is broken` };
     }),
     // The Compare Empire network feed (scripts/family-sync.ts): sisters' "Also in this cluster"
