@@ -33,12 +33,15 @@ export interface IndexSignals {
   fresh: boolean;
 }
 
-// Games a sister site still ranks for in Google (MTG Compare, DexCompare for both Pokémon lines, Lorcana Compare,
-// Rift Compare): their product pages here are live and noindex, so two of our hosts never compete for one product
-// (November 2026 core update, DECISIONS.md 2026-11-18). YGO, Gundam, Bandai and Cyberpunk Compare already lost Google.
-// One Piece came off the list on 2026-12-23: OP Compare has shown for little but its own name since 20 November.
+// Games whose own site of ours ranks or copies this site's pages (MTG Compare, DexCompare for both Pokémon lines, Lorcana
+// Compare, Rift Compare, Cyberpunk Compare, SWUCompare, FabCompare): their product and set pages here are live and noindex, so
+// two of our hosts never compete for one product (November 2026 core update, DECISIONS.md 2026-11-18). Cyberpunk, SWU and FaB
+// joined on 2026-12-20/23 (owner's cards: "Noindex copies, keep engines", then "only the Star Wars, Flesh and Blood and Cyberpunk
+// copies get hidden"): SWUCompare and FabCompare copy this site's swu/fab pages one for one. YGO and Gundam stay indexable here
+// (owner's card, 2026-12-23: their own sites get about one Google impression a day). One Piece came off on 2026-12-23: OP
+// Compare has shown for little but its own name since 20 November. Bandai's games (ua, dg, fw) merged INTO this site.
 // Google only (2026-12-22): Bing, ChatGPT's search index and the rest may list them (productListing).
-export const SISTER_RANKED_LINES: ReadonlySet<string> = new Set(["mtg", "pkm", "pkj", "lor", "rb"]);
+export const SISTER_RANKED_LINES: ReadonlySet<string> = new Set(["mtg", "pkm", "pkj", "lor", "rb", "cp", "swu", "fab"]);
 
 export function cardIndexable(p: { kind: "card" | "sealed"; sealedType: string | null }, s: IndexSignals, set: { upcoming: boolean; line?: string } | null | undefined): boolean {
   if (set?.line && SISTER_RANKED_LINES.has(set.line)) return false;
