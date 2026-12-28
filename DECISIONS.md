@@ -4693,3 +4693,24 @@ small pair under the rows and "the chart is on the full page only".
 - **Single cards:** the set's dearest cards at TCGplayer's market price (labelled so), and a slim "Search eBay" line: we hold no eBay
   listing for a card.
 - Unchanged: placements (`quickview-mini-…`), the price rows, their order and Ad tags, and every page's server HTML. `tests/quick-view-order.test.ts`.
+
+## 2026-12-28 · The show on the home page: ads at the very top, products falling into place, one moving section (owner)
+
+Owner: "move the ad positions to the very, very top … right under the hero", "just products, cards falling down … from blurred to unblurred",
+the giveaway "just like a very small section on the top right of the hero", "have all of that inside the see what's moving before you buy … and
+get rid of the need to have multiple of the same thing", "let's bring back the pop-up ads for non-premium users". Built in this site's own look.
+
+- **Hero.** Today's most-opened products fall from above the window, out of focus, and land sharp on one shelf from edge to edge (three on a
+  phone); they sink out of focus as the page scrolls. It replaces the three sliding columns. CSS only (transform and blur); a still picture under
+  reduced motion. The giveaway is a small sign at the top right.
+- **Ads** (`lib/home-ads.ts`, `components/home/HomeAds.tsx`). In the hero: a display case each side of the words, one TCGplayer and one eBay, a
+  two-product strip on a phone. Under it: two shop fronts of up to six products each. Drawn in the browser in a box of the final height, so the server HTML
+  carries no ad and nothing shifts. TCGplayer in US$. An eBay price only from a listing the import holds on the visitor's own eBay, read under 26 hours ago;
+  with too few, tagged searches and "See price". No traffic gate and never Amazon. New placements: `home-browse-tcg`, `home-browse-ebay`, `home-hero-tcg`, `home-hero-ebay`.
+- **See what's moving before you buy** (`lib/home-moving.ts`). Up to six boards that shift as the page scrolls or by tab: movers, vanishing stock, price
+  gaps, biggest savings, price drops, back in stock; a board with fewer than three real products is not drawn. The first three read two rows
+  without a plan, as in the block it replaced. It took the place of the boxes-and-cases row, today's top deals and the look inside Premium
+  (`HomePeek` and its parts are deleted). The US boards are in the server HTML, with links to all booster boxes, all sealed and all deals; the browser draws the visitor's own market.
+- **"Suggested for you"** shows to every visitor who is not a Premium member, TCGplayer and eBay taking turns (`suggest-tcg`, `suggest-ebay`).
+  Test `sg1` is closed before its first day, so there is no control group; the `suggest` events (version `s2`) still count its use.
+- **Unchanged:** URLs, title, description, h1, canonical, JSON-LD, caching. The layout read is `moving-2026-12-28` (`lib/home-layout.ts`).

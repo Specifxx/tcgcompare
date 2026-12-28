@@ -1,7 +1,8 @@
 "use client";
-// TCG Prices' tiles for "Suggested for you" (components/SuggestPanel.tsx; rules and test sg1 in lib/suggest-panel.ts, owner 2026-12-27).
+// TCG Prices' tiles for "Suggested for you" (components/SuggestPanel.tsx; rules in lib/suggest-panel.ts, owner 2026-12-27 and 28: every
+// visitor who isn't Premium, TCGplayer and eBay taking turns).
 // The import's own sealed tiles (/api/takeover, CDN-held, no eBay call): the rest of the set of the product this visitor is on, or
-// opened last, then the most popular sealed; never the product whose page this is. US: TCGplayer in US$. Elsewhere: the listing the
+// opened last, then the most popular sealed; never the product whose page this is. TCGplayer: always in US$. eBay: the listing the
 // import holds on the visitor's own eBay with its price, else a tagged eBay search with no price of ours. Every link goes through /go
 // (from=suggest-tcg | suggest-ebay), so BuyClickTracker, the EPN customid and the Impact subId all name the panel.
 import { usePathname } from "next/navigation";
@@ -11,8 +12,7 @@ import { tcgAdPrice } from "@/lib/ad-price";
 import { money } from "@/lib/format";
 import { claimPromptSlot } from "@/lib/prompt-slot";
 import type { Market } from "@/lib/site-types";
-import { slugsOf } from "@/lib/suggest-panel";
-import { xpArm, xpSeen } from "@/lib/xp";
+import { mixStores, slugsOf } from "@/lib/suggest-panel";
 import { NoPopupsForPremium } from "@/components/premium/NoPopupsForPremium";
 import { useMarket } from "./ClientPrefs";
 import { SuggestPanel, useSuggest, type SuggestItem } from "./SuggestPanel";
@@ -34,42 +34,32 @@ async function load(path: string, seen: readonly string[], market: Market): Prom
   const j = await fetch(`/api/takeover?${q}`)
     .then((r) => (r.ok ? (r.json() as Promise<{ ebay?: Tile[]; tcg?: Tile[] }>) : null))
     .catch(() => null);
-  const tcg = (j?.tcg ?? []).filter((t) => t.from !== "page");
-  const personal = tcg.some((t) => t.from !== "hot");
-  if (market === "US") {
-    return { personal, items: tcg.map((t) => ({ key: t.key, href: t.href.replace("from=takeover-tcg", "from=suggest-tcg"), image: t.image, name: t.name, price: tcgAdPrice(t.cents, market) })) };
-  }
-  // One row a product: its listing on the visitor's own eBay (a US listing is left out: it charges US$ and may not ship), else a search.
+  const pool = (j?.tcg ?? []).filter((t) => t.from !== "page");
+  const personal = pool.some((t) => t.from !== "hot");
+  const tcg = pool.map((t) => ({ key: String(idOf(t.key)), href: t.href.replace("from=takeover-tcg", "from=suggest-tcg"), image: t.image, name: t.name, price: tcgAdPrice(t.cents, market) }));
+  // The visitor's own eBay: a listing the import holds there (elsewhere a US listing charges US$ and may not ship, so it is a search).
   const home = ebayHome(market);
-  const local = new Map<number, Tile>();
-  if (home !== "US") for (const t of j?.ebay ?? []) if (t.currency !== "USD" && !local.has(idOf(t.key))) local.set(idOf(t.key), t);
-  return {
-    personal,
-    items: tcg.map((t) => {
-      const held = local.get(idOf(t.key));
-      return {
-        key: t.key,
-        href: held ? held.href.replace("from=takeover-ebay", "from=suggest-ebay") : goHref({ url: ebaySearchUrl(t.name, home), source: "ebay", market: home }, idOf(t.key) || undefined, "suggest-ebay"),
-        image: t.image,
-        name: t.name,
-        price: held ? money(held.cents, held.currency) : null,
-      };
-    }),
-  };
+  const abroad = home === "US" && market !== "US";
+  const held = new Map<string, Tile>();
+  if (!abroad) for (const t of j?.ebay ?? []) if (t.from !== "page" && (home === "US" || t.currency !== "USD") && !held.has(String(idOf(t.key)))) held.set(String(idOf(t.key)), t);
+  const live = [...held].map(([key, t]) => ({ key, href: t.href.replace("from=takeover-ebay", "from=suggest-ebay"), image: t.image, name: t.name, price: money(t.cents, t.currency) as string | null }));
+  // A search shows the product after the one TCGplayer's turn shows, so a pair is never the same box twice.
+  const search = pool
+    .slice(1)
+    .filter((t) => !held.has(String(idOf(t.key))))
+    .map((t) => ({ key: String(idOf(t.key)), href: goHref({ url: ebaySearchUrl(t.name, home), source: "ebay", market: home }, idOf(t.key) || undefined, "suggest-ebay"), image: t.image, name: t.name, price: null }));
+  return { personal, items: mixStores(tcg, live.length >= 3 ? live : [...live, ...search]) };
 }
-
-const TEST = { arm: (id: string) => xpArm(id), seen: (id: string) => xpSeen(id, Date.now(), true) };
 
 function Suggested() {
   const path = usePathname() ?? "/";
   const { market } = useMarket();
-  const s = useSuggest(path, TEST);
+  const s = useSuggest(path);
   if (!s) return null;
   return (
     <SuggestPanel
       key={path}
       site="tcgp"
-      store={market === "US" ? "tcgplayer" : "ebay"}
       path={path}
       view={s.view}
       claim={() => claimPromptSlot("suggest")}

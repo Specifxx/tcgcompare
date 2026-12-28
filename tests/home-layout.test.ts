@@ -2,21 +2,12 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { homeLayoutBuy, homeLayoutSeen, mergeShopRow, PREORDER_ROW_MIN, SHOP_ROW_MAX } from "../src/lib/home-layout";
-import type { HeroItem } from "../src/lib/sealed-hero";
+import { HOME_LAYOUT, homeLayoutBuy, homeLayoutSeen, PREORDER_ROW_MIN } from "../src/lib/home-layout";
 
-const item = (slug: string) => ({ slug }) as unknown as HeroItem;
-
-test("one product row: boxes and cases first in their order, then best sellers they lack, never a product twice", () => {
-  const row = mergeShopRow([item("a"), item("a-case"), item("b")], [item("b"), item("c"), item("a"), item("d")]);
-  assert.deepEqual(row.map((i) => i.slug), ["a", "a-case", "b", "c", "d"]);
-  const long = mergeShopRow(Array.from({ length: 10 }, (_, i) => item(`x${i}`)), Array.from({ length: 10 }, (_, i) => item(`y${i}`)));
-  assert.equal(long.length, SHOP_ROW_MAX);
-});
-
-test("the home page: one product row, a thin pre-order row left out, eight games then all of them, no Penny", () => {
+test("the home page: one section of products, a thin pre-order row left out, eight games then all of them, no Penny", () => {
   const page = readFileSync("src/app/page.tsx", "utf8");
-  assert.doesNotMatch(page, /id="best-h"/, "no separate best-sellers row");
+  assert.doesNotMatch(page, /id="(best-h|boxes-h|deals-h)"|HomePeek|<DealGrid/, "the moving section is the one place for products and deals (owner, 2026-12-28)");
+  assert.equal(HOME_LAYOUT, "moving-2026-12-28", "a layout of its own in the read");
   assert.match(page, /preorderItems\.length >= PREORDER_ROW_MIN/);
   assert.equal(PREORDER_ROW_MIN, 3);
   assert.doesNotMatch(page, /<MascotGuide/, "Penny removed (2026-12-23: 0.5 taps per 100 home visitors)");

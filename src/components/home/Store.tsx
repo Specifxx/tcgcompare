@@ -6,15 +6,18 @@ import type { ReactNode } from "react";
 
 /**
  * The shop window: ONE FULL SCREEN (owner, 2026-12-25: "just one massive screen, and it filled up the entire screen"). The words and the
- * search on the left, `shelves` (today's most-opened products, ShopShelves) on the right; on a phone the shelves fill the rest of the screen.
+ * search in the middle, `ad` (HeroAd: a display case each side), `shelves` (today's most-opened products, ShopShelves) along the foot from
+ * edge to edge, and `sign` (the giveaway) small at the top right.
  */
-export function ShopWindow({ children, shelves, className = "" }: { children?: ReactNode; shelves?: ReactNode; className?: string }) {
+export function ShopWindow({ children, shelves, ad, sign, className = "" }: { children?: ReactNode; shelves?: ReactNode; ad?: ReactNode; sign?: ReactNode; className?: string }) {
   return (
     <section className={`shop-window ${className}`}>
       <div className="shop-window-in">
         <div className="shop-words">{children}</div>
-        {shelves}
+        {ad}
       </div>
+      {shelves}
+      {sign}
     </section>
   );
 }
