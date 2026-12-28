@@ -1,3 +1,4 @@
+import { MoreRow } from "@/components/MoreRow";
 import type { Metadata } from "next";
 import { SITE } from "@/site.config";
 import { canon } from "@/lib/site";
@@ -48,16 +49,18 @@ export default function Sealed() {
         {types.length > 1 && (
           <nav aria-label="Product types" className="type-tabs">
             {/* One row that scrolls sideways at every width: a wrapping row changes its line count when the web font arrives. */}
-            <ul className="scroller type-row">
-              {types.map((g) => (
-                <li key={g.t}>
-                  <Link href={sealedHref(g.t)!} className="type-pill">
-                    
-                    {PLURAL[g.t] ?? g.t} <span className="tabular text-xs text-faint">{g.items.length}</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
+            <MoreRow>
+              <ul className="scroller type-row">
+                {types.map((g) => (
+                  <li key={g.t}>
+                    <Link href={sealedHref(g.t)!} className="type-pill">
+                      
+                      {PLURAL[g.t] ?? g.t} <span className="tabular text-xs text-faint">{g.items.length}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </MoreRow>
           </nav>
         )}
         <div className="mt-5">

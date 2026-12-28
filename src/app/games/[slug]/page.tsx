@@ -1,3 +1,4 @@
+import { MoreRow } from "@/components/MoreRow";
 import { HubOffer } from "@/components/HubOffer";
 import type { Metadata } from "next";
 import { SetWall } from "@/components/list/SetWall";
@@ -86,11 +87,13 @@ export default function GamePage({ params }: { params: { slug: string } }) {
       )}
 
       <nav aria-label={`${line.name} product types`} className="type-tabs">
-        <ul className="scroller type-row">
-        {gameTypeHubs(line).filter((h) => h.items.length >= GAME_TYPE_MIN).map((h) => (
-          <li key={h.slug}><Link href={`/games/${line.slug}/${h.slug}`} className="type-pill">{h.label} <span className="tabular text-xs text-faint">{h.items.length}</span></Link></li>
-        ))}
-        </ul>
+        <MoreRow>
+          <ul className="scroller type-row">
+          {gameTypeHubs(line).filter((h) => h.items.length >= GAME_TYPE_MIN).map((h) => (
+            <li key={h.slug}><Link href={`/games/${line.slug}/${h.slug}`} className="type-pill">{h.label} <span className="tabular text-xs text-faint">{h.items.length}</span></Link></li>
+          ))}
+          </ul>
+        </MoreRow>
       </nav>
 
       {v.boxes.length > 0 && (
