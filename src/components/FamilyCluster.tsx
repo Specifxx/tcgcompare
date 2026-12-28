@@ -1,7 +1,7 @@
 // "Also in this cluster" (DECISIONS.md "Sites that grow each other", 2026-11-02): one tile per sister
 // site in the cluster, each with its best real deal or pre-order today, read from the committed
 // family-cluster.json (lib/family.ts). One block per page; nothing when no sister has anything.
-// Plain followed links: our own sites, one cluster, no commission.
+// Links Google does not count (rel nofollow; owner, 2026-12-28): our own sites, one cluster, no commission.
 import { familyTiles } from "@/lib/family";
 import { blockHeading, familyMoney, tileNote, type ClusterId, type FamilyRegion } from "@/lib/family-network";
 
@@ -27,12 +27,12 @@ export function FamilyCluster({ cluster, kind, region = "US", title }: { cluster
             {item.image ? <img src={item.image} alt={item.title} className="h-16 w-14 shrink-0 object-contain" loading="lazy" /> : null}
             <div className="min-w-0 text-sm">
               <p className="text-xs uppercase tracking-wide text-brand-400">{site.topic} · {site.name}</p>
-              <a href={item.url} rel="noopener" className="line-clamp-2 font-semibold hover:underline">{item.title}</a>
+              <a href={item.url} rel="noopener nofollow" className="line-clamp-2 font-semibold hover:underline">{item.title}</a>
               <p>
                 <span className="font-bold tabular-nums">{familyMoney(item.cents, item.currency)}</span> <span className="text-muted">at {item.store}</span>
               </p>
               <p className="text-xs text-muted">{tileNote(item)}</p>
-              {more ? <a href={more} rel="noopener" className="text-xs link">More on {site.name} →</a> : null}
+              {more ? <a href={more} rel="noopener nofollow" className="text-xs link">More on {site.name} →</a> : null}
             </div>
           </li>
         ))}

@@ -34,8 +34,9 @@ test("footer: one link to /our-sites, which lists the other family sites", async
   assert.doesNotMatch(footer, /footerSisters|NETWORK_PAGE|href="https?:\/\//, "no external site links in the footer");
   const page = fs.readFileSync("src/app/our-sites/page.tsx", "utf8");
   assert.match(page, /FAMILY_SITES\.filter\(\(s\) => s\.id !== SITE\.family\.id && !SITE\.family\.merged\?\.includes\(s\.id\) && sameSide\(SITE\.family\.id, s\.id\)\)/);
-  assert.match(page, /rel="noopener"/);
-  assert.doesNotMatch(page, /nofollow|sponsored/);
+  // One site per game (owner, 2026-12-28): links between our own sites are for people; Google does not count them.
+  assert.match(page, /href=\{s\.url\} rel="noopener nofollow"/);
+  assert.doesNotMatch(page, /sponsored/);
   assert.ok(FAMILY_SITES.length >= 10 && !FAMILY_SITES.some((s) => /kaeyoung/i.test(s.url)));
 });
 

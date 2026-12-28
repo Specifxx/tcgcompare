@@ -163,7 +163,7 @@ export default function CompareTradingCardGamePrices() {
         <h2 id="one-game" className="mb-3 text-xl font-bold">Compare one game at a time</h2>
         <p className="max-w-3xl text-sm leading-relaxed text-muted">
           Pokémon is the biggest sealed market here. If you only play Pokémon,{" "}
-          <a href="https://dexcompare.io/us/compare-pokemon-card-prices" className="font-semibold text-ink underline underline-offset-4 hover:text-ink">
+          <a href="https://dexcompare.io/us/compare-pokemon-card-prices" rel="nofollow" className="font-semibold text-ink underline underline-offset-4 hover:text-ink">
             DexCompare compares Pokémon sealed prices alone
           </a>
           , game by game. Each game also has its own dedicated compare site in the Compare Empire family: see Our sites in the footer.

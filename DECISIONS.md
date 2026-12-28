@@ -4584,3 +4584,17 @@ same change as DexCompare's (CompareEmpire #806).
 - **`/price-report` opens to the assistants.** It was noindex for every engine; they quote dated reports, so it is now held from Google only.
 - **Not proven.** Pruning alone has brought none of our sites back so far. Little is at stake: about three Google clicks in recent weeks.
   Undo with `GOOGLE_CORE_ONLY = false`. Read on 24 January 2027 and after the next core update.
+
+## 2026-12-28 · One site per game in Google: this one, for Yu-Gi-Oh! and the Gundam cards
+
+The owner's card, 28 Dec: "Yes, one site per game" (YGO, SWU, Fab, Gundam cards and release-date product pages hidden from Google only;
+links between our sites stop counting; all stay open, and it can be undone). Why: a dozen of our sites carry the same prices of the same
+products and mostly link to each other, and Google has taken most of them out whole. That this is the cause is our best reading, not proven.
+
+- **Links between our own sites are `nofollow`** (the sister row under the home hero, the footer cluster and `/our-sites`, the game hubs and the comparison page). They look and work the same for people. Rift Compare's change waits for
+  February (its release push). Undo: take `nofollow` off again; the tests that pin it say where.
+- **The ten Yu-Gi-Oh! guides are ours again:** they named ygocompare.com as their home (`canonical`), which Google can no longer show. They
+  now name themselves and are in the sitemap (`content/blog/index.ts`).
+- YGO Compare and Gundam Compare's card pages carry a noindex for Google alone; this site keeps the prices of both in Google.
+- **After 4 January** SWUCompare and FabCompare follow (their `lib/google-site.ts`). The same day take `"swu"` and `"fab"` out of
+  `SISTER_RANKED_LINES` (`lib/indexing.ts`), so their set pages here can take over.
