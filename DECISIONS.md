@@ -4714,3 +4714,16 @@ get rid of the need to have multiple of the same thing", "let's bring back the p
 - **"Suggested for you"** shows to every visitor who is not a Premium member, TCGplayer and eBay taking turns (`suggest-tcg`, `suggest-ebay`).
   Test `sg1` is closed before its first day, so there is no control group; the `suggest` events (version `s2`) still count its use.
 - **Unchanged:** URLs, title, description, h1, canonical, JSON-LD, caching. The layout read is `moving-2026-12-28` (`lib/home-layout.ts`).
+
+## 2026-12-28 · "Suggested for you" opens with the finds under the shops' prices (owner)
+
+The owner's "we found this product on eBay for you for much cheaper", in the panel that already exists: no second pop-up, no new prompt.
+
+- **Up to three finds go first** (`withFinds`, `lib/cheaper-find.ts`): what this browser opened, then the same sets, then the largest savings. The
+  panel's usual suggestions follow, no product twice. With no find in the market (today: every market but the US) the panel is unchanged.
+- **Each find says what it rests on:** its price, "on eBay, shipped" (postage counted) or "on TCGplayer, + shipping", and "15% under shops", which is
+  measured against the cheapest of two or more shops. The line under the title says "What you viewed, for less" only when the first find is that
+  product. No "clearance" or "steal": a gap between two sellers is not a sale.
+- The choice is made in the browser, as /privacy promises. Clicks read as `suggest` {k: click, v: …:<place>-find}.
+- **This site has every game,** so a find that is only popular shows to a visitor who has opened nothing yet. Once they have opened something, only
+  finds of that product or its set go first, else the panel's usual suggestions (the rest of that set): a Pokémon buyer is not offered another game's deck.
