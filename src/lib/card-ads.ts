@@ -257,6 +257,43 @@ function popularSealed(): AdRow[] {
   return popMemo;
 }
 
+/** A home ad's product. eBay's price is a listing's own, `at` when the import read it; TCGplayer's is its market price in US$. */
+export interface HomeAdTile {
+  id: number;
+  name: string;
+  image: string;
+  cents: number;
+  currency: string;
+  url: string;
+  at?: string;
+}
+export interface HomeAdPool {
+  tcg: HomeAdTile[];
+  /** One listing a product, only for markets whose own eBay the import holds listings for. */
+  ebay: Partial<Record<Market, HomeAdTile[]>>;
+}
+
+/**
+ * The home page's ads (components/home/HomeAds.tsx, owner 2026-12-28): the most opened sealed products at US$10 or more, boxes and packs
+ * before cases (nobody is met by a US$1,000 case first). The import's own listings and prices: no eBay call.
+ */
+export function homeAds(limit = 10): HomeAdPool {
+  const all = popularSealed().filter((r) => (r.ref ?? 0) >= 1000);
+  const list = [...all.filter((r) => r.p.sealedType !== "Case"), ...all.filter((r) => r.p.sealedType === "Case")];
+  const out: HomeAdPool = { tcg: [], ebay: {} };
+  for (const r of list) {
+    const base = { id: r.p.id, name: shortName(r.p.name), image: imageAt(r.p.image, "200w") ?? "" };
+    if (r.tcgplayer && out.tcg.length < limit) out.tcg.push({ ...base, cents: r.ref!, currency: "USD", url: r.tcgplayer.url });
+    const cheapest = new Map<Market, Offer>();
+    for (const o of r.ebay) if (o.checkedAt && o.cents < (cheapest.get(o.market)?.cents ?? Infinity)) cheapest.set(o.market, o);
+    for (const [m, o] of cheapest) {
+      const held = (out.ebay[m] ??= []);
+      if (held.length < limit) held.push({ ...base, cents: o.cents, currency: o.currency, url: cleanEbayUrl(o.url), at: o.checkedAt });
+    }
+  }
+  return out;
+}
+
 /**
  * The quick view's tiles (owner, 2026-12-28): the product's own set, then its game's most opened sealed products to fill the row. Not
  * cardAds' `fill`, which tops up with the game's dearest: a US$5 pack was followed by an US$8,800 case.

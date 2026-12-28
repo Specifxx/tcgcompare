@@ -170,14 +170,19 @@ look or a stylesheet block from Dex, MTG or Rift; data rules and fixes still por
 
 - One of each: page title `.page-h1`, section title `.sec-h2`, buy button `.btn-buy` (brand blue), product tile (`ProductTile.tsx`),
   price table (`.pt*`), tabs `.type-tabs`, sideways strip on phones (`TileGrid strip`), page width 1320px. Use them before adding one.
-- Home, in order: a hero that fills the screen (headline, search, ways in, three slow columns of the most-opened products,
-  `home/ShopShelves.tsx`), best sellers, games, guides, then the rest. Premium, the giveaway and an ad stay on it; no site rating.
+- Home, in order (owner, 2026-12-28, "the show"; DECISIONS.md): a hero that fills the screen (headline, search, ways in, the most-opened
+  products falling from blurred to sharp onto one shelf, `home/ShopShelves.tsx`; a display-case ad each side, `HeroAd`; the giveaway only as
+  a small sign, top right), the two shop-front ads (`BrowseAds`), the sister links, "See what's moving before you buy" (`home/HomeMoving.tsx`,
+  the ONE section of products and deals; a board needs 3 real rows), games, guides, then the rest. No site rating. Never bring back a
+  separate deals row, best-seller row or Premium block. `tests/home-ads.test.ts`, `tests/home-moving.test.ts`.
+- Home ads and the "Suggested for you" panel (every visitor but Premium members, TCGplayer and eBay in turn, from the visit's second page, no
+  timer): browser only, height reserved, no traffic gate, never Amazon; an eBay price only from a held listing under 26 hours old.
 - Product page: name, the numbers and the actions, then the price table at once, with the photo, alert and facts beside it.
 - Quick view (owner, 2026-12-28): eBay's live listings top right, TCGplayer's under the photo, then a short price history, then the price rows.
 - Long lists of sets show 12 with a finder and "Show all"; every link stays in the HTML.
 - Light by default, both themes measured (`tests/contrast.test.ts`). The logo is the hand of cards (`public/icon.svg`). Type is Archivo, no
   Geist. No gradient words, solid red blocks, layout shift, content hidden until you scroll or second header row on a phone. Motion is
-  transforms only and off for reduced motion. No row is marked or coloured as the cheapest beyond the Best price tag. One prompt per visit.
+  transforms and blur only and off for reduced motion. No row is marked or coloured as the cheapest beyond the Best price tag. One prompt per visit.
   Check every change at 390 and 1440px. `tests/minimal-look.test.ts` pins this.
 
 ## Guide and blog thumbnails: a real product photo, always (owner, 2026-12-18)

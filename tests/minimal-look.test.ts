@@ -20,11 +20,6 @@ import { Fold, Folds } from "../src/components/Fold";
 import { Tabs } from "../src/components/Tabs";
 import { DealGrid, TileGrid } from "../src/components/ProductTile";
 import { ShopWindow, WaysIn } from "../src/components/home/Store";
-import { GOLD_TOOLS } from "../src/lib/plans";
-
-// The look inside Premium shows the first tool with rows today, so its heading is a tool's name that can change from one day to the next.
-const LOOK_INSIDE = "the look inside Premium";
-const outline = (h: string) => (GOLD_TOOLS.some((t) => t.name === h) ? LOOK_INSIDE : h);
 
 (globalThis as unknown as { React: typeof React }).React = React;
 
@@ -100,10 +95,10 @@ test("the shop window: words, a search, a few ways in and the shelves; server ma
   assert.match(html, /href="\/sealed\/booster-box"/);
   assert.doesNotMatch(src("components/home/Store.tsx"), /^"use client"/, "a server component");
   assert.match(shop, /\.shop-window[^{]*\{[^}]*100svh/, "it fills the window");
-  // The shelves slide with the scroll only without a reduced-motion preference, and nothing in the window is ever hidden by motion.
+  // The products fall into place, and sink away with the scroll, only without a reduced-motion preference (owner, 2026-12-28).
   const at = shop.indexOf("@media screen and (prefers-reduced-motion: no-preference)");
-  assert.ok(at > 0 && shop.indexOf("animation: shelf-up") > at);
-  for (const k of ["shelf-up", "shelf-up-far", "shelf-down"]) assert.match(shop, new RegExp(`@keyframes ${k} \\{ to \\{ transform: translateY`), `${k} is a transform`);
+  assert.ok(at > 0 && shop.indexOf("animation: shelf-land") > at);
+  assert.match(shop, /@keyframes shelf-land \{ from \{ transform: translateY\([^;]*; filter: blur\(/, "from blurred to sharp");
 });
 
 test("Tabs: every panel is in the server HTML (a crawler reads all of them), the first chosen, the rest hidden", () => {
@@ -139,9 +134,9 @@ test("Fold: reading matter stays in the HTML as a closed <details>, its heading 
   assert.doesNotMatch(src("components/Fold.tsx"), /^"use client"|useState|onClick/m, "a native <details>: no script");
 });
 
-test("the home page as a shop window (owner, 2026-11-28): full-screen window, rows of products, the games, the guides, one ad block, the questions", () => {
+test("the home page as a shop window (owner, 2026-11-28): full-screen window, the ads, one section of products, the games, the guides, the ad block, the questions", () => {
   const page = src("app/page.tsx");
-  const order = ["<ShopWindow", "</ShopWindow>", 'id="boxes-h"', "<GameRows", "<HomeGuides", 'id="deals-h"', "<HomePeek", "<InlineAds", "Frequently asked questions"];
+  const order = ["<ShopWindow", "</ShopWindow>", "<BrowseAds", "<FlagshipSisters", "<HomeMoving", "<GameRows", "<HomeGuides", "<InlineAds", "Frequently asked questions"];
   let at = -1;
   for (const k of order) {
     const i = page.indexOf(k, at + 1);
@@ -149,8 +144,8 @@ test("the home page as a shop window (owner, 2026-11-28): full-screen window, ro
     at = i;
   }
   const hero = code(page.slice(page.indexOf("<ShopWindow"), page.indexOf("</ShopWindow>")));
-  // The hero may show today's most-opened product of each game (owner, 2026-11-28: "like TCG Player"), never an ad.
-  assert.doesNotMatch(hero, /InlineAds|EbayCallout|AdSlot|cardAds/, "no ad in the hero");
+  // The hero may show today's most-opened product of each game (owner, 2026-11-28: "like TCG Player"), and one ad, HeroAd (owner, 2026-12-28).
+  assert.doesNotMatch(hero, /InlineAds|EbayCallout|AdSlot|cardAds|BrowseAds/, "no other ad in the hero");
   assert.match(hero, /<h1 className="shop-h1">\{SITE\.gameShort\} Booster Box Prices<\/h1>/, "the same headline");
   assert.match(hero, /<SearchBox big \/>/);
   assert.doesNotMatch(hero, /<MascotGuide /, "Penny removed (2026-12-23)");
@@ -158,7 +153,7 @@ test("the home page as a shop window (owner, 2026-11-28): full-screen window, ro
   assert.doesNotMatch(code(page), /HeroCards|HeroSparks|CreatorsBubble|SiteReviews|GameTiles|KitGrid|SealedHero\b|hero-band|AdSlot|GameMarquee/);
   for (const f of ["components/SideNav.tsx", "components/SealedHero.tsx", "components/HeroSparks.tsx", "components/home/HeroCards.tsx", "components/creators/CreatorsBubble.tsx", "components/home/Hero.tsx", "components/GameMarquee.tsx", "components/GameBar.tsx", "components/list/PageFan.tsx"])
     assert.ok(!existsSync(new URL(`../src/${f}`, import.meta.url)), `${f} is deleted, not hidden`);
-  assert.equal(count(page, /<InlineAds/g), 1, "one ad block");
+  assert.equal(count(page, /<InlineAds/g), 1, "one in-content ad block");
   assert.match(page, /export (async )?function generateMetadata|export const metadata/);
   assert.match(page, /export const revalidate = 21600;/);
 });
@@ -182,25 +177,20 @@ test("the home page as a crawler reads it: one h1, every row's products in the H
   assert.ok(chips.length >= 4 && chips.length <= 12, `${chips.length} game cards`);
   for (const w of chips) assert.match(w, /^\/games\/[a-z0-9-]+$/, w);
   assert.match(html, /href="\/games"/, "every game is one tap away");
-  // The rows: boxes and cases first (owner, 2026-12-18), each with its products in the HTML.
-  for (const id of ["boxes-h", "deals-h"]) {
-    const at = html.indexOf(`id="${id}"`);
-    assert.ok(at > heroEnd, `${id} is a row under the hero`);
-    const row = html.slice(at, html.indexOf("</section>", at));
-    assert.ok(count(row, /href="\/card\/[a-z0-9-]+"/g) >= 1, `the ${id} row's products are in the HTML`);
-  }
-  // Every product link the quick view can open: the row cards and the window's shelves.
+  // The one section of products: its boards, and the way to every booster box, in the HTML.
+  const moving = html.slice(html.indexOf('class="mv'), html.indexOf('class="game-tiles"'));
+  assert.ok(html.indexOf('class="mv') > heroEnd, "under the hero");
+  assert.ok(count(moving, /href="\/card\/[a-z0-9-]+"/g) >= 12, "the boards' products are in the HTML");
+  for (const h of ["/sealed/booster-box", "/sealed", "/tools/deal-finder", "/movers", "/restocks"]) assert.ok(moving.includes(`href="${h}"`), h);
+  // Every product link the quick view can open: the cards and the window's shelf.
   assert.equal(count(html, /data-qv="[a-z0-9-]+"/g), count(html, /class="group pc-link"/g) + count(html, /class="ticket"/g));
-  const h2 = [...html.matchAll(/<h2[^>]*>([\s\S]*?)<\/h2>/g)].map((m) => text(m[1])).map(outline);
-  // ONE product row (owner, 2026-12-21): boxes and cases first (owner, 2026-12-18), then the best sellers it lacks.
-  assert.equal(h2[0], "The most in-demand booster boxes and cases", "boxes and cases first (owner, 2026-12-18)");
-  assert.ok(!h2.includes("What shoppers are buying"), "best sellers are merged into the one row");
-  assert.ok(h2.includes("Pick your game"));
+  const h2 = [...html.matchAll(/<h2[^>]*>([\s\S]*?)<\/h2>/g)].map((m) => text(m[1]));
+  // ONE section of products (owner, 2026-12-28), in place of the boxes row, the deals row and the look inside Premium.
+  assert.equal(h2[0]?.replace("’", "'"), "See what's moving before you buy");
   assert.equal(h2.at(-1), "Frequently asked questions");
   assert.ok(h2.length <= 10, `${h2.length} headings`);
   // The guides: a row of their own after the two product rows (owner, 2026-12-20), no longer a folded line at the foot.
-  assert.deepEqual(h2.slice(1, 3), ["Pick your game", "Buying guides and price analysis"], "the games, then the guides, right after the product row");
-  assert.ok(h2.includes(LOOK_INSIDE), "the look inside Premium (owner, 2026-12-25)");
+  assert.deepEqual(h2.slice(1, 3), ["Pick your game", "Buying guides and price analysis"], "the games, then the guides, right after it");
   assert.match(html, /data-home-guides=""[\s\S]*?href="\/blog\//, "the guides row links guides");
   assert.doesNotMatch(html, /<details class="fold"[^>]* open/, "folds start closed");
   assert.ok(count(html, /<details class="faq">/g) >= 2, "the questions open one by one");
@@ -266,9 +256,9 @@ test("the product card: a photo, a name, one stock line and a price; a badge onl
 });
 
 test("motion is CSS only, off for prefers-reduced-motion, and nothing is hidden until you scroll to it", () => {
-  // The page engine's own stylesheet: every keyframe is a transform, so nothing moves in the layout and nothing starts invisible.
+  // The page engine's own stylesheet: every keyframe is a transform (or the focus, blur), so nothing moves in the layout and nothing starts invisible.
   for (const [, name, body] of shop.matchAll(/@keyframes ([a-z-]+) \{((?:[^{}]|\{[^{}]*\})*)\}/g)) {
-    assert.doesNotMatch(body, /\b(width|height|margin|padding|top|left|right|bottom|font-size|opacity)\s*:/, `${name} moves transforms only`);
+    assert.doesNotMatch(body, /\b(width|height|margin|padding|top|left|right|bottom|font-size|opacity)\s*:/, `${name} moves transforms and focus only`);
   }
   assert.doesNotMatch(css, /@keyframes (rise|reveal|drift-a|neo-marquee)\b/, "the old entrance and marquee motion is gone");
   assert.match(src("components/Header.tsx"), /<header className="hdr sticky top-0 /);

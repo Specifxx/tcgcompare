@@ -5,9 +5,10 @@
 
    The idea is a shop: products on plain shelves, one price ticket under each. Rules that hold everywhere:
    - white paper, one ink, one blue for what can be clicked; green is money (in stock, best price), and nothing else is coloured;
-   - no gradients, glows, blurs or shadows on controls and cards; a hairline or a flat grey plate does the work;
+   - no gradients, glows or shadows on controls and cards; a hairline or a flat grey plate does the work;
    - figures are Archivo's own tabular figures: one family for the whole site;
-   - only transforms move, only with the visitor's own scroll or pointer, and nothing is ever hidden until you scroll to it. */
+   - only transforms and focus (blur) move, once as the home page opens or with the visitor's own scroll or pointer; off for reduced motion,
+     and nothing is ever hidden until you scroll to it. */
 
 /* ── Type ── */
 .tabular-nums, .tabular, .num, [data-price], .price, .pc-price, .pc-per, time { font-variant-numeric: tabular-nums; }
@@ -69,8 +70,8 @@ main nav[aria-label="Breadcrumb"] { font-size: 0.8125rem; }
 .pc-pre::before { background: rgb(var(--pre)); }
 .pc-stock .stock-unit { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 @media (hover: hover) and (pointer: fine) {
-  .pc-img, .sw-photo, .ticket img { transition: transform 0.25s cubic-bezier(0.2, 0.7, 0.2, 1); }
-  .pc-link:hover .pc-img, a.sw-tile:hover .sw-photo, .ticket:hover img { transform: scale(1.05); }
+  .pc-img, .sw-photo { transition: transform 0.25s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .pc-link:hover .pc-img, a.sw-tile:hover .sw-photo { transform: scale(1.05); }
   .pc-link:hover .pc-name, a.sw-tile:hover .sw-name { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
 }
 /* One sideways row of tiles (the home page's shelves). */
@@ -83,63 +84,196 @@ main nav[aria-label="Breadcrumb"] { font-size: 0.8125rem; }
 /* ── Home: the shop window ── */
 /* The one promo line under the header, when it shows (PreorderStrip.tsx, HolidayStrip.tsx). */
 :root:has([data-promo-strip]:not([style*="display: none"])) { --strip: 2rem; }
-.shop-window { position: relative; margin-inline: calc(50% - 50vw); background: rgb(var(--raised)); overflow: hidden; }
-.shop-window-in { display: grid; min-height: calc(100svh - var(--hdr) - var(--strip, 0px)); grid-template-rows: auto minmax(0, 1fr); max-width: 82.5rem; margin-inline: auto; padding-inline: 1rem; }
-.shop-words { min-width: 0; padding-block: 1.75rem 1.5rem; }
-.shop-h1 { font-size: clamp(2.375rem, 1.55rem + 3.6vw, 4.5rem); font-weight: 750; line-height: 0.98; letter-spacing: -0.045em; }
-.shop-sub { max-width: 34rem; margin-top: 1rem; font-size: 1.0625rem; line-height: 1.5; color: rgb(var(--muted)); }
-.shop-search { max-width: 36rem; margin-top: 1.5rem; }
+.shop-window { position: relative; display: flex; min-height: calc(100svh - var(--hdr) - var(--strip, 0px)); flex-direction: column; margin-inline: calc(50% - 50vw); background: rgb(var(--raised)); overflow: hidden; }
+.shop-window-in { position: relative; z-index: 2; flex: 1 0 auto; width: 100%; max-width: 90rem; margin-inline: auto; padding-inline: 1rem; }
+.shop-words { min-width: 0; max-width: 46rem; margin-inline: auto; padding-block: 3.25rem 1rem; text-align: center; }
+.shop-h1 { font-size: clamp(2.25rem, 1.5rem + 3.2vw, 4.25rem); font-weight: 750; line-height: 0.98; letter-spacing: -0.045em; text-wrap: balance; }
+.shop-sub { max-width: 38rem; margin: 1rem auto 0; font-size: 1.0625rem; line-height: 1.5; color: rgb(var(--muted)); }
+.shop-search { max-width: 36rem; margin: 1.5rem auto 0; text-align: left; }
 .shop-search input { min-height: 3.75rem; border: 1.5px solid rgb(var(--ink)); border-radius: 0.875rem; font-size: 1.0625rem; }
 .shop-search input:focus { border-color: rgb(var(--brand)); box-shadow: 0 0 0 4px rgb(var(--brand) / 0.16); }
-.shop-ways { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1rem; }
+.shop-ways { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; margin-top: 1rem; }
 .shop-ways a { display: inline-flex; min-height: 2.5rem; align-items: center; border-radius: 0.625rem; background: rgb(var(--surface)); padding-inline: 0.875rem; font-size: 0.875rem; font-weight: 600; }
 .shop-ways a:hover { background: rgb(var(--ink)); color: rgb(var(--bg)); }
-.shop-meta { display: flex; flex-wrap: wrap; gap: 0.125rem 0.5rem; margin-top: 1.5rem; font-size: 0.875rem; color: rgb(var(--muted)); }
+.shop-meta { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.125rem 0.5rem; margin-top: 1.25rem; font-size: 0.875rem; color: rgb(var(--muted)); }
 .shop-meta b { font-weight: 650; color: rgb(var(--ink)); }
-/* The window itself: three shelves of today's most-opened products. They run past the frame on purpose and slide as the page scrolls. */
-/* `contain: size`: the shelves take the room the words leave and never make the window taller than the screen. */
-.shelves { display: grid; contain: size; overflow: clip; grid-template-columns: repeat(3, minmax(0, 1fr)); align-content: start; gap: 0.625rem; min-height: 15rem; }
-.shelf-col { display: flex; flex-direction: column; gap: 0.625rem; }
-.shelf-col:nth-child(2) { margin-top: -3.5rem; }
-.ticket { display: block; border-radius: 0.875rem; background: rgb(var(--surface)); padding: 0.375rem; }
-.ticket-photo { display: block; aspect-ratio: 1; border-radius: 0.625rem; background: #fff; overflow: hidden; }
-.ticket img { width: 100%; height: 100%; object-fit: contain; padding: 6%; }
-.ticket-name { display: none; }
-.ticket-price { display: block; padding: 0.375rem 0.25rem 0.25rem; font-size: 0.9375rem; font-weight: 700; line-height: 1.25rem; letter-spacing: -0.015em; font-variant-numeric: tabular-nums; }
-.ticket-price small { margin-right: 0.25rem; font-size: 0.75rem; font-weight: 500; letter-spacing: 0; color: rgb(var(--muted)); }
-@media (min-width: 640px) {
-  .shop-window-in { padding-inline: 1.5rem; }
-  .shelves, .shelf-col { gap: 1rem; }
-  .ticket { padding: 0.625rem; }
-  .ticket-name { display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; padding: 0.625rem 0.25rem 0; font-size: 0.875rem; font-weight: 500; line-height: 1.125rem; }
-  .ticket-price { padding-top: 0.125rem; font-size: 1.125rem; line-height: 1.5rem; }
-}
+/* The giveaway: one small sign at the top right. */
+.shop-sign { position: absolute; z-index: 3; top: 0.625rem; right: 1rem; display: inline-flex; min-height: 2rem; align-items: center; gap: 0.375rem; border: 1px solid rgb(var(--line)); border-radius: 0.5rem; background: rgb(var(--surface)); padding: 0 0.625rem; font-size: 0.8125rem; font-weight: 600; }
+.shop-sign::after { content: ""; position: absolute; inset: -0.375rem 0; }
+.shop-sign svg { color: rgb(var(--brand)); }
+.shop-sign:hover { border-color: rgb(var(--ink) / 0.4); }
+
+/* The shelf: today's most-opened products, along the foot of the window from edge to edge. They fall out of focus from above the window,
+   behind the words, and land sharp; as the page scrolls on they sink and blur again. Boxes of unlike sizes standing on one line. */
+.shelf { --box: clamp(6rem, min(12.5vw, 23svh), 14rem); display: flex; flex: none; align-items: flex-end; justify-content: space-between; gap: 0.5rem; width: 100%; max-width: 120rem; margin-inline: auto; padding: 0.5rem 1.5rem 1.125rem; }
+.shelf-drop { flex: 1 1 0; min-width: 0; max-width: 15rem; }
+.shelf-drop:nth-child(n + 8) { display: none; }
+@media (min-width: 1500px) { .shelf-drop:nth-child(8) { display: block; } }
+@media (min-width: 1720px) { .shelf-drop:nth-child(9) { display: block; } }
+.ticket { display: block; text-align: center; outline-offset: -2px; border-radius: 0.75rem; }
+.ticket-photo { display: flex; height: var(--box); align-items: flex-end; justify-content: center; border-bottom: 2px solid rgb(var(--ink) / 0.85); }
+.ticket img { width: auto; max-width: 100%; height: var(--h, 100%); object-fit: contain; object-position: bottom; mix-blend-mode: multiply; }
+.shelf-drop:nth-child(3n + 2) { --h: 84%; }
+.shelf-drop:nth-child(3n) { --h: 93%; }
+/* On a dark page a white-backed photo cannot melt into the wall: it stands in a light box. */
+:root:not([data-theme="light"]) .ticket img { mix-blend-mode: normal; border-radius: 0.5rem 0.5rem 0 0; background: #fff; padding: 0.375rem; }
+.ticket-name { display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; padding: 0.5rem 0.25rem 0; font-size: 0.8125rem; font-weight: 500; line-height: 1.125rem; color: rgb(var(--muted)); word-break: break-all; }
+.ticket-price { display: block; font-size: 1.0625rem; font-weight: 700; line-height: 1.5rem; letter-spacing: -0.015em; font-variant-numeric: tabular-nums; }
+.ticket:hover .ticket-name { color: rgb(var(--ink)); text-decoration: underline; text-underline-offset: 3px; }
 @media (max-width: 639.98px) {
-  .shop-words { padding-block: 1.25rem; }
-  .shop-sub { font-size: 1rem; line-height: 1.45; margin-top: 0.75rem; }
-  .shop-search { margin-top: 1.125rem; }
+  .shop-words { padding-block: 2.75rem 0.5rem; }
+  .shop-h1 { font-size: 2.125rem; }
+  .shop-sub { font-size: 0.875rem; line-height: 1.42; margin-top: 0.5rem; }
+  .shop-search { margin-top: 0.75rem; }
+  .shop-search input { min-height: 3rem; }
+  .shop-ways { margin-top: 0.625rem; }
   .shop-meta { display: none; }
-  .shop-ways { flex-wrap: nowrap; margin-inline: -1rem; padding-inline: 1rem; overflow-x: auto; scrollbar-width: none; position: relative; }
+  .shop-ways { flex-wrap: nowrap; justify-content: flex-start; margin-inline: -1rem; padding-inline: 1rem; overflow-x: auto; scrollbar-width: none; position: relative; }
   .shop-ways::-webkit-scrollbar { display: none; }
   .shop-ways li { flex: none; }
+  .shop-sign { top: 0.5rem; }
+  /* Three products, six on a tall phone: never more than eight things moving with the two ads. */
+  /* The floor under them is as deep as the bottom menu, which floats over the window's foot. */
+  .shelf { --box: 5.25rem; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-content: end; padding: 0 1rem 4.5rem; }
+  .shelf-drop:nth-child(n + 4) { display: none; }
+  .ticket-name { display: none; }
+  .ticket-price { font-size: 0.9375rem; padding-top: 0.125rem; }
 }
-@media (min-width: 1024px) {
-  .shop-window-in { grid-template-columns: minmax(0, 11fr) minmax(0, 12fr); grid-template-rows: minmax(0, 1fr); column-gap: 4rem; }
-  .shop-words { align-self: center; padding-block: 3rem; }
-  .shelf-col { margin-top: -5rem; }
-  .shelf-col:nth-child(2) { margin-top: -11rem; }
-  .shelf-col:nth-child(3) { margin-top: -2rem; }
-}
+@media (max-width: 639.98px) and (min-height: 740px) { .shelf-drop:nth-child(-n + 6) { display: block; } }
 @media screen and (prefers-reduced-motion: no-preference) {
+  .shelf-drop { --lean: 9deg; animation: shelf-land 1.15s cubic-bezier(0.22, 0.9, 0.3, 1) backwards; }
+  .shelf-drop:nth-child(2n) { --lean: -12deg; animation-delay: 0.22s; }
+  .shelf-drop:nth-child(3n) { animation-delay: 0.1s; animation-duration: 1.35s; }
+  .shelf-drop:nth-child(5n + 1) { animation-delay: 0.36s; }
   @supports (animation-timeline: scroll()) {
-    .shelf-col { animation: shelf-up linear both; animation-timeline: scroll(root); animation-range: 0 100svh; }
-    .shelf-col:nth-child(2) { animation-name: shelf-down; }
-    .shelf-col:nth-child(3) { animation-name: shelf-up-far; }
+    .ticket { animation: shelf-sink linear both; animation-timeline: scroll(root); animation-range: 12svh 95svh; }
+    .shelf-drop:nth-child(2n) .ticket { animation-name: shelf-sink-far; }
   }
 }
-@keyframes shelf-up { to { transform: translateY(-5rem); } }
-@keyframes shelf-up-far { to { transform: translateY(-11rem); } }
-@keyframes shelf-down { to { transform: translateY(8rem); } }
+@keyframes shelf-land { from { transform: translateY(-105svh) rotate(var(--lean)); filter: blur(16px); } 72% { filter: blur(3px); } }
+@keyframes shelf-sink { to { transform: translateY(5rem) scale(0.94); filter: blur(7px); } }
+@keyframes shelf-sink-far { to { transform: translateY(9rem) scale(0.9); filter: blur(11px); } }
+
+/* ── Home: the ads (home/HomeAds.tsx). Heights are fixed, so the boxes the server sends are the boxes the browser fills. ── */
+.had-ad { display: inline-block; border-radius: 0.25rem; padding: 0 0.3125rem; font-size: 0.75rem; font-weight: 500; line-height: 1.125rem; letter-spacing: 0; background: rgb(var(--ink) / 0.08); color: rgb(var(--muted)); }
+.had-plate { display: block; overflow: hidden; border-radius: 0.5rem; background: #fff; }
+.had-plate img { width: 100%; height: 100%; object-fit: contain; }
+.had-name { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.had-price { display: block; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* Two shop fronts, right under the hero. */
+.had-browse { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; height: 16.5rem; margin-top: 1.5rem; }
+.had-front { display: grid; min-width: 0; grid-template-columns: 9.75rem minmax(0, 1fr); gap: 1.25rem; height: 16.5rem; overflow: hidden; border-radius: 0.875rem; padding: 1.125rem 0 1.125rem 1.25rem; }
+.had-tcg { background: #1b48be; color: #fff; }
+.had-ebay { background: rgb(var(--raised)); }
+.had-tcg .had-ad { background: rgb(255 255 255 / 0.18); color: #fff; }
+.had-say { display: flex; min-width: 0; flex-direction: column; align-items: flex-start; }
+.had-shop { display: flex; align-items: center; gap: 0.5rem; font-size: 1.0625rem; font-weight: 700; letter-spacing: -0.02em; }
+.had-title { margin-top: 0.875rem; font-size: 1.25rem; font-weight: 700; line-height: 1.12; letter-spacing: -0.025em; }
+.had-sub { margin-top: 0.5rem; font-size: 0.8125rem; line-height: 1.35; opacity: 0.85; }
+.had-btn { position: relative; display: inline-flex; min-height: 2.75rem; align-items: center; margin-top: auto; border-radius: 0.625rem; background: rgb(var(--ink)); color: rgb(var(--bg)); padding: 0 1rem; font-size: 0.9375rem; font-weight: 650; white-space: nowrap; }
+.had-tcg .had-btn { background: #fff; color: #173c9e; }
+.had-btn:hover { text-decoration: underline; text-underline-offset: 3px; }
+.had-row { position: relative; display: flex; min-width: 0; gap: 0.625rem; margin-right: 1.25rem; border-radius: 0.625rem; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scrollbar-width: none; }
+.had-row::-webkit-scrollbar { display: none; }
+/* Whole products only: three beside the words, four where the cards stack, the rest a swipe away. */
+.had-row > li { flex: 0 0 calc((100% - 1.25rem) / 3); min-width: 0; scroll-snap-align: start; }
+.had-tile { display: flex; height: 100%; flex-direction: column; border-radius: 0.625rem; background: rgb(var(--surface)); color: rgb(var(--ink)); padding: 0.5rem; }
+.had-tile .had-plate { min-height: 0; flex: 1; }
+.had-tile .had-name { height: 2rem; margin-top: 0.5rem; font-size: 0.8125rem; font-weight: 500; line-height: 1rem; }
+.had-tile .had-price { margin-top: 0.25rem; font-size: 1.0625rem; line-height: 1.25rem; }
+.had-tcg a:focus-visible { outline-color: #fff; }
+.had-tcg .had-tile:focus-visible { outline-offset: -3px; outline-color: rgb(var(--brand)); }
+@media (max-width: 1099.98px) {
+  .had-browse { grid-template-columns: minmax(0, 1fr); gap: 0.75rem; height: calc(2 * 13.5rem + 0.75rem); }
+  .had-front { height: 13.5rem; }
+  .had-row > li { flex-basis: calc((100% - 1.875rem) / 4); }
+}
+@media (max-width: 639.98px) {
+  .had-browse { gap: 0.625rem; height: calc(2 * 8.375rem + 0.625rem); margin: 0.75rem -0.25rem 0; }
+  .had-front { display: flex; height: 8.375rem; flex-direction: column; gap: 0.375rem; border-radius: 0.75rem; padding: 0.375rem 0 0.625rem 0.75rem; }
+  .had-say { width: 100%; flex-direction: row; align-items: center; justify-content: space-between; padding-right: 0.5rem; }
+  .had-title, .had-sub { display: none; }
+  .had-btn { min-height: 2rem; margin: 0; padding: 0 0.75rem; border-radius: 0.5rem; font-size: 0.8125rem; }
+  .had-btn::after { content: ""; position: absolute; inset: -0.375rem 0; }
+  .had-row { flex: 1; gap: 0.5rem; margin-right: 0; border-radius: 0; padding-right: 0.75rem; }
+  .had-row > li { flex-basis: 11rem; }
+  .had-tile { display: grid; grid-template-columns: 4.25rem minmax(0, 1fr); grid-template-rows: 1fr auto; column-gap: 0.625rem; padding: 0.25rem; }
+  .had-tile .had-plate { grid-row: 1 / 3; }
+  .had-tile .had-name { align-self: end; height: auto; margin: 0; }
+  .had-tile .had-price { margin: 0.125rem 0 0.375rem; font-size: 1rem; }
+}
+/* In the hero: a display case each side of the words from 1200px, a strip of two under them before that. */
+.had-hero { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; max-width: 40rem; height: 3.75rem; margin: 0 auto 0.5rem; }
+.had-glass { position: relative; display: grid; height: 3.75rem; grid-template-columns: 3rem minmax(0, 1fr); align-items: center; gap: 0.625rem; border: 1px solid rgb(var(--line)); border-radius: 0.75rem; background: rgb(var(--surface)); padding: 0.3125rem; }
+.had-glass:hover { border-color: rgb(var(--ink) / 0.4); }
+.had-glass .had-plate { height: 3rem; }
+.had-foot { display: block; min-width: 0; }
+.had-on { display: flex; align-items: center; gap: 0.3125rem; font-size: 0.75rem; font-weight: 600; line-height: 1.0625rem; color: rgb(var(--muted)); }
+.had-on .had-ad { line-height: 1rem; }
+.had-glass .had-name { display: block; font-size: 0.75rem; line-height: 1rem; text-overflow: ellipsis; white-space: nowrap; }
+.had-glass .had-price { font-size: 0.875rem; line-height: 1.0625rem; }
+@media (min-width: 1200px) {
+  .shop-window-in { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 46rem) minmax(0, 1fr); align-items: center; }
+  .shop-words { grid-area: 1 / 2; }
+  .had-hero { display: contents; }
+  .had-case { grid-area: 1 / 1; justify-self: center; width: 13rem; height: 21.5rem; }
+  .had-case:last-child { grid-area: 1 / 3; translate: 0 1.5rem; }
+  .had-glass { display: flex; height: 100%; flex-direction: column; align-items: stretch; gap: 0; border-radius: 1rem; padding: 0.625rem; }
+  /* The lit back of the case, and the shelf the product stands on. */
+  .had-glass .had-plate { height: 11.5rem; flex: none; border-radius: 0.5rem 0.5rem 0 0; border-bottom: 3px solid rgb(var(--brand)); padding: 0.375rem; }
+  .had-case:last-child .had-plate { border-bottom-color: rgb(var(--ink)); }
+  .had-foot { display: flex; flex: 1; flex-direction: column; padding: 0.625rem 0.25rem 0; }
+  .had-on { justify-content: space-between; font-size: 0.8125rem; }
+  .had-glass .had-name { display: -webkit-box; height: 2.375rem; margin-top: 0.375rem; font-size: 0.9375rem; font-weight: 500; line-height: 1.1875rem; white-space: normal; }
+  .had-glass .had-price { margin-top: auto; padding-bottom: 0.25rem; font-size: 1.5rem; line-height: 1.75rem; }
+}
+@media (hover: hover) and (pointer: fine) {
+  .had-plate img { transition: transform 0.25s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  :is(.had-tile, .had-glass):hover .had-plate img { transform: scale(1.05); }
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  .had-glass { animation: case-land 0.8s cubic-bezier(0.22, 0.9, 0.3, 1) backwards; }
+  .had-case:last-child .had-glass { animation-delay: 0.12s; }
+}
+@keyframes case-land { from { transform: translateY(-105svh); filter: blur(12px); } }
+
+/* ── Home: "See what's moving before you buy" (home/MovingBoards.tsx): the board in the middle is sharp, its neighbours out of focus at the
+      edges, by each board's own place in the sideways scroller. ── */
+.mv { --bw: min(60rem, 100vw - 2.75rem); position: relative; }
+.mv-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.25rem 1.5rem; }
+.mv-head p { font-size: 0.9375rem; color: rgb(var(--muted)); }
+.mv-tabs { margin-top: 1rem; }
+.mv-track { position: relative; display: flex; gap: 1rem; width: 100vw; margin-inline: calc(50% - 50vw); padding: 1.25rem calc(50vw - var(--bw) / 2); overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.mv-track::-webkit-scrollbar { display: none; }
+.mv-board { flex: none; width: var(--bw); scroll-snap-align: center; border-radius: 1rem; background: rgb(var(--raised)); padding: 1.25rem 1.5rem 1.5rem; }
+.mv-top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.75rem; }
+.mv-top h3 { font-size: 1.25rem; font-weight: 700; letter-spacing: -0.02em; }
+.mv-top p { font-size: 0.9375rem; color: rgb(var(--muted)); }
+.mv-top .shop-row-all { display: inline-flex; min-height: 2.75rem; align-items: center; gap: 0.25rem; margin-left: auto; }
+.mv-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.25rem; margin-top: 0.75rem; }
+.mv .pc-plate { background: #fff; }
+.mv .pc-badge { top: auto; bottom: 0.5rem; background: #14171f; color: #fff; }
+.mv-price { margin-top: 0.625rem; }
+.mv .pc-game { margin: 0.125rem 0 0; }
+.mv-item.is-faded { pointer-events: none; user-select: none; filter: blur(7px); opacity: 0.6; }
+.mv-foot { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 1.5rem; font-size: 0.9375rem; font-weight: 600; color: rgb(var(--brand)); }
+.mv-foot a { display: inline-flex; min-height: 2.75rem; align-items: center; }
+.mv-foot a:hover { text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 767.98px) {
+  .mv-tabs { margin-inline: -1rem; padding-inline: 1rem; }
+  .mv-track { gap: 0.625rem; padding-block: 1rem 0.5rem; }
+  .mv-board { padding: 0.75rem 1rem 1.125rem; }
+  .mv-top p { order: 3; width: 100%; font-size: 0.875rem; }
+  .mv-row { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem 0.75rem; }
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) { .mv-board { animation: board-focus linear both; animation-timeline: view(inline); animation-range: cover; } }
+}
+@keyframes board-focus {
+  from { transform: scale(0.9); filter: blur(10px); }
+  42%, 58% { transform: none; filter: blur(0); }
+  to { transform: scale(0.9); filter: blur(10px); }
+}
 
 /* The home page's shelves: a title, a way to see all of it, the products. */
 .shop-row { margin-top: 3rem; }
@@ -267,7 +401,7 @@ html[data-wall="list"] .wall .pc-body > div > [data-xps] { grid-column: 3; grid-
 
 @media (prefers-reduced-motion: reduce) {
   .pc-img, .sw-photo, .ticket img, .menu-group > summary > svg { transition: none; }
-  .pc-link:hover .pc-img, a.sw-tile:hover .sw-photo, .ticket:hover img { transform: none; }
+  .pc-link:hover .pc-img, a.sw-tile:hover .sw-photo { transform: none; }
 }
 
 /* ── The product page ── */
