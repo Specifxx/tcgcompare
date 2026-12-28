@@ -74,7 +74,7 @@ export default function GamePage({ params }: { params: { slug: string } }) {
       {line.id === "rb" && Date.now() < Date.parse(RB_GIVEAWAY_CLOSES) && (
         <p className="-mt-4 rounded-xl border border-line p-3 text-sm">
           <b>Free Riftbound giveaway:</b> win a Miss Fortune, Captain alt art (worldwide, closes 14 Dec).{" "}
-          <a className="font-semibold text-brand underline-offset-2 hover:underline" href="https://riftcompare.com/giveaway?utm_source=tcgprices&utm_medium=referral&utm_campaign=giveaway">Enter free on RiftCompare →</a>
+          <a className="font-semibold text-brand underline-offset-2 hover:underline" href="https://riftcompare.com/giveaway?utm_source=tcgprices&utm_medium=referral&utm_campaign=giveaway" rel="nofollow">Enter free on RiftCompare →</a>
         </p>
       )}
 
