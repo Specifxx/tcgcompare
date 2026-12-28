@@ -17,7 +17,6 @@ h1 { letter-spacing: -0.03em; }
 /* ── Shell: the header, its strip, the phone menu ── */
 .hdr { background: rgb(var(--bg)); border-bottom: 1px solid rgb(var(--line)); }
 .hdr > .page { max-width: 90rem; }
-.hdr a[href="/premium"] > span[aria-hidden] { color: #d99a11; }
 /* The search is a filled field with no box until it is used: the one thing in the row that looks like a place to type. */
 .hdr-search form[role="search"] { border-color: transparent; background: rgb(var(--raised)); border-radius: 0.625rem; box-shadow: none; }
 .hdr-search form[role="search"]:hover { border-color: rgb(var(--line)); }

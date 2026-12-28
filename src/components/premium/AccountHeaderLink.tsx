@@ -40,8 +40,8 @@ export function AccountHeaderLink({ className = "" }: { className?: string }) {
 }
 
 /** "Premium" in the header for everyone who is not a member yet (owner, 2026-11-19: "premium should also be visible"; 2026-12-15: "make
- * the premium button more visible … like Rift Compare and Dex Compare"): the gold pill at EVERY width. Where the row is tight (`word`
- * hides the label) it is the gold star alone, still a 36px target with its own name. Plain link, no pop-up. */
+ * the premium button more visible … like Rift Compare and Dex Compare"): plain text since 2026-12-28 ("more subtle"). Where the row is tight (`word`
+ * hides the label) it is the star alone, still a 36px target with its own name. Plain link, no pop-up. */
 export function PremiumHeaderLink({ className = "", word = "" }: { className?: string; word?: string }) {
   const v = usePremium();
   if (v.status === "member") return null;
@@ -52,9 +52,9 @@ export function PremiumHeaderLink({ className = "", word = "" }: { className?: s
       title="See Premium"
       data-premium-link
       onClick={() => trackPremium("header_premium_click", {})}
-      className={`inline-flex h-9 min-w-9 shrink-0 items-center justify-center gap-1 rounded-full bg-[#fbbf24] px-2.5 text-sm font-bold text-[#3b2400] transition-opacity hover:opacity-90 sm:px-3.5 ${className}`}
+      className={`inline-flex h-9 min-w-9 shrink-0 items-center justify-center gap-1 px-1.5 text-sm font-semibold transition-opacity hover:opacity-75 ${className}`}
     >
-      <span aria-hidden>★</span>
+      <span aria-hidden>☆</span>
       <span className={word}>Premium</span>
     </a>
   );

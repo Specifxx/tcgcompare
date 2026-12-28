@@ -20,6 +20,11 @@ import { Fold, Folds } from "../src/components/Fold";
 import { Tabs } from "../src/components/Tabs";
 import { DealGrid, TileGrid } from "../src/components/ProductTile";
 import { ShopWindow, WaysIn } from "../src/components/home/Store";
+import { GOLD_TOOLS } from "../src/lib/plans";
+
+// The look inside Premium shows the first tool with rows today, so its heading is a tool's name that can change from one day to the next.
+const LOOK_INSIDE = "the look inside Premium";
+const outline = (h: string) => (GOLD_TOOLS.some((t) => t.name === h) ? LOOK_INSIDE : h);
 
 (globalThis as unknown as { React: typeof React }).React = React;
 
@@ -186,7 +191,7 @@ test("the home page as a crawler reads it: one h1, every row's products in the H
   }
   // Every product link the quick view can open: the row cards and the window's shelves.
   assert.equal(count(html, /data-qv="[a-z0-9-]+"/g), count(html, /class="group pc-link"/g) + count(html, /class="ticket"/g));
-  const h2 = [...html.matchAll(/<h2[^>]*>([\s\S]*?)<\/h2>/g)].map((m) => text(m[1]));
+  const h2 = [...html.matchAll(/<h2[^>]*>([\s\S]*?)<\/h2>/g)].map((m) => text(m[1])).map(outline);
   // ONE product row (owner, 2026-12-21): boxes and cases first (owner, 2026-12-18), then the best sellers it lacks.
   assert.equal(h2[0], "The most in-demand booster boxes and cases", "boxes and cases first (owner, 2026-12-18)");
   assert.ok(!h2.includes("What shoppers are buying"), "best sellers are merged into the one row");
@@ -195,7 +200,7 @@ test("the home page as a crawler reads it: one h1, every row's products in the H
   assert.ok(h2.length <= 10, `${h2.length} headings`);
   // The guides: a row of their own after the two product rows (owner, 2026-12-20), no longer a folded line at the foot.
   assert.deepEqual(h2.slice(1, 3), ["Pick your game", "Buying guides and price analysis"], "the games, then the guides, right after the product row");
-  assert.ok(h2.includes("See what’s moving before you buy"), "the look inside Premium (owner, 2026-12-25)");
+  assert.ok(h2.includes(LOOK_INSIDE), "the look inside Premium (owner, 2026-12-25)");
   assert.match(html, /data-home-guides=""[\s\S]*?href="\/blog\//, "the guides row links guides");
   assert.doesNotMatch(html, /<details class="fold"[^>]* open/, "folds start closed");
   assert.ok(count(html, /<details class="faq">/g) >= 2, "the questions open one by one");
