@@ -4599,6 +4599,15 @@ products and mostly link to each other, and Google has taken most of them out wh
 - **After 4 January** SWUCompare and FabCompare follow (their `lib/google-site.ts`). The same day take `"swu"` and `"fab"` out of
   `SISTER_RANKED_LINES` (`lib/indexing.ts`), so their set pages here can take over.
 
+## 2026-12-28: Filters are all in view on a phone
+
+A RiftCompare visitor on a phone could not get at the card filters ("il est plutôt difficile d'accéder aux différents filtres des cartes en
+haut"). Checked on every site at 360 and 390px: the rows of pills over the lists scrolled sideways with a hidden scrollbar, so only two or three of them showed and nothing said there were more (on a mouse, some could not be reached at all). Bill asked for the fix on every site at once.
+
+A row that does not fit now ends in a "More" button that opens all of it, wrapped (`src/components/MoreRow.tsx`); a row that fits has none.
+Nothing moves on load, every link stays in the HTML, headings and addresses are unchanged. Not chosen: wrapping every row from the start,
+which pushed the products down up to 400px. A new row of pills goes inside `MoreRow` (`tests/filters-in-view.test.ts`).
+
 ## 2026-12-28 · "Suggested for you" gives way to buy buttons at every width
 
 Asked by the ExCo before test sg1 starts: the panel must not cover the best-price button. Measured on built sites by scrolling product pages:

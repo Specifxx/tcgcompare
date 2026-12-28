@@ -1,3 +1,4 @@
+import { MoreRow } from "@/components/MoreRow";
 import type { Metadata } from "next";
 import Link from "@/components/Link";
 import { SITE } from "@/site.config";
@@ -50,11 +51,13 @@ export default function Sets() {
       <div className="mt-5 max-w-xl"><FoldFinder placeholder={`Find a set, e.g. ${listed.find((s) => !s.upcoming)?.name ?? "a set name"}`} noun="sets" /></div>
       {groups.length > 1 && (
         <nav aria-label="Jump to a game" className="mt-2">
-          <ul className="scroller type-row">
-            {groups.map(({ line, list }) => (
-              <li key={line!.id}><a href={`#${line!.slug}`} className="type-pill !pl-4">{line!.short} <span className="tabular text-xs text-faint">{list.length}</span></a></li>
-            ))}
-          </ul>
+          <MoreRow>
+            <ul className="scroller type-row">
+              {groups.map(({ line, list }) => (
+                <li key={line!.id}><a href={`#${line!.slug}`} className="type-pill !pl-4">{line!.short} <span className="tabular text-xs text-faint">{list.length}</span></a></li>
+              ))}
+            </ul>
+          </MoreRow>
         </nav>
       )}
       <div className="mt-8 flex flex-col gap-10">

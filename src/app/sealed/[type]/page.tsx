@@ -1,3 +1,4 @@
+import { MoreRow } from "@/components/MoreRow";
 import { abs } from "@/lib/site";
 import { JsonLd } from "@/components/JsonLd";
 import type { Metadata } from "next";
@@ -66,16 +67,18 @@ export default function SealedHub({ params }: { params: { type: string } }) {
       {types.length > 1 && (
         <nav aria-label="Product types" className="type-tabs">
           {/* One row that scrolls sideways at every width: a wrapping row changes its line count when the web font arrives. */}
-          <ul className="scroller type-row">
-            <li>
-              <Link href="/sealed" className="type-pill">All sealed</Link>
-            </li>
-            {types.map((x) => (
-              <li key={x.slug}>
-                {x.slug === h.slug ? <span aria-current="page" className="type-pill">{x.label}</span> : <Link href={`/sealed/${x.slug}`} className="type-pill">{x.label}</Link>}
+          <MoreRow>
+            <ul className="scroller type-row">
+              <li>
+                <Link href="/sealed" className="type-pill">All sealed</Link>
               </li>
-            ))}
-          </ul>
+              {types.map((x) => (
+                <li key={x.slug}>
+                  {x.slug === h.slug ? <span aria-current="page" className="type-pill">{x.label}</span> : <Link href={`/sealed/${x.slug}`} className="type-pill">{x.label}</Link>}
+                </li>
+              ))}
+            </ul>
+          </MoreRow>
         </nav>
       )}
       {items.length > 0 && (

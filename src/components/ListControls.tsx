@@ -3,6 +3,7 @@
 // one page). The grid itself is server HTML (FilterGrid.tsx): every product link is in the page for crawlers and for a browser
 // without scripts. This bar only hides tiles (.lc-x) and sets their CSS `order`; it never fetches, never navigates and never
 // changes the URL's path or query (one CDN copy per URL). The choice lives in the hash, so a filtered list can be shared.
+import { MoreRow } from "@/components/MoreRow";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { WallView } from "@/components/list/WallView";
 import { usePremium } from "@/components/premium/usePremium";
@@ -170,13 +171,15 @@ export function ListControls({ target, total, games, sets = [], first, noun = "p
   return (
     <div className="lc" data-lc-bar>
       {games.length > 1 && (
-        <div className="scroller type-row lc-games" role="group" aria-label="Games">
-          {games.map((g) => (
-            <button key={g.id} type="button" aria-pressed={game === g.id} onClick={() => change(setGame)(game === g.id ? "" : g.id)} className="type-pill">
-              {g.name} <span className="tabular text-xs opacity-60">{g.n}</span>
-            </button>
-          ))}
-        </div>
+        <MoreRow className="lc-games">
+          <div className="scroller type-row lc-games" role="group" aria-label="Games">
+            {games.map((g) => (
+              <button key={g.id} type="button" aria-pressed={game === g.id} onClick={() => change(setGame)(game === g.id ? "" : g.id)} className="type-pill">
+                {g.name} <span className="tabular text-xs opacity-60">{g.n}</span>
+              </button>
+            ))}
+          </div>
+        </MoreRow>
       )}
       <div className="lc-row list-bar">
         <label className="lc-search">
@@ -192,47 +195,49 @@ export function ListControls({ target, total, games, sets = [], first, noun = "p
           </select>
         </label>
       </div>
-      <div className="scroller lc-chips" role="group" aria-label="Filters">
-        <button type="button" aria-pressed={stock} onClick={() => change(setStock)(!stock)} className={`chip min-h-10 whitespace-nowrap ${stock ? "chip-on" : ""}`}>
-          <span aria-hidden="true" className="lc-dot" />In stock now
-        </button>
-        {BANDS.map(([k, label]) => (
-          <button key={k} type="button" aria-pressed={band === k} onClick={() => change(setBand)(band === k ? "" : k)} className={`chip min-h-10 whitespace-nowrap ${band === k ? "chip-on" : ""}`}>
-            {label}
+      <MoreRow className="lc-chips-row">
+        <div className="scroller lc-chips" role="group" aria-label="Filters">
+          <button type="button" aria-pressed={stock} onClick={() => change(setStock)(!stock)} className={`chip min-h-10 whitespace-nowrap ${stock ? "chip-on" : ""}`}>
+            <span aria-hidden="true" className="lc-dot" />In stock now
           </button>
-        ))}
-        {[10, 20].map((n) => (
+          {BANDS.map(([k, label]) => (
+            <button key={k} type="button" aria-pressed={band === k} onClick={() => change(setBand)(band === k ? "" : k)} className={`chip min-h-10 whitespace-nowrap ${band === k ? "chip-on" : ""}`}>
+              {label}
+            </button>
+          ))}
+          {[10, 20].map((n) => (
+            <button
+              key={`u${n}`}
+              type="button"
+              aria-pressed={adv && minUnder === n}
+              aria-label={`${n}% or more under market${lockedUi ? ", a Premium filter" : ""}`}
+              onClick={() => (lockedUi ? lock("under_market") : adv ? change(setMinUnder)(minUnder === n ? 0 : n) : undefined)}
+              className={`chip min-h-10 whitespace-nowrap ${adv && minUnder === n ? "chip-on" : ""}`}
+            >
+              {lockedUi && <LockGlyph />}{n}%+ under market
+            </button>
+          ))}
+          {narrow && picks}
+          {/* Save this view sits at the end of the chips row (design pass 2026-12-16): on a phone its own row pushed the grid down. */}
           <button
-            key={`u${n}`}
             type="button"
-            aria-pressed={adv && minUnder === n}
-            aria-label={`${n}% or more under market${lockedUi ? ", a Premium filter" : ""}`}
-            onClick={() => (lockedUi ? lock("under_market") : adv ? change(setMinUnder)(minUnder === n ? 0 : n) : undefined)}
-            className={`chip min-h-10 whitespace-nowrap ${adv && minUnder === n ? "chip-on" : ""}`}
+            className="chip min-h-10 whitespace-nowrap"
+            aria-label={`Save this view${lockedUi ? ", a Premium feature" : ""}`}
+            onClick={() => {
+              if (lockedUi) return lock("saved_views");
+              if (!adv) return;
+              const hash = window.location.hash.slice(1);
+              if (!hash || views.some((v) => v.hash === hash)) return;
+              const name = [sort !== "pop" ? SORTS.find(([k]) => k === sort)?.[1] : "", minUnder ? `${minUnder}%+ under` : "", band ? BANDS.find(([k]) => k === band)?.[1] : "", stock ? "In stock" : "", q].filter(Boolean).join(" · ") || "My view";
+              const next = [{ name: name.slice(0, 48), hash }, ...views].slice(0, 8);
+              setViews(next);
+              writeViews(window.location.pathname, next);
+            }}
           >
-            {lockedUi && <LockGlyph />}{n}%+ under market
+            {lockedUi && <LockGlyph />}Save this view
           </button>
-        ))}
-        {narrow && picks}
-        {/* Save this view sits at the end of the chips row (design pass 2026-12-16): on a phone its own row pushed the grid down. */}
-        <button
-          type="button"
-          className="chip min-h-10 whitespace-nowrap"
-          aria-label={`Save this view${lockedUi ? ", a Premium feature" : ""}`}
-          onClick={() => {
-            if (lockedUi) return lock("saved_views");
-            if (!adv) return;
-            const hash = window.location.hash.slice(1);
-            if (!hash || views.some((v) => v.hash === hash)) return;
-            const name = [sort !== "pop" ? SORTS.find(([k]) => k === sort)?.[1] : "", minUnder ? `${minUnder}%+ under` : "", band ? BANDS.find(([k]) => k === band)?.[1] : "", stock ? "In stock" : "", q].filter(Boolean).join(" · ") || "My view";
-            const next = [{ name: name.slice(0, 48), hash }, ...views].slice(0, 8);
-            setViews(next);
-            writeViews(window.location.pathname, next);
-          }}
-        >
-          {lockedUi && <LockGlyph />}Save this view
-        </button>
-      </div>
+        </div>
+      </MoreRow>
       {/* Saved views (Premium): this device's list of filter hashes for this page; free visitors see the padlocked button. */}
       {adv && views.length > 0 && <div className="lc-views" role="group" aria-label="Saved views">
         {views.map((v) => (
