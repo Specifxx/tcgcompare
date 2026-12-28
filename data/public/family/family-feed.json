@@ -1,7 +1,7 @@
 {
  "v": 1,
  "site": "sealed",
- "generatedAt": "2026-12-28T13:37:25.407Z",
+ "generatedAt": "2026-12-28T21:40:10.656Z",
  "links": {
   "US": {
    "deals": "https://tcgprices.app/black-friday",
@@ -75,7 +75,7 @@
    "currency": "USD",
    "store": "Double Infinity Gaming",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/523185_200w.jpg",
-   "refCents": 187488,
+   "refCents": 187705,
    "refLabel": "TCGplayer market price",
    "savingPct": 10
   },

@@ -6716,7 +6716,7 @@
   {
    "d": "2026-12-28",
    "all": {
-    "n": 3390,
+    "n": 3387,
     "median": 4999,
     "level": 100
    },
@@ -6737,7 +6737,7 @@
      "level": 100
     },
     "cookierun-braverse": {
-     "n": 24,
+     "n": 23,
      "median": 999,
      "level": 100
     },
@@ -6767,7 +6767,7 @@
      "level": 100
     },
     "elestrals": {
-     "n": 32,
+     "n": 31,
      "median": 1999,
      "level": 100
     },
@@ -6787,8 +6787,8 @@
      "level": 96.16
     },
     "grand-archive": {
-     "n": 49,
-     "median": 4000,
+     "n": 48,
+     "median": 4085,
      "level": 100
     },
     "gundam-card-game": {
@@ -6808,12 +6808,12 @@
     },
     "one-piece": {
      "n": 115,
-     "median": 4299,
+     "median": 4000,
      "level": 100
     },
     "palworld": {
      "n": 10,
-     "median": 1749,
+     "median": 1849,
      "level": 100
     },
     "pokemon": {
@@ -6823,7 +6823,7 @@
     },
     "pokemon-japan": {
      "n": 90,
-     "median": 4149,
+     "median": 3999,
      "level": 100
     },
     "riftbound": {
