@@ -56,7 +56,10 @@ async function load(path: string, seen: readonly string[], market: Market): Prom
   const usual: SuggestItem[] = mixStores(tcg, live.length >= 3 ? live : [...live, ...search]);
   // A real listing under the shops' prices goes first, what this browser opened before anything else (lib/cheaper-find.ts). A tile is
   // named by its product id here, which a find carries in its /go link.
-  const finds = orderFinds(found, seen, path, Date.now());
+  // Every game shares this list: once we know what they are looking at, another game's bargain is not a suggestion for them.
+  const all = orderFinds(found, seen, path, Date.now());
+  const near = all.filter((f) => f.why !== "popular");
+  const finds = near.length || personal ? near : all;
   const led = withFinds(finds, usual, (f) => ({ key: idOfGo(f.href), href: f.href, image: f.imageUrl!, name: f.name, store: f.venue, price: money(f.totalCents, f.currency), find: findLine(f) }));
   const first = new Set<string>();
   return { ...led, personal, items: led.items.filter((t) => !first.has(t.key) && first.add(t.key)) };

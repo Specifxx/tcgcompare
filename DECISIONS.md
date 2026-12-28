@@ -4725,3 +4725,5 @@ The owner's "we found this product on eBay for you for much cheaper", in the pan
   measured against the cheapest of two or more shops. The line under the title says "What you viewed, for less" only when the first find is that
   product. No "clearance" or "steal": a gap between two sellers is not a sale.
 - The choice is made in the browser, as /privacy promises. Clicks read as `suggest` {k: click, v: …:<place>-find}.
+- **This site has every game,** so a find that is only popular shows to a visitor who has opened nothing yet. Once they have opened something, only
+  finds of that product or its set go first, else the panel's usual suggestions (the rest of that set): a Pokémon buyer is not offered another game's deck.
