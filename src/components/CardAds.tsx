@@ -1,144 +1,139 @@
 "use client";
-// The small card ad pair (lib/card-ads.ts): a slim box of real cards with
-// their photos and today's prices, eBay (live Buy It Now in the visitor's
-// market) beside TCGplayer (market price). Labelled "Ad" and disclosed. Since
-// 2026-11-13 (owner) it draws ONLY in the quick view: the pages carry the one native block (InlineAds.tsx) instead.
-// Pages are cached for everyone, so the server sends every market's tiles and
-// the visitor's market is picked here.
-import { SITE } from "@/site.config";
-import type { Market } from "@/lib/site-types";
+// The quick view's two ad blocks (owner, 2026-12-28: "the ad listings [should] take up more of the page on the right side, and they
+// should be above the price rows ... for TCG Player it can be on the left side ... under the image of the product"): eBay's live
+// listings, a sideways row across the top of the right column, and TCGplayer's listings, a list under the photo. Until then they were
+// one small pair under the price rows. This product's own listing leads each, then other products of its set (lib/card-ads.ts, the
+// import's own results: no eBay call). Labelled Ad, tagged links, eBay and TCGplayer only. A block with nothing in it is not drawn.
+// Only the quick view draws them; the pages carry the one native block (InlineAds.tsx).
+import type { ReactNode } from "react";
+import type { Market, Offer } from "@/lib/site-types";
 import type { AdTile, CardAds } from "@/lib/card-ads";
 import { ebaySearchUrl, goHref } from "@/lib/affiliate";
 import { money } from "@/lib/format";
-import { tcgAdPrice, TCG_USD_NOTE } from "@/lib/ad-price";
+import { tcgAdPrice } from "@/lib/ad-price";
 import { useMarket } from "./ClientPrefs";
 import { EbayWord } from "./EbayCallout";
 
 const EBAY_SEARCH_MARKETS = ["US", "UK", "AU", "CA"] as const;
-const MIN_TILES = 4;
+const REL = "sponsored nofollow noopener";
+/** /go tags keep the old pair's `quickview-mini` names, so earlier reports still line up. */
+const TAG = "quickview-mini";
+const EBAY_MOST = 8;
+const TCG_MOST = 5;
 
-function TcgWord({ className = "" }: { className?: string }) {
-  return (
-    <span className={`font-black tracking-tight ${className}`} aria-label="TCGplayer">
-      <span className="text-ink">TCG</span>
-      <span style={{ color: "#4fa3ff" }}>player</span>
-    </span>
-  );
+/** The product the quick view is open on: its own listings lead both blocks. */
+export interface QuickAdProduct {
+  id: number;
+  name: string;
+  img: string | null;
+  offers: Offer[];
 }
 
-function AmazonWord({ className = "" }: { className?: string }) {
-  // Plain text: no Amazon logo or orange (Associates rule 2).
-  return (
-    <span className={`font-black tracking-tight text-ink ${className}`} aria-label="Amazon">
-      amazon
-    </span>
-  );
+const ownTile = (p: QuickAdProduct, o: Offer): AdTile => ({ id: p.id, slug: "", name: p.name, image: p.img, cents: o.cents, currency: o.currency, url: o.url, ref: null });
+
+/** eBay's tiles for one market: its own listings, else eBay US's (said so in the header), this product's first. */
+export function quickEbayTiles(product: QuickAdProduct, ads: CardAds | undefined, market: Market): { tiles: AdTile[]; market: Market } {
+  const of = (m: Market) => {
+    const own = product.offers.filter((o) => o.source === "ebay" && o.market === m && o.inStock && !o.stale && o.cents > 0).sort((a, b) => a.cents - b.cents);
+    return [...own.map((o) => ownTile(product, o)), ...(ads?.ebay[m] ?? []).filter((t) => t.id !== product.id)].slice(0, EBAY_MOST);
+  };
+  const local = of(market);
+  return local.length || market === "US" ? { tiles: local, market } : { tiles: of("US"), market: "US" };
 }
 
-function AdLabel() {
-  return <span className="ad-pill">Ad</span>;
+/** TCGplayer's tiles, this product's own listing first. Always US$, the currency it charges. */
+export function quickTcgTiles(product: QuickAdProduct, ads: CardAds | undefined): AdTile[] {
+  const own = product.offers.find((o) => o.source === "tcgplayer" && o.market === "US" && o.inStock && !o.stale && o.cents > 0);
+  return [...(own ? [ownTile(product, own)] : []), ...(ads?.tcgplayer ?? []).filter((t) => t.id !== product.id)].slice(0, TCG_MOST);
 }
 
-/**
- * One retailer's row of the quick view's ad pair. Since 2026-12-03 (owner: "the quick view ad pairs should be bigger and better,
- * right now each card is small") each card is 136px wide (148px from sm): a 112px photo on white, the product's name on two lines
- * and its price in large type beside an arrow in the retailer's colour; the whole card is the link. The brand and "See all" sit on
- * a line above, so the cards get the row's whole width. Every height is fixed (CLS 0).
- */
-function MiniRow({ brand, tiles, href, accent, tileHref, sub, noPrice, price = (t) => money(t.cents, t.currency) }: { brand: React.ReactNode; tiles: AdTile[]; href: string; accent: string; tileHref: (t: AdTile) => string; sub?: string; noPrice?: boolean; /** the tile's price text (TCGplayer: the visitor's currency, lib/ad-price.ts) */ price?: (t: AdTile) => string }) {
-  // Rift Compare's exact ad look (owner, 2026-12-06: "copy RiftCompare's code for this exactly"): TCGEmpire's EbayAdCarouselLive,
-  // the compact tiles (w-24, a 3:4 photo, the price under it) in one row under a header line with the wordmark and "Ad · sub".
+function Head({ brand, note, href, more, className = "" }: { brand: ReactNode; note: string; href: string; more: string; className?: string }) {
   return (
-    <div className="min-w-0">
-      <div className="mb-1.5 flex items-center gap-2">
-        {brand}
-        {sub && <span className="text-[11px] font-semibold uppercase tracking-wide text-muted">{sub}</span>}
-        <a href={href} rel="sponsored nofollow noopener" target="_blank" className="ml-auto text-xs font-semibold text-muted underline-offset-2 hover:text-ink hover:underline">
-          See all →
-        </a>
-      </div>
-      <div className="flex gap-2 overflow-x-auto pb-1">
-        {tiles.map((t) => (
-          <a
-            key={t.id}
-            href={tileHref(t)}
-            rel="sponsored nofollow noopener"
-            target="_blank"
-            title={`${t.name}${noPrice ? "" : ` · ${price(t)}`}${sub ? ` · ${sub}` : ""}`}
-            aria-label={`${t.name}${noPrice ? "" : `, ${price(t)}`}${sub ? `, ${sub}` : ""}`}
-            className="flex w-24 shrink-0 flex-col rounded-lg border border-line bg-surface p-2 transition-colors hover:border-[#0064d2]/60 hover:bg-raised"
-            style={{ ["--ad-accent" as string]: accent }}
-          >
-            <span className="block aspect-[3/4] w-full overflow-hidden rounded bg-raised">
-              {t.image && <img src={t.image} alt={t.name} loading="lazy" decoding="async" className="h-full w-full object-cover" />}
-            </span>
-            <span className="mt-1 text-sm font-extrabold tabular-nums text-ink">{noPrice ? "View" : price(t)}</span>
-          </a>
-        ))}
-      </div>
+    <div className={`mb-2 flex items-baseline gap-2 whitespace-nowrap text-xs text-muted ${className}`}>
+      {brand}
+      <span className="min-w-0 truncate">{note}</span>
+      <a href={href} rel={REL} target="_blank" className="ml-auto shrink-0 font-semibold text-brand-strong underline-offset-2 hover:underline">
+        {more} <span aria-hidden="true">→</span>
+      </a>
     </div>
   );
 }
 
-/**
- * The small pair (owner, 2026-10-29: "much smaller … near the top … not
- * intrusive"): one slim box of little eBay and TCGplayer tiles under a card or
- * sealed page's own price and Buy button, and in the quick view. /go tags keep
- * `-mini` in the page name, as before, so earlier reports still line up.
- */
-export function CompactCardAds({ ads, page, ebayQuery, tcgplayerUrl, limit = 10 }: { ads: CardAds; page: string; ebayQuery: string; tcgplayerUrl: string; limit?: number; /** kept for callers: every pair is the big one since 2026-12-03 */ large?: boolean }) {
+const EDGE = "rounded-lg border border-line bg-surface transition-colors hover:border-brand";
+
+export function QuickEbayAds({ product, ads, query, className = "" }: { product: QuickAdProduct; ads?: CardAds; /** the "Search eBay" link's words: this product */ query?: string | null; className?: string }) {
   const { market } = useMarket();
-  const own = ads.ebay[market] ?? [];
-  const useOwn = own.length >= MIN_TILES;
-  const ebayTiles = (useOwn ? own : ads.ebay.US ?? []).slice(0, limit);
-  const ebayMarket: Market = useOwn ? market : "US";
-  const tcgTiles = ads.tcgplayer.slice(0, limit);
-  const showEbay = ebayTiles.length >= MIN_TILES;
-  const showTcg = tcgTiles.length >= MIN_TILES;
-  const amazonTiles = (ads.amazon ?? []).slice(0, limit);
-  // Amazon is not a top paid placement (owner, 2026-11-12): eBay and TCGplayer only.
-  const showAmazon = false as boolean;
-  if (!showEbay && !showTcg && !showAmazon) return null;
+  const { tiles, market: from } = quickEbayTiles(product, ads, market);
   const searchMarket = (EBAY_SEARCH_MARKETS as readonly string[]).includes(market) ? (market as (typeof EBAY_SEARCH_MARKETS)[number]) : "US";
-  const tag = `${page}-mini`;
+  if (!tiles.length && !query) return null;
+  // The seller's own currency; a US listing says US$ to a visitor elsewhere.
+  const price = (t: AdTile) => (t.currency === "USD" ? tcgAdPrice(t.cents, market) : money(t.cents, t.currency));
+  const search = goHref({ url: ebaySearchUrl(query || product.name, searchMarket), source: "ebay", market: searchMarket }, product.id, `${TAG}-ebay-strip-all`);
+  // No listing in the data: one slim search line, no price claimed.
+  if (!tiles.length)
+    return (
+      <aside data-ad aria-label="Ad: eBay" className={`min-w-0 ${className}`}>
+        <a href={search} rel={REL} target="_blank" className={`${EDGE} flex min-h-11 items-center gap-2 px-3 py-2 text-sm lg:mr-12`}>
+          <EbayWord className="text-base" />
+          <span className="text-xs text-muted">Ad</span>
+          <span className="ml-auto font-semibold text-brand-strong">
+            Search eBay <span aria-hidden="true">→</span>
+          </span>
+        </a>
+      </aside>
+    );
   return (
-    <aside data-ad aria-label={showAmazon ? "Ad: listings on eBay, TCGplayer and Amazon" : "Ad: listings on eBay and TCGplayer"} className="promo-box grid gap-3 p-3">
-      {showEbay && (
-        <MiniRow
-          brand={<span className="flex items-center gap-2"><EbayWord className="text-sm" /><span className="text-[11px] font-semibold uppercase tracking-wide text-muted">Ad · live listings on eBay</span></span>}
-          tiles={ebayTiles}
-          accent="#0064d2"
-          href={goHref({ url: ebaySearchUrl(ebayQuery, searchMarket), source: "ebay", market: searchMarket }, undefined, `${tag}-ebay-strip-all`)}
-          tileHref={(t) => goHref({ url: t.url, source: "ebay", market: ebayMarket }, t.id, `${tag}-ebay-strip`)}
-          sub=""
-        />
-      )}
-      {showTcg && (
-        <MiniRow
-          brand={<span className="flex items-center gap-2"><TcgWord className="text-sm" /><span className="text-[11px] font-semibold uppercase tracking-wide text-muted">Ad · market price</span></span>}
-          tiles={tcgTiles}
-          accent="#1f6fe5"
-          href={goHref({ url: tcgplayerUrl, source: "tcgplayer", market: "US" }, undefined, `${tag}-tcg-strip-all`)}
-          tileHref={(t) => goHref({ url: t.url, source: "tcgplayer", market: "US" }, t.id, `${tag}-tcg-strip`)}
-          price={(t) => tcgAdPrice(t.cents, market)}
-          sub=""
-        />
-      )}
-      {showAmazon && (
-        <MiniRow
-          brand={<AmazonWord className="text-[11px]" />}
-          tiles={amazonTiles}
-          accent="#475569"
-          noPrice
-          href={goHref({ url: amazonTiles[0].url, source: "amazon", market: "US" }, undefined, `${tag}-amazon-strip-all`)}
-          tileHref={(t) => goHref({ url: t.url, source: "amazon", market: "US" }, t.id, `${tag}-amazon-strip`)}
-          sub="on Amazon"
-        />
-      )}
-      <p className="flex items-center gap-2 text-xs leading-tight text-muted">
-        <AdLabel />
-        <span>Ad: {SITE.name} may earn a commission from eBay{showAmazon ? ", Amazon" : ""} and TCGplayer purchases, at no cost to you.{showAmazon ? " As an Amazon Associate we earn from qualifying purchases." : ""}{ebayMarket !== market && showEbay ? " eBay tiles from eBay US." : ""}{market !== "US" && showTcg ? ` ${TCG_USD_NOTE}` : ""}</span>
-      </p>
+    <aside data-ad aria-label="Ad: listings on eBay" className={`min-w-0 ${className}`}>
+      {/* The room on the right from lg is Close's: it never sits on the link. */}
+      <Head brand={<EbayWord className="text-base" />} note={`Ad · live listings${from !== market ? " on eBay US" : ""}`} href={search} more="Search eBay" className="lg:pr-12" />
+      <ul role="list" className="qv-ebay flex gap-2 overflow-x-auto pb-1 lg:gap-3">
+        {tiles.map((t, i) => (
+          <li key={`${t.id}-${i}`}>
+            <a href={goHref({ url: t.url, source: "ebay", market: from }, t.id, `${TAG}-ebay-strip`)} rel={REL} target="_blank" title={t.name} aria-label={`${t.name}, ${price(t)}, on eBay`} className={`${EDGE} flex h-full flex-col p-2`}>
+              <span className="plate block aspect-[5/4] w-full">{t.image && <img src={t.image} alt={t.name} loading="lazy" decoding="async" className="h-full w-full object-contain p-1 mix-blend-multiply" />}</span>
+              <span className="mt-1.5 line-clamp-2 min-h-8 text-xs leading-4 text-muted">{t.name}</span>
+              <span className="mt-1 whitespace-nowrap text-base font-bold leading-5 tabular text-ink">{price(t)}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </aside>
+  );
+}
+
+export function QuickTcgAds({ product, ads, search, marketPrice = false, className = "" }: { product: QuickAdProduct; ads?: CardAds; search?: string | null; /** a single card's figures are TCGplayer's market price, not a listing's */ marketPrice?: boolean; className?: string }) {
+  const { market } = useMarket();
+  const tiles = quickTcgTiles(product, ads);
+  if (!tiles.length) return null;
+  return (
+    <aside data-ad aria-label="Ad: TCGplayer" className={`min-w-0 ${className}`}>
+      <Head
+        brand={
+          <span className="text-sm font-black tracking-tight" aria-label="TCGplayer">
+            <span className="text-ink">TCG</span>
+            <span className="text-brand">player</span>
+          </span>
+        }
+        note={marketPrice ? "Ad · market price" : "Ad · live listings"}
+        href={goHref({ url: search || tiles[0].url, source: "tcgplayer", market: "US" }, undefined, `${TAG}-tcg-strip-all`)}
+        more="See all"
+      />
+      <ul role="list" className="flex gap-2 overflow-x-auto pb-1 lg:flex-col lg:overflow-visible lg:pb-0">
+        {tiles.map((t) => (
+          <li key={t.id} className="w-60 shrink-0 lg:w-full">
+            <a href={goHref({ url: t.url, source: "tcgplayer", market: "US" }, t.id, `${TAG}-tcg-strip`)} rel={REL} target="_blank" title={t.name} aria-label={`${t.name}, ${tcgAdPrice(t.cents, market)}, on TCGplayer`} className={`${EDGE} flex h-full items-center gap-2.5 p-1.5 pr-2.5`}>
+              <span className="plate block h-12 w-12 shrink-0">{t.image && <img src={t.image} alt={t.name} loading="lazy" decoding="async" className="h-full w-full object-contain p-0.5 mix-blend-multiply" />}</span>
+              <span className="min-w-0 flex-1">
+                <span className="line-clamp-2 text-xs leading-4 text-muted">{t.name}</span>
+                <span className="block whitespace-nowrap text-sm font-bold leading-5 tabular text-ink">{tcgAdPrice(t.cents, market)}</span>
+              </span>
+              <span className="shrink-0 text-xs font-semibold text-brand-strong" aria-hidden="true">
+                View
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
     </aside>
   );
 }

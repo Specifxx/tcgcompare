@@ -54,14 +54,6 @@ test("BUG-07: buy buttons and the market picker are at least 44px / 40px tall", 
   assert.match(read("src/styles/shop.css"), /\.pt-seg-btn \{[^}]*min-height: 2\.5rem;/);
 });
 
-test("quick-view ads are bigger: CompactCardAds takes a large prop and the quick view passes it", () => {
-  const ads = read("src/components/CardAds.tsx");
-  assert.match(ads, /large\?: boolean/);
-  const qv = read("src/components/QuickView.tsx");
-  // Every pair is the big one since 2026-12-03, so the quick view needs no size prop.
-  assert.match(qv, /<CompactCardAds/);
-});
-
 test("Premium ad-free is gone: no boot script, no AdFreeSync, no data-adfree hiding", () => {
   assert.doesNotMatch(read("src/app/layout.tsx"), /ADFREE|AdFreeSync/);
   assert.doesNotMatch(read("src/lib/premium-member.ts"), /ADFREE_BOOT_SCRIPT/);

@@ -49,16 +49,17 @@ test("eBay item links lose their old tracking; /go tags them again", () => {
   assert.equal(cleanEbayUrl("https://www.ebay.com/sch/i.html?_nkw=x"), "https://www.ebay.com/sch/i.html?_nkw=x");
 });
 
-test("the ads are ONE native horizontal block per page (owner, 2026-11-13); the quick view keeps its small pair; no rails, no strips", () => {
+test("the ads are ONE native horizontal block per page (owner, 2026-11-13); the quick view has its own two blocks; no rails, no strips", () => {
   const read = (f: string) => readFileSync(f, "utf8");
-  assert.match(read("src/components/QuickView.tsx"), /<CompactCardAds /);
+  assert.match(read("src/components/QuickView.tsx"), /<QuickEbayAds /);
+  assert.match(read("src/components/QuickView.tsx"), /<QuickTcgAds /);
   assert.match(read("src/app/layout.tsx"), /<DockAds ads=\{cardAds\(/);
   assert.doesNotMatch(read("src/app/layout.tsx"), /SideAds/);
   for (const [f, page] of [["src/app/page.tsx", "home"], ["src/app/card/[slug]/page.tsx", "card"], ["src/app/sets/[slug]/page.tsx", "set"], ["src/app/sealed/page.tsx", "sealed"], ["src/app/sealed/[type]/page.tsx", "sealed-type"]] as const) {
     const src = read(f);
     assert.equal(src.match(/<InlineAds /g)?.length, 1, `${f}: exactly one block`);
     assert.match(src, new RegExp(`page="${page}"`), f);
-    assert.doesNotMatch(src, /CompactCardAds|CompactKitAds|KitEbayStrip|LandingAds|SideAds/, f);
+    assert.doesNotMatch(src, /QuickEbayAds|QuickTcgAds|CompactKitAds|KitEbayStrip|LandingAds|SideAds/, f);
   }
   // Below the price table, never above a price: after the "Compare prices" section on a card and a kit page.
   for (const f of ["src/app/card/[slug]/page.tsx"]) {

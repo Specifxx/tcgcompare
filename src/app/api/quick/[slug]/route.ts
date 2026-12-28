@@ -8,7 +8,7 @@ import { NextResponse } from "next/server";
 import { historyOf, meta, priceOf, productBySlug, setById, storeLowsOf, historyThrough } from "@/lib/data";
 import { imageAt } from "@/lib/image";
 import { shortName } from "@/lib/names";
-import { adSearch, cardAds } from "@/lib/card-ads";
+import { adSearch, quickAds } from "@/lib/card-ads";
 import { amazonSearchUrls } from "@/lib/affiliate";
 import { ebayQueryFor } from "@/lib/product-page";
 import { ebayQueryOf } from "@/lib/lines";
@@ -53,8 +53,8 @@ export async function GET(_req: Request, { params }: { params: { slug: string } 
       name: shortName(p.name),
       sub: [setById(p.setId)?.name, p.number].filter(Boolean).join(" · "),
       img: p.image ? imageAt(p.image, "400w") : null,
-      // The same small eBay + TCGplayer pair the card page shows under its price (owner, 2026-11-03: the ads live on card pages and in the quick view, nowhere else).
-      ads: cardAds({ setId: p.setId, kind: p.kind, exclude: p.id, fill: true, limit: 6 }),
+      // The eBay row and the TCGplayer list at the top of the panel (owner, 2026-12-28): this product's own listings are in `offers`; these are its set's.
+      ads: quickAds(p),
       adSearch: adSearch(setById(p.setId)?.name, setById(p.setId)),
     },
     { headers: { "Cache-Control": "public, s-maxage=21600, stale-while-revalidate=86400" } },

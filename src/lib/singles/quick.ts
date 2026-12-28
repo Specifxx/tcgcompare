@@ -1,6 +1,6 @@
 // The quick view's answer for a single card (/api/quick/s~<game>~<set>~<card>), in the same shape as a sealed product's, so the
 // one QuickView panel draws both (owner, 2026-12-07: "everything uses tcgprices.app quickview"). Server only.
-import { cardValue, dayIndex } from "./cards";
+import { cardValue, dayIndex, tcgplayerCardUrl } from "./cards";
 import { meta } from "@/lib/data";
 import { readHistory, readSet, readSets, readStoreHistory, setBySlug, shownGame } from "./store";
 import { cardEbayQuery, cardOffers, EPOCH_OFFSET, parseSingleQv, toSeries } from "./model";
@@ -28,5 +28,17 @@ export async function singleQuick(slug: string) {
     sub: [g.name, set.name, c.r].filter(Boolean).join(" · "),
     img: cardImage(c.id, 400),
     value: cardValue(c.p),
+    // The set's other cards at TCGplayer under the photo (owner, 2026-12-28), dearest first, each at its market price.
+    ads: {
+      ebay: {},
+      tcgplayer: readSet(g.slug, set.slug)
+        .map((x) => ({ x, v: cardValue(x.p) ?? 0 }))
+        .filter(({ x, v }) => x.id !== c.id && v >= 100)
+        .sort((a, b) => b.v - a.v)
+        .slice(0, 5)
+        .map(({ x, v }) => ({ id: x.id, slug: x.s, name: `${x.n}${x.no ? ` ${x.no}` : ""}`, image: cardImage(x.id, 200), cents: v, currency: "USD", url: tcgplayerCardUrl(x.id), ref: v })),
+    },
+    adSearch: { ebayQuery: cardEbayQuery(g, set, c), tcgplayerUrl: `https://www.tcgplayer.com/search/all/product?q=${encodeURIComponent(set.name)}&view=grid` },
+    marketPrice: true,
   };
 }
