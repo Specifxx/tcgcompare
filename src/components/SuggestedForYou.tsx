@@ -10,6 +10,7 @@ import { track } from "@vercel/analytics";
 import { ebaySearchUrl, goHref } from "@/lib/affiliate";
 import { tcgAdPrice } from "@/lib/ad-price";
 import { money } from "@/lib/format";
+import { findLine, loadFinds, orderFinds, withFinds } from "@/lib/cheaper-find";
 import { claimPromptSlot } from "@/lib/prompt-slot";
 import type { Market } from "@/lib/site-types";
 import { mixStores, slugsOf } from "@/lib/suggest-panel";
@@ -20,9 +21,10 @@ import { SuggestPanel, useSuggest, type SuggestItem } from "./SuggestPanel";
 interface Tile { key: string; from: "page" | "viewed" | "set" | "hot"; href: string; image: string; name: string; cents: number; currency: string }
 
 const idOf = (key: string) => Number(/^[et](\d+)/.exec(key)?.[1] ?? 0);
+const idOfGo = (href: string) => new URLSearchParams(href.split("?")[1]).get("p") ?? href;
 const ebayHome = (m: Market): "US" | "UK" | "AU" | "CA" => (m === "UK" || m === "AU" || m === "CA" ? m : "US");
 
-async function load(path: string, seen: readonly string[], market: Market): Promise<{ items: SuggestItem[]; personal: boolean }> {
+async function load(path: string, seen: readonly string[], market: Market): Promise<{ items: SuggestItem[]; personal: boolean; lead?: string }> {
   const q = new URLSearchParams({ m: market });
   // The page's own product or set, else the newest one opened here (the route takes whichever of the two the slug names).
   const last = slugsOf(path)[0] ?? seen[0];
@@ -31,9 +33,12 @@ async function load(path: string, seen: readonly string[], market: Market): Prom
     q.set("s", last);
     if (!slugsOf(path).length) q.set("v", "1");
   }
-  const j = await fetch(`/api/takeover?${q}`)
-    .then((r) => (r.ok ? (r.json() as Promise<{ ebay?: Tile[]; tcg?: Tile[] }>) : null))
-    .catch(() => null);
+  const [j, found] = await Promise.all([
+    fetch(`/api/takeover?${q}`)
+      .then((r) => (r.ok ? (r.json() as Promise<{ ebay?: Tile[]; tcg?: Tile[] }>) : null))
+      .catch(() => null),
+    loadFinds(market),
+  ]);
   const pool = (j?.tcg ?? []).filter((t) => t.from !== "page");
   const personal = pool.some((t) => t.from !== "hot");
   const tcg = pool.map((t) => ({ key: String(idOf(t.key)), href: t.href.replace("from=takeover-tcg", "from=suggest-tcg"), image: t.image, name: t.name, price: tcgAdPrice(t.cents, market) }));
@@ -48,7 +53,13 @@ async function load(path: string, seen: readonly string[], market: Market): Prom
     .slice(1)
     .filter((t) => !held.has(String(idOf(t.key))))
     .map((t) => ({ key: String(idOf(t.key)), href: goHref({ url: ebaySearchUrl(t.name, home), source: "ebay", market: home }, idOf(t.key) || undefined, "suggest-ebay"), image: t.image, name: t.name, price: null }));
-  return { personal, items: mixStores(tcg, live.length >= 3 ? live : [...live, ...search]) };
+  const usual: SuggestItem[] = mixStores(tcg, live.length >= 3 ? live : [...live, ...search]);
+  // A real listing under the shops' prices goes first, what this browser opened before anything else (lib/cheaper-find.ts). A tile is
+  // named by its product id here, which a find carries in its /go link.
+  const finds = orderFinds(found, seen, path, Date.now());
+  const led = withFinds(finds, usual, (f) => ({ key: idOfGo(f.href), href: f.href, image: f.imageUrl!, name: f.name, store: f.venue, price: money(f.totalCents, f.currency), find: findLine(f) }));
+  const first = new Set<string>();
+  return { ...led, personal, items: led.items.filter((t) => !first.has(t.key) && first.add(t.key)) };
 }
 
 function Suggested() {
