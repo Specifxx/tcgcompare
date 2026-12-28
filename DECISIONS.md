@@ -4609,3 +4609,24 @@ the card only looked for buy buttons at the moment it opened, so a short scroll 
   (`CLEAR_BELOW`). The tab hides while it would lie on one. A card the visitor opened stays until they minimise it or, on a phone, scroll on.
 - After: no buy button covered at 390, 1280, 1440 or 1920px on RiftCompare, DexCompare, MTG Compare and TCG Prices. The price is that the
   card shows less on pages full of prices, on phones above all; sg1 counts both arms alike, so its result stays fair.
+
+## 2026-12-28 · TCG Prices gets its own page engine and a full redesign
+
+Owner, 28 Dec: "completely redesign tcgprices.app and get it to look a lot more clean and usable. I want tcgprices app to be its own
+flagship with its own engine". Until now its pages were the Dex / MTG look with several rounds of overrides on top. The data side (import,
+matching, vetting, eBay pass, short Google list) was already this repo's own and is unchanged.
+
+- **One stylesheet, `src/styles/shop.css`**, holds every layout: header, menu, tiles, home, lists, sets, product page, price table. The old
+  blocks it replaces are deleted from `globals.css`, with `GameBar`, `GameMarquee`, `Neo`, `home/Hero` and `list/PageFan`.
+- **Product page:** the price table starts right under the name and the best price; photo, price alert and facts stand beside it. The best
+  price is worked out on the server and sent as one row a market, so the page is no heavier than before.
+- **Home:** one full-screen hero with the search in it and slow columns of real products, then best sellers, games and guides. The fifteen
+  game-and-type links it lost are still on the game pages.
+- **Lists:** quiet tabs for the type, filters on one line, one blue buy button. A game page shows 12 sets with a finder instead of a table
+  of 70 rows, all still in the HTML.
+- **Unchanged on purpose:** every URL, title, description, h1, canonical, robots tag and JSON-LD (35 pages compared old against new), what
+  Google is shown, the paid rows' place and small Ad tag, affiliate tags, placements and click events.
+- **Tests running now** (`sg1`, `tg1`, `th1`) see the new pages in every arm alike, so arms stay comparable; before-and-after reads across
+  28 to 29 December do not.
+- The buy-bar rule in the old ad dock never applied to product pages, because no page drew that bar; it is gone.
+- Undo: revert the pull request; no data or URL depends on it.

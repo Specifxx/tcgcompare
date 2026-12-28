@@ -44,7 +44,7 @@ export default function Drop({ params }: { params: { id: string } }) {
       </div>
       {more.length > 0 && (
         <section aria-labelledby="more-drops" className="flex flex-col gap-3">
-          <h2 id="more-drops" className="text-xl font-bold">More on the board</h2>
+          <h2 id="more-drops" className="sec-h2">More on the board</h2>
           <DropBoard rows={more} bare />
           <p><Link className="link text-sm" href="/drops">See every drop →</Link></p>
         </section>

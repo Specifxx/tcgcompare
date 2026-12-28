@@ -16,7 +16,7 @@ export const metadata: Metadata = {
 export default function WrappedPage() {
   return (
     <div className="mx-auto w-full max-w-3xl py-6 sm:py-10">
-      <h1 className="text-2xl font-bold sm:text-3xl">Your 2026 collector Wrapped</h1>
+      <h1 className="page-h1">Your 2026 collector Wrapped</h1>
       <p className="mt-2 text-sm opacity-75">Your collector year in one picture, made from your own collection. Share it to your story, Discord or Reddit.</p>
       <VaultWrapped />
     </div>

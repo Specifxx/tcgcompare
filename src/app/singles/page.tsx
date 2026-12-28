@@ -46,7 +46,7 @@ export default function SinglesHome() {
     <div className="flex flex-col gap-10">
       <header className="flex flex-col gap-4">
         <p className="eyebrow">Single cards</p>
-        <h1 className="font-display text-3xl font-black sm:text-4xl">Single card prices for every game</h1>
+        <h1 className="page-h1">Single card prices for every game</h1>
         <AnswerLine lines={{ US: singlesHomeAnswer(tops, dayOf(meta.generatedAt)) }} className="max-w-3xl" />
         <p className="max-w-2xl text-muted">
           {n(cards)} cards across {games.length} games, each with TCGplayer&apos;s market price per printing (what copies recently sold for, in US$), its price history

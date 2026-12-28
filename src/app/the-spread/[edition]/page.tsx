@@ -136,7 +136,7 @@ export default function SpreadEdition({ params }: { params: { edition: string } 
       <JsonLd data={article} />
       <header className="flex flex-col gap-2">
         <p className="text-xs font-bold uppercase tracking-wide text-muted"><Link className="link" href={SPREAD_PATH}>The Spread</Link> · monthly sealed price report</p>
-        <h1 className="font-display text-3xl font-black">{e.title}</h1>
+        <h1 className="page-h1">{e.title}</h1>
         <p className="text-muted">{lede(e)}</p>
         <p className="text-xs text-muted">Published {longDate(e.published)}. Prices {longDate(e.from)} to {longDate(e.to)}, up to {total.toLocaleString("en-US")} sealed products per market, {e.markets.length} markets, independent stores only.</p>
       </header>

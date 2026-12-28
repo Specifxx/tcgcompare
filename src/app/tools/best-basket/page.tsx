@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 export default function Page() {
   return (
     <div className="mx-auto w-full max-w-3xl">
-      <h1 className="font-display text-3xl font-black">Best Basket</h1>
+      <h1 className="page-h1">Best Basket</h1>
       <p className="mt-2 text-muted">
         Search for sealed products or start from your shortlist. Compare one checkout with split orders including shipping. Totals are free. Premium shows which stores to buy from.
       </p>

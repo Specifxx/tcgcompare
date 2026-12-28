@@ -9,7 +9,6 @@ import { Logo } from "./Logo";
 import { MobileMenu } from "./MobileMenu";
 import { MarketPicker } from "./ClientPrefs";
 import { HeaderNavItems, type HeaderNavItem } from "./HeaderNav";
-import { ThemeToggle } from "./ThemeToggle";
 import { SearchBox } from "./SearchBox";
 import { CartHeaderLink } from "@/components/cart/CartHeaderLink";
 import { AccountHeaderLink, PremiumHeaderLink } from "@/components/premium/AccountHeaderLink";
@@ -45,7 +44,7 @@ export function headerNavItems(all: NavGroup[], shop: ShopMenus): HeaderNavItem[
 
 /**
  * The site header (the Dex / MTG Compare engine's): ONE row, var(--hdr) tall (60px; 64px from lg), sticky, in the page's own
- * 1200px column. Everything a page needs to go somewhere else is in it at every width, so nothing below it has to repeat it: it is
+ * 1320px column. Everything a page needs to go somewhere else is in it at every width, so nothing below it has to repeat it: it is
  * the site's only navigation (the desktop sidebar is gone, 2026-11-13). It sits on the page's own ground and takes its line once the
  * page scrolls under it (globals.css .hdr). No cookie, header or session is read: one CDN copy per URL; the visitor's market is a
  * browser preference (ClientPrefs.tsx).
@@ -63,7 +62,7 @@ export function Header() {
   // "Deals" and "More" are everything the shopping dropdowns do not already list.
   const items = headerNavItems(navGroups({ history, sale, preorder, shop: [] }), shop.menus);
   return (
-    <header className="hdr sticky top-0 z-40 h-[var(--hdr)] border-b border-line bg-bg/80 backdrop-blur-xl">
+    <header className="hdr sticky top-0 z-40 h-[var(--hdr)]">
       <div className="page flex h-full items-center gap-2 max-[379px]:gap-1 sm:gap-3 xl:gap-4">
         <Link href="/" className="flex h-11 shrink-0 items-center rounded-lg" aria-label={`${SITE.name} home`}>
           <Logo wordmark="hidden sm:inline" />
@@ -72,10 +71,9 @@ export function Header() {
           <HeaderNavItems items={items} />
         </nav>
         {/* The search has the row's spare room (it was a 224px box beside six nav entries): finding a product is the header's main job. */}
-        <div className="hdr-search min-w-0 flex-1 xl:ml-auto xl:min-w-[12rem] xl:max-w-md">
+        <div className="hdr-search min-w-0 flex-1 xl:min-w-[12rem]">
           <SearchBox size="sm" />
         </div>
-        <ThemeToggle className="hidden sm:inline-flex" />
         {/* Premium (owner, 2026-12-25: a drop-down with every feature, on every site): the menu from xl, a star to the plans below it.
             On a phone the same list opens inside the menu (MobileMenu.tsx). */}
         <PremiumMenu className="hidden min-[1340px]:block" />

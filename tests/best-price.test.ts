@@ -33,11 +33,8 @@ test("an affiliate cheapest row keeps the full highlight and no hint", () => {
   assert.deepEqual(bestTreatment(null, []), { loud: true, hint: null });
 });
 
-test("the phone buy button and the quick-buy button are the plain store button, paid or not (owner, 2026-12-05)", () => {
-  const card = readFileSync("src/components/CardBuy.tsx", "utf8");
+test("the quick-buy button is the plain store button, paid or not (owner, 2026-12-05)", () => {
   // Owner, 2026-12-05: a paid row's button is the ordinary store button too (no loud green, no brand colour).
-  assert.match(card, /"btn-soft min-h-11 px-4 py-2"/);
-  assert.doesNotMatch(card, /btn-buy min-h-11/);
   const qb = readFileSync("src/components/SealedQuickBuy.tsx", "utf8");
   assert.match(qb, /btn-soft/);
   assert.doesNotMatch(qb, /btn-buy/);

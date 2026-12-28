@@ -45,7 +45,7 @@ export default function PostPage({ params }: { params: { slug: string } }) {
         </Link>
         , {SITE.name} · {p.updated ? `Updated ${shortDate(p.updated)}` : shortDate(p.date)} · Prices from our daily store check (<Link className="link" href="/methodology">how we check</Link>)
       </p>
-      <h1 className="pp-title mt-2 font-display font-black">{p.title}</h1>
+      <h1 className="page-h1 mt-2">{p.title}</h1>
       <p className="mt-3 text-lg text-muted">{p.description}</p>
       <ShareButton path={`/blog/${p.slug}`} name={p.title} medium="guide" text={`${p.title}, on ${SITE.name}`} className="mt-3" />
       {(p.image || blogPhotoUrls(p.slug).length > 0) && (
@@ -56,7 +56,7 @@ export default function PostPage({ params }: { params: { slug: string } }) {
       <AdSlot slot={process.env.NEXT_PUBLIC_ADSENSE_SLOT_ARTICLE} className="my-6" />
       {p.faq && (
         <section className="mt-8">
-          <h2 className="mb-3 text-xl font-bold">FAQ</h2>
+          <h2 className="sec-h2 mb-3">FAQ</h2>
           {p.faq.map((f) => (<div key={f.q} className="border-b border-ink-800 py-3"><h3 className="font-medium">{f.q}</h3><p className="mt-1 text-sm text-muted" dangerouslySetInnerHTML={{ __html: renderPost(f.a) }} /></div>))}
         </section>
       )}

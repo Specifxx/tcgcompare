@@ -62,7 +62,7 @@ export default function SinglesSet({ params, searchParams }: { params: { game: s
     <div className="flex flex-col gap-10">
       <header className="flex flex-col gap-3">
         <Breadcrumbs items={[{ name: "Singles", href: "/singles" }, { name: g.name, href: gamePath(g.slug) }, { name: set.name }]} />
-        <h1 className="font-display text-3xl font-black">{set.name} card prices</h1>
+        <h1 className="page-h1">{set.name} card prices</h1>
         <AnswerLine
           lines={{ US: singlesSetAnswer({ game: g.name, set: set.name, top: top && best(top) ? { name: top.n, cents: best(top)! } : null, over20, cards: cards.length, day: dayOf(generatedAt) }) }}
           tail={set.released ? `Released ${shortDate(set.released)}.` : undefined}

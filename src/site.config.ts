@@ -245,7 +245,7 @@ export const SITE: SiteConfig = {
   gameShort: "TCG",
   domain: "tcgprices.app",
   apexHost: true,
-  disclaimer: "Game names and logos are trademarks of their owners and are shown only to identify each game. The paintings behind the home page are public-domain works (Hendrich, Uccello, Arbo).",
+  disclaimer: "Game names and logos are trademarks of their owners and are shown only to identify each game.",
   tagline: "Compare booster box prices for every trading card game",
   description:
     "Free sealed price comparison for every trading card game people buy: Pokémon, Magic, One Piece, Yu-Gi-Oh!, Lorcana, Riftbound, Star Wars: Unlimited, Flesh and Blood and more. Booster boxes, trainer boxes, bundles and decks across TCGplayer, eBay and card stores, updated twice a day.",

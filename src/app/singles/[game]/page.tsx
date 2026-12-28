@@ -39,7 +39,7 @@ export default function SinglesGame({ params }: { params: { game: string } }) {
     <div className="flex flex-col gap-10">
       <header className="flex flex-col gap-3">
         <Breadcrumbs items={[{ name: "Singles", href: "/singles" }, { name: g.name }]} />
-        <h1 className="font-display text-3xl font-black">{g.name} card prices</h1>
+        <h1 className="page-h1">{g.name} card prices</h1>
         <AnswerLine
           lines={{ US: singlesGameAnswer({ game: g.name, top: best ? { name: best.n, set: names.get(best.set) ?? best.set, cents: best.v } : null, cards: counts?.cards ?? 0, sets: counts?.sets ?? sets.length, day: dayOf(generatedAt) }) }}
           className="max-w-3xl"

@@ -24,7 +24,7 @@ export default function Page() {
   const line = dealLine();
   return (
     <div>
-      <h1 className="font-display text-3xl font-black">{SITE.gameShort} Deal Finder</h1>
+      <h1 className="page-h1">{SITE.gameShort} Deal Finder</h1>
       {line.length > 0 && <p className="mt-2 max-w-3xl text-muted" data-answer=""><AnswerParts parts={line} /></p>}
       <p className="mt-2 text-sm text-muted" title="Prices are converted to US$ for the comparison; each store charges its own currency.">{rows.length} in-stock listings 8–60% under TCGplayer market right now. <Link className="link" href="/methodology">How it works</Link></p>
       <ShareButton path="/tools/deal-finder" name={`${SITE.gameShort} Deal Finder`} medium="tool" text={`${rows.length} sealed products in stock below TCGplayer market today, on ${SITE.name}`} className="mt-3" />

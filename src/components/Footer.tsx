@@ -3,6 +3,7 @@ import { RateUsLink } from "./site-reviews/SiteReviews";
 import { SITE } from "@/site.config";
 import { historyOn } from "@/lib/data";
 import { LogoMark } from "./Logo";
+import { ThemeToggle } from "./ThemeToggle";
 import { FeedbackAsk } from "@/components/FeedbackAsk";
 import { DiscordCta } from "@/components/DiscordCta";
 
@@ -52,7 +53,7 @@ export function Footer() {
   const cols = footerColumns(historyOn());
   const year = new Date().getUTCFullYear();
   return (
-    <footer className="mt-20 border-t border-line bg-surface">
+    <footer className="mt-20 border-t border-line bg-bg">
       {/* "Was this page useful?" (owner, 2026-11-18: more feedback). One inline line, never a pop-up. */}
       <div className="page pt-8"><FeedbackAsk email={SITE.supportEmail} /></div>
       <div className="page pt-6"><DiscordCta href={SITE.discordInvite} also={SITE.dealPlanetInvite} className="max-w-2xl" /></div>
@@ -123,7 +124,11 @@ export function Footer() {
             {SITE.name} is an independent price comparison site, not affiliated with or endorsed by the publisher of {SITE.game}{SITE.kits ? ` or by ${SITE.kits.maker}` : ""}. As an eBay Partner and TCGplayer affiliate we may earn a commission from qualifying purchases made through links on this site, at no cost to you.{SITE.disclaimer ? ` ${SITE.disclaimer}` : ""} As an Amazon Associate we earn from qualifying purchases. Amazon and the Amazon logo are trademarks of Amazon.com, Inc. or its affiliates. Prices change often; the store&apos;s checkout price is final.
           </p>
           <p>This product uses TCGplayer data but is not endorsed or certified by TCGplayer.</p>
-          <p>© {year} {SITE.name}</p>
+          <div className="flex items-center justify-between gap-4">
+            <p>© {year} {SITE.name}</p>
+            {/* Light or dark: here and in the phone menu, so the header keeps its room for the search. */}
+            <ThemeToggle className="min-h-10" />
+          </div>
         </div>
       </div>
     </footer>

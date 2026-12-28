@@ -75,7 +75,7 @@ export default function GiveawayPage() {
           <img src={G.imageUrl} alt={G.prize} width={200} height={200} className="gw-prize mx-auto rounded-xl bg-white object-contain p-2 shadow-lift" loading="eager" />
           <div className="min-w-0">
             <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brand-strong">Giveaway · free to enter · worldwide</p>
-            <h1 className="mt-1 font-display text-3xl font-extrabold leading-tight sm:text-4xl">{G.title}</h1>
+            <h1 className="page-h1 mt-1">{G.title}</h1>
             <p className="mt-2 text-muted">{G.prize}. Posted anywhere, on us. Every point you earn is one ticket in the draw.</p>
             <div className="mt-4 flex flex-wrap items-center gap-3 text-sm">
               <span className="text-muted">Closes in</span>
@@ -92,7 +92,7 @@ export default function GiveawayPage() {
 
       {/* The Winners spotlight: every closed round's winner by the name they chose (owner, 2026-12-03). */}
       <section id="winners" className="mt-10 scroll-mt-20" aria-labelledby="winners-h">
-        <h2 id="winners-h" className="text-xl font-semibold">
+        <h2 id="winners-h" className="sec-h2">
           Winners spotlight
         </h2>
         <p className="mt-1 text-sm text-muted">Every winner is drawn from a public random number and announced here by the name they chose.</p>
@@ -102,7 +102,7 @@ export default function GiveawayPage() {
       {/* Every site's winners and open giveaways, held on RiftCompare (owner, 2026-12-15: "a centralized way ... links to all the other
           websites"). The links to our other sites live in this one section, nofollow. */}
       <section id="all-winners" className="mt-10 scroll-mt-20" aria-labelledby="all-winners-h">
-        <h2 id="all-winners-h" className="text-xl font-semibold">
+        <h2 id="all-winners-h" className="sec-h2">
           Winners and giveaways on all our card sites
         </h2>
         <p className="mt-1 text-sm text-muted">
@@ -129,7 +129,7 @@ export default function GiveawayPage() {
       )}
 
       <section className="mt-10">
-        <h2 className="text-xl font-semibold">How to earn points</h2>
+        <h2 className="sec-h2">How to earn points</h2>
         <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {WAYS.map((w) => (
             <div key={w.title} className="card rounded-2xl border border-line bg-surface p-4">
@@ -146,7 +146,7 @@ export default function GiveawayPage() {
       </section>
 
       <section className="mt-10">
-        <h2 className="text-xl font-semibold">Leaderboard</h2>
+        <h2 className="sec-h2">Leaderboard</h2>
         <p className="mt-1 text-sm text-muted">The top 100 by points. Once entries close, the winner appears here with the winning ticket.</p>
         <GiveawayBoard url={LEADERBOARD_URL} prize={G.prize} hideWinner />
       </section>
@@ -166,7 +166,7 @@ export default function GiveawayPage() {
       </section>
 
       <section className="mt-10" aria-labelledby="timeline-h">
-        <h2 id="timeline-h" className="text-xl font-semibold">
+        <h2 id="timeline-h" className="sec-h2">
           What happens when it closes
         </h2>
         <p className="mt-1 text-sm text-muted">
@@ -186,7 +186,7 @@ export default function GiveawayPage() {
       </section>
 
       <section className="mt-10">
-        <h2 className="text-xl font-semibold">Official rules</h2>
+        <h2 className="sec-h2">Official rules</h2>
         <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm leading-relaxed">
           <li>
             <strong>Promoter.</strong> Compare Empire, which runs {GIVEAWAY_SITE_NAME} and RiftCompare (riftcompare.com), Sydney, Australia. Contact:{" "}

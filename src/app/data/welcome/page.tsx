@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Your TCG Prices Data purchase", robo
 export default function Welcome() {
   return (
     <article className="flex max-w-2xl flex-col gap-4">
-      <h1 className="font-display text-3xl font-black">Thanks for buying TCG Prices Data</h1>
+      <h1 className="page-h1">Thanks for buying TCG Prices Data</h1>
       <ClaimKey />
     </article>
   );

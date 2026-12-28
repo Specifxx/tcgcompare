@@ -25,7 +25,7 @@ export default function Stores() {
   return (
     <div data-ff-root>
       <noscript><style>{`.ff-x{display:flex!important}.ff-box,[data-ff-more]{display:none!important}`}</style></noscript>
-      <h1 className="font-display text-3xl font-bold tracking-tight sm:text-5xl">{SITE.gameShort} stores we compare</h1>
+      <h1 className="page-h1">{SITE.gameShort} stores we compare</h1>
       <div className="prose-site mt-3 max-w-3xl">
         <p>{SITE.stores.length.toLocaleString()} stores in {markets.length} countries, plus TCGplayer and eBay (US, UK, Canada and Australia). Know a store we should compare? <a href="#suggest">Suggest it below</a>. Run one? <a href="/list-your-store">List your store</a>, free. Every store is checked before it is listed and every week after: <a href="/how-we-pick-stores">how we pick stores</a>.</p>
       </div>
@@ -41,7 +41,7 @@ export default function Stores() {
         {groups.map(({ mk, list }) => (
           <section key={mk} id={`stores-${mk.toLowerCase()}`} data-ff-group className="ff-group scroll-mt-24">
             <div className="mb-4 flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
-              <h2 className="font-display text-xl font-bold tracking-tight sm:text-2xl">{MARKET_LABEL[mk]}</h2>
+              <h2 className="sec-h2">{MARKET_LABEL[mk]}</h2>
               <span className="text-sm text-muted">{list.length} store{list.length === 1 ? "" : "s"}, most listings first</span>
             </div>
             <ul className="set-list">

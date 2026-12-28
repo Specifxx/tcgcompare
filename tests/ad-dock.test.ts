@@ -29,6 +29,6 @@ test("the phone dock: narrow screens only, never on the first screen, never besi
   const s = src("components/DockAds.tsx");
   assert.match(s, /"dock-ebay"\)[\s\S]*"dock-tcg"\)/, "its own page tags");
   assert.match(s, /yieldTo="\.promo-box, \[data-ad\]"/, "yields to every ad unit");
-  assert.match(src("components/CardBuy.tsx"), /data-buybar=""/, "never on a card page (the buy bar)");
+  assert.match(d, /buybar = "\[data-buybar\]"/, "never beside a phone buy bar, on a page that draws one");
   assert.doesNotMatch(d + s.slice(s.indexOf("function PhoneDock")), /amazon/i, "no Amazon in the dock");
 });

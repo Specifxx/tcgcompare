@@ -16,18 +16,18 @@ export const metadata: Metadata = {
 
 export default function Blog() {
   return (
-    <div className="max-w-3xl">
-      <h1 className="mb-6 font-display text-3xl font-black">{SITE.gameShort} guides</h1>
-      <ul className="flex flex-col gap-4">
+    <div>
+      <h1 className="page-h1 mb-6">{SITE.gameShort} guides</h1>
+      <ul className="guide-grid">
         {posts().map((p) => (
-          <li key={p.slug} className="card-surface p-5">
+          <li key={p.slug}>
             {(p.image || blogPhotoUrls(p.slug).length > 0) && (
-              <Link href={`/blog/${p.slug}`} className="mb-4 block" tabIndex={-1}>
-                <BlogThumb slug={p.slug} image={p.image ?? { src: "", alt: p.title }} className="aspect-[1200/630] w-full rounded-lg object-cover" lazy />
+              <Link href={`/blog/${p.slug}`} className="mb-3 block" tabIndex={-1}>
+                <BlogThumb slug={p.slug} image={p.image ?? { src: "", alt: p.title }} className="guide-grid-photo" lazy />
               </Link>
             )}
-            <Link href={`/blog/${p.slug}`} className="text-lg font-semibold hover:underline">{p.title}</Link>
-            <p className="mt-1 text-sm text-muted">{p.description}</p>
+            <Link href={`/blog/${p.slug}`} className="guide-grid-name">{p.title}</Link>
+            <p className="mt-1.5 line-clamp-3 text-sm text-muted">{p.description}</p>
             <p className="mt-2 text-xs text-muted">{p.updated ? `Updated ${shortDate(p.updated)}` : shortDate(p.date)}</p>
           </li>
         ))}

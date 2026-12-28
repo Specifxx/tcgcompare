@@ -48,7 +48,7 @@ export default function PricingPage() {
     <article className="flex max-w-4xl flex-col gap-8">
       <header className="flex flex-col gap-2">
         <p className="text-xs font-bold uppercase tracking-wide text-muted">{SITE.name} Data</p>
-        <h1 className="font-display text-3xl font-black">Sealed trading card price history, as data</h1>
+        <h1 className="page-h1">Sealed trading card price history, as data</h1>
         <p className="text-muted">
           What independent stores actually charge for booster boxes, ETBs, decks, tins and collections: {n.toLocaleString("en-US")} sealed products, {games.length} games, six markets (US, UK, Canada,
           Australia, Europe, Singapore), one point per day, cleaned of spikes and labelled. For collection apps, price trackers, store owners, YouTubers and analysts. Data through {through}.

@@ -12,8 +12,6 @@ import { robotsFor } from "@/lib/robots-meta";
 import { storeName } from "@/lib/share";
 import { todayIso } from "@/lib/preorders";
 import { meta, setById } from "@/lib/data";
-import { PageFan } from "@/components/list/PageFan";
-import { TypeArt } from "@/components/list/TypeArt";
 import { FilterGrid } from "@/components/FilterGrid";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { JsonLd } from "@/components/JsonLd";
@@ -49,12 +47,11 @@ export default function GameTypeHub({ params }: { params: { slug: string; type: 
   const qa = typeAnswer({ short, items: h.items.map(hubItem), today: todayIso(), storeName }, { type: h.type, one: proper ? h.type : h.type.toLowerCase(), many: proper ? h.label : h.label.toLowerCase() });
   const items = h.items.slice().sort((a, b) => (setById(b.setId)?.releasedOn ?? "").localeCompare(setById(a.setId)?.releasedOn ?? ""));
   return (
-    <div className="flex flex-col gap-6" style={{ ["--game" as string]: line.color }}>
+    <div className="list-page" style={{ ["--game" as string]: line.color }}>
       <Breadcrumbs items={[{ name: "Games", href: "/games" }, { name: line.name, href: `/games/${line.slug}` }, { name: h.label }]} />
       <JsonLd data={{ "@context": "https://schema.org", "@type": "ItemList", name: `${line.name} ${h.label.toLowerCase()}`, numberOfItems: items.length, itemListElement: items.slice(0, 30).map((p, i) => ({ "@type": "ListItem", position: i + 1, name: p.name, url: abs(`/card/${p.slug}`) })) }} />
-      <header className="page-fan-host list-head">
-        <PageFan srcs={items.slice(0, 12).map((p) => p.image)} />
-        <h1 className="font-display text-3xl font-black">{line.name} {h.label.toLowerCase()}</h1>
+      <header className="list-head">
+        <h1 className="page-h1">{line.name} {h.label.toLowerCase()}</h1>
         {/* The first line answers "cheapest <game> <type>" (AEO, 2026-12-16; in the visitor's market since 2026-12-22): store prices only. */}
         <AnswerLine lines={byMarket((mk) => gameAnswer({ short, items: h.items.map(hubItem), type: h.type, day: dayOf(meta()?.updatedAt), today: todayIso(), storeName }, mk))} className="mt-2 max-w-3xl" />
         <p className="mt-2 text-sm text-muted">{h.items.length} products, most popular first. <Link className="link" href="/methodology">How it works</Link></p>
@@ -72,7 +69,7 @@ export default function GameTypeHub({ params }: { params: { slug: string; type: 
       <section>
         <h2 className="mb-3 text-lg font-bold">Other {line.name} sealed products</h2>
         <div className="flex flex-wrap gap-2">
-          {gameTypeHubs(line).filter((x) => x.slug !== h.slug).map((x) => <Link key={x.slug} href={`/games/${line.slug}/${x.slug}`} className="type-pill"><TypeArt type={x.slug} />{x.label}</Link>)}
+          {gameTypeHubs(line).filter((x) => x.slug !== h.slug).map((x) => <Link key={x.slug} href={`/games/${line.slug}/${x.slug}`} className="type-pill">{x.label}</Link>)}
           <Link href={`/games/${line.slug}`} className="type-pill">All {line.name} sets</Link>
         </div>
       </section>

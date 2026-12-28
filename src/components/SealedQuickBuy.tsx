@@ -34,24 +34,24 @@ export function SealedQuickBuy({ items, title, from = "set_quickbuy", paidFirst 
   const { market } = useMarket();
   if (!items.length) return null;
   return (
-    <section className="card-surface overflow-hidden" data-quickbuy>
-      <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-ink-800 bg-ink-850 px-4 py-2.5">
-        <h2 className="text-base font-bold">{title}</h2>
+    <section className="qb" data-quickbuy>
+      <div className="flex flex-wrap items-baseline justify-between gap-2 pb-3">
+        <h2 className="sec-h2">{title}</h2>
         <span className="text-xs text-muted">Prices for {MARKET_LABEL[market]} · change market at the top</span>
       </div>
-      <ul className="divide-y divide-ink-800">
+      <ul className="qb-list">
         {items.map((p) => {
           const local = p.best.find((o) => o.market === market && orderable(o) && o.source !== "tcgplayer");
           const tcg = p.best.find((o) => o.source === "tcgplayer" && orderable(o));
           const o = paidFirst ? tcg ?? local ?? null : local ?? tcg ?? null;
           const cheaper = paidFirst && o === tcg && local && local.currency === tcg.currency && local.cents < tcg.cents ? local : null;
           return (
-            <li key={p.id} className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 px-3 py-3 sm:px-4">
-              {p.image ? <img src={p.image} alt={p.name} className="qb-photo object-contain sm:row-span-2" loading="lazy" /> : <span className="qb-photo sm:row-span-2" />}
-              <Link href={`/card/${p.slug}`} className="col-span-2 text-sm font-semibold [overflow-wrap:anywhere] hover:underline sm:col-span-1">{p.name}</Link>
+            <li key={p.id} className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 py-3">
+              <span className="qb-photo sm:row-span-2">{p.image && <img src={p.image} alt={p.name} width={80} height={80} loading="lazy" />}</span>
+              <Link href={`/card/${p.slug}`} className="col-span-2 font-semibold [overflow-wrap:anywhere] hover:underline sm:col-span-1">{p.name}</Link>
               <div className="col-span-2 min-w-0 [overflow-wrap:anywhere] sm:col-span-1 sm:col-start-2 sm:row-start-2">
                 <p className="text-xs text-muted">
-                  {o ? <><b className="text-base text-fg tabular-nums">{o.currency === "USD" && market !== "US" ? "US" : ""}{money(o.cents, o.currency)}</b> at {sourceName(o)}</> : "No live price in your market yet"}
+                  {o ? <><b className="text-lg text-fg tabular-nums">{o.currency === "USD" && market !== "US" ? "US" : ""}{money(o.cents, o.currency)}</b> at {sourceName(o)}</> : "No live price in your market yet"}
                   {cheaper && <> · from {money(cheaper.cents, cheaper.currency)} at {sourceName(cheaper)}</>}
                   <Link href={`/card/${p.slug}`} className="link block py-1">{p.stores > 1 ? `Compare ${p.stores} stores` : "Price history"}</Link>
                 </p>

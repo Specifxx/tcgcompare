@@ -12,7 +12,7 @@ export function HubOffer({ products, game = false }: { products: Product[]; game
   if (!h) return null;
   return (
     <Link href={`/card/${h.item.slug}`} prefetch={false}
-      className="mt-3 flex min-h-12 flex-wrap items-center justify-between gap-2 rounded-xl border border-line p-3 text-sm hover:border-brand">
+      className="hub-offer">
       <span>
         <span className="block text-xs text-muted">In stock in the US · before shipping</span>
         <span className="font-semibold">{h.item.name}</span>

@@ -35,7 +35,7 @@ test("the shell is one header row over one centred column: no sidebar, no ad in 
   assert.match(css, /--hdr: 60px/);
   assert.match(css, /:root:not\(\[data-theme="light"\]\)/);
   assert.doesNotMatch(css, /max-w-shell/);
-  assert.match(readFileSync("tailwind.config.ts", "utf8"), /maxWidth: \{ page: "1200px" \}/, "one centred column");
+  assert.match(readFileSync("tailwind.config.ts", "utf8"), /maxWidth: \{ page: "1320px" \}/, "one centred column");
   assert.match(css, /\.page \{\s*@apply mx-auto w-full max-w-page px-4 sm:px-6;/);
 });
 
@@ -93,9 +93,9 @@ test("every navigation link points at a page of the site, and prices come first"
 
 // The minimal look (owner, 2026-11-13): the hero with no product, ONE tabbed shelf (the deals are one of its lists), the latest
 // sets, the one ad block, then the guides folded and the questions. tests/minimal-look.test.ts reads the rendered page.
-test("the homepage, in order: the banner hero, the rows with the guides after the one product row (owner, 2026-12-20), the one ad block, the FAQ (owner, 2026-11-28)", () => {
+test("the homepage, in order: the shop window, the one product row, the games, the guides (owner, 2026-12-20: high on the page), the one ad block, the FAQ (owner, 2026-11-28)", () => {
   const src = readFileSync("src/app/page.tsx", "utf8");
-  const order = ["<StoreHero", "</StoreHero>", 'id="boxes-h"', "<HomeGuides", "Today's top deals", 'title="Latest sets"', "<InlineAds ", "Frequently asked questions"];
+  const order = ["<ShopWindow", "</ShopWindow>", 'id="boxes-h"', "<GameRows", "<HomeGuides", "Today's top deals", 'title="Latest sets"', "<InlineAds ", "Frequently asked questions"];
   let at = -1;
   for (const o of order) {
     const i = src.indexOf(o, at + 1);

@@ -30,7 +30,7 @@ export default function Docs() {
   return (
     <article className="flex max-w-3xl flex-col gap-6">
       <header className="flex flex-col gap-2">
-        <h1 className="font-display text-3xl font-black">TCG Prices Data API</h1>
+        <h1 className="page-h1">TCG Prices Data API</h1>
         <p className="text-muted">
           Base URL <code>{B}</code>. JSON unless stated. Paid endpoints need your key as <code>Authorization: Bearer &lt;key&gt;</code> (or <code>?key=</code>). Get a key on the{" "}
           <Link className="link" href="/data/pricing">pricing page</Link>.

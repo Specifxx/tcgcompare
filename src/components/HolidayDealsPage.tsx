@@ -82,7 +82,7 @@ export function HolidayDealsPage({ event }: { event: HolidayEvent }) {
           <span className="tag">Black Friday · {longDate(bf)} · <DaysUntil target={bf} initial={daysLabel(daysUntil(nowDay, bf))} /></span>
           <span className="tag">Cyber Monday · {longDate(cm)} · <DaysUntil target={cm} initial={daysLabel(daysUntil(nowDay, cm))} /></span>
         </p>
-        <h1 className="mt-3 font-display text-3xl font-black sm:text-4xl">{SITE.gameShort} {EVENT_NAME[event]} deals {year}</h1>
+        <h1 className="page-h1 mt-3">{SITE.gameShort} {EVENT_NAME[event]} deals {year}</h1>
         {line.length > 0 && <p className="mt-2 max-w-3xl text-muted" data-answer=""><AnswerParts parts={line} /></p>}
         <p className="mt-2 max-w-3xl text-muted">
           {us.length ? `${us.length} US deals today, up to ${best}% off` : "Store prices under the going price"}, from {SITE.stores.length.toLocaleString("en-US")} stores{asOf && !line.length ? `, updated ${asOf}` : ""}.

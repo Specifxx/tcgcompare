@@ -46,7 +46,7 @@ export default function Page() {
   };
   return (
     <div className="max-w-3xl">
-      <h1 className="font-display text-3xl font-black">Is this a good price?</h1>
+      <h1 className="page-h1">Is this a good price?</h1>
       <p className="mt-2 text-muted">
         Pick a {SITE.game} {things} and type a price, or paste the link to it at any store, and see how the price compares with the cheapest and the typical in-stock price at every store we read.
       </p>
@@ -55,7 +55,7 @@ export default function Page() {
 
       {picks.length > 0 && (
         <section className="mt-10">
-          <h2 className="font-display text-2xl font-black">Most checked products</h2>
+          <h2 className="sec-h2">Most checked products</h2>
           <p className="mt-1 text-sm text-muted">The {picks.length} products shoppers look at most. Each opens its own price check.</p>
           <ul className="mt-3 grid gap-x-6 gap-y-1.5 text-sm sm:grid-cols-2">
             {picks.slice(0, 24).map(([slug, name]) => (
@@ -79,14 +79,14 @@ export default function Page() {
         </section>
       )}
 
-      <h2 className="mt-10 font-display text-2xl font-black">How to use it</h2>
+      <h2 className="sec-h2 mt-10">How to use it</h2>
       <ol className="mt-3 list-decimal space-y-1.5 pl-5 text-muted">
         {STEPS.map((s) => (
           <li key={s}>{s}</li>
         ))}
       </ol>
 
-      <h2 className="mt-10 font-display text-2xl font-black">Questions</h2>
+      <h2 className="sec-h2 mt-10">Questions</h2>
       <dl className="mt-3 space-y-4">
         {FAQ.map((f) => (
           <div key={f.q}>

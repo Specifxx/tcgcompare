@@ -3,7 +3,7 @@
 // into the background … the Ad disclosure in extremely small fine print … only where there is empty side space"). Two TCGplayer
 // tiles on the left and two on the right of a wide window, from the import's own picks (lib/card-ads.ts: no request, no extra eBay call).
 //
-//   • Only where it fits: from GUTTER_MIN px wide, sized to the empty space either side of the 1152px page (globals.css `.gutter-ads`),
+//   • Only where it fits: from GUTTER_MIN px wide, sized to the empty space either side of the 1272px page (globals.css `.gutter-ads`),
 //     never over the page, the header or the footer. Absolutely placed in the layout's <main>, so nothing moves when it mounts (CLS 0).
 //   • Browser only: nothing in the server HTML (no SEO change). No card, no border, no background: the tiles take the page's own text colour.
 //   • Labelled "Ad" in extremely small print, rel sponsored through goHref, tagged tcg_gutter, surface gutter_ads. TCGplayer only, never eBay.
@@ -16,8 +16,8 @@ import { money } from "@/lib/format";
 import { tcgAdPrice, TCG_USD_NOTE } from "@/lib/ad-price";
 import { useMarket } from "./ClientPrefs";
 
-/** The narrowest window with room for a rail either side of the page's 1152px content (about 144px each): 1440px laptops up. */
-export const GUTTER_MIN = 1440;
+/** The narrowest window with room for a rail either side of the page's 1272px content (about 136px each). */
+export const GUTTER_MIN = 1600;
 /** Up to this many tiles across both rails. */
 export const GUTTER_TILES = 10;
 /** Tiles per side. */

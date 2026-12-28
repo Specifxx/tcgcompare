@@ -18,7 +18,7 @@ export default function NotFound() {
   return (
     <div className="py-12">
       <div className="mx-auto max-w-xl text-center">
-        <h1 className="font-display text-3xl font-black">Page not found</h1>
+        <h1 className="page-h1">Page not found</h1>
         <p className="mt-2 text-muted">It may have moved, or sold out of every store. Search sealed products instead:</p>
         <div className="mt-6"><SearchBox big /></div>
         <p className="mt-6 flex flex-wrap justify-center gap-x-5 gap-y-2 text-sm font-semibold">
@@ -29,7 +29,7 @@ export default function NotFound() {
       </div>
       {popular.length > 0 && (
         <section className="mt-12">
-          <h2 className="font-display text-xl font-bold">What shoppers are buying</h2>
+          <h2 className="sec-h2">What shoppers are buying</h2>
           <SealedShelf items={popular} strip />
         </section>
       )}

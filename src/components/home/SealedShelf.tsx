@@ -27,7 +27,7 @@ function ShelfCard({ i, market }: { i: HeroItem; market: Market }) {
         )}
       </div>
       <div className="card-body pc-body">
-        {i.game && <p className="text-xs font-semibold uppercase tracking-wide text-muted">{i.game}</p>}
+        {i.game && <p className="pc-game">{i.game}</p>}
         <p className="pc-name">{i.name}</p>
         <div className="mt-auto">
           <p className={`pc-stock ${pr ? (pre ? "pc-pre" : "pc-open") : "pc-sold"}`} title={pr ? `${pre ? "Pre-order" : "In stock"} at ${unit} in ${MARKET_LABEL[market]}` : undefined}>
@@ -60,7 +60,7 @@ export function SealedShelf({ items, sub, strip = false }: { items: HeroItem[]; 
   const list = [...items].sort((a, b) => Number(!a.prices[market]) - Number(!b.prices[market]));
   return (
     <>
-      <p className="-mt-1 mb-5 text-sm text-muted">
+      <p className="shop-row-note">
         Each at its cheapest store in {MARKET_LABEL[market]} today.{sub ? ` ${sub}.` : ""}
       </p>
       <div className={strip ? "pc-grid pc-strip" : "pc-grid pc-grid-4"}>

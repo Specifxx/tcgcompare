@@ -14,8 +14,6 @@ import { lineOfSet } from "@/lib/lines";
 import { rankProducts } from "@/lib/home-demand";
 import { typeLine } from "@/lib/home-line";
 import { AnswerLine } from "@/components/AnswerLine";
-import { PageFan } from "@/components/list/PageFan";
-import { TypeArt } from "@/components/list/TypeArt";
 import { FilterGrid } from "@/components/FilterGrid";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { ReturnCard } from "@/components/ReturnCard";
@@ -56,26 +54,25 @@ export default function SealedHub({ params }: { params: { type: string } }) {
   const h = hub(params.type);
   if (!h) notFound();
   const items = h.items;
-  const others = sealedHubs().filter((x) => x.slug !== h.slug);
+  const types = sealedHubs();
   return (
-    <div className="flex flex-col gap-6">
-      <header className="page-fan-host list-head">
-        <PageFan srcs={rankProducts(items).slice(0, 12).map((p) => p.image)} />
+    <div className="list-page">
+      <header className="list-head">
         <Breadcrumbs items={[{ name: "Sealed", href: "/sealed" }, { name: h.label }]} />
-        <h1 className="font-display text-3xl font-bold tracking-tight sm:text-5xl">{SITE.gameShort} {h.label.toLowerCase()}</h1>
+        <h1 className="page-h1">{SITE.gameShort} {h.label.toLowerCase()}</h1>
         <AnswerLine lines={typeLine(items)} className="mt-3 max-w-3xl text-muted" />
         <p className="mt-2 text-sm text-muted">{h.items.length.toLocaleString()} products, most popular first. Filter by stock or sort by price. <Link className="link" href="/methodology">How it works</Link></p>
       </header>
-      {others.length > 0 && (
-        <nav aria-label="Other product types">
+      {types.length > 1 && (
+        <nav aria-label="Product types" className="type-tabs">
           {/* One row that scrolls sideways at every width: a wrapping row changes its line count when the web font arrives. */}
           <ul className="scroller type-row">
             <li>
-              <Link href="/sealed" className="type-pill"><TypeArt />All sealed</Link>
+              <Link href="/sealed" className="type-pill">All sealed</Link>
             </li>
-            {others.map((x) => (
+            {types.map((x) => (
               <li key={x.slug}>
-                <Link href={`/sealed/${x.slug}`} className="type-pill"><TypeArt type={x.slug} />{x.label}</Link>
+                {x.slug === h.slug ? <span aria-current="page" className="type-pill">{x.label}</span> : <Link href={`/sealed/${x.slug}`} className="type-pill">{x.label}</Link>}
               </li>
             ))}
           </ul>

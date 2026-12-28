@@ -22,7 +22,7 @@ export default function SinglesSearch({ searchParams }: { searchParams: { q?: st
   };
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="font-display text-3xl font-black">{q ? `Cards matching “${q}”` : "Search single cards"}</h1>
+      <h1 className="page-h1">{q ? `Cards matching “${q}”` : "Search single cards"}</h1>
       <SinglesSearchForm q={q} game={game?.slug} big />
       {game && (
         <p className="text-sm text-muted">

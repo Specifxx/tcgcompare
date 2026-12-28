@@ -120,7 +120,7 @@ export default function GoodPricePage({ params }: { params: { slug: string } }) 
       <div className="mt-3 flex items-start gap-4">
         {p.image && <img src={imageAt(p.image, "200w")!} alt={name} width={96} height={96} className="h-24 w-24 shrink-0 rounded-lg bg-white object-contain p-1" loading="eager" />}
         <div className="min-w-0">
-          <h1 className="font-display text-2xl font-black sm:text-3xl">Is this a good price for {name}?</h1>
+          <h1 className="page-h1">Is this a good price for {name}?</h1>
           {set && <p className="mt-1 text-sm text-muted">{set.name}</p>}
         </div>
       </div>
@@ -142,7 +142,7 @@ export default function GoodPricePage({ params }: { params: { slug: string } }) 
 
       {stocked.length > 0 && (
         <section className="mt-10">
-          <h2 className="font-display text-2xl font-black">Good price, by country</h2>
+          <h2 className="sec-h2">Good price, by country</h2>
           <p className="mt-1 text-sm text-muted">Store prices in each country’s own currency, before shipping, never converted.</p>
           <div className="mt-3 grid gap-4 sm:grid-cols-2">
             {stocked.map((f) => (
@@ -158,7 +158,7 @@ export default function GoodPricePage({ params }: { params: { slug: string } }) 
       )}
 
       <section className="mt-10">
-        <h2 className="font-display text-2xl font-black">Every store’s price</h2>
+        <h2 className="sec-h2">Every store’s price</h2>
         <div className="mt-3">
           <PriceTable ebayQuery={ebayQuery} tcgUrl={p.tcgUrl || undefined} {...shippedOffers(offers)} fx={m?.fx ?? { USD: 1 }} productId={p.id} page="goodprice" image={p.image ? imageAt(p.image, "200w") : null} product={name} checked={checked} tableId={null} />
         </div>
@@ -168,7 +168,7 @@ export default function GoodPricePage({ params }: { params: { slug: string } }) 
       </section>
 
       <section className="mt-10">
-        <h2 className="font-display text-2xl font-black">Questions</h2>
+        <h2 className="sec-h2">Questions</h2>
         <dl className="mt-3 space-y-4">
           {faq.map((f) => (
             <div key={f.q}>

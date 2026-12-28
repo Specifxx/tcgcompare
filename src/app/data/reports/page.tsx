@@ -19,7 +19,7 @@ export default function Reports() {
   return (
     <article className="flex max-w-3xl flex-col gap-6">
       <header className="flex flex-col gap-2">
-        <h1 className="font-display text-3xl font-black">Sealed market reports</h1>
+        <h1 className="page-h1">Sealed market reports</h1>
         <p className="text-muted">
           One game, one month, one page: how store prices of sealed product moved in each market, the 25 biggest risers and fallers in US stores, restocks and sell-outs, and moves by product type.
           Built from our own daily store prices, cleaned of spikes. Every report has a free preview; the full report is US$15, or included with an <Link className="link" href="/data/pricing">Analyst or Pro plan</Link>.

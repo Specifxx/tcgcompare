@@ -18,7 +18,7 @@ export const metadata: Metadata = {
 export default function CartPage() {
   return (
     <div className="mx-auto w-full max-w-3xl px-4 py-6 sm:py-10">
-      <h1 className="text-2xl font-bold sm:text-3xl">Your shortlist</h1>
+      <h1 className="page-h1">Your shortlist</h1>
       <p className="mt-2 text-sm opacity-75">
         The store prices you saved, with one checkout for each store. We sell nothing: you buy at each store, on its own site. This list stays in this browser.
       </p>
