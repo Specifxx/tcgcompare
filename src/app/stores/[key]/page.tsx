@@ -89,6 +89,12 @@ export default function StorePage({ params }: { params: { key: string } }) {
         <h2 id="link-us" className="sec-h2 mb-2">Run {store.name}? Show your customers</h2>
         <p className="text-sm text-muted">Paste this link anywhere on your site, the footer works well. It opens this page, so shoppers can see the products where you are the lowest price. It is free, and a store is listed whether it links to us or not.</p>
         <pre className="mt-3 overflow-x-auto rounded-xl border border-line p-3 text-sm"><code>{snippet}</code></pre>
+        {/* The paid half of the same reader (2026-12-28): a shop owner on their own page was never told the Spotlight exists. */}
+        <p className="mt-4 text-sm text-muted">
+          Want more of these shoppers? The Store spotlight puts {store.name} and a line of your own under the price table, marked as an ad,
+          on the products you have in stock, for shoppers in your market. New stores get their first four weeks free.{" "}
+          <Link href="/advertise#store-spotlight" className="link">See how it works</Link>
+        </p>
       </section>
     </div>
   );
