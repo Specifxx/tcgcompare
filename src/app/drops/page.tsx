@@ -27,7 +27,7 @@ export default function Drops() {
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
       <header className="flex flex-col gap-2">
         <p className="eyebrow">Deal board · checked at the store before it is posted</p>
-        <h1 className="font-display text-3xl font-black sm:text-4xl">Sealed deals, voted by collectors</h1>
+        <h1 className="page-h1">Sealed deals, voted by collectors</h1>
         <p className="max-w-2xl text-sm text-muted">
           Price drops of 10% or more and restocks of boxes, bundles and trainer boxes at independent stores. Got one, or found it gone? Use the arrows. Votes order this board and nothing else: <Link className="link" href="/methodology">no store pays to be here</Link>.
         </p>

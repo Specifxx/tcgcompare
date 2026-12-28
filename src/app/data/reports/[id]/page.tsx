@@ -25,7 +25,7 @@ export default function ReportPage({ params }: { params: { id: string } }) {
     <article className="flex max-w-3xl flex-col gap-6">
       <header className="flex flex-col gap-2">
         <p className="text-xs font-bold uppercase tracking-wide text-muted"><Link className="link" href="/data/reports">Market reports</Link></p>
-        <h1 className="font-display text-3xl font-black">{r.title}</h1>
+        <h1 className="page-h1">{r.title}</h1>
         <p className="text-muted">
           {r.from} to {r.to}{r.partial ? " (month to date, updated daily until the month ends)" : ""}. {r.tracked.toLocaleString("en-US")} sealed products, cheapest in-stock independent store price per market,
           {" "}{r.spikes.toLocaleString("en-US")} spike days left out.

@@ -25,7 +25,7 @@ import { CORE_QUIET } from "@/lib/core-quiet";
 export const PHONE_TCG_ON = true;
 export const PHONE_TCG_MAX = 8;
 /** = GutterAds GUTTER_MIN: the strip hands over to the rails at exactly their width (tests/phone-tcg-ads.test.ts). */
-export const PHONE_TCG_UNTIL = 1440;
+export const PHONE_TCG_UNTIL = 1600;
 /** The block's height: padding 24 + head 40 + gap 10 + tiles 168 + gap 6 + note 14. */
 export const PHONE_TCG_H = 264;
 
@@ -57,7 +57,7 @@ export function phoneTcgHeadline(tiles: AdTile[], about?: AdAbout | null): strin
 
 /** Hidden only where another TCGplayer block really shows. The rails and the phone top strip went off on 21 Dec 2026 but this one still gave
  *  way to both, so phones and wide windows had no in-page ad at all (found 2026-12-27). Literals, so Tailwind's scanner sees the classes. */
-export const phoneTcgHide = (): string => [PHONE_TOP_ON && !CORE_QUIET ? "max-md:hidden" : "", GUTTER_ADS_ON ? "min-[1440px]:hidden" : ""].filter(Boolean).join(" ");
+export const phoneTcgHide = (): string => [PHONE_TOP_ON && !CORE_QUIET ? "max-md:hidden" : "", GUTTER_ADS_ON ? "min-[1600px]:hidden" : ""].filter(Boolean).join(" ");
 
 export function PhoneTcgAds({ page, allUrl, own, about, className = "" }: { page: string; allUrl?: string; own?: AdTile[]; about?: AdAbout | null; className?: string }) {
   const tiles = phoneTcgTiles(aboutTiles(useContext(Ctx), own, about));

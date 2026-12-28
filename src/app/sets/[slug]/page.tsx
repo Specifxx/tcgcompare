@@ -3,7 +3,6 @@ import { historyThrough as _ht, priceOf as _po, refCents as _rc } from "@/lib/da
 import { money } from "@/lib/format";
 import type { Metadata } from "next";
 import Link from "@/components/Link";
-import { PageFan } from "@/components/list/PageFan";
 import { notFound, permanentRedirect } from "next/navigation";
 import { gameHubOfLine, gameHubOfSet } from "@/lib/data";
 import { culledSetRedirect } from "@/lib/culled";
@@ -130,10 +129,9 @@ export default function SetPage({ params }: { params: { slug: string } }) {
           block first (the page's earner), the grid under it. The set's guides are folded under the grid. */}
       <div>
         <Breadcrumbs items={[line ? { name: line.short, href: `/games/${line.slug}` } : { name: "Sets", href: "/sets" }, { name: s.name }]} />
-        <header className="page-fan-host list-head">
-          <PageFan srcs={sealed.slice(0, 3).map((p) => p.image)} />
+        <header className="list-head">
           <p className="eyebrow">{isPreorder(s) ? "Upcoming" : "Released"} {s.releasedOn ? shortDate(s.releasedOn) : ""}{seo.code ? ` · ${seo.code}` : ""}</p>
-          <h1 className="mt-2 font-display text-3xl font-bold tracking-tight sm:text-5xl">{heading}</h1>
+          <h1 className="page-h1 mt-2">{heading}</h1>
           <AnswerLine lines={byMarket((mk) => setAnswer(answer, mk))} tail={`${sealed.length} sealed product${sealed.length === 1 ? "" : "s"} compared.`} />
           <ShareButton path={`/sets/${s.slug}`} name={`${s.name} sealed prices`} medium="set" text={`${s.name}: every booster box and sealed price, compared on ${SITE.name}`} className="mt-3" />
           {preorderSetList().some((x) => x.id === s.id) && (
@@ -155,7 +153,7 @@ export default function SetPage({ params }: { params: { slug: string } }) {
         </section>
       )}
       <section>
-        <h2 className="mb-6 font-display text-2xl font-bold tracking-tight sm:text-3xl">Every {s.name} sealed product</h2>
+        <h2 className="sec-h2 mb-6">Every {s.name} sealed product</h2>
         <TileGrid items={sealed} />
       </section>
       {!isPreorder(s) && <ChaseCards groupId={s.id} setName={s.name} page="set" />}

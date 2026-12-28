@@ -83,7 +83,7 @@ export default function CompareTradingCardGamePrices() {
       />
       <JsonLd data={{ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: FAQ.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) }} />
       <header>
-        <h1 className="font-display text-3xl font-bold tracking-tight sm:text-5xl">Compare trading card game prices</h1>
+        <h1 className="page-h1">Compare trading card game prices</h1>
         <AnswerLine lines={homeLine()} className="mt-3 max-w-3xl text-muted" />
         <p className="mt-2 text-sm text-muted">
           {sealed.length.toLocaleString("en-US")} sealed products from {games} card games across {SITE.stores.length.toLocaleString("en-US")} stores and TCGplayer,
@@ -93,7 +93,7 @@ export default function CompareTradingCardGamePrices() {
 
       <section className="home-shelf">
         <div className="mb-6 flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
-          <h2 className="font-display text-2xl font-bold tracking-tight sm:text-3xl">Most popular sealed right now</h2>
+          <h2 className="sec-h2">Most popular sealed right now</h2>
         </div>
         <TileGrid items={popular} />
       </section>
@@ -101,7 +101,7 @@ export default function CompareTradingCardGamePrices() {
       {topDeals.length > 0 && (
         <section className="home-shelf">
           <div className="mb-6 flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
-            <h2 className="font-display text-2xl font-bold tracking-tight sm:text-3xl">Best deals today</h2>
+            <h2 className="sec-h2">Best deals today</h2>
             <span className="shrink-0 text-sm text-muted">Store prices at least 8% under TCGplayer market</span>
           </div>
           <DealGrid items={topDeals} />
@@ -111,7 +111,7 @@ export default function CompareTradingCardGamePrices() {
       {pricey.length > 0 && (
         <section className="home-shelf">
           <div className="mb-6 flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
-            <h2 className="font-display text-2xl font-bold tracking-tight sm:text-3xl">Highest-priced sealed in stock</h2>
+            <h2 className="sec-h2">Highest-priced sealed in stock</h2>
           </div>
           <TileGrid items={pricey} />
         </section>
@@ -119,7 +119,7 @@ export default function CompareTradingCardGamePrices() {
 
       <section className="home-shelf">
         <div className="mb-6 flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
-          <h2 className="font-display text-2xl font-bold tracking-tight sm:text-3xl">Compare by game</h2>
+          <h2 className="sec-h2">Compare by game</h2>
           <Link href="/games" className="shrink-0 text-sm font-semibold text-muted transition-colors hover:text-ink">
             All {games} games →
           </Link>
@@ -139,7 +139,7 @@ export default function CompareTradingCardGamePrices() {
 
       <section className="home-shelf">
         <div className="mb-6 flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
-          <h2 className="font-display text-2xl font-bold tracking-tight sm:text-3xl">Compare by product type</h2>
+          <h2 className="sec-h2">Compare by product type</h2>
           <Link href="/sealed" className="shrink-0 text-sm font-semibold text-muted transition-colors hover:text-ink">
             All sealed →
           </Link>
@@ -160,7 +160,7 @@ export default function CompareTradingCardGamePrices() {
       </section>
 
       <section aria-labelledby="one-game">
-        <h2 id="one-game" className="mb-3 text-xl font-bold">Compare one game at a time</h2>
+        <h2 id="one-game" className="sec-h2 mb-3">Compare one game at a time</h2>
         <p className="max-w-3xl text-sm leading-relaxed text-muted">
           Pokémon is the biggest sealed market here. If you only play Pokémon,{" "}
           <a href="https://dexcompare.io/us/compare-pokemon-card-prices" rel="nofollow" className="font-semibold text-ink underline underline-offset-4 hover:text-ink">
@@ -171,7 +171,7 @@ export default function CompareTradingCardGamePrices() {
       </section>
 
       <section aria-labelledby="quick-answers">
-        <h2 id="quick-answers" className="mb-3 text-xl font-bold">Quick answers</h2>
+        <h2 id="quick-answers" className="sec-h2 mb-3">Quick answers</h2>
         <dl className="flex max-w-3xl flex-col gap-4">
           {FAQ.map(([q, a]) => (
             <div key={q}>

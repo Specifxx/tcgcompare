@@ -164,19 +164,20 @@ on `main` and ride the next import. Previews are off.
 
 ## Design
 
-**A shop window, light by default (owner, 2026-11-28: "it should look more like a store, similar to how TCG Player structures
-their homepage"; DECISIONS.md).** The logo is the hand of cards (`public/icon.svg`: three flat outlined cards, red, yellow and
-blue, a small price tag in the front one; the owner picked it from six options), never TCGplayer's own mark. Under the header a dark
-game bar (`GameBar.tsx`, md up; chips under the hero on a phone). The home page: a hero that fills the screen (owner, 2026-12-25;
-DECISIONS.md): the headline, the search, the most-opened product of up to five games as a hand of cards that opens as you scroll
-(`home/Store.tsx`, `home/HeroHand.tsx`, `lib/hero-hand.ts`) and the ways in; its light and every scroll motion are the one
-`show:start ... show:end` block of `globals.css` (transforms only, nothing fades in, all off for reduced motion); then two feature
-banners (the release on pre-order, today's deals); rows of products (best sellers first, booster boxes, pre-orders, deals, the
-newest set), each a kicker, a title and "See all"; every game; one ad block (never in the hero); the guides folded; the questions.
-Type: Archivo for words, IBM Plex Mono for figures (no Geist). Brand blue `#2457e0`, the logo's red and yellow only as accents.
-The `store` block at the end of `globals.css` draws it; `tests/minimal-look.test.ts` pins the order. Keep the earlier rules that
-still hold: no gradient words, no layout shift, nothing hidden until you scroll to it, no solid red block, no row ever marked the
-cheapest, one prompt per visit, and check every change at phone width.
+**This site has its own page engine (owner, 2026-12-28: "I want tcgprices app to be its own flagship with its own engine";
+DECISIONS.md).** Its look and layouts are `src/styles/shop.css` and the components of this repo. Never paste in a page, a component's
+look or a stylesheet block from Dex, MTG or Rift; data rules and fixes still port by hand.
+
+- One of each: page title `.page-h1`, section title `.sec-h2`, buy button `.btn-buy` (brand blue), product tile (`ProductTile.tsx`),
+  price table (`.pt*`), tabs `.type-tabs`, sideways strip on phones (`TileGrid strip`), page width 1320px. Use them before adding one.
+- Home, in order: a hero that fills the screen (headline, search, ways in, three slow columns of the most-opened products,
+  `home/ShopShelves.tsx`), best sellers, games, guides, then the rest. Premium, the giveaway and an ad stay on it; no site rating.
+- Product page: name, the numbers and the actions, then the price table at once, with the photo, alert and facts beside it.
+- Long lists of sets show 12 with a finder and "Show all"; every link stays in the HTML.
+- Light by default, both themes measured (`tests/contrast.test.ts`). The logo is the hand of cards (`public/icon.svg`). Type is Archivo, no
+  Geist. No gradient words, solid red blocks, layout shift, content hidden until you scroll or second header row on a phone. Motion is
+  transforms only and off for reduced motion. No row is marked or coloured as the cheapest beyond the Best price tag. One prompt per visit.
+  Check every change at 390 and 1440px. `tests/minimal-look.test.ts` pins this.
 
 ## Guide and blog thumbnails: a real product photo, always (owner, 2026-12-18)
 

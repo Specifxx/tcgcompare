@@ -1,5 +1,8 @@
 import { HubOffer } from "@/components/HubOffer";
 import type { Metadata } from "next";
+import { SetWall } from "@/components/list/SetWall";
+import { FoldFinder } from "@/components/FoldFinder";
+import { packLine, packPhoto } from "@/lib/pack";
 import { AdBanners } from "@/components/AdBanners";
 import { adSearch } from "@/lib/card-ads";
 import Link from "@/components/Link";
@@ -17,7 +20,8 @@ import { meta, priceOf, productsInSet, refCents } from "@/lib/data";
 import { byMarket, dayOf, gameAnswer } from "@/lib/answer-lines";
 import { AnswerLine } from "@/components/AnswerLine";
 import { gameAnswers } from "@/lib/game-answers";
-import { money } from "@/lib/format";
+import { money, shortDate } from "@/lib/format";
+import { imageAt } from "@/lib/image";
 import { TileGrid } from "@/components/ProductTile";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { JsonLd } from "@/components/JsonLd";
@@ -45,6 +49,9 @@ export function generateMetadata({ params }: { params: { slug: string } }): Meta
   };
 }
 
+/** The set tiles shown before "Show all": two rows on a desktop. */
+const FIRST_SETS = 12;
+
 export default function GamePage({ params }: { params: { slug: string } }) {
   const line = lineBySlug(params.slug);
   if (!line) notFound();
@@ -53,15 +60,15 @@ export default function GamePage({ params }: { params: { slug: string } }) {
   if (!v.sealed) notFound();
   const answers = hubAnswers(line, v);
   return (
-    <div className="flex flex-col gap-8" style={{ ["--game" as string]: line.color }}>
+    <div className="flex flex-col gap-10 sm:gap-14" style={{ ["--game" as string]: line.color }}>
       <JsonLd data={{ "@context": "https://schema.org", "@type": "ItemList", name: `${line.name} sets`, numberOfItems: v.sets.length, itemListElement: v.sets.slice(0, 30).map((s, i) => ({ "@type": "ListItem", position: i + 1, name: s.name, url: abs(`/sets/${s.slug}`) })) }} />
       <div>
         <Breadcrumbs items={[{ name: "Games", href: "/games" }, { name: line.name }]} />
-        <header className="game-hero">
+        <header className="list-head">
           {line.logo && (
             <span className="game-logo mb-3" aria-hidden="true" style={{ backgroundImage: `url(${line.logo})` }} />
           )}
-          <h1 className="font-display text-3xl font-black md:text-4xl">{line.name} prices</h1>
+          <h1 className="page-h1">{line.name} prices</h1>
           <AnswerLine lines={byMarket((mk) => gameAnswer({ short: line.seo?.name ?? line.short, items: gameSealed(line).map(hubItem), day: dayOf(meta()?.updatedAt), today: todayIso(), storeName }, mk))} className="mt-2 max-w-3xl" />
           <p className="mt-2 max-w-3xl text-sm text-muted">{line.blurb} {v.sets.length} sets · {v.sealed} sealed products, compared across TCGplayer, eBay, Amazon and {SITE.stores.length} stores.</p>
           {v.newest && <p className="mt-3"><Link className="btn-primary" href={`/sets/${v.newest.slug}`}>Newest set: {v.newest.name} →</Link></p>}
@@ -78,57 +85,56 @@ export default function GamePage({ params }: { params: { slug: string } }) {
         </p>
       )}
 
-      <nav aria-label={`${line.name} product types`} className="-mt-4 flex flex-wrap gap-2">
+      <nav aria-label={`${line.name} product types`} className="type-tabs">
+        <ul className="scroller type-row">
         {gameTypeHubs(line).filter((h) => h.items.length >= GAME_TYPE_MIN).map((h) => (
-          <Link key={h.slug} href={`/games/${line.slug}/${h.slug}`} className="chip hover:border-brand">{h.label} <span className="text-muted">· {h.items.length}</span></Link>
+          <li key={h.slug}><Link href={`/games/${line.slug}/${h.slug}`} className="type-pill">{h.label} <span className="tabular text-xs text-faint">{h.items.length}</span></Link></li>
         ))}
+        </ul>
       </nav>
 
       {v.boxes.length > 0 && (
         <section>
-          <h2 className="mb-3 text-xl font-bold">{line.name} booster boxes</h2>
-          <TileGrid items={v.boxes.slice(0, 6)} />
+          <h2 className="sec-h2 mb-3">{line.name} booster boxes</h2>
+          <TileGrid items={v.boxes.slice(0, 6)} strip />
         </section>
       )}
 
       {v.decks.length > 0 && (
         <section>
-          <h2 className="mb-3 text-xl font-bold">{line.name} starter decks</h2>
-          <TileGrid items={v.decks.slice(0, 6)} />
+          <h2 className="sec-h2 mb-3">{line.name} starter decks</h2>
+          <TileGrid items={v.decks.slice(0, 6)} strip />
         </section>
       )}
 
 
       <section>
-        <h2 className="mb-3 text-xl font-bold">Every {line.name} set, newest first</h2>
-        <div className="overflow-hidden rounded-xl border border-ink-700/60">
-          <table className="w-full text-sm">
-            <thead className="bg-ink-850 text-left text-xs uppercase text-muted">
-              <tr><th className="px-3 py-2">Set</th><th className="px-3 py-2">Released</th><th className="px-3 py-2 text-right">Sealed</th><th className="px-3 py-2 text-right">Booster box</th></tr>
-            </thead>
-            <tbody>
-              {v.sets.map((s) => {
+        <h2 className="sec-h2 mb-3">Every {line.name} set, newest first</h2>
+        {/* The newest as photo tiles, the rest as rows behind "Show all" (every link stays in the HTML), each with its booster box's
+            market price: it was one bare table of up to 70 rows. */}
+        <div data-ff-root>
+          <noscript><style>{`.ff-x{display:flex!important}.ff-box,[data-ff-more]{display:none!important}`}</style></noscript>
+          {v.sets.length > FIRST_SETS && <div className="mb-5 max-w-md"><FoldFinder placeholder={`Find a ${line.short} set`} noun="sets" /></div>}
+          <div data-ff-group className="ff-group">
+            <SetWall
+              first={FIRST_SETS}
+              sets={v.sets.map((s, i) => {
                 const sealed = productsInSet(s.id).filter((p) => p.kind === "sealed" && p.sealedType !== "Insert");
                 const box = sealed.find((p) => p.sealedType === "Booster Box");
                 const value = box ? refCents(box.id) : null;
-                return (
-                  <tr key={s.id} className="border-t border-ink-800">
-                    <td className="px-3 py-2"><Link className="link" href={`/sets/${s.slug}`}>{s.name}</Link>{s.upcoming && <span className="tag ml-2">Upcoming</span>}</td>
-                    <td className="px-3 py-2 text-muted">{s.releasedOn}</td>
-                    <td className="px-3 py-2 text-right">{sealed.length}</td>
-                    <td className="px-3 py-2 text-right font-semibold">{value ? money(value) : "—"}</td>
-                  </tr>
-                );
+                const photo = i < FIRST_SETS ? imageAt((box?.image ? box : sealed.find((p) => p.image))?.image, "400w") : null;
+                return packLine([s.slug, s.name, s.releasedOn ? shortDate(s.releasedOn) : "Date to be announced", value ? `Box ${money(value)} · ${sealed.length} sealed` : `${sealed.length} sealed`, s.upcoming ? "1" : "", photo ? packPhoto(photo) : ""]);
               })}
-            </tbody>
-          </table>
+            />
+            {v.sets.length > FIRST_SETS && <button type="button" data-ff-more className="btn-soft mt-5 min-h-11 px-5">Show all {v.sets.length} {line.short} sets</button>}
+          </div>
         </div>
       </section>
 
       {answers.length > 0 && (
         <section aria-labelledby="quick-answers">
           <JsonLd data={{ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: answers.map((x) => ({ "@type": "Question", name: x.q, acceptedAnswer: { "@type": "Answer", text: x.a } })) }} />
-          <h2 id="quick-answers" className="mb-3 text-xl font-bold">{line.seo?.name ?? line.short} quick answers</h2>
+          <h2 id="quick-answers" className="sec-h2 mb-3">{line.seo?.name ?? line.short} quick answers</h2>
           <dl className="flex max-w-3xl flex-col gap-4">
             {answers.map((x) => (
               <div key={x.q}>

@@ -41,7 +41,7 @@ export default function StorePage({ params }: { params: { key: string } }) {
     <div className="flex flex-col gap-8">
       <div>
         <Breadcrumbs items={[{ name: "Stores", href: "/stores" }, { name: store.name }]} />
-        <h1 className="font-display text-3xl font-bold tracking-tight sm:text-4xl">{store.name}</h1>
+        <h1 className="page-h1">{store.name}</h1>
         <p className="mt-2 text-muted">
           A {where} store we compare. <a className="link" href={store.base} rel="noopener nofollow">Visit {store.name}</a>
         </p>
@@ -49,7 +49,7 @@ export default function StorePage({ params }: { params: { key: string } }) {
 
       {s && s.inStock > 0 ? (
         <section aria-labelledby="today">
-          <h2 id="today" className="mb-3 text-xl font-bold">Today on {SITE.name}</h2>
+          <h2 id="today" className="sec-h2 mb-3">Today on {SITE.name}</h2>
           <dl className="grid max-w-xl grid-cols-2 gap-3">
             <div className="rounded-xl border border-line p-4"><dt className="text-sm text-muted">Sealed products in stock</dt><dd className="tabular text-2xl font-bold">{s.inStock.toLocaleString("en-US")}</dd></div>
             <div className="rounded-xl border border-line p-4"><dt className="text-sm text-muted">Lowest {where} store price</dt><dd className="tabular text-2xl font-bold">{s.lowest.toLocaleString("en-US")}</dd></div>
@@ -71,7 +71,7 @@ export default function StorePage({ params }: { params: { key: string } }) {
 
       {s && s.lowestPicks.length > 0 && (
         <section aria-labelledby="lowest">
-          <h2 id="lowest" className="mb-3 text-xl font-bold">Where {store.name} has the lowest {where} price today</h2>
+          <h2 id="lowest" className="sec-h2 mb-3">Where {store.name} has the lowest {where} price today</h2>
           <ul className="set-list">
             {s.lowestPicks.map(({ p, cents, currency }) => (
               <li key={p.id} className="set-row">
@@ -86,7 +86,7 @@ export default function StorePage({ params }: { params: { key: string } }) {
       )}
 
       <section aria-labelledby="link-us" className="max-w-3xl">
-        <h2 id="link-us" className="mb-2 text-xl font-bold">Run {store.name}? Show your customers</h2>
+        <h2 id="link-us" className="sec-h2 mb-2">Run {store.name}? Show your customers</h2>
         <p className="text-sm text-muted">Paste this link anywhere on your site, the footer works well. It opens this page, so shoppers can see the products where you are the lowest price. It is free, and a store is listed whether it links to us or not.</p>
         <pre className="mt-3 overflow-x-auto rounded-xl border border-line p-3 text-sm"><code>{snippet}</code></pre>
       </section>

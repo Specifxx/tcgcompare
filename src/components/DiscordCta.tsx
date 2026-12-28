@@ -41,7 +41,7 @@ export function DiscordCta({
   return (
     <aside
       aria-label="Our Discord"
-      className={`flex flex-col gap-3 rounded-xl border border-[#5865F2]/40 bg-[#5865F2]/10 p-4 text-left sm:flex-row sm:items-center sm:justify-between ${className}`}
+      className={`flex flex-col gap-3 rounded-xl bg-raised p-4 text-left sm:flex-row sm:items-center sm:justify-between ${className}`}
     >
       <div>
         {hub && game && hub.own ? (

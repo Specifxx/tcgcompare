@@ -75,7 +75,7 @@ export function BoxIndexEdition({ e, latest, older }: { e: BoxEdition; latest: b
         <p className="text-sm text-muted">
           <Link className="link" href={BOX_INDEX_PATH}>Booster Box Index</Link> · {latest ? "latest edition" : `edition of ${longDate(e.published)}`} · free to quote with a link to {SITE.name}
         </p>
-        <h1 className="font-display text-3xl font-black">{e.title}</h1>
+        <h1 className="page-h1">{e.title}</h1>
         <p className="text-muted">{lede(e)}</p>
       </header>
 

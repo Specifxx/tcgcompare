@@ -8,8 +8,6 @@ import { adSearch, cardAds } from "@/lib/card-ads";
 import { SEALED_ORDER as ORDER, SEALED_PLURAL as PLURAL, sealedHref } from "@/lib/hubs";
 import Link from "@/components/Link";
 import { AnswerLine } from "@/components/AnswerLine";
-import { PageFan } from "@/components/list/PageFan";
-import { TypeArt } from "@/components/list/TypeArt";
 import { TileGrid } from "@/components/ProductTile";
 import { SealedSearch } from "@/components/SealedSearch";
 import { fitTitle } from "@/lib/seo-title";
@@ -40,22 +38,21 @@ export default function Sealed() {
   const groups = ORDER.map((t) => ({ t, items: byValue(sealed.filter((p) => p.sealedType === t)) })).filter((g) => g.items.length);
   const types = groups.filter((g) => sealedHref(g.t));
   return (
-    <div className="flex flex-col gap-12 sm:gap-16">
-      <header className="page-fan-host list-head">
-        <PageFan srcs={rankProducts(groups.flatMap((g) => g.items)).slice(0, 12).map((p) => p.image)} />
-        <h1 className="font-display text-3xl font-bold tracking-tight sm:text-5xl">{SITE.gameShort} booster box and sealed prices</h1>
+    <div className="flex flex-col gap-10 sm:gap-14">
+      <header className="list-head">
+        <h1 className="page-h1">{SITE.gameShort} booster box and sealed prices</h1>
         <AnswerLine lines={homeLine()} className="mt-3 max-w-3xl text-muted" />
         <p className="mt-2 text-sm text-muted">The most popular products of each type, from every game. Upcoming sets are on the <Link href="/preorders" className="underline">pre-orders</Link> page.</p>
       </header>
       <div>
         {types.length > 1 && (
-          <nav aria-label="Product types">
+          <nav aria-label="Product types" className="type-tabs">
             {/* One row that scrolls sideways at every width: a wrapping row changes its line count when the web font arrives. */}
             <ul className="scroller type-row">
               {types.map((g) => (
                 <li key={g.t}>
                   <Link href={sealedHref(g.t)!} className="type-pill">
-                    <TypeArt type={g.t} />
+                    
                     {PLURAL[g.t] ?? g.t} <span className="tabular text-xs text-faint">{g.items.length}</span>
                   </Link>
                 </li>
@@ -72,7 +69,7 @@ export default function Sealed() {
         return (
           <section key={g.t} className="home-shelf">
             <div className="mb-6 flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
-              <h2 className="font-display text-2xl font-bold tracking-tight sm:text-3xl">{PLURAL[g.t] ?? g.t}</h2>
+              <h2 className="sec-h2">{PLURAL[g.t] ?? g.t}</h2>
               {href && (
                 <Link href={href} className="shrink-0 text-sm font-semibold text-muted transition-colors hover:text-ink">
                   All {g.items.length} →

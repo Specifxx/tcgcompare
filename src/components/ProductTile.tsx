@@ -70,12 +70,12 @@ export function ProductTile(props: TileProps) {
 }
 
 /**
- * A grid of products: two across on a phone, five on a desktop's 1200px column (a type page lists every product of its type, so
+ * A grid of products: two across on a phone, five on a desktop's 1320px column (a type page lists every product of its type, so
  * its cards are a size down from the home page's). `roomy`: the home shelf's four across.
  */
-export function TileGrid({ items, roomy = false }: { items: Product[]; roomy?: boolean }) {
+export function TileGrid({ items, roomy = false, strip = false }: { items: Product[]; roomy?: boolean; /** One row: it scrolls sideways where it does not fit. */ strip?: boolean }) {
   return (
-    <div className={roomy ? "wall pc-grid pc-grid-4" : "wall pc-grid"}>
+    <div className={strip ? "pc-grid pc-strip" : roomy ? "wall pc-grid pc-grid-4" : "wall pc-grid"}>
       {items.map((p) => (
         <ProductTile key={p.id} p={p} />
       ))}

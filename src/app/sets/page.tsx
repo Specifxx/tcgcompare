@@ -45,7 +45,7 @@ export default function Sets() {
     <div data-ff-root>
       <JsonLd data={{ "@context": "https://schema.org", "@type": "ItemList", name: `${SITE.gameShort} sets`, numberOfItems: listed.length, itemListElement: listed.map((s, i) => ({ "@type": "ListItem", position: i + 1, name: s.name, url: abs(`/sets/${s.slug}`) })) }} />
       <noscript><style>{`.ff-x{display:flex!important}.ff-box,[data-ff-more]{display:none!important}`}</style></noscript>
-      <h1 className="font-display text-3xl font-bold tracking-tight sm:text-5xl">{SITE.gameShort} sets in order</h1>
+      <h1 className="page-h1">{SITE.gameShort} sets in order</h1>
       <p className="mt-3 text-sm text-muted">{listed.length.toLocaleString()} sets{groups.length > 1 ? ` across ${groups.length} games` : ""}, newest first. Open a set for its booster boxes and sealed at every store.</p>
       <div className="mt-5 max-w-xl"><FoldFinder placeholder={`Find a set, e.g. ${listed.find((s) => !s.upcoming)?.name ?? "a set name"}`} noun="sets" /></div>
       {groups.length > 1 && (
@@ -62,7 +62,7 @@ export default function Sets() {
           <section key={line?.id ?? "all"} id={line?.slug} data-ff-group className="ff-group scroll-mt-24">
             {line && (
               <div className="mb-4 flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
-                <h2 className="font-display text-xl font-bold tracking-tight sm:text-2xl"><Link className="hover:underline" href={`/games/${line.slug}`}>{line.name} sets</Link></h2>
+                <h2 className="sec-h2"><Link className="hover:underline" href={`/games/${line.slug}`}>{line.name} sets</Link></h2>
                 <span className="text-sm text-muted">{list.length} set{list.length === 1 ? "" : "s"}</span>
               </div>
             )}

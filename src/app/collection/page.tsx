@@ -23,7 +23,7 @@ export const metadata: Metadata = {
 export default function CollectionPage() {
   return (
     <div className="mx-auto w-full max-w-3xl py-6 sm:py-10">
-      <h1 className="text-2xl font-bold sm:text-3xl">My collection</h1>
+      <h1 className="page-h1">My collection</h1>
       <p className="mt-2 text-sm opacity-75">Cards and sealed, every game: what it is worth today, and what it has made against what you paid.</p>
       <p className="mt-2">
         <VaultSyncBadge />
@@ -38,7 +38,7 @@ export default function CollectionPage() {
       {/* My watched cards (Discord #feedback, 2026-11-26: "Need the My watched cards section on the app"): the same list as /watches, on the
           page the phone bar's Collection tab opens, so it is one tap from the app. Browser-only, like the collection. */}
       <section id="watched" className="mt-10 scroll-mt-20">
-        <h2 className="text-xl font-bold">My watched cards</h2>
+        <h2 className="sec-h2">My watched cards</h2>
         <p className="mt-1 mb-4 text-sm opacity-75">Every price alert and back-in-stock watch you have set, with the lowest in-stock price now.</p>
         <WatchesView />
       </section>

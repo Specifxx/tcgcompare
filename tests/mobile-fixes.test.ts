@@ -37,9 +37,9 @@ test("BUG-05: the table shows the delivered total as the main price and sorts by
   assert.match(rows, /cheapest DELIVERED TOTAL first/);
 });
 
-test("BUG-08: phone rows show 'In stock as of' from the last-checked time, never a bare 'In stock'", () => {
+test("BUG-08: phone rows show 'In stock' with when it was checked, never a bare 'In stock'", () => {
   const table = read("src/components/PriceTable.tsx");
-  assert.match(table, /In stock as of <LiveAgo/);
+  assert.match(table, /In stock · <LiveAgo/);
 });
 
 test("BUG-06: the quick view's price-history box no longer reserves 12rem of empty space", () => {
@@ -50,7 +50,8 @@ test("BUG-06: the quick view's price-history box no longer reserves 12rem of emp
 test("BUG-07: buy buttons and the market picker are at least 44px / 40px tall", () => {
   const table = read("src/components/PriceTable.tsx");
   assert.match(table, /min-h-11 whitespace-nowrap/);
-  assert.match(table, /min-h-10 items-center gap-1 rounded-full/);
+  assert.match(table, /className="pt-seg-btn"/);
+  assert.match(read("src/styles/shop.css"), /\.pt-seg-btn \{[^}]*min-height: 2\.5rem;/);
 });
 
 test("quick-view ads are bigger: CompactCardAds takes a large prop and the quick view passes it", () => {

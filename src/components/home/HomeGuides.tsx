@@ -19,17 +19,17 @@ export function HomeGuides({ title = "Buying guides and price analysis" }: { tit
   const list = homeGuides();
   if (list.length < 2) return null;
   return (
-    <Row id="guides-row-h" kicker="Guides" title={title} href="/blog" linkLabel="All guides">
-      <ul role="list" data-home-guides="" className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:snap-none sm:grid-cols-2 sm:gap-4 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-4">
+    <Row id="guides-row-h" title={title} href="/blog" linkLabel="All guides">
+      <ul role="list" data-home-guides="" className="-mx-4 mt-5 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:snap-none sm:grid-cols-2 sm:gap-4 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-4">
         {list.map((p) => {
           const photo = blogPhotoUrls(p.slug)[0] ?? p.image?.src ?? null;
           return (
             <li key={p.slug} className="flex w-[72%] shrink-0 snap-start sm:w-auto">
               <Link href={`/blog/${p.slug}`} prefetch={false} className="pc-link group flex w-full flex-col">
-                <span className="relative block aspect-[16/10] w-full overflow-hidden bg-raised">
+                <span className="relative block aspect-[16/10] w-full overflow-hidden rounded-xl plate">
                   {photo && (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img src={photo} alt={`${p.title}: product photo`} width={480} height={300} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-contain p-3" />
+                    <img src={photo} alt={`${p.title}: product photo`} width={480} height={300} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-contain p-4 mix-blend-multiply" />
                   )}
                 </span>
                 <span className="pc-body flex flex-1 flex-col">

@@ -85,7 +85,7 @@ export function SaleSeasonPage({ slug, lead }: { slug: SaleSlug; lead?: ReactNod
           </header>
         ) : (
           <header className="flex flex-col gap-2">
-            <h1 className="font-display text-3xl font-black">{SITE.gameShort} {saleHeading(slug, year)}</h1>
+            <h1 className="page-h1">{SITE.gameShort} {saleHeading(slug, year)}</h1>
             {/* Today's best first; what the day is stands at the end of the page (2026-12-22, lib/home-line.ts saleLine). */}
             <p className="max-w-3xl text-muted" data-answer="">
               <AnswerParts parts={saleLine(saleDeals(markets))} /> {saleWhen(slug, year)} Updated every day through the sales.

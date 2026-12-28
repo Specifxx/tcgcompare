@@ -13,10 +13,10 @@ export const metadata: Metadata = {
 export default function Page() {
   return (
     <div className="max-w-3xl">
-      <h1 className="font-display text-3xl font-black">Selling fee calculator</h1>
+      <h1 className="page-h1">Selling fee calculator</h1>
       <p className="mt-2 text-muted">Estimates for a US seller using standard rates. Your actual fees depend on your seller level, store category and promotions, so check the marketplace&apos;s own fee page before relying on them.</p>
       <Fees />
-      <h2 className="mt-8 font-display text-xl font-black">The rates used</h2>
+      <h2 className="sec-h2 mt-8">The rates used</h2>
       <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-muted">
         <li>TCGplayer: 10.75% marketplace commission, plus 2.5% and $0.30 payment processing, on the sale price and shipping charged.</li>
         <li>eBay (Collectible Card Games): 13.25% final value fee on the total including shipping, up to $7,500, plus $0.40 an order.</li>

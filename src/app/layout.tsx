@@ -5,6 +5,8 @@ import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { SiteAnalytics } from "@/components/SiteAnalytics";
 import "./globals.css";
+// The pages' own look (owner, 2026-12-28: "its own flagship with its own engine"); globals.css holds the tokens and the shared parts.
+import "@/styles/shop.css";
 import "@/components/plans/plans.css";
 import "@/components/plans/member.css";
 // The cart list's styles (components/cart): imported here, never from a component, so node tests can load them.
@@ -17,10 +19,8 @@ import "@/content/site.css";
 import { SITE } from "@/site.config";
 import { SITE_URL } from "@/lib/site";
 import { THEME_BOOT_SCRIPT, TH1_IN } from "@/lib/theme";
-import { Neo } from "@/components/Neo";
 import { CHRISTMAS_FESTIVE_LAYER, SEASON_BOOT_SCRIPT } from "@/lib/season";
 import { Header } from "@/components/Header";
-import { GameBar } from "@/components/GameBar";
 import { Footer } from "@/components/Footer";
 import { PreorderStrip } from "@/components/PreorderStrip";
 import { HolidayStrip } from "@/components/HolidayStrip";
@@ -71,16 +71,6 @@ const sans = localFont({
   variable: "--font-sans",
   display: "optional",
 });
-const mono = localFont({
-  src: [
-    { path: "./fonts/IBMPlexMono-400.woff2", weight: "400", style: "normal" },
-    { path: "./fonts/IBMPlexMono-500.woff2", weight: "500", style: "normal" },
-    { path: "./fonts/IBMPlexMono-600.woff2", weight: "600", style: "normal" },
-    { path: "./fonts/IBMPlexMono-700.woff2", weight: "700", style: "normal" },
-  ],
-  variable: "--font-mono",
-  display: "optional",
-});
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -110,7 +100,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   const railTiles = sealedRailAds(14);
   return (
     // The boot scripts stamp data-theme and data-season on this element before React hydrates; React must not report that.
-    <html lang="en" className={`${display.variable} ${sans.variable} ${mono.variable}`} data-festive={CHRISTMAS_FESTIVE_LAYER ? "on" : undefined} suppressHydrationWarning>
+    <html lang="en" className={`${display.variable} ${sans.variable}`} data-festive={CHRISTMAS_FESTIVE_LAYER ? "on" : undefined} suppressHydrationWarning>
       <head>
         {/* A script file that fails to load never blanks the page (lib/keep-page.ts): first, so it hears every failure. */}
         <script dangerouslySetInnerHTML={{ __html: KEEP_PAGE_SCRIPT }} />
@@ -142,12 +132,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-surface focus:px-4 focus:py-2">
           Skip to content
         </a>
-        <Neo />
         {/* Clicks that feel instant on the real URLs: intent prefetch, the main tabs warmed when idle, a line of light on tap. */}
         <NavBoost warm={["/", "/sealed", "/sets", "/games", "/tools/deal-finder"]} />
         <PrefsProvider>
           <Header />
-          <GameBar />
           {/* ONE line under the header at most (the minimal look, 2026-11-13: two promo bars sat above every headline): the sale's
               in season, else the open pre-order's. The other keeps its link on every page in the header's Deals menu (lib/nav.ts). */}
           {holidayNav() || offerBarSeason() ? <HolidayStrip /> : <PreorderStrip />}

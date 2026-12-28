@@ -12,7 +12,7 @@ export default function Page() {
   if (!dealAgentOn()) notFound();
   return (
     <div className="mx-auto w-full max-w-3xl py-6 sm:py-10">
-      <h1 className="text-2xl font-bold sm:text-3xl">Deal agent</h1>
+      <h1 className="page-h1">Deal agent</h1>
       <p className="mt-2 text-sm opacity-75">Add what you want. We tell you when its price is genuinely low, and say why. Saved in this browser only. Prototype.</p>
       <DealAgent />
     </div>

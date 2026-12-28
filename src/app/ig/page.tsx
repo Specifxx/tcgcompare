@@ -25,7 +25,7 @@ export default function InstagramPage() {
     <div className="mx-auto max-w-md px-4 pb-16 pt-6">
       <div className="text-center">
         <p className="text-xs font-semibold uppercase tracking-wide text-brand">From our Instagram</p>
-        <h1 className="mt-2 text-3xl font-extrabold leading-tight text-ink">Every card store, one price list</h1>
+        <h1 className="page-h1 mt-2">Every card store, one price list</h1>
         <p className="mt-2 text-muted">We check store prices every day and list the cheapest first. Free, no sign-up.</p>
       </div>
       <ul className="mt-6 grid gap-3">

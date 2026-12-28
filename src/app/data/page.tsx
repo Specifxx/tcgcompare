@@ -84,7 +84,7 @@ export default function DataPage() {
     <article className="flex max-w-3xl flex-col gap-8">
       <JsonLd data={dataset} />
       <header className="flex flex-col gap-2">
-        <h1 className="font-display text-3xl font-black">Free sealed trading card price data</h1>
+        <h1 className="page-h1">Free sealed trading card price data</h1>
         <p className="text-muted">
           What independent stores charge for booster boxes, decks, tins and collections, for {gameViews().length} trading card games, free to download, chart and quote.
           Updated {date}. Licence {OPEN_LICENCE}: use it for anything, commercial included, with a visible credit linking to {SITE.name}.

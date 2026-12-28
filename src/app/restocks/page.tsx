@@ -51,7 +51,7 @@ export default function Restocks() {
     <div className="flex flex-col gap-6">
       <header>
         <p className="text-xs uppercase tracking-wide text-brand-400">Restock tracker · checked twice a day</p>
-        <h1 className="font-display text-3xl font-black">Back in stock</h1>
+        <h1 className="page-h1">Back in stock</h1>
         <AnswerLine lines={restocksLine()} className="mt-2 max-w-3xl text-muted" />
         <p className="mt-2 max-w-3xl text-sm text-muted" title="A row is a store, not a ranking: open the product to compare every store and the TCGplayer price. Stock can sell out between checks.">Sealed product a store had sold out and now lists in stock again. <Link className="link" href="/methodology">How it works</Link></p>
       </header>
@@ -67,7 +67,7 @@ export default function Restocks() {
       </section>
       {drops.length > 0 && (
         <section aria-labelledby="sniper-drops">
-          <h2 id="sniper-drops" className="mb-1 text-xl font-bold">Sealed Sniper drops</h2>
+          <h2 id="sniper-drops" className="sec-h2 mb-1">Sealed Sniper drops</h2>
           <p className="mb-2 text-sm text-muted">What the Sniper posted to Discord and Telegram, each checked at the store just before. Grabbed one, or found it gone? Vote it hot or cold, or flag it expired. <Link className="link" href="/drops">Open the deal board</Link></p>
           <ol className="card-surface divide-y divide-ink-800">
             {drops.map((r) => (
@@ -88,8 +88,8 @@ export default function Restocks() {
         </section>
       )}
       {rows.length === 0 && <p className="card-surface p-4 text-sm text-muted">No restocks recorded yet. They appear after the next price check.</p>}
-      {recent.length > 0 && <section><h2 className="mb-2 text-xl font-bold">Last 2 days</h2>{list(recent)}</section>}
-      {earlier.length > 0 && <section><h2 className="mb-2 text-xl font-bold">Earlier this week</h2>{list(earlier)}</section>}
+      {recent.length > 0 && <section><h2 className="sec-h2 mb-2">Last 2 days</h2>{list(recent)}</section>}
+      {earlier.length > 0 && <section><h2 className="sec-h2 mb-2">Earlier this week</h2>{list(earlier)}</section>}
       {file && <p className="text-xs text-muted">Updated {new Date(file.updatedAt).toUTCString()}. Prices are each store&apos;s own, in its own currency.</p>}
     </div>
   );

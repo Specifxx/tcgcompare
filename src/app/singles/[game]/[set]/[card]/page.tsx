@@ -165,7 +165,7 @@ export default async function SinglesCard({ params }: { params: { game: string; 
           <header className="order-1 min-w-0 md:order-none">
             <div className="flex flex-wrap items-start gap-x-3 gap-y-2">
               <img src={cardImage(c.id, 200)} alt={c.n} className="w-20 shrink-0 rounded-md md:hidden" width={80} height={112} />
-              <h1 className="min-w-[11rem] flex-1 font-display text-2xl font-bold tracking-tight md:text-3xl">
+              <h1 className="page-h1 min-w-[11rem] flex-1">
                 {c.n} {c.no && <span className="text-muted">{c.no}</span>} price
               </h1>
               <ShareButton path={path} name={name} medium="card" offers={offers} image={cardImage(c.id, 400)} refUsd={value} compact className="mt-1" />

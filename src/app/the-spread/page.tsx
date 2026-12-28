@@ -23,7 +23,7 @@ export default function SpreadHub() {
   return (
     <article className="flex max-w-3xl flex-col gap-6">
       <header className="flex flex-col gap-2">
-        <h1 className="font-display text-3xl font-black">The Spread</h1>
+        <h1 className="page-h1">The Spread</h1>
         <p className="text-muted">
           A monthly report on what independent stores charge for sealed trading card product, in six markets, built only from the store prices {SITE.name} reads every day.
           Each edition has its own permanent page and never changes after it is published.

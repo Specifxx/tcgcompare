@@ -34,15 +34,17 @@ const config: Config = {
       },
       fontFamily: {
         sans: ["var(--font-sans)", "ui-sans-serif", "system-ui", "Segoe UI", "Roboto", "Helvetica", "Arial", "sans-serif"],
+        // One family (2026-12-28): figures are Archivo's own tabular figures, so `font-mono` is it too.
+        mono: ["var(--font-sans)", "ui-sans-serif", "system-ui", "sans-serif"],
         display: ["var(--font-display)", "var(--font-sans)", "ui-sans-serif", "system-ui", "sans-serif"],
       },
-      borderRadius: { xl: "14px", "2xl": "20px" },
+      borderRadius: { xl: "12px", "2xl": "14px" },
       boxShadow: {
-        card: "0 1px 2px rgb(var(--shadow) / 0.06), 0 1px 0 rgb(var(--shadow) / 0.02)",
+        card: "none",
         lift: "0 10px 30px -12px rgb(var(--shadow) / 0.25), 0 2px 6px rgb(var(--shadow) / 0.06)",
       },
       // One centred column (the minimal look, 2026-11-13): the header's row and every page share it. The sidebar and its wider shell are gone.
-      maxWidth: { page: "1200px" },
+      maxWidth: { page: "1320px" },
     },
   },
   plugins: [],

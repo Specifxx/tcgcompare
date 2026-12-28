@@ -28,10 +28,10 @@ export default function Page() {
   };
   return (
     <div className="max-w-3xl">
-      <h1 className="font-display text-3xl font-black">Share a link with every price beside it</h1>
+      <h1 className="page-h1">Share a link with every price beside it</h1>
       <p className="mt-2 text-muted">Paste a TCGplayer, eBay or Amazon product link. You get a short link that opens every store&apos;s price for that product, so whoever you send it to can pick the cheapest.</p>
       <ShareLinkTool origin={SITE_URL} />
-      <h2 className="mt-10 font-display text-2xl font-black">Questions</h2>
+      <h2 className="sec-h2 mt-10">Questions</h2>
       <dl className="mt-3 space-y-4">
         {FAQ.map((f) => (
           <div key={f.q}>
