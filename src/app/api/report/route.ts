@@ -11,8 +11,8 @@ export function POST(req: Request) {
   return handleReportPost(req, `${SITE.key}compare`, { email: SITE.supportEmail, also: viaRift });
 }
 
-// Fallback (owner, 2026-12-04: "make sure suggest a store works"): this Vercel project has no REPORTS_GITHUB_TOKEN, so a
-// store suggestion used to answer 503. Until the key is set, a suggestion goes to RiftCompare's own suggest-a-store
+// Fallback (owner, 2026-12-04: "make sure suggest a store works"): without REPORTS_GITHUB_TOKEN every report
+// answers 503 (it was missing here until 2026-12-28). While the key is missing, a store suggestion still goes to RiftCompare's own suggest-a-store
 // endpoint (server to server, so no CORS), which saves it, emails the owner and files the reports copy. Only kind
 // "suggest-store": nothing about the visitor is sent, only the store, its site, the market and the note.
 const RIFT_COUNTRIES = new Set(["AU", "US", "UK", "SG", "CA", "EU"]);

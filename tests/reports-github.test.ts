@@ -4,7 +4,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, existsSync } from "node:fs";
-import { cleanReport, reportKey, cleanHost, cleanPage, redact, reportPath, saveReport, handleReportPost, overLimit, PER_VISITOR_PER_HOUR } from "../src/lib/reports-github";
+import { cleanReport, reportKey, cleanHost, cleanPage, redact, reportPath, saveReport, handleReportPost, overLimit, PER_VISITOR_PER_HOUR, reportsRepo } from "../src/lib/reports-github";
+import { SITE } from "../src/site.config";
 
 const now = new Date("2026-10-31T03:04:05.678Z");
 
@@ -154,4 +155,9 @@ test("one problem, however it is typed, has one dedupe key; the visitor gets a r
   const j = await res.json();
   assert.equal(j.ok, true);
   assert.match(j.ref, /^[A-Z0-9]{4,10}$/);
+});
+
+// FabCompare and SWUCompare were copied without a line in SITE_REPOS, so their reports had nowhere to go (2026-12-28).
+test("this site's reports have a repo to go to", () => {
+  assert.equal(reportsRepo(`${SITE.key}compare`), "Specifxx/TCGEmpire");
 });

@@ -4630,3 +4630,8 @@ matching, vetting, eBay pass, short Google list) was already this repo's own and
   28 to 29 December do not.
 - The buy-bar rule in the old ad dock never applied to product pages, because no page drew that bar; it is gone.
 - Undo: revert the pull request; no data or URL depends on it.
+
+## 2026-12-28 · Wrong-price reports and feedback are saved
+
+- This Vercel project had no `REPORTS_GITHUB_TOKEN`, so `/api/report` answered 503 to everything but a store suggestion. The key is set now.
+- RiftCompare's ops monitor is red when a site's key is missing (TCGEmpire DECISIONS.md, same date).
