@@ -173,6 +173,7 @@ look or a stylesheet block from Dex, MTG or Rift; data rules and fixes still por
 - Home, in order: a hero that fills the screen (headline, search, ways in, three slow columns of the most-opened products,
   `home/ShopShelves.tsx`), best sellers, games, guides, then the rest. Premium, the giveaway and an ad stay on it; no site rating.
 - Product page: name, the numbers and the actions, then the price table at once, with the photo, alert and facts beside it.
+- Quick view (owner, 2026-12-28): eBay's live listings top right, TCGplayer's under the photo, then a short price history, then the price rows.
 - Long lists of sets show 12 with a finder and "Show all"; every link stays in the HTML.
 - Light by default, both themes measured (`tests/contrast.test.ts`). The logo is the hand of cards (`public/icon.svg`). Type is Archivo, no
   Geist. No gradient words, solid red blocks, layout shift, content hidden until you scroll or second header row on a phone. Motion is

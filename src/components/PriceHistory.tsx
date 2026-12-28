@@ -78,6 +78,8 @@ export function PriceHistory({
     return () => ro.disconnect();
   }, [drawn]);
 
+  // The quick view draws nothing where there is no history: no box, no line.
+  if (compact && (!lines || !ranges.length)) return null;
   if (!lines || !ranges.length) {
     return <p className="text-sm text-muted">Price history starts building from the first daily import — check back in a few days.</p>;
   }
@@ -85,10 +87,11 @@ export function PriceHistory({
   const xs = lines.days.slice(range.start);
   const view = series.map((s) => ({ ...s, ys: s.ys.slice(range.start) }));
   const n = xs.length;
-  const H = compact ? 180 : 240;
   const fmt = (v: number) => money(Math.round(v), cur);
-  const tickVals = ticks(range.lo, range.hi);
   const W = measured ?? FALLBACK_W;
+  // The quick view's chart is short, so the first price rows show under it (owner, 2026-12-28).
+  const H = compact ? (W < 420 ? 110 : 140) : 240;
+  const tickVals = ticks(range.lo, range.hi, compact ? 3 : 5);
   const padL = Math.max(44, Math.ceil(Math.max(...tickVals.map((t) => fmt(t).length)) * 6.6) + 10);
   const plotW = Math.max(1, W - padL - PAD.r);
   const X = (i: number) => padL + (n <= 1 ? 0 : (i / (n - 1)) * plotW);
@@ -122,7 +125,7 @@ export function PriceHistory({
 
   return (
     <figure className="m-0" data-price-history="">
-      <p className="mb-1.5 text-xs font-semibold uppercase tracking-wider text-muted">{compact ? `Price history (${cur} · lowest price)` : `In ${cur} · lowest price`}</p>
+      <p className="mb-1.5 text-xs font-semibold uppercase tracking-wider text-muted">{compact ? `Price history · ${cur}` : `In ${cur} · lowest price`}</p>
       <div className="mb-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
         {head && last >= 0 ? (
           <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-sm tabular-nums">
@@ -147,7 +150,7 @@ export function PriceHistory({
           <span />
         )}
         {ranges.length > 1 && (
-          <span className="flex gap-1" role="group" aria-label="Chart range">
+          <span className={`flex gap-1 ${compact ? "max-sm:hidden" : ""}`} role="group" aria-label="Chart range">
             {ranges.map((r) => (
               <button
                 key={r.key}

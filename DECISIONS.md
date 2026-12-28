@@ -4677,3 +4677,19 @@ Owner: "if we can tailor ads for them, that slide into the page, or have like so
 - **Nothing about the visitor is sent.** /privacy says the products a browser opened never leave it. So everybody in a market gets the same list from
   the CDN (six hours), and the browser puts what it opened first, then the same sets.
 - **How many (28 Dec):** 80 in the US (the list's cap); none elsewhere, because the eBay pass searches the US only. Where there is no real find the panel shows its usual suggestions: never an estimate in its place.
+
+## 2026-12-28 · The quick view opens on the ad listings (owner)
+
+"why did they add listings at the very bottom of the quick view now? They should be at the very, very top ... on the right side, and they should
+be above the price rows ... for TCG Player it can be on the left side ... under the image of the product". Replaces, in the quick view only, the
+small pair under the rows and "the chart is on the full page only".
+
+- **Computer:** the photo, name and cheapest price with TCGplayer's listings under them on the left; eBay's live listings, a short price history,
+  then the price rows on the right. **Phone and tablet:** name, eBay, TCGplayer, history, rows, in one list; the name stays on top.
+- **What a tile is:** this product's own listing first, then its set's, then the game's most opened products (`quickAds`). TCGplayer tiles now show its lowest
+  listing, not its market price. No new eBay call. A market with no eBay listing takes eBay US's, in US$, and the header says so.
+- A block with nothing in it is not drawn. With no eBay listing at all there is one "Search eBay" line, with no price.
+- The cheapest price beside the name is the row the table crowns, at the figure that row shows.
+- **Single cards:** the set's dearest cards at TCGplayer's market price (labelled so), and a slim "Search eBay" line: we hold no eBay
+  listing for a card.
+- Unchanged: placements (`quickview-mini-…`), the price rows, their order and Ad tags, and every page's server HTML. `tests/quick-view-order.test.ts`.

@@ -9,9 +9,14 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "@/components/Link";
 import type { Market, Offer } from "@/lib/site-types";
-import { PriceTable } from "./PriceTable";
+import { PriceTable, sourceName } from "./PriceTable";
 import type { Series } from "@/lib/series";
-import { CompactCardAds } from "./CardAds";
+import { QuickEbayAds, QuickTcgAds } from "./CardAds";
+import { useMarket } from "./ClientPrefs";
+import { deliveredTotalOf, priceRows } from "@/lib/price-rows";
+import { useShipMode } from "@/lib/ship-mode";
+import { money } from "@/lib/format";
+import { SITE } from "@/site.config";
 import type { CardAds } from "@/lib/card-ads";
 import { ShareButton } from "./ShareButton";
 import { AmazonAccessories } from "./AmazonAccessories";
@@ -44,6 +49,8 @@ interface Data {
   img: string | null;
   ads?: CardAds;
   adSearch?: { ebayQuery: string; tcgplayerUrl: string };
+  /** a single card: the TCGplayer figures are market prices, not listings (lib/singles/quick.ts) */
+  marketPrice?: boolean;
 }
 
 // Every link to a card or sealed page opens it (owner, 2026-10-31: "whenever I
@@ -73,12 +80,18 @@ function headOf(e: Event): Head | null {
   return { slug: sm ? `s~${sm[1]}~${sm[2]}~${sm[3]}` : decodeURIComponent(m![1]), name: img?.alt || (text.length <= 140 ? text : ""), sub: "", img: img?.currentSrc || img?.src || null };
 }
 
+// The chart's code comes with the first quick view's prices, not with the page, and before the panel fills, so nothing jumps.
+let Chart: (typeof import("./PriceHistory"))["PriceHistory"] | null = null;
+const loadChart = () => (Chart ? Promise.resolve() : import("./PriceHistory").then((m) => void (Chart = m.PriceHistory)).catch(() => {}));
+
 const cache = new Map<string, Promise<Data | null>>();
 function load(slug: string): Promise<Data | null> {
   let p = cache.get(slug);
   if (!p) {
+    const chart = loadChart();
     p = fetch(`/api/quick/${encodeURIComponent(slug)}`)
       .then((r) => (r.ok ? (r.json() as Promise<Data>) : null))
+      .then((d) => chart.then(() => d))
       .catch(() => null);
     p.then((d) => d || cache.delete(slug));
     cache.set(slug, p);
@@ -168,56 +181,88 @@ export function QuickView() {
   const name = got?.name || head.name;
   const sub = got?.sub || head.sub;
   const img = head.img || got?.img || null;
+  const product = got && { id: got.id, name, img: got.img ?? img, offers: got.offers };
+  const loading = data === "loading";
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-6" role="dialog" aria-modal="true" aria-label={name}>
       <button type="button" aria-label="Close" tabIndex={-1} className="qv-backdrop absolute inset-0 bg-black/50 backdrop-blur-[2px]" onClick={close} />
-      <div className="qv-panel relative flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-t-2xl border border-line bg-surface shadow-lift sm:rounded-2xl">
-        <div className="flex items-start gap-3 border-b border-line p-3 sm:gap-4 sm:p-5">
-          {/* Phones (2026-12-22): the photo is a thumbnail beside the name, not a band of its own, so the price rows and a whole
-              shop button are on the panel's first screen. From sm the big photo stands beside the rows as before. */}
-          {img && <img src={img} alt="" className="h-16 w-16 shrink-0 rounded-lg bg-raised object-contain sm:hidden" />}
-          <div className="min-w-0 flex-1">
-            <h2 className="text-lg font-bold leading-snug text-fg sm:text-xl">{name || <span className="qv-shimmer inline-block h-5 w-48 rounded" />}</h2>
-            {sub && <p className="mt-0.5 text-sm text-muted">{sub}</p>}
-            {name && <ShareButton path={href} name={name} medium="card" offers={got?.offers} className="mt-2" />}
+      <div className="qv-panel relative flex max-h-[calc(100%-1.5rem)] w-full max-w-5xl flex-col overflow-hidden rounded-t-2xl border border-line bg-surface shadow-lift sm:max-h-[92vh] sm:rounded-2xl">
+        <button ref={closeRef} type="button" onClick={close} aria-label="Close" className="absolute right-2 top-2 z-20 grid h-11 w-11 place-items-center rounded-full bg-surface/90 text-muted hover:bg-raised hover:text-ink">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
+            <path d="M6 6l12 12M18 6 6 18" />
+          </svg>
+        </button>
+        {/* The order is the owner's sketch (2026-12-28). A computer: the photo, the name, the cheapest price and TCGplayer's listings on
+            the left; eBay's live listings, the price history, then the price rows on the right. Below lg both columns are one list
+            (`contents`) in the `order` given: name, eBay, TCGplayer, history, rows. There the name stays put while the rest scrolls. */}
+        <div className="flex min-h-0 flex-1 flex-col overflow-y-auto lg:grid lg:grid-cols-[300px_minmax(0,1fr)]">
+          <div className="contents lg:block lg:border-r lg:border-line">
+            <div className="sticky top-0 z-10 flex shrink-0 gap-3 border-b border-line bg-surface p-3 pr-14 lg:static lg:block lg:border-0 lg:p-5 lg:pb-4">
+              <div className="plate relative h-20 w-20 shrink-0 lg:mx-auto lg:h-auto lg:w-full lg:max-w-[min(100%,26vh)] lg:pb-[min(100%,26vh)]">
+                {img ? <img src={img} alt="" className="absolute inset-0 h-full w-full object-contain p-1.5 mix-blend-multiply lg:p-3" /> : !loading && <span className="absolute inset-0 grid place-items-center p-2 text-center text-xs text-[#5c606c]">No image yet</span>}
+              </div>
+              <div className="min-w-0 flex-1 lg:mt-3">
+                <h2 className="text-base font-bold leading-snug text-fg sm:text-lg">{name || <span className="qv-shimmer inline-block h-5 w-48 rounded" />}</h2>
+                {sub && <p className="mt-0.5 truncate text-xs text-muted lg:whitespace-normal lg:text-sm">{sub}</p>}
+                {got ? <CheapestLine offers={got.offers} /> : loading && <span className="qv-shimmer mt-1.5 block h-5 w-36 rounded" aria-hidden="true" />}
+                {name && <ShareButton path={href} name={name} medium="card" offers={got?.offers} compact className="max-lg:!absolute max-lg:right-2 max-lg:top-[3.375rem] lg:mt-2" />}
+              </div>
+            </div>
+            {product && <QuickTcgAds product={product} ads={got.ads} search={got.adSearch?.tcgplayerUrl} marketPrice={got.marketPrice} className="order-2 shrink-0 px-3 pb-3 sm:px-5 lg:pb-5" />}
+            {loading && <div className="qv-shimmer order-2 mx-3 mb-3 h-24 shrink-0 rounded-lg sm:mx-5 lg:h-72" aria-hidden="true" />}
           </div>
-          <button ref={closeRef} type="button" onClick={close} aria-label="Close" className="-mr-1 -mt-1 grid h-11 w-11 shrink-0 place-items-center rounded-full text-muted hover:bg-raised hover:text-ink">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
-              <path d="M6 6l12 12M18 6 6 18" />
-            </svg>
-          </button>
+          <div className="contents lg:flex lg:min-w-0 lg:flex-col lg:gap-4 lg:p-5">
+            {product && <QuickEbayAds product={product} ads={got.ads} query={got.ebayQuery ?? got.adSearch?.ebayQuery} className="order-1 shrink-0 px-3 py-3 sm:px-5 lg:p-0" />}
+            {loading && <div className="qv-shimmer order-1 mx-3 my-3 h-48 shrink-0 rounded-lg sm:mx-5 lg:m-0" aria-hidden="true" />}
+            {loading && <div className="qv-shimmer order-3 mx-3 mb-3 h-44 shrink-0 rounded-lg sm:mx-5 lg:m-0 lg:h-56" aria-hidden="true" />}
+            {got && Chart && got.through != null && (
+              <div className="order-3 shrink-0 px-3 pb-3 empty:hidden sm:px-5 lg:p-0">
+                <Chart tcg={got.history} lows={got.lows} fx={got.fx} through={got.through} compact />
+              </div>
+            )}
+            <div className="order-4 min-w-0 shrink-0 px-3 pb-4 sm:px-5 lg:p-0">
+              {loading ? (
+                <Skeleton />
+              ) : data ? (
+                <>
+                  <PriceTable switchMarket={false} ebayQuery={data.ebayQuery ?? undefined} tcgUrl={data.tcgUrl ?? undefined} offers={data.offers} shipTo={data.shipTo} fx={data.fx} productId={data.id} page="quickview" maxRows={10} amazon={data.amazon} tableId={null} image={data.img} cartTitle={data.name} />
+                  <p className="mt-2 text-xs text-muted">Links marked Ad are affiliate links: {SITE.name} may earn a commission from eBay and TCGplayer purchases, at no cost to you.</p>
+                  {/* Card-care picks on Amazon (owner, 2026-12-16: "more amazon links on ... our other sites"): under the rows, from
+                      amazon-accessory-qv. */}
+                  <AmazonAccessories productId={data.id} className="mt-4" />
+                </>
+              ) : (
+                <p className="rounded-xl border border-line p-4 text-sm text-muted">Prices did not load. The full page has every price.</p>
+              )}
+            </div>
+          </div>
         </div>
-        {/* Owner, 2026-12-06 (RiftCompare's quick view): the big picture on the left, the price rows and ads beside it. The
-            market switcher and the 365-day chart are on the full page only, so the panel shows one list. Phones (UI pass
-            2026-12-16): the picture is 120px, not 200px, so one more price row shows before the panel scrolls. */}
-        <div className="flex-1 overflow-y-auto sm:grid sm:grid-cols-[220px_minmax(0,1fr)]">
-          <div className="hidden self-start bg-raised p-5 sm:block">
-            {img ? <img src={img} alt="" className="mx-auto block aspect-square w-full max-w-[120px] object-contain sm:max-w-[220px]" /> : <span className="p-2 text-center text-[11px] text-muted">No image yet</span>}
-          </div>
-          <div className="min-w-0 p-3 sm:p-5">
-          {data === "loading" ? (
-            <Skeleton />
-          ) : data ? (
-            <>
-              <PriceTable switchMarket={false} ebayQuery={data.ebayQuery ?? undefined} tcgUrl={data.tcgUrl ?? undefined} offers={data.offers} shipTo={data.shipTo} fx={data.fx} productId={data.id} page="quickview" maxRows={10} amazon={data.amazon} tableId={null} image={data.img} cartTitle={data.name} />
-              {/* The small eBay + TCGplayer pair, as on the card page (owner, 2026-11-03). Never Amazon here. Bigger tiles in the quick view (mobile fixes 2026-12-02). */}
-              {data.ads && data.adSearch && <div className="mt-4"><CompactCardAds ads={data.ads} page="quickview" limit={4} {...data.adSearch} /></div>}
-              {/* Card-care picks on Amazon (owner, 2026-12-16: "more amazon links on ... our other sites"): under the rows and the
-                  eBay/TCGplayer pair, from amazon-accessory-qv. */}
-              <AmazonAccessories productId={data.id} className="mt-4" />
-            </>
-          ) : (
-            <p className="rounded-xl border border-line p-4 text-sm text-muted">Prices did not load. The full page has every price.</p>
-          )}
-          </div>
-        </div>
-        <div className="border-t border-line p-3 sm:p-4 sm:px-5">
+        <div className="border-t border-line p-2 sm:p-3 sm:px-5">
           <Link href={href} onClick={hide} data-qv-full-page className="btn-primary flex min-h-11 w-full justify-center px-5 py-2 text-sm sm:min-h-14 sm:py-3.5 sm:text-base">
             See full page: price history and details <span aria-hidden>→</span>
           </Link>
         </div>
       </div>
     </div>
+  );
+}
+
+/** The cheapest price beside the name: the row the table below crowns (lib/price-rows.ts), at the figure that row shows. */
+function CheapestLine({ offers }: { offers: Offer[] }) {
+  const { market } = useMarket();
+  const mode = useShipMode();
+  const o = priceRows(offers, market, mode).cheapest;
+  if (!o) return null;
+  const total = mode === "total" ? deliveredTotalOf(o) : null;
+  const ship = total != null && total > o.cents;
+  const range = total != null && o.shippingMaxCents != null && o.shippingMaxCents !== o.shippingCents;
+  return (
+    <p className="mt-1 flex flex-wrap items-baseline gap-x-1.5 text-sm">
+      <span className="text-xs text-muted">Cheapest price</span>
+      <b className="whitespace-nowrap text-lg font-bold leading-6 tabular text-ink">{range && <span className="text-xs font-normal text-muted">from </span>}{money(total ?? o.cents, o.currency)}</b>
+      <span className="font-semibold">{sourceName(o)}</span>
+      {ship && <span className="text-xs text-muted">with shipping</span>}
+    </p>
   );
 }
 

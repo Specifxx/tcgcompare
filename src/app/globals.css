@@ -348,6 +348,10 @@ html:has(.menu-sheet[open]) {
 .qv-backdrop { animation: qv-fade 0.18s ease-out; }
 @keyframes qv-in { from { opacity: 0; transform: translateY(12px) scale(0.98); } to { opacity: 1; transform: none; } }
 @keyframes qv-fade { from { opacity: 0; } to { opacity: 1; } }
+/* eBay's live listings lead the quick view's right column (owner, 2026-12-28): four in view on a computer, two and a half on a phone. */
+.qv-ebay > li { flex: 0 0 8.25rem; }
+@media (min-width: 640px) { .qv-ebay > li { flex-basis: 9.5rem; } }
+@media (min-width: 1024px) { .qv-ebay > li { flex-basis: calc((100% - 2.25rem) / 4); } }
 @media (prefers-reduced-motion: reduce) {
   .qv-shimmer, .qv-panel, .qv-backdrop { animation: none; }
 }
