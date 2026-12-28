@@ -4727,3 +4727,16 @@ The owner's "we found this product on eBay for you for much cheaper", in the pan
 - The choice is made in the browser, as /privacy promises. Clicks read as `suggest` {k: click, v: …:<place>-find}.
 - **This site has every game,** so a find that is only popular shows to a visitor who has opened nothing yet. Once they have opened something, only
   finds of that product or its set go first, else the panel's usual suggestions (the rest of that set): a Pokémon buyer is not offered another game's deck.
+
+## 2026-12-29 · A product can have its own release day
+
+Pre-order was read from a product's set alone. TCGplayer files Pokémon boxes that belong to no set under "Miscellaneous Cards & Products",
+dated 16 November 2018, so the Pokémon Day 2027 Collection (out 29 January 2027), the Valentine's Day Box (15 January) and the Mega Rayquaza ex
+Premium Tournament Collection (12 February) read "in stock" and "came out on 16 Nov 2018", on the page, in the Product markup and in the
+AI price connector.
+
+- **`lib/product-releases.ts`** lists such products by TCGplayer id with their own day and its source (ICv2's 2027 calendar), as DexCompare does.
+  `releaseSetOf(p)` is the set with that day over it. Anything that asks whether a PRODUCT is out uses it; `setById` stays for the set's own facts.
+- **What it changes for them:** pre-order labels, schema.org PreOrder, no place among deals, sale lists or released shelves, the right date in the text.
+- **What it does not:** which pages Google sees still goes by the set, so the short list for Google is the same.
+- A new box of this kind needs a line in the list. TCGplayer's feed has a `presaleInfo` date the import does not read; it was not checked, so not used.

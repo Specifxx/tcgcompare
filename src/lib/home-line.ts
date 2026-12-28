@@ -4,7 +4,7 @@
 // The words are lib/answer-lines.ts's; this picks the products from today's data, the most opened first.
 import { byMarket, dayOf, dealAnswer, hotAnswer, lowest, moversAnswer, nearLowest, restocksAnswer, saleAnswer, wantedAnswer, withoutSet, type Moved, type SaleDeal, type WantedBox } from "@/lib/answer-lines";
 import type { MarketLines, Part } from "@/lib/answer-parts";
-import { deals, meta, priceOf, productById, products, setById, storeDealsIn, worthFeaturing, type Mover } from "@/lib/data";
+import { deals, meta, priceOf, productById, products, setById, storeDealsIn, worthFeaturing, type Mover, releaseSetOf } from "@/lib/data";
 import { gameViews } from "@/lib/game-hubs";
 import { seoSet, setPhrase } from "@/lib/game-seo";
 import { heroGames } from "@/lib/hero-games";
@@ -30,7 +30,7 @@ const checkedDay = () => dayOf(meta()?.updatedAt);
 
 /** The products people open most in each of the first `n` games, in the order the hero links them; never one that is not out yet. */
 function wantedLine(items: readonly Product[], n: number): MarketLines {
-  const out = items.filter((p) => !setById(p.setId)?.upcoming);
+  const out = items.filter((p) => !releaseSetOf(p)?.upcoming);
   const games = gameViews();
   const groups = games.length > 1 ? heroGames(games, HOME_DEMAND, n).map((g) => out.filter((p) => lineOfSet(setById(p.setId))?.slug === g.line.slug)) : [out];
   const wanted = groups.map((g) => rankProducts(g).slice(0, 12).map((p): WantedBox => ({ ...named(p), offers: priceOf(p.id).offers })));
@@ -72,7 +72,7 @@ export const saleLine = (top: readonly SaleDeal[]): Part[] => saleAnswer(top, ch
 const MOST_UNDER = 45;
 /** The Deal Finder: the US store deal people want most, a second store asking about the same. */
 export function dealLine(): Part[] {
-  const open = deals(400).filter((d) => d.offer.market === "US" && d.saving <= MOST_UNDER && !setById(d.p.setId)?.upcoming);
+  const open = deals(400).filter((d) => d.offer.market === "US" && d.saving <= MOST_UNDER && !releaseSetOf(d.p)?.upcoming);
   const d = rankBy(open, (x) => x.p).find((x) => worthNaming(x, "US"));
   return dealAnswer(d ? { name: spoken(d.p), cents: d.offer.cents, store: storeName(d.offer).trim(), pct: d.saving } : null, checkedDay());
 }

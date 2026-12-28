@@ -2,7 +2,7 @@
 // /games hubs and the homepage's game tiles. Empty on single-game sites.
 import { CORE_TYPE_HUB, GOOGLE_CORE_ONLY } from "./google-core";
 import type { GameLine, Product, SetInfo } from "@/lib/site-types";
-import { byValue, products, refCents, setById, sets, summaryOf } from "@/lib/data";
+import { byValue, products, refCents, sets, summaryOf, releaseSetOf } from "@/lib/data";
 import { shortName } from "@/lib/names";
 import type { HubItem } from "@/lib/hub-snippet";
 import { LINES } from "@/lib/lines";
@@ -13,7 +13,7 @@ import { slugify } from "@/lib/slug";
 
 /** A product as the hub snippets read it (lib/hub-snippet.ts): its name, type, release, TCGplayer market and best offers. */
 export function hubItem(p: Product): HubItem {
-  const s = setById(p.setId);
+  const s = releaseSetOf(p);
   return { name: shortName(p.name), sealedType: p.sealedType, releasedOn: s?.releasedOn ?? null, upcoming: !!s?.upcoming, tcgCents: refCents(p.id), best: summaryOf(p.id).best };
 }
 
@@ -42,7 +42,7 @@ export function gameView(line: GameLine): GameView {
   const own = sets().filter((s) => s.line === line.id && s.productCount > 0);
   const ids = new Set(own.map((s) => s.id));
   const mine = products().filter((p) => ids.has(p.setId));
-  const released = (p: Product) => { const s = setById(p.setId); return s && !s.upcoming ? s.releasedOn ?? "" : null; };
+  const released = (p: Product) => { const s = releaseSetOf(p); return s && !s.upcoming ? s.releasedOn ?? "" : null; };
   const boxes = mine
     .filter((p) => p.kind === "sealed" && p.sealedType === "Booster Box" && released(p) !== null && refCents(p.id) != null)
     .sort((a, b) => released(b)!.localeCompare(released(a)!) || (refCents(b.id) ?? 0) - (refCents(a.id) ?? 0));

@@ -50,7 +50,8 @@ export interface BuyerReadInput {
   today: number;
   offers: BuyerOffer[];
   storeName: (o: BuyerOffer) => string;
-  set: { name: string; releasedOn: string | null; upcoming: boolean } | null;
+  /** `own`: the day is this product's own, not its set's (lib/product-releases.ts), so the sentence names the product. */
+  set: { name: string; releasedOn: string | null; upcoming: boolean; own?: boolean } | null;
   /** The OTHER sealed products of the same set, with their TCGplayer market price. */
   siblings: BuyerSibling[];
   money: (cents: number, currency?: string) => string;
@@ -174,7 +175,7 @@ function whereToBuy(i: BuyerReadInput, markets: MarketRead[]): string[] {
     const listed = soldOut.reduce((n, m) => n + m.listed, 0);
     const pre = soldOut.reduce((n, m) => n + m.preorders, 0);
     out.push(pre > 0
-      ? `No store we track has ${i.name} in stock right now; ${plural(pre, "store")} ${pre === 1 ? "is" : "are"} taking pre-orders${listed > pre ? ` and ${plural(listed - pre, "more")} list${listed - pre === 1 ? "s" : ""} it as sold out` : ""}. A price alert is the quickest way to hear when one restocks.`
+      ? `No store we track has ${i.name} in stock right now; ${plural(pre, "store")} ${pre === 1 ? "is" : "are"} taking pre-orders${listed > pre ? ` and ${plural(listed - pre, "more", "more")} list${listed - pre === 1 ? "s" : ""} it as sold out` : ""}. A price alert is the quickest way to hear when one restocks.`
       : `${plural(listed, "store")} list${listed === 1 ? "s" : ""} ${i.name}, but none has it in stock right now. A price alert is the quickest way to hear when one restocks.`);
   }
   return out;
@@ -234,11 +235,12 @@ const PACK = /booster pack|^pack$|blister|sleeved booster/i;
 function setContext(i: BuyerReadInput): string | null {
   if (!i.set) return null;
   const parts: string[] = [];
+  const what = i.set.own ? i.name : i.set.name;
   const rel = i.set.releasedOn ? isoDay(i.set.releasedOn) : null;
   if (i.set.upcoming) {
-    parts.push(`${i.set.name} is not out yet${rel ? `; it is due on ${dayLabel(rel)}` : ""}, so every store price is a pre-order and can change before release.`);
+    parts.push(`${what} is not out yet${rel ? `; it is due on ${dayLabel(rel)}` : ""}, so every store price is a pre-order and can change before release.`);
   } else if (rel != null && i.today - rel >= 0) {
-    parts.push(`${i.set.name} came out on ${dayLabel(rel)}, ${age(i.today - rel)} ago.`);
+    parts.push(`${what} came out on ${dayLabel(rel)}, ${age(i.today - rel)} ago.`);
   }
   if (i.refCents) {
     const priced = i.siblings.filter((s) => s.refCents && s.refCents > 0);

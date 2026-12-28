@@ -9,7 +9,7 @@
 // shared-link rule), an eBay, Amazon or TCGplayer price (store prices only, the data-product licensing audit of 17 Dec),
 // or a converted price. Pure apart from the data reads; tests/mcp.test.ts.
 import { SITE } from "@/site.config";
-import { meta, priceOf, productBySlug, productById, products, setById, summaryOf } from "./data";
+import { meta, priceOf, productBySlug, productById, products, setById, summaryOf, releaseSetOf } from "./data";
 import { cheapestStoreOffers, topStoreOffers } from "./extension-feed";
 import { isPreorder } from "./preorders";
 import { SITE_URL } from "./site";
@@ -116,7 +116,7 @@ export function searchSealed(args: Json) {
   }
   hits.sort((a, b) => b.score - a.score);
   const results = hits.slice(0, limit).map(({ p }) => {
-    const set = setById(p.setId);
+    const set = releaseSetOf(p);
     // A set that is not out yet is a pre-order at every store, whatever the shop's own listing says (as priceOf does for get_sealed_prices).
     const best = cheapestStoreOffers(summaryOf(p.id).best)[market];
     return {

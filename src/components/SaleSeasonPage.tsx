@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import Link from "@/components/Link";
 import { SITE } from "@/site.config";
 import { canon } from "@/lib/site";
-import { deals, meta, setById, storeDealsIn, type Deal, type StoreDeal } from "@/lib/data";
+import { deals, meta, storeDealsIn, type Deal, type StoreDeal, releaseSetOf } from "@/lib/data";
 import { BoxingDayDeals } from "@/components/BoxingDayDeals";
 import { boxingPush } from "@/lib/boxing-push";
 import { adSearch, cardAds } from "@/lib/card-ads";
@@ -147,7 +147,7 @@ interface SaleList {
 }
 
 /** A pre-order is no sale: nobody can have it this month, and TCGplayer's price of it has not settled. */
-const isOut = (d: { p: Product }) => !isPreorder(setById(d.p.setId) ?? { upcoming: false, releasedOn: null });
+const isOut = (d: { p: Product }) => !isPreorder(releaseSetOf(d.p) ?? { upcoming: false, releasedOn: null });
 
 /** What a deal's price is measured against: the middle of the stores that have it there, or TCGplayer's market price. */
 export const underMiddle = (d: StoreDeal): SaleRow => ({ p: d.p, offer: d.offer, saving: d.saving, against: `middle of ${d.stores} stores: ${money(d.median, d.offer.currency)}` });
