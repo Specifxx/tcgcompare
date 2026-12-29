@@ -152,6 +152,9 @@ const SEO: Record<string, GameLine["seo"]> = {
 // the directory's other stores too, never at one the sister lists (DECISIONS.md 2026-11-18, "Gap crawl"). Gundam joined
 // on 2026-11-23 (23 of 82 products with no store; Gundam Compare lists 321 shops, 293 US directory shops it does not).
 const GAP_CRAWL = new Set(["ua", "fw", "dg", "gun"]);
+// Boxes in a sealed booster box case (GameLine.boxesPerCase, 2026-12-29). Gundam: 12 for GD01, GD02, GD03, GD05, GD06 and GD07 in shops' own
+// listings (Flip Side Gaming "[x12]", Pastimes "Sealed Case (12 Boxes)", Dave & Adam's "12-Box Case", Baruz Card "sealed case 12 booster box").
+const BOXES_PER_CASE: Record<string, number> = { gun: 12 };
 // Shops file Fusion World under a plain "Dragon Ball Super" collection, which DBS Masters' crawl words claim (the
 // 20 Nov crawl refused 88 Fusion World listings there as another game). GameLine.alsoIn: taken only by the product's
 // own TCGplayer id, only at a store Bandai Compare does not list.
@@ -208,7 +211,7 @@ const LINES: GameLine[] = [
   g("ygo", 2, "Yu-Gi-Oh!", "Yu-Gi-Oh!", "yugioh", "yugioh", "yugioh", "#7a5cc2", "Booster boxes, tins, structure decks and collector sets from the current Yu-Gi-Oh! TCG release schedule."),
   g("rb", 89, "Riftbound", "Riftbound", "riftbound", "all", "riftbound", "#2f8fb3", "The League of Legends trading card game: booster displays, champion decks and box sets."),
   g("lor", 71, "Disney Lorcana", "Lorcana", "disney-lorcana", "lorcana-tcg", "disney lorcana", "#6a57b8", "Booster boxes, Illumineer's Troves, starter decks and gift sets."),
-  g("gun", 86, "Gundam Card Game", "Gundam", "gundam-card-game", "gundam-card-game", "gundam card game", "#3f6fb5", "Bandai's Gundam Card Game: booster boxes and starter decks."),
+  g("gun", 86, "Gundam Card Game", "Gundam", "gundam-card-game", "gundam-card-game", "gundam card game", "#3f6fb5", "Bandai's Gundam Card Game: booster boxes, sealed cases and starter decks."),
   g("pkj", 85, "Pokémon Japan", "Pokémon JP", "pokemon-japan", "pokemon-japan", "pokemon japanese", "#c9652b", "Japanese-language Pokémon booster boxes and special sets."),
   g("ua", 81, "Union Arena", "Union Arena", "union-arena", "union-arena", "union arena", "#c2557f", "Bandai's anime crossover card game: one booster box and starter deck per series."),
   g("fw", 80, "Dragon Ball Super Fusion World", "Fusion World", "dragon-ball-super-fusion-world", "dragon-ball-super-fusion-world", "dragon ball super fusion world", "#d07a2c", "FB booster boxes, FS starter decks and Manga Boosters."),
@@ -233,7 +236,7 @@ const LINES: GameLine[] = [
   g("wx", 67, "WIXOSS", "WIXOSS", "wixoss", "all", "wixoss", "#9a5a9a", "English booster boxes and starter decks."),
   g("bss", 72, "Battle Spirits Saga", "Battle Spirits", "battle-spirits-saga", "all", "battle spirits saga", "#b0553c", "Booster boxes and starter decks."),
   g("ac", 78, "Alpha Clash", "Alpha Clash", "alpha-clash", "all", "alpha clash tcg", "#5a8a4a", "Booster boxes and starter decks."),
-].map((l) => ({ ...l, ...(LOGOS.has(l.id) ? { logo: `/games/${l.id}.webp` } : {}), ...(AMAZON[l.id] ? { amazon: AMAZON[l.id] } : {}), ...(CRAWL[l.id] ? { crawl: CRAWL[l.id] } : {}), ...(OWN_CRAWL[l.id] ? { ownCrawl: OWN_CRAWL[l.id] } : {}), ...(GAP_CRAWL.has(l.id) && OWN_CRAWL[l.id] ? { gapCrawl: true } : {}), ...(ALSO_IN[l.id] ? { alsoIn: ALSO_IN[l.id] } : {}), ...(NUMBERED_SETS[l.id] ? { numberedSets: NUMBERED_SETS[l.id] } : {}), ...(SERIES_SETS[l.id] ? { seriesSets: SERIES_SETS[l.id] } : {}), ...(TITLES[l.id] ? { titles: TITLES[l.id] } : {}), ...(EBAY_ENGLISH.has(l.id) ? { ebayEnglish: true } : {}), ...(SEO[l.id] ? { seo: SEO[l.id] } : {}) }));
+].map((l) => ({ ...l, ...(LOGOS.has(l.id) ? { logo: `/games/${l.id}.webp` } : {}), ...(AMAZON[l.id] ? { amazon: AMAZON[l.id] } : {}), ...(CRAWL[l.id] ? { crawl: CRAWL[l.id] } : {}), ...(OWN_CRAWL[l.id] ? { ownCrawl: OWN_CRAWL[l.id] } : {}), ...(GAP_CRAWL.has(l.id) && OWN_CRAWL[l.id] ? { gapCrawl: true } : {}), ...(BOXES_PER_CASE[l.id] ? { boxesPerCase: BOXES_PER_CASE[l.id] } : {}), ...(ALSO_IN[l.id] ? { alsoIn: ALSO_IN[l.id] } : {}), ...(NUMBERED_SETS[l.id] ? { numberedSets: NUMBERED_SETS[l.id] } : {}), ...(SERIES_SETS[l.id] ? { seriesSets: SERIES_SETS[l.id] } : {}), ...(TITLES[l.id] ? { titles: TITLES[l.id] } : {}), ...(EBAY_ENGLISH.has(l.id) ? { ebayEnglish: true } : {}), ...(SEO[l.id] ? { seo: SEO[l.id] } : {}) }));
 
 export const SITE: SiteConfig = {
   // The affiliate sub-id prefix (eBay customid, Impact subId1): `tcgprices-us-card_pinned-1234`.

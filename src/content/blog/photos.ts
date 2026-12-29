@@ -6,6 +6,7 @@
 // answers 403 (22 Dec 2026: 12 posts showed a broken picture). For a set whose box has none yet, use its own cards.
 export const BLOG_PHOTOS: Record<string, number[]> = {
   "boxing-day-tcg-deals-2026": [712094, 706138, 707521],
+  "gundam-booster-box-case-prices": [710653, 693104, 682303],
   "how-much-does-a-booster-box-cost": [712094, 707521, 706138],
   "union-arena-fusion-world-digimon-card-numbers": [715369, 702624, 684088],
   "dragon-ball-chromatic-ascension-booster-box-price": [710675, 710676],

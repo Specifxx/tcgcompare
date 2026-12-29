@@ -35,7 +35,8 @@ import { post as ygoRarityCollection5 } from "./ygo/rarity-collection-5";
 import { post as ygoReleaseSchedule } from "./ygo/release-schedule";
 import { post as ygoImmortalPhoenix } from "./ygo/immortal-phoenix";
 import { reachTheGodBoxPrice } from "./reach-the-god-booster-box-price";
+import { gundamCasePrices } from "./gundam-booster-box-case-prices";
 
 // A post here answers one question the day's prices answer, written around real numbers (tokens, lib/game-study.ts).
 export const POSTS: Post[] = [newTradingCardGames2027, boxingDayDeals,
-...WHICH_PRODUCT_POSTS, reachTheGodBoxPrice, ygoImmortalPhoenix, lastMinuteChristmasGifts, digimonIgnitionOfXBoxPrice, newTcgReleasesJanuary2027, chromaticAscensionBoxPrice, swuHomeworldsPrices, newTcgReleasesDecember2026, heavyHittersPrice, pokemonFlowingFistsPreorderPrices, boosterBoxCost, tcgplayerVsStores, swuCarbonitePrice, fabBoosterBoxPrices, pokemonDeltaReignPrices, magicStarTrekPrices, lorcanaHyperiaCityPrices, bandaiFakeCards, unionArenaStars, bandaiCardNumbers, ygoWhereToBuy, ygoCardValue, ygoEditions, ygoRarities, ygoFakeCards, ygoGiftGuide, ygoGloriousVictors, ygoMaestros, ygoRarityCollection5, ygoReleaseSchedule];
+...WHICH_PRODUCT_POSTS, gundamCasePrices, reachTheGodBoxPrice, ygoImmortalPhoenix, lastMinuteChristmasGifts, digimonIgnitionOfXBoxPrice, newTcgReleasesJanuary2027, chromaticAscensionBoxPrice, swuHomeworldsPrices, newTcgReleasesDecember2026, heavyHittersPrice, pokemonFlowingFistsPreorderPrices, boosterBoxCost, tcgplayerVsStores, swuCarbonitePrice, fabBoosterBoxPrices, pokemonDeltaReignPrices, magicStarTrekPrices, lorcanaHyperiaCityPrices, bandaiFakeCards, unionArenaStars, bandaiCardNumbers, ygoWhereToBuy, ygoCardValue, ygoEditions, ygoRarities, ygoFakeCards, ygoGiftGuide, ygoGloriousVictors, ygoMaestros, ygoRarityCollection5, ygoReleaseSchedule];

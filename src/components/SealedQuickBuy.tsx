@@ -8,6 +8,7 @@
 import Link from "@/components/Link";
 import { goHref, subId, tagged } from "@/lib/affiliate";
 import { CartAddButton } from "./cart/CartAddButton";
+import { perBoxCents } from "@/lib/case-boxes";
 import { orderable } from "@/lib/product-page";
 import { money } from "@/lib/format";
 import { MARKET_LABEL, type Market, type Offer } from "@/lib/site-types";
@@ -24,11 +25,13 @@ export interface QuickBuyItem {
   stores: number;
   /** The booster box's single pack (lib/packs.ts), when the set has one: what one pack costs. */
   pack?: { slug: string; best: Offer[] } | null;
+  /** A case's booster boxes (lib/case-boxes.ts), when known: shows what one box costs. */
+  boxes?: number | null;
 }
 
 /**
  * `paidFirst` (singles card pages, owner 2026-12-17: boxes and cases, TCGplayer and eBay rows first): the button is TCGplayer's when
- * it can be ordered, and a cheaper local store in the same currency is named beside it. Without it: the cheapest local store.
+ * it can be ordered, and a cheaper local store in the same currency is named beside it. Without it: the cheapest local store, or TCGplayer when it is cheaper in the same currency.
  */
 export function SealedQuickBuy({ items, title, from = "set_quickbuy", paidFirst = false }: { items: QuickBuyItem[]; title: string; from?: string; paidFirst?: boolean }) {
   const { market } = useMarket();
@@ -43,7 +46,9 @@ export function SealedQuickBuy({ items, title, from = "set_quickbuy", paidFirst 
         {items.map((p) => {
           const local = p.best.find((o) => o.market === market && orderable(o) && o.source !== "tcgplayer");
           const tcg = p.best.find((o) => o.source === "tcgplayer" && orderable(o));
-          const o = paidFirst ? tcg ?? local ?? null : local ?? tcg ?? null;
+          // TCGplayer's when it is the cheaper of the two in the same currency (2026-12-29: a case showed a shop's $1,895 over TCGplayer's $1,115).
+          const tcgWins = !!(tcg && local && tcg.currency === local.currency && tcg.cents < local.cents);
+          const o = paidFirst || tcgWins ? tcg ?? local ?? null : local ?? tcg ?? null;
           const cheaper = paidFirst && o === tcg && local && local.currency === tcg.currency && local.cents < tcg.cents ? local : null;
           return (
             <li key={p.id} className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 py-3">
@@ -55,6 +60,11 @@ export function SealedQuickBuy({ items, title, from = "set_quickbuy", paidFirst 
                   {cheaper && <> · from {money(cheaper.cents, cheaper.currency)} at {sourceName(cheaper)}</>}
                   <Link href={`/card/${p.slug}`} className="link block py-1">{p.stores > 1 ? `Compare ${p.stores} stores` : "Price history"}</Link>
                 </p>
+                {p.boxes && o && (
+                  <p className="text-xs text-muted" data-per-box>
+                    {p.boxes} boxes · <b className="tabular-nums text-fg">{o.currency === "USD" && market !== "US" ? "US" : ""}{money(perBoxCents(o.cents, p.boxes), o.currency)}</b> a box
+                  </p>
+                )}
                 {p.pack && <PackLine pack={p.pack} market={market} />}
               </div>
               {o ? (

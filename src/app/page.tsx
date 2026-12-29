@@ -1,3 +1,4 @@
+import { asiaAlternates } from "@/lib/asia/paths";
 import { BrowseAds, HeroAd } from "@/components/home/HomeAds";
 import { CompareTag } from "@/components/home/CompareTag";
 import { HomeMoving } from "@/components/home/HomeMoving";
@@ -56,7 +57,7 @@ export function generateMetadata(): Metadata {
   return {
     title,
     description: homeDescription(gameViews().map((v) => v.line.short), n),
-    alternates: { canonical: "/", types: { "application/rss+xml": "/feed.xml" } },
+    alternates: { canonical: "/", ...asiaAlternates("/"), types: { "application/rss+xml": "/feed.xml" } },
     openGraph: { type: "website", siteName: SITE.name, url: "/", title: title.absolute },
   };
 }

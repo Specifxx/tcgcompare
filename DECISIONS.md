@@ -4759,6 +4759,27 @@ Edgerunners: Burn Bright 30 June 2027, a placeholder (WeirdCo announced 2 April 
 - The pre-order page's "When does it release?" answer says where the day comes from.
 - Only a day the publisher itself gives goes in. Never a shop's, a distributor's or a fan site's.
 
+## 2026-12-29: Japanese, Korean and Chinese pages (/ja, /ko, /zh)
+
+Owner: "expand it to like Japanese countries ... China ... and to Korea as well", in their own languages, keeping eBay and TCGplayer.
+1 to 28 December: 375 visitors from China (353 of them with no referrer and one page each, so mostly not people; 22 from Baidu), about 70 from
+Korea (the most engaged), 33 from Japan.
+
+- **Real local prices, not translations.** `scripts/asia-import.ts` (a step of `refresh-prices.yml`, at most every ten hours, about 25 requests)
+  reads shops whose robots.txt lets us: Shinsoku and Toreca Ace (Japan); TCGBOX, TCG24 and Decodeco (Korea); for Chinese readers the ones that sell
+  abroad, CARDOTAKU (Japan) and Hobbiesville (Canada). No independent shop in mainland China with readable prices was found.
+  Card Rush, Yuyu-tei, Dorasuta, AmiAmi, Hareruya 2, Torecacamp and Card Nyang refuse robots: never worked around. SAMURAI TCG ships to China but
+  its box list had no Pokémon, One Piece, Dragon Ball or Gundam, so it is not read.
+- **Matching:** about 47 boxes in `lib/asia/catalog.ts`, by set code or the set's own local name, with the printed language beside it (a Korean and a
+  Japanese box are two prices). Cartons, graded condition boxes, deluxe, sets, decks and other editions are refused (`lib/asia/match.ts`).
+- **Never converted**, so never ranked across two currencies or two printed languages. eBay and TCGplayer sit on top with a small Ad tag in the
+  reader's language, never "cheapest". TCGplayer is left off the Chinese pages: it does not ship to mainland China.
+- **Whole HTML documents from route handlers** (`lib/asia/render.ts`), not pages: the app has one root layout with lang="en", its header, pop-ups and
+  scripts. No script but page counting. One CDN copy a day (`CDN_PAGES`).
+- **Few on purpose:** a box with no local stock today is noindex, out of `/sitemap-asia.xml` and has no hreflang. Google alone is asked to wait until
+  its read of 24 January 2027 (`ASIA_IN_GOOGLE`, `lib/asia/paths.ts`); Baidu, Naver, Bing and the assistants may list them now. Yahoo Japan uses Google.
+- Set names we could not confirm in Chinese are shown in Japanese, never guessed.
+- Ops check "Asia shop prices". `tests/asia-pages.test.ts`.
 ## 2026-12-29 · The plan for being found: one report to quote, and doors open to Asia's readers (owner)
 
 "We need to completely redesign our SEO strategy around TCG prices, based on all of our learnings. Same with the AEO." In December 153 people came
@@ -4786,6 +4807,21 @@ TCGplayer's price whenever it was the cheapest. People reuse this file on their 
 - `/collection` and the profile read a new static `/collection-prices.json` with the prices our product pages show, so a member's total
   does not change. It is for our own pages: not open to other origins and not advertised.
 - The alert feed is unchanged. `tests/price-api.test.ts` checks every price in the file against a store's own listing.
+
+## 2026-12-29: Gundam by the case (owner: "we must do more and capture the market for Gundam")
+
+A sealed Gundam case sold from a set page's buy block. Cases were hard to find: no list of them on the game's page, and no page said what
+one box costs in a case. TCGplayer is often the cheapest seller, and few shops list cases.
+
+- **Every Gundam booster box case holds 12 boxes** (`GameLine.boxesPerCase`): GD01, GD02, GD03, GD05, GD06 and GD07 in shops' own listings (Flip Side
+  Gaming, Pastimes, Dave & Adam's, Baruz Card). `lib/case-boxes.ts` gives the count to booster box cases only, never a Deck Build Box, sleeved pack or deck
+  case. Another game gets a number only with a source that holds for every set.
+- `/games/gundam-card-game` has a block of cases, newest set first (`from=game_cases`); buy blocks and a box's page say the price of one box inside the case.
+- One guide, `gundam-booster-box-case-prices`: every set's case, per box, against its cheapest single box, from the day's prices. It says so when single
+  boxes are cheaper, which today is most sets. Not a template for other games: one guide, for a product people were seen to buy.
+- **Fixed for every game:** the buy block preferred a local shop even when TCGplayer was cheaper in the same currency (an Eternal Nexus case read $1,895 with
+  TCGplayer at $1,115). It now shows the cheaper one. Other currencies still show the local shop.
+- Read on 12 January and after Blazing Fist (29 January 2027): clicks with `from=game_cases` and `set_quickbuy`. `tests/case-boxes.test.ts`.
 
 ## 2026-12-29: the new-year guide, with blocks that move as you scroll (owner)
 
