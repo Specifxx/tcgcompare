@@ -158,10 +158,12 @@ export function homePage(lang: AsiaLang): Response {
 }
 
 /** /sitemap-asia.xml: every page with a shop price today, its twins beside it. lastmod is the day the shops were last read. */
+/** Every Japanese, Korean and Chinese page that exists today: the sitemap's list, and what IndexNow is told (scripts/indexnow-submit.ts). */
+export const asiaPages = () =>
+  ASIA_LANGS.flatMap((l) => ["/", ...gamesIn(l).map((g) => `/games/${g.slug}`), ...boxesIn(l).map((b) => `/card/${b.slug}`)].filter((en) => asiaHas(l, en)).map((en) => ({ l, en })));
 export function asiaSitemap(): string {
   const day = lastRead().slice(0, 10);
-  const urls = ASIA_LANGS.flatMap((l) => ["/", ...gamesIn(l).map((g) => `/games/${g.slug}`), ...boxesIn(l).map((b) => `/card/${b.slug}`)].filter((en) => asiaHas(l, en)).map((en) => ({ l, en })));
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">${urls
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">${asiaPages()
     .map(({ l, en }) => `<url><loc>${h(SITE_URL + asiaPath(l, en))}</loc>${day ? `<lastmod>${day}</lastmod>` : ""}${Object.entries(asiaLanguages(en)).map(([k, v]) => `<xhtml:link rel="alternate" hreflang="${k}" href="${h(SITE_URL + v)}"/>`).join("")}</url>`)
     .join("\n")}</urlset>\n`;
 }
