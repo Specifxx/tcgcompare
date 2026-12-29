@@ -41,10 +41,13 @@ test("without a plan the prepared boards read two rows, as before; savings, drop
   for (const b of movingBoards({ ...data(4), gold: readGold("US") })) assert.equal(b.free, ["movers", "vanishing-stock", "price-gaps"].includes(b.id) ? 2 : null, b.id);
 });
 
-test("the boards shift with the page's own scroll: no autoplay, never past an end, the visitor's choice wins", () => {
+test("the boards change calmly on one still stage: in place, one change at a time, none played on a fast flick (owner, 2026-12-29)", () => {
+  const stage = src("components/home/use-moving-stage.ts");
   assert.deepEqual([-1, 0, 0.2, 0.5, 0.99, 3].map((p) => boardAt(p, 6)), [0, 0, 1, 3, 5, 5]);
-  assert.doesNotMatch(boards, /setInterval|scrollIntoView|window\.scrollTo/);
-  assert.match(boards, /if \(taken\.current\) return;/);
-  assert.match(boards, /prefers-reduced-motion/);
+  assert.match(boards, /useMovingStage\(count, /);
+  assert.doesNotMatch(boards + stage, /setInterval|scrollIntoView|preventDefault\(\);\s*scroll/);
+  assert.match(stage, /const GAP_MS = 900;/, "a board stays long enough to be seen");
+  assert.match(stage, /set\(want\)/, "straight to the board the scroll rests on, never through the ones between");
+  assert.match(stage, /prefers-reduced-motion: reduce/, "plain tabs, nothing pinned");
   for (const re of [/role="tablist"/, /role="tab"/, /role="tabpanel"/, /aria-selected=/, /ArrowRight/, /ArrowLeft/]) assert.match(boards, re);
 });
