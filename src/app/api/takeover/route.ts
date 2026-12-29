@@ -16,10 +16,14 @@ export async function GET(req: Request) {
   const market: Market = (MARKETS as string[]).includes(asked) ? (asked as Market) : "US";
   const p = q.get("p");
   const s = q.get("s");
+  const l = q.get("l");
   const pool = takeoverPool(market, (o, id, from) => goHref(o, id, from), {
     product: p && SLUG.test(p) ? p : null,
     viewed: q.get("v") === "1",
     set: s && SLUG.test(s) ? s : null,
+    // The leaderboard (lib/leaderboard.ts) asks for the page's own game before the rest of the site.
+    game: q.get("g") === "1",
+    line: l && SLUG.test(l) ? l : null,
   });
   return NextResponse.json(pool, { headers: { "X-Robots-Tag": "noindex", "Cache-Control": "public, s-maxage=21600, stale-while-revalidate=86400" } });
 }

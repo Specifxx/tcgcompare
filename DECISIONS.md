@@ -4887,3 +4887,22 @@ dynamic visual way", and "some suggestions in the search bar for people to click
 - `ebayBoxSearchUrl`: eBay's sealed box category, new, Buy It Now, cheapest first from 60% of TCGplayer's price. Checked by eye on eBay: the old cheapest-first
   search opened on single packs. eBay sets "Shipping to" from the visitor's place, so no country is named.
 - No eBay price is shown: ours come from US sellers who post inside the US (lib/price-rows.ts). TCGplayer ships to Japan per its help pages, seller by seller; the page says so.
+
+## 2026-12-29 · The leaderboard ad, tested against none (lb1, owner)
+
+"Let's have a leaderboard ad to either eBay or TCGPlayer that's nicely designed and do some testing to see if it actually earns money on
+tcgprices and dexcompare"
+
+- One wide bar under the header, above the title of the shopping pages (`lib/leaderboard.ts` holds the list). Not on the home page, which has its
+  own ads, nor on a guide, a tool, Premium or an account page. A computer shows three products and a button; a phone shows one, and the whole
+  bar is its link.
+- Test `lb1`, 31 Dec 2026 to 13 Jan 2027: a third of visitors see none, a third eBay's, a third TCGplayer's. What decides is the paid clicks and
+  estimated earnings of the WHOLE visit, not the bar's own clicks, because an ad can take a click the price table would have had. A bar that does
+  not raise the visit's earnings is removed.
+- The bar's height is held before the first paint, only for visitors who get one, so nothing moves. It scrolls away with the page: not sticky, no
+  timer, nothing to close.
+- Products come from the page's own set, then its own game, then the most popular; never the product the page is about. TCGplayer's prices stay in
+  US$. An eBay price is shown only from a listing read in the last 26 hours on the visitor's own eBay, else the link is a search with no price.
+- The test kit now draws among three arms as well as two (`lib/xp.ts`), as DexCompare's does.
+- This replaces "no ad above the content" (2026-12-21) for this test only: on 28 December the owner asked for ads "at the very, very top".
+- `tests/leaderboard.test.ts`.

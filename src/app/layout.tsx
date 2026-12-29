@@ -1,4 +1,5 @@
 import { CLICK_BAR_SCRIPT } from "@/lib/click-bar";
+import { Leaderboard } from "@/components/Leaderboard";
 import { SiteSponsorAds } from "@/components/advertise/SiteSponsorAds";
 import { KEEP_PAGE_SCRIPT } from "@/lib/keep-page";
 import type { Metadata, Viewport } from "next";
@@ -145,8 +146,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           {SITE.priceAlerts && <SinceLastVisit wrap="page" />}
           <main id="main" className="relative min-h-[100svh] min-w-0 flex-1">
             <PhoneTcgProvider tiles={railTiles.tcgplayer}>
+              {/* The leaderboard test lb1 (owner, 2026-12-29; lib/leaderboard.ts): shopping pages, two visitors in three. */}
               {/* Phones: the TCGplayer strip at the top, in the first screen (owner, 2026-12-10; PhoneTcgAds.tsx PhoneTopAd). */}
-              <div className="page py-6"><PhoneTopAd allUrl={adSearch().tcgplayerUrl} />{children}<SiteBanner {...adSearch()} /></div>
+              <div className="page py-6"><PhoneTopAd allUrl={adSearch().tcgplayerUrl} /><Leaderboard tcgplayerUrl={adSearch().tcgplayerUrl} />{children}<SiteBanner {...adSearch()} /></div>
             </PhoneTcgProvider>
             {/* The side rails (owner, 2026-12-06): two labelled TCGplayer tiles on each side of a wide window, from 1440px. */}
             <GutterAds ads={railTiles} search={adSearch()} sides="both" />
