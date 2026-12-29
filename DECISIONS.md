@@ -4758,3 +4758,18 @@ Edgerunners: Burn Bright 30 June 2027, a placeholder (WeirdCo announced 2 April 
 - **`lib/set-releases.ts`** lists such sets by TCGplayer group id, with the publisher's day and its source; the import applies it, so every date label agrees.
 - The pre-order page's "When does it release?" answer says where the day comes from.
 - Only a day the publisher itself gives goes in. Never a shop's, a distributor's or a fan site's.
+
+## 2026-12-29: Gundam by the case (owner: "we must do more and capture the market for Gundam")
+
+A sealed Gundam case sold from a set page's buy block. Cases were hard to find: no list of them on the game's page, and no page said what
+one box costs in a case. TCGplayer is often the cheapest seller, and few shops list cases.
+
+- **Every Gundam booster box case holds 12 boxes** (`GameLine.boxesPerCase`): GD01, GD02, GD03, GD05, GD06 and GD07 in shops' own listings (Flip Side
+  Gaming, Pastimes, Dave & Adam's, Baruz Card). `lib/case-boxes.ts` gives the count to booster box cases only, never a Deck Build Box, sleeved pack or deck
+  case. Another game gets a number only with a source that holds for every set.
+- `/games/gundam-card-game` has a block of cases, newest set first (`from=game_cases`); buy blocks and a box's page say the price of one box inside the case.
+- One guide, `gundam-booster-box-case-prices`: every set's case, per box, against its cheapest single box, from the day's prices. It says so when single
+  boxes are cheaper, which today is most sets. Not a template for other games: one guide, for a product people were seen to buy.
+- **Fixed for every game:** the buy block preferred a local shop even when TCGplayer was cheaper in the same currency (an Eternal Nexus case read $1,895 with
+  TCGplayer at $1,115). It now shows the cheaper one. Other currencies still show the local shop.
+- Read on 12 January and after Blazing Fist (29 January 2027): clicks with `from=game_cases` and `set_quickbuy`. `tests/case-boxes.test.ts`.

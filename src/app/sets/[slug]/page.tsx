@@ -36,6 +36,7 @@ import { InlineAds } from "@/components/InlineAds";
 import { adSearch, cardAds } from "@/lib/card-ads";
 import { sealedSets } from "@/lib/hubs";
 import { Fold, Folds } from "@/components/Fold";
+import { boxesInCase } from "@/lib/case-boxes";
 import { packOfBox } from "@/lib/packs";
 import { ShareButton } from "@/components/ShareButton";
 
@@ -143,7 +144,7 @@ export default function SetPage({ params }: { params: { slug: string } }) {
         title={isPreorder(s) ? `Pre-order ${setPhrase(s)}` : `Buy ${s.name} booster boxes and sealed`}
         items={sealed.slice(0, 6).map((p) => {
           const pk = packOfBox(p, sealed);
-          return { id: p.id, slug: p.slug, name: shortName(p.name), image: imageAt(p.image, "200w"), best: productOffers(summaryOf(p.id).best, isPreorder(releaseSetOf(p) ?? s)), stores: summaryOf(p.id).listedSources, pack: pk ? { slug: pk.slug, best: productOffers(summaryOf(pk.id).best, isPreorder(s)) } : null };
+          return { id: p.id, slug: p.slug, name: shortName(p.name), image: imageAt(p.image, "200w"), best: productOffers(summaryOf(p.id).best, isPreorder(releaseSetOf(p) ?? s)), stores: summaryOf(p.id).listedSources, boxes: boxesInCase(p, line), pack: pk ? { slug: pk.slug, best: productOffers(summaryOf(pk.id).best, isPreorder(s)) } : null };
         })}
       />
       {facts.length > 0 && (

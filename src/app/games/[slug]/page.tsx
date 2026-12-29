@@ -25,6 +25,12 @@ import { money, shortDate } from "@/lib/format";
 import { imageAt } from "@/lib/image";
 import { TileGrid } from "@/components/ProductTile";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
+import { SealedQuickBuy, type QuickBuyItem } from "@/components/SealedQuickBuy";
+import { boxesInCase } from "@/lib/case-boxes";
+import { shortName } from "@/lib/names";
+import { productOffers } from "@/lib/product-page";
+import { isPreorder } from "@/lib/preorders";
+import { releaseSetOf, summaryOf } from "@/lib/data";
 import { JsonLd } from "@/components/JsonLd";
 
 /** RiftCompare's giveaway closes 14 Dec 2026, 23:59 Sydney (its lib/giveaway.ts). */
@@ -52,6 +58,7 @@ export function generateMetadata({ params }: { params: { slug: string } }): Meta
 
 /** The set tiles shown before "Show all": two rows on a desktop. */
 const FIRST_SETS = 12;
+const CASES_SHOWN = 8;
 
 export default function GamePage({ params }: { params: { slug: string } }) {
   const line = lineBySlug(params.slug);
@@ -102,6 +109,9 @@ export default function GamePage({ params }: { params: { slug: string } }) {
           <TileGrid items={v.boxes.slice(0, 6)} strip />
         </section>
       )}
+
+      {/* Cases (2026-12-29): a game's dearest orders are whole cases, and they sat behind a set page. Newest set first, with the price a box. */}
+      <SealedQuickBuy title={`${line.name} booster box cases`} from="game_cases" items={caseItems(line)} />
 
       {v.decks.length > 0 && (
         <section>
@@ -155,6 +165,19 @@ export default function GamePage({ params }: { params: { slug: string } }) {
       <AdBanners {...adSearch(null, { line: line.id })} page="game" />
     </div>
   );
+}
+
+/** The booster box cases someone can order today, newest set first; only for a game whose cases all hold a known number of boxes. */
+function caseItems(line: NonNullable<ReturnType<typeof lineBySlug>>): QuickBuyItem[] {
+  if (!line.boxesPerCase) return [];
+  return gameSealed(line)
+    .map((p) => ({ p, set: releaseSetOf(p), boxes: boxesInCase(p, line) }))
+    .filter((x) => x.boxes && x.set)
+    .map(({ p, set, boxes }) => ({ id: p.id, slug: p.slug, name: shortName(p.name), image: imageAt(p.image, "200w"), best: productOffers(summaryOf(p.id).best, isPreorder(set!)), stores: summaryOf(p.id).listedSources, boxes, day: set!.releasedOn ?? "" }))
+    .filter((x) => x.best.length > 0)
+    .sort((a, b) => b.day.localeCompare(a.day))
+    .slice(0, CASES_SHOWN)
+    .map(({ day: _day, ...item }) => item);
 }
 
 // The quick answers' inputs from today's data (lib/game-answers.ts): every sealed product's offers, counted per store.

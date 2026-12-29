@@ -62,6 +62,7 @@ import { productDescription, productStoreQuote } from "@/lib/hub-snippet";
 import { byMarket, dayOf, productAnswer } from "@/lib/answer-lines";
 import { AnswerLine } from "@/components/AnswerLine";
 import { caseFor } from "@/lib/case-link";
+import { boxesInCase, perBoxCents } from "@/lib/case-boxes";
 import { CaseLine } from "@/components/CaseLine";
 import { sealedTier } from "@/lib/sealed-rank";
 import { RememberSealed } from "@/components/ReturnCard";
@@ -134,6 +135,7 @@ export default function CardPage({ params }: { params: { slug: string } }) {
   // The same set's case (lib/case-link.ts, 2026-12-17): a box, ETB or bundle page links its case when one is priced or in stock.
   const sameSetCase = p.kind === "sealed" ? caseFor(p, productsInSet(p.setId), (id) => (refCents(id) ?? 0) > 0 || summaryOf(id).inStockSources > 0) : null;
   const caseCents = sameSetCase ? refCents(sameSetCase.id) : null;
+  const caseBoxes = sameSetCase ? boxesInCase(sameSetCase, lineOfSet(set)) : null;
   const siblings = byValue(productsInSet(p.setId).filter((x) => x.kind === p.kind));
   const related = relatedPicks(
     siblings,
@@ -266,7 +268,7 @@ export default function CardPage({ params }: { params: { slug: string } }) {
             </div>
             <PriceTable ebayQuery={ebayQuery} tcgUrl={p.tcgUrl || undefined} {...shipped} fx={m?.fx ?? { USD: 1 }} productId={p.id} page="card" amazon={amazon} image={p.image ? imageAt(p.image, "200w") : null} product={`${name}${p.number ? ` ${p.number}` : ""}`} checked={checked} />
               {sameSetCase && sealedTier(p.sealedType ?? "") === 1 && (
-                <CaseLine input={{ box: { priceCents: ref ?? null }, kase: { id: sameSetCase.id, name: sameSetCase.name, tcgUrl: sameSetCase.tcgUrl, priceCents: caseCents ?? null } }} />
+                <CaseLine input={{ box: { priceCents: ref ?? null }, kase: { id: sameSetCase.id, name: sameSetCase.name, tcgUrl: sameSetCase.tcgUrl, priceCents: caseCents ?? null, boxes: caseBoxes } }} />
               )}
               {options.length > 0 && <SetOption options={options} />}
               {sameSetCase && (
@@ -276,7 +278,7 @@ export default function CardPage({ params }: { params: { slug: string } }) {
                     <span className="block text-xs text-muted">Buying several? Compare the sealed case</span>
                     <span className="font-semibold underline underline-offset-2">{shortName(sameSetCase.name)}</span>
                   </span>
-                  <span className="tabular-nums">{caseCents ? <>{marketPrice(caseCents)} <span className="text-xs text-muted">TCGplayer market</span></> : "Compare prices"} →</span>
+                  <span className="tabular-nums">{caseCents ? <>{marketPrice(caseCents)} <span className="text-xs text-muted">TCGplayer market{caseBoxes ? ` · ${marketPrice(perBoxCents(caseCents, caseBoxes))} a box, ${caseBoxes} boxes` : ""}</span></> : "Compare prices"} →</span>
                 </Link>
               )}
             {/* Fiverr usability review, 2026-11-25: "is this looking at all the pricing, or only the sites you get a commission from?" */}

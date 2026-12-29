@@ -81,6 +81,9 @@ export interface GameLine {
    *  directory the covering sister does NOT list, in the slots the uncovered games leave (crawl-run.ts runProbe). A
    *  store the sister lists is never read for it, and a sister's own row for a product and store always wins. */
   gapCrawl?: boolean;
+  /** Booster boxes in every sealed booster box case of this game (lib/case-boxes.ts), only where shops say the same number for each set.
+   *  Turns on the game page's "by the case" block and the price per box. Left out, no count is shown unless the title states one. */
+  boxesPerCase?: number;
   /** Games whose collections a shop also files this game's products under (2026-11-20: a shop's "Dragon Ball Super"
    *  collection, claimed by DBS Masters, holds Fusion World boxes too). A listing read there for that game is taken
    *  for THIS game only by its own TCGplayer id (pickId, every check unchanged), and only at a store this game's

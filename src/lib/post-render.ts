@@ -10,6 +10,7 @@
 //   {{study:boxes}} / {{study:beat}} / {{study:boxbuy}}   per-game tables (lib/game-study.ts); {{fact:KEY}} one figure from them
 //   {{study:blackfriday}} / {{study:blackfridayboxes}} / {{bf:US}}   now against Black Friday weekend (lib/black-friday-check.ts)
 //   {{boxanswer:GAME,GAME}}  one sentence: the newest booster box's price in each of those games (lib/game-study.ts)
+//   {{study:cases:GAME}} / {{caseanswer:GAME}}   sealed cases per box against the cheapest single box (lib/game-study.ts)
 //   {{attrstats:FACET}}      per value of an attribute hub (SITE.cardHubs): cards, median, $10+, most valuable
 import { byValue, priceOf, productById, products, productsInSet, refCents, setById, summaryOf } from "./data";
 import { money, pct } from "./format";
@@ -18,7 +19,7 @@ import { escapeHtml } from "./html";
 import { sourceNameServer } from "./sources";
 import type { Product } from "./site-types";
 import { facetStats } from "./hubs";
-import { beatTable, boxAnswerToday, boxBuyTable, boxTable, fact, productFigure, setBoxTable, variantTable } from "./game-study";
+import { beatTable, boxAnswerToday, boxBuyTable, boxTable, caseAnswer, caseTable, fact, productFigure, setBoxTable, variantTable } from "./game-study";
 import { buyTable } from "./buy-guide";
 import { blackFridayBoxes, blackFridayFact, blackFridayTable } from "./black-friday-check";
 
@@ -56,6 +57,8 @@ export function renderPost(html: string): string {
     .replace(/\{\{study:boxbuy\}\}/g, () => boxBuyTable())
     .replace(/\{\{study:buy:([a-z0-9]+)\}\}/g, (_, g) => buyTable(g))
     .replace(/\{\{study:setboxes:([a-z0-9]+)\}\}/g, (_, g) => setBoxTable(g))
+    .replace(/\{\{study:cases:([a-z0-9]+)\}\}/g, (_, g) => caseTable(g))
+    .replace(/\{\{caseanswer:([a-z0-9]+)\}\}/g, (_, g) => caseAnswer(g))
     .replace(/\{\{study:variant:([a-z0-9]+):([A-Za-z]+)\}\}/g, (_, g, w) => variantTable(g, w))
     .replace(/\{\{ratio:(\d+):(\d+)\}\}/g, (_, a, b) => {
       const x = refCents(Number(a)), y = refCents(Number(b));
