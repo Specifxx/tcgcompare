@@ -54,7 +54,7 @@ export const newTcgReleasesJanuary2027: Post = {
 <li><strong>Count shipping.</strong> Every price here is the item price before shipping.</li>
 <li>Not sure a store's price is fair? Paste its link into <a href="/tools/is-this-a-good-price">Is this a good price?</a></li>
 </ul>
-<p>Every upcoming release in every game we cover is on the <a href="/preorders">pre-orders page</a>. For what a box usually costs in each game, see <a href="/blog/how-much-does-a-booster-box-cost">How much does a booster box cost?</a></p>
+<p>Every upcoming release in every game we cover is on the <a href="/preorders">pre-orders page</a>. For what a box usually costs in each game, see <a href="/blog/how-much-does-a-booster-box-cost">How much does a booster box cost?</a> Two games start from nothing in 2027: <a href="/blog/new-trading-card-games-2027">Hellbreak and Naruto</a>.</p>
 `,
   faq: [
     { q: "What TCG sets release in January 2027?", a: "By TCGplayer's listed dates: Fusion World's Story Booster 02 on 15 January, Digimon's Malevolent VII, Union Arena's Gurren Lagann and Fusion World's Starter Decks 13 and 14 on 22 January, and hololive's Bouncer Bound and Palworld's Eternal Ascent on 29 January." },

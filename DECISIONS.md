@@ -4823,6 +4823,17 @@ one box costs in a case. TCGplayer is often the cheapest seller, and few shops l
   TCGplayer at $1,115). It now shows the cheaper one. Other currencies still show the local shop.
 - Read on 12 January and after Blazing Fist (29 January 2027): clicks with `from=game_cases` and `set_quickbuy`. `tests/case-boxes.test.ts`.
 
+## 2026-12-29: the new-year guide, with blocks that move as you scroll (owner)
+
+Bill asked for new-year guides on every site, "really cool, dynamic, like have some scroll animations on the actual blog posts". Ours is
+`/blog/new-trading-card-games-2027`: which games start in 2027, and what the first booster box of eight recent games costs today against each
+game's newest box (our own daily record). It names its sources and makes no forecast. It does not repeat the price report's tables.
+
+- **`lib/story.ts` + `styles/story.css`**: a photo shelf, figures, a timeline and bars, as plain HTML with CSS scroll timelines. No script. Every
+  word and number is in the page and readable with motion off; only transform and (on a computer) blur move, and reduced motion turns it off.
+- The stylesheet is imported by `blog/[slug]/layout.tsx`, because the tests render the page itself. A post with story blocks clips sideways overflow
+  instead of scrolling it: a scroll box would hold the animations still.
+
 ## 2026-12-29: Telling search engines and assistants about the Japanese, Korean and Chinese pages
 
 `/sitemap-asia.xml` is named in robots.txt, never in `/sitemap.xml` (Google's short list). IndexNow, which Bing, Naver and Yandex read, gets the
