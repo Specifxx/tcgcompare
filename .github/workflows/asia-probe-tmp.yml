@@ -1,0 +1,20 @@
+name: Asia probe (one-off, never merged)
+on:
+  push:
+    branches: [claude/project-thread-a5n4mh]
+    paths: ["scripts/tmp/**"]
+permissions:
+  contents: write
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20, cache: npm }
+      - run: npm ci
+      - run: ASIA_FORCE=1 ASIA_VERBOSE=1 npx tsx scripts/asia-import.ts 2>&1 | tee tmp-fix/import.log
+      - run: |
+          git config user.name github-actions; git config user.email github-actions@github.com
+          git add -f tmp-fix data/public/asia.json; git commit -qm "tmp fixtures"; git push origin HEAD:refs/heads/claude/project-thread-a5n4mh
