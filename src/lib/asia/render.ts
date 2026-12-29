@@ -1,10 +1,10 @@
-import { ebaySearchUrl, goHref } from "@/lib/affiliate";
+import { ebayBoxSearchUrl, ebaySearchUrl, goHref } from "@/lib/affiliate";
 import { productBySlug } from "@/lib/data";
 import { escapeHtml as h } from "@/lib/html";
 import { SITE_URL } from "@/lib/site";
 import { shortName } from "@/lib/names";
 import { ASIA_LANGS, CN_BOXES, asiaBox, asiaGame, ASIA_BOXES, ASIA_GAMES, type AsiaBox, type AsiaLang } from "./catalog";
-import { boxesIn, cnRows, gamesIn, groupsFor, lastRead, photoOf, tcgplayerOf, type Group, type ShopPrice } from "./data";
+import { boxesIn, cnRows, englishBoxes, gamesIn, groupsFor, lastRead, photoOf, tcgplayerOf, type Group, type ShopPrice } from "./data";
 import { ASIA_IN_GOOGLE, HREFLANG, asiaHas, asiaLanguages, asiaPath } from "./paths";
 import { ASIA_CSS } from "./css";
 import { WORDS, asiaMoney } from "./words";
@@ -38,13 +38,46 @@ const faq = (lang: AsiaLang) => `<section><h2>${h(WORDS[lang].faq)}</h2><div cla
 const crumbs = (items: [string, string | null][]) => `<nav class="bc">${items.map(([t, u]) => (u ? `<a href="${h(u)}">${h(t)}</a>` : `<span>${h(t)}</span>`)).join("<i>/</i>")}</nav>`;
 const crumbLd = (items: [string, string][]) => ({ "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: items.map(([name, u], i) => ({ "@type": "ListItem", position: i + 1, name, item: SITE_URL + u })) });
 
-function tile(b: AsiaBox, lang: AsiaLang): string {
+/** The eBay search for a box. In Japanese it asks for the printed language TCGplayer's row is about, from 60% of that price up. */
+function ebayFor(b: AsiaBox, lang: AsiaLang): { url: string; sub: string } {
+  const w = WORDS[lang];
+  const game = { op: "one piece", fw: "dragon ball fusion world", gun: "gundam card game", pkj: "pokemon" }[b.line];
+  const en = shortName(productBySlug(b.slug)!.name);
+  const t = tcgplayerOf(b);
+  if (lang === "ja" && t) return { url: ebayBoxSearchUrl(b.line === "pkj" ? `pokemon japanese ${en}` : `${game} english booster box ${b.code}`, t.cents && t.cents * 0.6), sub: w.ebayEd!(w.edition[t.edition]) };
+  return { url: ebaySearchUrl(b.line === "pkj" ? `pokemon japanese ${en} ${b.code}` : `${game} japanese booster box ${b.code}`, "US"), sub: w.ebaySub };
+}
+
+const paidLink = (o: { url: string; source: string }, lang: AsiaLang, pid: number, page: string, inner: string, cls = "") =>
+  `<a${cls ? ` class="${cls}"` : ""} rel="sponsored nofollow noopener" target="_blank" href="${h(goHref({ ...o, market: MARKET[lang] }, pid, page))}">${inner}</a>`;
+
+/** Japanese pages: eBay and TCGplayer under every box, beside the shops' price (owner, 2026-12-29: "focus on ebay and tcgplayer for japan"). */
+function abroad(b: AsiaBox, lang: AsiaLang, page: string): string {
+  const w = WORDS[lang];
+  const t = tcgplayerOf(b);
+  if (lang !== "ja" || !t) return "";
+  return `<p class="by"><small><i class="ad">${h(w.ad)}</i> ${h(`${w.abroad}・${w.edition[t.edition]}`)}</small>${paidLink({ url: ebayFor(b, lang).url, source: "ebay" }, lang, t.id, page, `eBay<span>${h(w.checkPrice)}</span>`)}${paidLink({ url: t.url, source: "tcgplayer" }, lang, t.id, page, `TCGplayer<span>${h(t.cents ? asiaMoney(lang, t.cents, "USD") : w.checkPrice)}</span>`)}</p>`;
+}
+
+const abroadNote = (lang: AsiaLang) => (WORDS[lang].abroadNote ? `<p class="note">${h(WORDS[lang].abroadNote!)}</p>` : "");
+
+/** English Pokémon boxes, which shops in Japan rarely stock: TCGplayer's price and eBay, a row each. */
+function englishTable(lang: AsiaLang, page: string): string {
+  const w = WORDS[lang];
+  const list = w.enTitle ? englishBoxes() : [];
+  if (list.length < 3) return "";
+  return `<section><h2>${h(w.enTitle!)}</h2><p class="lead">${h(w.enLead!)}</p><table class="en"><tbody>${list
+    .map(({ p, cents }) => `<tr><td><a href="/card/${h(p.slug)}" hreflang="en" lang="en"><b>${h(shortName(p.name))}</b></a><small><i class="ad">${h(w.ad)}</i> ${h(w.edition.en)}</small></td><td class="p"><b>${h(asiaMoney(lang, cents, "USD"))}</b><span class="mk">TCGplayer ${h(w.marketPrice)}</span></td><td class="g">${paidLink({ url: ebayBoxSearchUrl(`pokemon english ${shortName(p.name)}`, cents * 0.6), source: "ebay" }, lang, p.id, page, "eBay", "btn")}${paidLink({ url: p.tcgUrl!, source: "tcgplayer" }, lang, p.id, page, "TCGplayer", "btn")}</td></tr>`)
+    .join("")}</tbody></table></section>`;
+}
+
+function tile(b: AsiaBox, lang: AsiaLang, page = `${lang}-tile`): string {
   const w = WORDS[lang];
   const gs = groupsFor(b.slug, lang).filter((g) => g.live.length);
   const ph = photoOf(b, groupsFor(b.slug, lang));
   const lines = gs.slice(0, 2).map((g) => `<span class="pr">${gs.length > 1 && lang === "ko" ? `<small>${h(w.edition[g.edition])}</small>` : ""}<b>${h(asiaMoney(lang, cheapest(g)!.price, g.currency))}</b></span>`).join("");
   const shops = new Set(gs.flatMap((g) => g.live.map((r) => r.shop))).size;
-  return `<a class="t" href="${asiaPath(lang, `/card/${b.slug}`)}"><span class="pl">${img(ph.src, ph.fallback, `${w.boxName(b)} ${b.code}`, 200)}</span><span class="nm">${h(w.boxName(b))} ${h(w.box)}</span><span class="cd">${h(b.code)}</span>${lines}<span class="mu">${h(w.shopsN(shops))}</span></a>`;
+  return `<div class="tc"><a class="t" href="${asiaPath(lang, `/card/${b.slug}`)}"><span class="pl">${img(ph.src, ph.fallback, `${w.boxName(b)} ${b.code}`, 200)}</span><span class="nm">${h(w.boxName(b))} ${h(w.box)}</span><span class="cd">${h(b.code)}</span>${lines}<span class="mu">${h(w.shopsN(shops))}</span></a>${abroad(b, lang, page)}</div>`;
 }
 
 /** The sentence every page opens with: box, price, shop, country and day. */
@@ -76,11 +109,10 @@ function rowsHtml(b: AsiaBox, lang: AsiaLang, g: Group, pid: number, page: strin
 
 function paidRows(b: AsiaBox, lang: AsiaLang, pid: number, page: string): string {
   const w = WORDS[lang];
-  const en = shortName(productBySlug(b.slug)!.name);
-  const q = b.line === "pkj" ? `pokemon japanese ${en} ${b.code}` : `${{ op: "one piece", fw: "dragon ball fusion world", gun: "gundam card game", pkj: "" }[b.line]} japanese booster box ${b.code}`;
+  const eb = ebayFor(b, lang);
   const row = (name: string, sub: string, price: string, url: string, source: string) =>
     `<tr><td><b>${name}</b><small><i class="ad">${h(w.ad)}</i> ${h(sub)}</small></td><td class="p">${price}</td><td class="g"><a class="btn" rel="sponsored nofollow noopener" target="_blank" href="${h(goHref({ url, source, market: MARKET[lang] }, pid, page))}">${h(w.see)}</a></td></tr>`;
-  let out = row("eBay", w.ebaySub, `<span class="mu">${h(w.checkPrice)}</span>`, ebaySearchUrl(q, "US"), "ebay");
+  let out = row("eBay", eb.sub, `<span class="mu">${h(w.checkPrice)}</span>`, eb.url, "ebay");
   // TCGplayer does not ship to mainland China, so Chinese readers are not sent there.
   const t = lang === "zh" ? null : tcgplayerOf(b);
   if (t) out += row("TCGplayer", w.tcgSub(w.edition[t.edition]), t.cents ? `<b>${h(asiaMoney(lang, t.cents, "USD"))}</b><span class="mk">${h(w.marketPrice)}</span>` : `<span class="mu">${h(w.checkPrice)}</span>`, t.url, "tcgplayer");
@@ -112,7 +144,7 @@ export function cardPage(lang: AsiaLang, slug: string): Response | null {
   if (main)
     ld.push({ "@context": "https://schema.org", "@type": "Product", name: `${name} ${w.box} (${b.code})`, inLanguage: w.html, ...(ph.src ? { image: ph.src } : {}), category: game[lang], offers: { "@type": "AggregateOffer", priceCurrency: main.currency, lowPrice: ["JPY", "KRW"].includes(main.currency) ? main.live[0].price : main.live[0].price / 100, highPrice: ["JPY", "KRW"].includes(main.currency) ? main.live.at(-1)!.price : main.live.at(-1)!.price / 100, offerCount: main.live.length, availability: "https://schema.org/InStock" } });
   const body = `${crumbs([[w.home, `/${lang}`], [game[lang], gameHref], [name, null]])}
-<div class="pd"><div class="ph">${img(ph.src, ph.fallback, `${name} ${w.box}`, 360, true)}</div><div><h1>${h(w.cardH1(name))}</h1><p class="lead">${h(lead)}</p>${tables}<p class="note">${h(w.shipNote)}</p></div></div>
+<div class="pd"><div class="ph">${img(ph.src, ph.fallback, `${name} ${w.box}`, 360, true)}</div><div><h1>${h(w.cardH1(name))}</h1><p class="lead">${h(lead)}</p>${tables}<p class="note">${h(w.shipNote)}</p>${abroadNote(lang)}</div></div>
 <section><h2>${h(w.facts)}</h2><dl>${facts.map(([k, v]) => `<div><dt>${h(k)}</dt><dd>${h(v)}</dd></div>`).join("")}</dl></section>
 <a class="ww" href="/card/${h(slug)}" hreflang="en"><b>${h(w.worldPrices)}</b><span>${h(w.worldPricesSub)}</span></a>
 ${others.length ? `<section><h2>${h(w.otherBoxes(game[lang]))}</h2><div class="gr">${others.map((x) => tile(x, lang)).join("")}</div><p><a class="all" href="${h(gameHref)}">${h(w.allOf(game[lang]))}</a></p></section>` : ""}`;
@@ -127,7 +159,7 @@ export function gamePage(lang: AsiaLang, slug: string): Response | null {
   const none = ASIA_BOXES.filter((b) => b.line === game.line && !live.includes(b) && productBySlug(b.slug));
   const first = live[0];
   const body = `${crumbs([[w.home, `/${lang}`], [game[lang], null]])}<h1>${h(w.gameH1(game[lang]))}</h1><p class="lead">${h(first ? leadOf(first, lang, groupsFor(first.slug, lang)) : w.gameDesc(game[lang], 0))}</p>
-${live.length ? `<div class="gr">${live.map((b) => tile(b, lang)).join("")}</div>` : ""}<p class="note">${h(w.shipNote)}</p>
+${live.length ? `<div class="gr">${live.map((b) => tile(b, lang, `${lang}-game`)).join("")}</div>` : ""}<p class="note">${h(w.shipNote)}</p>${abroadNote(lang)}${game.line === "pkj" ? englishTable(lang, `${lang}-game-en`) : ""}
 ${none.length ? `<section><h2>${h(w.soldOutBoxes)}</h2><p class="ch">${none.map((b) => `<a href="${asiaPath(lang, `/card/${b.slug}`)}">${h(w.boxName(b))}<small>${h(b.code)}</small></a>`).join("")}</p></section>` : ""}
 <a class="ww" href="/games/${slug}" hreflang="en"><b>${h(w.worldPrices)}</b><span>${h(w.worldPricesSub)}</span></a>${faq(lang)}`;
   return doc(lang, `/games/${slug}`, { title: w.gameTitle(game[lang]), desc: w.gameDesc(game[lang], live.length), body, listed: live.length > 0, ld: [crumbLd([[w.home, `/${lang}`], [game[lang], asiaPath(lang, `/games/${slug}`)]])], image: first ? photoOf(first, groupsFor(first.slug, lang)).src : null });
@@ -150,10 +182,10 @@ export function homePage(lang: AsiaLang): Response {
   const sections = games
     .map((g) => {
       const list = boxesIn(lang, g.line);
-      return `<section><h2><a href="${asiaPath(lang, `/games/${g.slug}`)}">${h(g[lang])}</a></h2><div class="gr">${list.slice(0, 10).map((b) => tile(b, lang)).join("")}</div>${list.length > 10 ? `<p><a class="all" href="${asiaPath(lang, `/games/${g.slug}`)}">${h(w.allOf(g[lang]))}</a></p>` : ""}</section>`;
+      return `<section><h2><a href="${asiaPath(lang, `/games/${g.slug}`)}">${h(g[lang])}</a></h2><div class="gr">${list.slice(0, 10).map((b) => tile(b, lang, `${lang}-home`)).join("")}</div>${list.length > 10 ? `<p><a class="all" href="${asiaPath(lang, `/games/${g.slug}`)}">${h(w.allOf(g[lang]))}</a></p>` : ""}</section>${g.line === "pkj" ? englishTable(lang, `${lang}-home-en`) : ""}`;
     })
     .join("");
-  const body = `<h1>${h(w.homeH1)}</h1><p class="lead">${h(w.leadHome({ day: dayOf(lang, lastRead()), boxes: all.length, shops }))}${all[0] ? `${lang === "ko" ? " " : ""}${h(leadOf(all[0], lang, groupsFor(all[0].slug, lang).slice(0, 1)))}` : ""}</p>${games.length > 1 ? `<p class="ch">${games.map((g) => `<a href="${asiaPath(lang, `/games/${g.slug}`)}">${h(g[lang])}</a>`).join("")}</p>` : ""}${sections}${lang === "zh" ? cnTable() : ""}<p class="note">${h(w.shipNote)}</p><a class="ww" href="/" hreflang="en"><b>${h(w.worldPrices)}</b><span>${h(w.worldPricesSub)}</span></a>${faq(lang)}`;
+  const body = `<h1>${h(w.homeH1)}</h1><p class="lead">${h(w.leadHome({ day: dayOf(lang, lastRead()), boxes: all.length, shops }))}${all[0] ? `${lang === "ko" ? " " : ""}${h(leadOf(all[0], lang, groupsFor(all[0].slug, lang).slice(0, 1)))}` : ""}</p>${games.length > 1 ? `<p class="ch">${games.map((g) => `<a href="${asiaPath(lang, `/games/${g.slug}`)}">${h(g[lang])}</a>`).join("")}</p>` : ""}${sections}${lang === "zh" ? cnTable() : ""}<p class="note">${h(w.shipNote)}</p>${abroadNote(lang)}<a class="ww" href="/" hreflang="en"><b>${h(w.worldPrices)}</b><span>${h(w.worldPricesSub)}</span></a>${faq(lang)}`;
   return doc(lang, "/", { title: w.homeTitle, desc: w.homeDesc, body, listed: all.length > 0, ld: [{ "@context": "https://schema.org", "@type": "WebSite", name: "TCG Prices", url: `${SITE_URL}/${lang}`, inLanguage: w.html }], image: all[0] ? photoOf(all[0], groupsFor(all[0].slug, lang)).src : null });
 }
 

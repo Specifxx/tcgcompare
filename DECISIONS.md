@@ -4870,3 +4870,12 @@ dynamic visual way", and "some suggestions in the search bar for people to click
   opens. It never sends the search. On a phone the box is not focused, because the keyboard would cover the list.
 - Counted as `home_moving` `story:step:N`, `story:open` and `story:try:N`. The shared files are the same on every site; `story-site.tsx` and
   `HomeStory.tsx` are each site's own. `tests/price-story.test.ts`.
+
+## 2026-12-29: Japanese pages: eBay and TCGplayer under every box (owner: "skip [Amazon Japan] for now and focus on ebay and tcgplayer for japan")
+
+- `/ja` home, game and product pages draw an eBay and a TCGplayer link, labelled 広告, under every box tile, beside the shops' yen price. A table of the six
+  newest English Pokémon boxes (`englishBoxes`) follows the Pokémon boxes. Korean and Chinese pages are unchanged.
+- The two always speak of the same printed language: Japanese for Pokémon Japan, English for One Piece, Fusion World and Gundam (TCGplayer sells the English box).
+- `ebayBoxSearchUrl`: eBay's sealed box category, new, Buy It Now, cheapest first from 60% of TCGplayer's price. Checked by eye on eBay: the old cheapest-first
+  search opened on single packs. eBay sets "Shipping to" from the visitor's place, so no country is named.
+- No eBay price is shown: ours come from US sellers who post inside the US (lib/price-rows.ts). TCGplayer ships to Japan per its help pages, seller by seller; the page says so.
