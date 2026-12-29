@@ -6876,7 +6876,7 @@
   {
    "d": "2026-12-29",
    "all": {
-    "n": 3397,
+    "n": 3394,
     "median": 4999,
     "level": 100
    },
@@ -6913,7 +6913,7 @@
     },
     "disney-lorcana": {
      "n": 107,
-     "median": 2899,
+     "median": 2853,
      "level": 100
     },
     "dragon-ball-super-fusion-world": {
@@ -6962,13 +6962,13 @@
      "level": 100
     },
     "magic-the-gathering": {
-     "n": 1177,
+     "n": 1176,
      "median": 6500,
      "level": 100
     },
     "one-piece": {
-     "n": 115,
-     "median": 4000,
+     "n": 114,
+     "median": 4150,
      "level": 100
     },
     "palworld": {
@@ -6977,8 +6977,8 @@
      "level": 100
     },
     "pokemon": {
-     "n": 685,
-     "median": 5395,
+     "n": 684,
+     "median": 5435,
      "level": 100
     },
     "pokemon-japan": {
