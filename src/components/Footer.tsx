@@ -100,6 +100,17 @@ export function Footer() {
               Our other price comparison sites →
             </Link>
           </p>
+          {/* This site's own Japanese, Korean and Chinese pages (lib/asia, 2026-12-29): plain links, never a redirect. */}
+          <p className="mt-3 text-xs text-muted">
+            {([["/ja", "ja", "日本語"], ["/ko", "ko", "한국어"], ["/zh", "zh-Hans", "简体中文"]] as const).map(([href, lang, name], i) => (
+              <span key={href}>
+                {i > 0 && " · "}
+                <a href={href} lang={lang} hrefLang={lang} className="underline decoration-line underline-offset-2 hover:decoration-ink">
+                  {name}
+                </a>
+              </span>
+            ))}
+          </p>
         </div>
         <div className="grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-3">
           {cols.map((c) => (

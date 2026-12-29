@@ -1,3 +1,4 @@
+import { asiaAlternates } from "@/lib/asia/paths";
 import { SetOption } from "@/components/SetOption";
 import { setOptions } from "@/lib/set-option";
 import type { Metadata } from "next";
@@ -92,7 +93,7 @@ export function generateMetadata({ params }: { params: { slug: string } }): Meta
   return {
     title: { absolute: title },
     description,
-    alternates: { canonical: `/card/${p.slug}` },
+    alternates: { canonical: `/card/${p.slug}`, ...asiaAlternates(`/card/${p.slug}`) },
     // Pack inserts (worth cents, DECISIONS.md 2026-10-28) and cards with no
     // price and no listing at all (lib/indexing.ts) stay out of the index; a sister site's game stays out of Google's alone.
     ...robotsFor(productListing(p, indexSignals(p), set)),
