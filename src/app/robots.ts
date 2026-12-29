@@ -51,7 +51,8 @@ export default function robots(): MetadataRoute.Robots {
       { userAgent: BLOCKED_BOTS, disallow: "/" },
     ],
     // The singles (tcgprices.app/singles, owner 2026-12-01) keep their own sitemap index, served here since 2026-12-08.
-    sitemap: [`${SITE_URL}/sitemap.xml`, `${SITE_URL}/sitemap-index.xml`, `${SITE_URL}/singles/sitemap.xml`],
+    // The Japanese, Korean and Chinese pages have theirs too (2026-12-29): not in /sitemap.xml, which is Google's short list.
+    sitemap: [`${SITE_URL}/sitemap.xml`, `${SITE_URL}/sitemap-index.xml`, `${SITE_URL}/singles/sitemap.xml`, `${SITE_URL}/sitemap-asia.xml`],
     host: SITE_URL,
   };
 }

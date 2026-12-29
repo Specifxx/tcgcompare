@@ -9,6 +9,9 @@ import { ASIA_BOXES } from "../src/lib/asia/catalog";
 import { ASIA_SHOPS } from "../src/lib/asia/shops";
 import { asiaAlternates } from "../src/lib/asia/paths";
 import { asiaVerdict } from "../src/lib/asia/verdict";
+import { pages as indexNowPages } from "../scripts/indexnow-submit";
+import robots from "../src/app/robots";
+import { GET as llmsTxt } from "../src/app/llms.txt/route";
 import { asiaSitemap, cardPage, gamePage, homePage } from "../src/lib/asia/render";
 import { productBySlug } from "../src/lib/data";
 
@@ -90,9 +93,17 @@ test("the pages: language, own price first sentence, ads on top but never the ch
   assert.equal((sm.match(/<loc>/g) ?? []).length, 9); // home, game and box in three languages
   assert.deepEqual(asiaAlternates("/card/aura-seeker-booster-box"), {});
   assert.equal(asiaAlternates(`/card/${s}`).languages!.ko, `/ko/card/${s}`);
+  // The other engines are told of each once, and assistants find the languages in llms.txt.
+  const told = indexNowPages();
+  for (const u of [`/ja/card/${s}`, "/ko", "/zh"]) assert.equal(told.filter((x) => x.url === `https://tcgprices.app${u}` && typeof x.is === "string").length, 1, u);
+  const llms = await llmsTxt().text();
+  for (const l of ["ja", "ko", "zh"]) assert.ok(llms.includes(`](https://tcgprices.app/${l})`), l);
+  assert.ok((robots().sitemap as string[]).includes("https://tcgprices.app/sitemap-asia.xml"));
   // A shop not read for three days disappears.
   setAsiaFile({ at: NOW, seen: { ...seen, torecaace: new Date(Date.now() - 80 * 3_600_000).toISOString() }, stopped: {}, rows: [row({ shop: "torecaace", price: 11000 })] });
   assert.match(await cardPage("ja", s)!.text(), /content="noindex,follow">/);
+  assert.equal(indexNowPages().filter((x) => /\/(ja|ko|zh)(\/|$)/.test(new URL(x.url).pathname)).length, 0);
+  assert.doesNotMatch(await llmsTxt().text(), /Other languages/);
   setAsiaFile(null);
 });
 

@@ -4822,3 +4822,9 @@ one box costs in a case. TCGplayer is often the cheapest seller, and few shops l
 - **Fixed for every game:** the buy block preferred a local shop even when TCGplayer was cheaper in the same currency (an Eternal Nexus case read $1,895 with
   TCGplayer at $1,115). It now shows the cheaper one. Other currencies still show the local shop.
 - Read on 12 January and after Blazing Fist (29 January 2027): clicks with `from=game_cases` and `set_quickbuy`. `tests/case-boxes.test.ts`.
+
+## 2026-12-29: Telling search engines and assistants about the Japanese, Korean and Chinese pages
+
+`/sitemap-asia.xml` is named in robots.txt, never in `/sitemap.xml` (Google's short list). IndexNow, which Bing, Naver and Yandex read, gets the
+same pages (`asiaPages`) in the daily send, which waits until the release is live: lists once a day, a box when a local shop's price or stock
+moves. llms.txt lists a language only while it has a box in stock. Nothing is asked of Google before 24 January.
