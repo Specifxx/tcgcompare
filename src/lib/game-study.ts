@@ -1,7 +1,9 @@
 // Two data studies behind the guides, computed from the same committed files as every page, so the numbers in a guide
 // are today's (a guide's html uses {{study:...}} tokens, lib/post-render.ts). Pure over the catalogue: no network, no
 // request. Prices are TCGplayer's US market price in dollars and US store prices in dollars, never converted.
-import { meta, priceOf, products, refCents, setById, summaryOf } from "./data";
+import { boxesInCase, perBoxCents } from "./case-boxes";
+import { caseFor } from "./case-link";
+import { meta, priceOf, products, productsInSet, refCents, setById, summaryOf } from "./data";
 import { usStoreLow } from "./hub-snippet";
 import { LINES } from "./lines";
 import { money } from "./format";
@@ -258,4 +260,55 @@ function factArg(key: string): string {
     case "boxCount": return String(setBoxRows(id).length);
     default: return "";
   }
+}
+
+// ---- By the case (2026-12-29): what a sealed case costs per box beside the cheapest single box ----
+
+/** The cheapest US$ price someone can order today: a US store's or TCGplayer's own listing, never eBay or Amazon. */
+const usOrderLow = (id: number, preorder: boolean): number | null => {
+  const xs = priceOf(id).offers.filter((o) => o.market === "US" && o.currency === "USD" && o.inStock && !o.stale && o.cents > 0 && (preorder || !o.preorder) && o.source !== "ebay" && o.source !== "amazon").map((o) => o.cents);
+  return xs.length ? Math.min(...xs) : null;
+};
+
+export interface CaseRow { kase: Product; box: Product; set: string; setSlug: string; rel: string; upcoming: boolean; boxes: number; caseCents: number; perBox: number; boxCents: number | null }
+
+/** One game's booster box cases someone in the US can order today, newest set first. Only where the boxes in a case are known. */
+export function caseRows(lineId: string): CaseRow[] {
+  const line = lineOf(lineId);
+  if (!line) return [];
+  const out: CaseRow[] = [];
+  for (const box of products()) {
+    const s = setById(box.setId);
+    if (box.sealedType !== "Booster Box" || s?.line !== line.id) continue;
+    const kase = caseFor(box, productsInSet(box.setId), () => true);
+    const boxes = kase ? boxesInCase(kase, line) : null;
+    const upcoming = !!s.upcoming;
+    const caseCents = kase ? usOrderLow(kase.id, upcoming) : null;
+    if (!kase || !boxes || !caseCents) continue;
+    out.push({ kase, box, set: s.name, setSlug: s.slug, rel: s.releasedOn ?? "", upcoming, boxes, caseCents, perBox: perBoxCents(caseCents, boxes), boxCents: usOrderLow(box.id, upcoming) });
+  }
+  return out.sort((a, b) => b.rel.localeCompare(a.rel));
+}
+
+export function caseTable(lineId: string): string {
+  const rows = caseRows(lineId);
+  if (!rows.length) return "";
+  const gap = (r: CaseRow) => {
+    if (r.boxCents == null) return "no single box today";
+    const d = r.boxCents - r.perBox;
+    return d > 0 ? `case is ${money(d)} less a box` : d < 0 ? `case is ${money(-d)} more a box` : "the same";
+  };
+  const tr = rows
+    .map((r) => `<tr><td><a href="/card/${r.kase.slug}">${escapeHtml(r.set)}</a>${r.upcoming ? " (pre-order)" : ""}</td><td><b>${money(r.caseCents)}</b></td><td>${money(r.perBox)}</td><td>${r.boxCents == null ? "—" : `<a href="/card/${r.box.slug}">${money(r.boxCents)}</a>`}</td><td>${gap(r)}</td></tr>`)
+    .join("");
+  return `<table><thead><tr><th>Set</th><th>Case of ${rows[0].boxes}</th><th>Per box in the case</th><th>Cheapest single box</th><th>Case against box</th></tr></thead><tbody>${tr}</tbody></table>`;
+}
+
+/** One sentence: the newest released set's case today, per box and against the cheapest single box. */
+export function caseAnswer(lineId: string): string {
+  const r = caseRows(lineId).find((x) => !x.upcoming);
+  if (!r) return "";
+  const day = dayOf(meta()?.updatedAt);
+  const against = r.boxCents == null ? "" : r.boxCents > r.perBox ? `, against ${money(r.boxCents)} for the cheapest single box` : `, while the cheapest single box is ${money(r.boxCents)}`;
+  return `A sealed <a href="/card/${r.kase.slug}">${escapeHtml(r.set)}</a> case of ${r.boxes} costs ${money(r.caseCents)} ${day ? `on ${day}` : "today"}: ${money(r.perBox)} a box${against} (US prices, before shipping).`;
 }

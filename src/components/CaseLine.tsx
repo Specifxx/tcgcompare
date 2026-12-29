@@ -4,6 +4,7 @@
 // never sees it) and shown from CASE_LINE_FROM only. A tracked /go link (BuyClickTracker reads data-ad and data-tier); never
 // "the cheapest", never in JSON-LD, an alert or a feed. Height is fixed so nothing below it moves.
 import { caseMaths } from "@/lib/sealed-rank";
+import { perBoxCents } from "@/lib/case-boxes";
 import { goHref } from "@/lib/affiliate";
 import { money } from "@/lib/format";
 import { shortName } from "@/lib/names";
@@ -16,7 +17,7 @@ export function caseLineOn(now: number = Date.now()): boolean {
 
 export interface CaseLineInput {
   box: { priceCents: number | null };
-  kase: { id: number; name: string; tcgUrl: string; priceCents: number | null };
+  kase: { id: number; name: string; tcgUrl: string; priceCents: number | null; /** from lib/case-boxes.ts when the title states no count */ boxes?: number | null };
 }
 
 /** The line's words, or null without a TCGplayer page and a market price for the case. Pure. */
@@ -24,10 +25,11 @@ export function caseLineText(i: CaseLineInput): { label: string; price: string; 
   if (!i.kase.tcgUrl) return null;
   const m = caseMaths({ priceCents: i.box.priceCents }, { priceCents: i.kase.priceCents, title: i.kase.name });
   if (!m) return null;
+  const count = m.count ?? i.kase.boxes ?? null;
   return {
-    label: m.count ? `Case of ${m.count}` : shortName(i.kase.name),
+    label: count ? `Case of ${count}` : shortName(i.kase.name),
     price: money(m.casePriceCents, "USD"),
-    perBox: m.perBoxCents ? money(m.perBoxCents, "USD") : null,
+    perBox: count ? money(perBoxCents(m.casePriceCents, count), "USD") : null,
   };
 }
 
