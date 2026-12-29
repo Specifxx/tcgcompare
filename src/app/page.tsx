@@ -1,3 +1,5 @@
+import { heroTries, HomeStory } from "@/components/home/HomeStory";
+import { SearchTries } from "@/components/home/SearchTries";
 import { asiaAlternates } from "@/lib/asia/paths";
 import { BrowseAds, HeroAd } from "@/components/home/HomeAds";
 import { CompareTag } from "@/components/home/CompareTag";
@@ -184,6 +186,7 @@ export default function Home() {
         )}
         <div className="shop-search">
           <SearchBox big />
+          <SearchTries words={heroTries()} />
         </div>
         <WaysIn links={ways} label="Popular pages" />
         <p className="shop-meta">
@@ -215,6 +218,9 @@ export default function Home() {
 
       {/* Boxes and cases W4 step 2: "Still looking at …?" for a returning visitor, from 2 Jan, bx-only (components/ReturnCard.tsx). */}
       <ReturnCard className="mt-6" />
+
+      {/* What the site does, shown while the page scrolls (owner, 2026-12-29). */}
+      <HomeStory className="mt-10 sm:mt-16" />
 
       {/* ONE section of products (owner, 2026-12-28): movers, vanishing stock, price gaps, savings, drops and restocks. It replaced the
           boxes-and-cases row, today's top deals and the look inside Premium. */}
