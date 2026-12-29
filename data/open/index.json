@@ -6876,7 +6876,7 @@
   {
    "d": "2026-12-29",
    "all": {
-    "n": 3394,
+    "n": 3395,
     "median": 4999,
     "level": 100
    },
@@ -6963,7 +6963,7 @@
     },
     "magic-the-gathering": {
      "n": 1176,
-     "median": 6500,
+     "median": 6499,
      "level": 100
     },
     "one-piece": {
@@ -6973,12 +6973,12 @@
     },
     "palworld": {
      "n": 10,
-     "median": 1849,
+     "median": 1749,
      "level": 100
     },
     "pokemon": {
-     "n": 684,
-     "median": 5435,
+     "n": 685,
+     "median": 5475,
      "level": 100
     },
     "pokemon-japan": {
