@@ -1,7 +1,7 @@
 import Link from "@/components/Link";
 import { SearchBox } from "@/components/SearchBox";
 import { SealedShelf } from "@/components/home/SealedShelf";
-import { products, setById, worthFeaturing } from "@/lib/data";
+import { products, worthFeaturing, releaseSetOf } from "@/lib/data";
 import { rankProducts } from "@/lib/home-demand";
 import { heroItem } from "@/lib/sealed-hero";
 
@@ -10,7 +10,7 @@ import { heroItem } from "@/lib/sealed-hero";
 // (the home page's own "most popular" list, the same rules) with the main ways in.
 export default function NotFound() {
   const popular = rankProducts(
-    products().filter((p) => p.kind === "sealed" && p.sealedType !== "Insert" && worthFeaturing(p.id) && !setById(p.setId)?.upcoming),
+    products().filter((p) => p.kind === "sealed" && p.sealedType !== "Insert" && worthFeaturing(p.id) && !releaseSetOf(p)?.upcoming),
   )
     .map(heroItem)
     .filter((i) => Object.keys(i.prices).length > 0)

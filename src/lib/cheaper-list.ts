@@ -1,6 +1,6 @@
 import { goHref } from "./affiliate";
 import { CHEAPER, cheaperOf, type CheaperFind, type CheaperRow } from "./cheaper-find";
-import { meta, priceOf, products, setById, summaryOf } from "./data";
+import { meta, priceOf, products, summaryOf, releaseSetOf } from "./data";
 import { imageAt } from "./image";
 import { shortName } from "./names";
 import { isPreorder } from "./preorders";
@@ -19,7 +19,7 @@ export function cheaperList(market: Market): CheaperFind[] {
     const s = summaryOf(p.id);
     // Without a marketplace row here there is nothing to find: its set's price file is never opened.
     if (!s.ebay.some((o) => o.market === market) && !(market === "US" && s.best.some((o) => o.source === "tcgplayer"))) continue;
-    const set = setById(p.setId);
+    const set = releaseSetOf(p);
     if (!set || isPreorder(set)) continue;
     const rows = priceOf(p.id)
       .offers.filter((o) => o.market === market && o.currency === CURRENCY[market] && o.inStock && !o.preorder && !o.stale && o.source !== "amazon")

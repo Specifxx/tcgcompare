@@ -8,7 +8,7 @@ import { GoodPriceChecker } from "@/components/GoodPriceChecker";
 import { PriceTable } from "@/components/PriceTable";
 import { JsonLd } from "@/components/JsonLd";
 import { SITE } from "@/site.config";
-import { meta, priceOf, productBySlug, refCents, setById } from "@/lib/data";
+import { meta, priceOf, productBySlug, refCents, releaseSetOf } from "@/lib/data";
 import { culledEntry } from "@/lib/culled";
 import { isPreorder } from "@/lib/preorders";
 import { productOffers, ebayQueryFor } from "@/lib/product-page";
@@ -35,7 +35,7 @@ const day = (iso: string | undefined) => (iso ? new Date(iso).toLocaleDateString
 function load(slug: string) {
   const p = productBySlug(slug);
   if (!p || p.kind !== "sealed") return null;
-  const set = setById(p.setId);
+  const set = releaseSetOf(p);
   const offers = productOffers(priceOf(p.id).offers, !!set && isPreorder(set));
   const facts = MARKETS.map((mk) => marketFacts(offers, mk, CURRENCY[mk]));
   // The market the page's words lead with: the US when a store has it in stock there, else the market with the most stores in stock.

@@ -19,7 +19,7 @@ import { planBasket, type BasketCard, type BasketListing, type BasketResult, typ
 import type { PostageCart, PostageQuote } from "./postage";
 import { EMPTY_BORROWED, validBorrowed, type BorrowedShipping, type StoreShipping } from "./borrowed-shipping";
 import { quoteAt, type ShipQuote } from "./shipping-quote";
-import { meta, priceOf, productBySlug, setById } from "./data";
+import { meta, priceOf, productBySlug, releaseSetOf } from "./data";
 import { isPreorder } from "./preorders";
 import { goHref } from "./affiliate";
 import type { Market, Offer } from "./site-types";
@@ -146,7 +146,7 @@ export function loadBasket(lines: BasketRequestLine[], market: Market, now = Dat
       missing.push(l.slug);
       continue;
     }
-    const set = setById(p.setId);
+    const set = releaseSetOf(p);
     const offers = priceOf(p.id).offers;
     products.push({ slug: p.slug, name: p.name, image: p.image, qty: l.qty });
     cards.push({ cardId: String(p.id), name: p.name, slug: p.slug, qty: l.qty, listings: basketListings(offers, market, read, !!set && isPreorder(set), now) });

@@ -1,5 +1,5 @@
 import { setRead } from "@/lib/buyer-read";
-import { historyThrough as _ht, priceOf as _po, refCents as _rc } from "@/lib/data";
+import { historyThrough as _ht, priceOf as _po, refCents as _rc, releaseSetOf } from "@/lib/data";
 import { money } from "@/lib/format";
 import type { Metadata } from "next";
 import Link from "@/components/Link";
@@ -143,7 +143,7 @@ export default function SetPage({ params }: { params: { slug: string } }) {
         title={isPreorder(s) ? `Pre-order ${setPhrase(s)}` : `Buy ${s.name} booster boxes and sealed`}
         items={sealed.slice(0, 6).map((p) => {
           const pk = packOfBox(p, sealed);
-          return { id: p.id, slug: p.slug, name: shortName(p.name), image: imageAt(p.image, "200w"), best: productOffers(summaryOf(p.id).best, isPreorder(s)), stores: summaryOf(p.id).listedSources, pack: pk ? { slug: pk.slug, best: productOffers(summaryOf(pk.id).best, isPreorder(s)) } : null };
+          return { id: p.id, slug: p.slug, name: shortName(p.name), image: imageAt(p.image, "200w"), best: productOffers(summaryOf(p.id).best, isPreorder(releaseSetOf(p) ?? s)), stores: summaryOf(p.id).listedSources, pack: pk ? { slug: pk.slug, best: productOffers(summaryOf(pk.id).best, isPreorder(s)) } : null };
         })}
       />
       {facts.length > 0 && (
