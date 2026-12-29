@@ -13,6 +13,9 @@ import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import sitemap from "@/app/sitemap";
+import { asiaPath } from "@/lib/asia/paths";
+import { groupsFor, lastRead } from "@/lib/asia/data";
+import { asiaPages } from "@/lib/asia/render";
 import { gameAnswer, productAnswer, setAnswer } from "@/lib/answer-lines";
 import { partsText, type Part } from "@/lib/answer-parts";
 import { indexSignals, meta, priceOf, products, setById, setIndexable, setListing } from "@/lib/data";
@@ -87,9 +90,17 @@ export function pages(): Page[] {
     is.set(`/games/${line.slug}`, words(gameSealed(line)));
     for (const h of gameTypeHubs(line)) is.set(`/games/${line.slug}/${h.slug}`, words(h.items, h.type));
   }
+  // The Japanese, Korean and Chinese pages (/sitemap-asia.xml): Naver and Yandex hear of them here too. Lists once a day, a box when a local price moves.
+  const asia = asiaPages().map(({ l, en }) => {
+    const box = /^\/card\/(.+)$/.exec(en)?.[1];
+    const url = asiaPath(l, en);
+    is.set(url, box ? fingerprint(groupsFor(box, l).map((g) => g.live.map((r) => r.price).join()).join(";")) : lastRead().slice(0, 10));
+    return `${SITE_URL}${url}`;
+  });
   // The sitemap is Google's short list (lib/google-core.ts), so what it leaves out for Google's sake is added here.
   const hubs = gameViews().flatMap(({ line }) => [`/games/${line.slug}`, ...gameTypeHubs(line).filter((h) => typeHubListing(line.id, h.items.length, h.slug) !== "nobody").map((h) => `/games/${line.slug}/${h.slug}`)]);
   const open = [
+    ...asia,
     ...sitemap().map((e) => e.url),
     ...[...hubs, "/price-report", ...preorderSetList().filter((s) => preorderListing(s, setIndexable) !== "nobody").map(preorderPath)].map((p) => `${SITE_URL}${p}`),
     ...sealedSets().filter((s) => setListing(s.id) !== "nobody").map((s) => `${SITE_URL}/sets/${s.slug}`),

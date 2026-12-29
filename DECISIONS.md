@@ -4833,3 +4833,9 @@ game's newest box (our own daily record). It names its sources and makes no fore
   word and number is in the page and readable with motion off; only transform and (on a computer) blur move, and reduced motion turns it off.
 - The stylesheet is imported by `blog/[slug]/layout.tsx`, because the tests render the page itself. A post with story blocks clips sideways overflow
   instead of scrolling it: a scroll box would hold the animations still.
+
+## 2026-12-29: Telling search engines and assistants about the Japanese, Korean and Chinese pages
+
+`/sitemap-asia.xml` is named in robots.txt, never in `/sitemap.xml` (Google's short list). IndexNow, which Bing, Naver and Yandex read, gets the
+same pages (`asiaPages`) in the daily send, which waits until the release is live: lists once a day, a box when a local shop's price or stock
+moves. llms.txt lists a language only while it has a box in stock. Nothing is asked of Google before 24 January.

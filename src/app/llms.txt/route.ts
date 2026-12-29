@@ -9,6 +9,8 @@ import { gameViews } from "@/lib/game-hubs";
 import { dayOf } from "@/lib/answer-lines";
 import { money } from "@/lib/format";
 import { priceReport, REPORT_CSV, REPORT_PATH, reportLead } from "@/lib/price-report";
+import { ASIA_LANGS, type AsiaLang } from "@/lib/asia/catalog";
+import { asiaHas } from "@/lib/asia/paths";
 import { boxEditions } from "@/lib/box-index-store";
 
 // /llms.txt (llmstxt.org): a plain map of the site for AI answer engines, as on
@@ -16,7 +18,14 @@ import { boxEditions } from "@/lib/box-index-store";
 // a link here. Built from the same data as the pages; no claims typed by hand.
 export const revalidate = 86400;
 
+const ASIA_NAMES: Record<AsiaLang, string> = {
+  ja: "日本語: 国内カードショップのBOX価格比較 (Japanese; prices at shops in Japan)",
+  ko: "한국어: 국내 카드샵 박스 가격 비교 (Korean; prices at shops in South Korea)",
+  zh: "简体中文: 补充包原盒价格比较 (Simplified Chinese)",
+};
+
 export function GET() {
+  const asia = ASIA_LANGS.filter((l) => asiaHas(l, "/"));
   const report = priceReport();
   const md = [
     `# ${SITE.name}`,
@@ -58,6 +67,7 @@ export function GET() {
     `- Machine-readable: [CSV](${SITE_URL}/data/sealed-prices.csv) and [Sealed Price Index JSON](${SITE_URL}/data/price-index.json), updated daily, CC BY 4.0.`,
     `- Suggested credit: "Source: ${SITE.name} (${SITE_URL}), prices as of <date>". Link to the product page you took the price from.`,
     "",
+    ...(asia.length ? ["## Other languages", ...asia.map((l) => `- [${ASIA_NAMES[l]}](${SITE_URL}/${l})`), ""] : []),
     "## Prices by card game",
     ...gameViews().map((v) => `- [${v.line.name} booster box and sealed prices](${SITE_URL}/games/${v.line.slug})`),
     "",
