@@ -4749,3 +4749,12 @@ AI price connector.
 - **What it changes for them:** pre-order labels, schema.org PreOrder, no place among deals, sale lists or released shelves, the right date in the text.
 - **What it does not:** which pages Google sees still goes by the set, so the short list for Google is the same.
 - A new box of this kind needs a line in the list. TCGplayer's feed has a `presaleInfo` date the import does not read; it was not checked, so not used.
+
+## 2026-12-29: a set goes by its publisher's release day when TCGplayer's differs
+
+TCGplayer dates Lorcana's Into the Inkdark 5 February 2027, its prerelease day (out everywhere on 12 February, disneylorcana.com), and Cyberpunk's
+Edgerunners: Burn Bright 30 June 2027, a placeholder (WeirdCo announced 2 April 2027). TCG Release Dates copies its dates from here.
+
+- **`lib/set-releases.ts`** lists such sets by TCGplayer group id, with the publisher's day and its source; the import applies it, so every date label agrees.
+- The pre-order page's "When does it release?" answer says where the day comes from.
+- Only a day the publisher itself gives goes in. Never a shop's, a distributor's or a fan site's.

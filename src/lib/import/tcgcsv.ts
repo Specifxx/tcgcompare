@@ -9,6 +9,7 @@ import { slugify } from "@/lib/slug";
 import { fetchJson, sleep } from "./http";
 import { groupIsRead } from "./continuity";
 import { cardNameOf, setNamesOf, type GameNames } from "./single-card";
+import { setReleaseDay } from "../set-releases";
 
 const BASE = "https://tcgcsv.com/tcgplayer";
 // TCGCSV blocks browser-like User-Agents (HTTP 401, seen 2026-10-26) and asks
@@ -183,7 +184,7 @@ export async function loadTcgcsv(now = new Date(), keepGroups: ReadonlySet<numbe
     const { prods, prices } = got;
     g.name = setNameOf(g.name);
     const setSlug = uniqueSetSlug(g.name, g.line, usedSetSlugs);
-    const released = g.publishedOn ? g.publishedOn.slice(0, 10) : null;
+    const released = setReleaseDay(g.groupId, g.publishedOn);
     sets.push({
       id: g.groupId,
       name: g.name,

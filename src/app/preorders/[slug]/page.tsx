@@ -22,6 +22,7 @@ import type { QA, SetInfo } from "@/lib/site-types";
 import { FamilyCluster } from "@/components/FamilyCluster";
 import { AnswerLine } from "@/components/AnswerLine";
 import { byMarket, plainBox, setAnswer } from "@/lib/answer-lines";
+import { releaseNote } from "@/lib/set-releases";
 
 // /preorders/<set slug>: one release's landing page (lib/preorders.ts). Six
 // hours like every page buyers act on; nothing prerendered at build.
@@ -44,7 +45,7 @@ function faqFor(s: SetInfo, pre: boolean): QA[] {
   const asked = new Set(own.map((f) => f.q.toLowerCase()));
   const auto: QA[] = [
     pre
-      ? { q: `When does ${s.name} release?`, a: s.releasedOn ? `${longDate(s.releasedOn)}, the date TCGplayer lists for the set. Stores sometimes ship a few days either side; each store's listing has its own date.` : "No date is confirmed yet. This page adds each store as soon as its listing appears." }
+      ? { q: `When does ${s.name} release?`, a: s.releasedOn ? `${longDate(s.releasedOn)}, ${releaseNote(s.id)}. Stores sometimes ship a few days either side; each store's listing has its own date.` : "No date is confirmed yet. This page adds each store as soon as its listing appears." }
       : { q: `When did ${s.name} release?`, a: `${longDate(s.releasedOn)}. Its full card list with prices is on the ${s.name} set page.` },
     { q: `Where is the cheapest ${s.name} booster box?`, a: `It depends on your market and changes daily. The table on this page lists every store we track with a ${s.name} listing in your currency, cheapest in-stock first, next to TCGplayer and eBay. Prices are item prices before shipping.` },
     { q: "Are these prices final?", a: "No. A store can change a pre-order price before release as allocations firm up, and we refresh every store once a day. Check the price and the store's pre-order terms at checkout." },
