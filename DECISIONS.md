@@ -4786,3 +4786,14 @@ TCGplayer's price whenever it was the cheapest. People reuse this file on their 
 - `/collection` and the profile read a new static `/collection-prices.json` with the prices our product pages show, so a member's total
   does not change. It is for our own pages: not open to other origins and not advertised.
 - The alert feed is unchanged. `tests/price-api.test.ts` checks every price in the file against a store's own listing.
+
+## 2026-12-29: the new-year guide, with blocks that move as you scroll (owner)
+
+Bill asked for new-year guides on every site, "really cool, dynamic, like have some scroll animations on the actual blog posts". Ours is
+`/blog/new-trading-card-games-2027`: which games start in 2027, and what the first booster box of eight recent games costs today against each
+game's newest box (our own daily record). It names its sources and makes no forecast. It does not repeat the price report's tables.
+
+- **`lib/story.ts` + `styles/story.css`**: a photo shelf, figures, a timeline and bars, as plain HTML with CSS scroll timelines. No script. Every
+  word and number is in the page and readable with motion off; only transform and (on a computer) blur move, and reduced motion turns it off.
+- The stylesheet is imported by `blog/[slug]/layout.tsx`, because the tests render the page itself. A post with story blocks clips sideways overflow
+  instead of scrolling it: a scroll box would hold the animations still.

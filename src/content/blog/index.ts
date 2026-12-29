@@ -10,6 +10,7 @@ import { lorcanaHyperiaCityPrices } from "./lorcana-hyperia-city-prices";
 import { heavyHittersPrice } from "./heavy-hitters-price";
 import { pokemonFlowingFistsPreorderPrices } from "./pokemon-flowing-fists-preorder-prices";
 import { newTcgReleasesDecember2026 } from "./new-tcg-releases-december-2026";
+import { newTradingCardGames2027 } from "./new-trading-card-games-2027";
 import { newTcgReleasesJanuary2027 } from "./new-tcg-releases-january-2027";
 import { chromaticAscensionBoxPrice } from "./chromatic-ascension-booster-box-price";
 import { swuHomeworldsPrices } from "./swu-homeworlds-prices";
@@ -36,5 +37,5 @@ import { post as ygoImmortalPhoenix } from "./ygo/immortal-phoenix";
 import { reachTheGodBoxPrice } from "./reach-the-god-booster-box-price";
 
 // A post here answers one question the day's prices answer, written around real numbers (tokens, lib/game-study.ts).
-export const POSTS: Post[] = [  boxingDayDeals,
+export const POSTS: Post[] = [newTradingCardGames2027, boxingDayDeals,
 ...WHICH_PRODUCT_POSTS, reachTheGodBoxPrice, ygoImmortalPhoenix, lastMinuteChristmasGifts, digimonIgnitionOfXBoxPrice, newTcgReleasesJanuary2027, chromaticAscensionBoxPrice, swuHomeworldsPrices, newTcgReleasesDecember2026, heavyHittersPrice, pokemonFlowingFistsPreorderPrices, boosterBoxCost, tcgplayerVsStores, swuCarbonitePrice, fabBoosterBoxPrices, pokemonDeltaReignPrices, magicStarTrekPrices, lorcanaHyperiaCityPrices, bandaiFakeCards, unionArenaStars, bandaiCardNumbers, ygoWhereToBuy, ygoCardValue, ygoEditions, ygoRarities, ygoFakeCards, ygoGiftGuide, ygoGloriousVictors, ygoMaestros, ygoRarityCollection5, ygoReleaseSchedule];

@@ -52,7 +52,8 @@ export default function PostPage({ params }: { params: { slug: string } }) {
         // The post's real product photos (hotlinked), else its drawn cover in public/blog: no optimiser, no function.
         <BlogThumb slug={p.slug} image={p.image ?? { src: "", alt: p.title }} className="guide-photo mt-6 w-full object-cover" />
       )}
-      <div className="prose-site mt-6 overflow-x-auto" dangerouslySetInnerHTML={{ __html: renderPost(p.html) }} />
+      {/* A box that scrolls sideways would hold the story blocks' scroll animations still, so a post with them clips instead. */}
+      <div className={`prose-site mt-6 ${p.html.includes('class="st ') ? "overflow-x-clip" : "overflow-x-auto"}`} dangerouslySetInnerHTML={{ __html: renderPost(p.html) }} />
       <AdSlot slot={process.env.NEXT_PUBLIC_ADSENSE_SLOT_ARTICLE} className="my-6" />
       {p.faq && (
         <section className="mt-8">

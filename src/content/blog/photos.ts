@@ -21,6 +21,7 @@ export const BLOG_PHOTOS: Record<string, number[]> = {
   "pokemon-delta-reign-sealed-prices": [712094, 712102, 712097],
   "pokemon-flowing-fists-preorder-prices": [735045, 735050, 735066],
   "reach-the-god-booster-box-price": [707521, 707522],
+  "new-trading-card-games-2027": [635368, 619072, 714495],
   "star-wars-unlimited-carbonite-edition-price": [710966, 710968],
   "star-wars-unlimited-homeworlds-prices": [710963, 710966, 710968],
   "is-tcgplayer-cheapest-for-sealed-product": [712094, 707521, 706239],
