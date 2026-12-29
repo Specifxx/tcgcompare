@@ -1,0 +1,17 @@
+name: Asia probe (one-off, never merged)
+on:
+  push:
+    branches: [claude/project-thread-a5n4mh]
+    paths: ["scripts/tmp/**"]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20, cache: npm }
+      - run: npm ci
+      - run: npx tsx scripts/tmp/asia-probe.ts
