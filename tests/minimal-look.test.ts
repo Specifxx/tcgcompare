@@ -186,12 +186,12 @@ test("the home page as a crawler reads it: one h1, every row's products in the H
   assert.equal(count(html, /data-qv="[a-z0-9-]+"/g), count(html, /class="group pc-link"/g) + count(html, /class="ticket"/g));
   const h2 = [...html.matchAll(/<h2[^>]*>([\s\S]*?)<\/h2>/g)].map((m) => text(m[1]));
   // ONE section of products (owner, 2026-12-28), in place of the boxes row, the deals row and the look inside Premium.
-  // What the site does, shown while the page scrolls, leads (owner, 2026-12-29; price-story.test.ts).
-  assert.deepEqual(h2.slice(0, 2).map((h) => h.replace("’", "'")), ["One search. Every store. Cheapest first.", "See what's moving before you buy"]);
-  assert.equal(h2.at(-1), "Frequently asked questions");
+  // What the site does, shown while the page scrolls, comes after all of it (owner, 2026-12-29; home-story-place.test.ts).
+  assert.equal(h2[0]?.replace("’", "'"), "See what's moving before you buy");
+  assert.deepEqual(h2.slice(-2), ["One search. Every store. Cheapest first.", "Frequently asked questions"]);
   assert.ok(h2.length <= 10, `${h2.length} headings`);
   // The guides: a row of their own after the two product rows (owner, 2026-12-20), no longer a folded line at the foot.
-  assert.deepEqual(h2.slice(2, 4), ["Pick your game", "Buying guides and price analysis"], "the games, then the guides, right after it");
+  assert.deepEqual(h2.slice(1, 3), ["Pick your game", "Buying guides and price analysis"], "the games, then the guides, right after it");
   assert.match(html, /data-home-guides=""[\s\S]*?href="\/blog\//, "the guides row links guides");
   assert.doesNotMatch(html, /<details class="fold"[^>]* open/, "folds start closed");
   assert.ok(count(html, /<details class="faq">/g) >= 2, "the questions open one by one");

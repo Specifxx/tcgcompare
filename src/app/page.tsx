@@ -219,9 +219,6 @@ export default function Home() {
       {/* Boxes and cases W4 step 2: "Still looking at …?" for a returning visitor, from 2 Jan, bx-only (components/ReturnCard.tsx). */}
       <ReturnCard className="mt-6" />
 
-      {/* What the site does, shown while the page scrolls (owner, 2026-12-29). */}
-      <HomeStory className="mt-10 sm:mt-16" />
-
       {/* ONE section of products (owner, 2026-12-28): movers, vanishing stock, price gaps, savings, drops and restocks. It replaced the
           boxes-and-cases row, today's top deals and the look inside Premium. */}
       <HomeMoving />
@@ -261,6 +258,10 @@ export default function Home() {
           <InlineAds ads={ads} search={adSearch()} page="home" />
         </div>
       )}
+
+      {/* What the site does, shown while the page scrolls: after the ads, the prices and the guides, which stay the page's
+          main focus (owner, 2026-12-29). */}
+      <HomeStory className="mt-16 sm:mt-20" />
 
       <section className="shop-row max-w-3xl" aria-labelledby="faq-h">
         <h2 id="faq-h" className="shop-row-title mb-2">
