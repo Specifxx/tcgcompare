@@ -49,6 +49,13 @@ for 72 hours (its `meta.json` `seen` time). eBay, TCGplayer, Amazon and Cardmark
 A shop on DexCompare's or MTG Compare's `data/public/closed-shops.json` (its own pages say no online orders, or in-store pickup only) is
 sold out here for every game (`sellOutClosedShops`, 2026-12-22): never quote one as the cheapest.
 
+## Japanese, Korean and Chinese pages (owner, 2026-12-29; DECISIONS.md)
+
+`/ja`, `/ko`, `/zh` with the English slugs, whole HTML documents from `lib/asia/render.ts` (words in `lib/asia/words.ts`), prices from local shops only
+(`scripts/asia-import.ts` -> `data/public/asia.json`). A box shows only by set code or its own local name plus printed language (`lib/asia/match.ts`; rules
+may only refuse). Never convert a price or rank across currencies or printed languages; no TCGplayer on `/zh`. At most about 50 addresses a language.
+Hidden from Google alone until 24 January 2027 (`ASIA_IN_GOOGLE`). `tests/asia-pages.test.ts`.
+
 ## Our own crawl (games no sister covers)
 
 For the games no sister prices (the `crawl` words in `site.config.ts`; never a game in a sister's `lines` in

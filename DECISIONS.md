@@ -4758,3 +4758,25 @@ Edgerunners: Burn Bright 30 June 2027, a placeholder (WeirdCo announced 2 April 
 - **`lib/set-releases.ts`** lists such sets by TCGplayer group id, with the publisher's day and its source; the import applies it, so every date label agrees.
 - The pre-order page's "When does it release?" answer says where the day comes from.
 - Only a day the publisher itself gives goes in. Never a shop's, a distributor's or a fan site's.
+
+## 2026-12-29: Japanese, Korean and Chinese pages (/ja, /ko, /zh)
+
+Owner: "expand it to like Japanese countries ... China ... and to Korea as well", in their own languages, keeping eBay and TCGplayer.
+1 to 28 December: 375 visitors from China (353 of them with no referrer and one page each, so mostly not people; 22 from Baidu), about 70 from
+Korea (the most engaged), 33 from Japan.
+
+- **Real local prices, not translations.** `scripts/asia-import.ts` (a step of `refresh-prices.yml`, at most every ten hours, about 25 requests)
+  reads shops whose robots.txt lets us: Shinsoku and Toreca Ace (Japan); TCGBOX, TCG24 and Decodeco (Korea); for Chinese readers the ones that sell
+  abroad, CARDOTAKU (Japan) and Hobbiesville (Canada). No independent shop in mainland China with readable prices was found.
+  Card Rush, Yuyu-tei, Dorasuta, AmiAmi, Hareruya 2, Torecacamp and Card Nyang refuse robots: never worked around. SAMURAI TCG ships to China but
+  its box list had no Pokémon, One Piece, Dragon Ball or Gundam, so it is not read.
+- **Matching:** about 47 boxes in `lib/asia/catalog.ts`, by set code or the set's own local name, with the printed language beside it (a Korean and a
+  Japanese box are two prices). Cartons, graded condition boxes, deluxe, sets, decks and other editions are refused (`lib/asia/match.ts`).
+- **Never converted**, so never ranked across two currencies or two printed languages. eBay and TCGplayer sit on top with a small Ad tag in the
+  reader's language, never "cheapest". TCGplayer is left off the Chinese pages: it does not ship to mainland China.
+- **Whole HTML documents from route handlers** (`lib/asia/render.ts`), not pages: the app has one root layout with lang="en", its header, pop-ups and
+  scripts. No script but page counting. One CDN copy a day (`CDN_PAGES`).
+- **Few on purpose:** a box with no local stock today is noindex, out of `/sitemap-asia.xml` and has no hreflang. Google alone is asked to wait until
+  its read of 24 January 2027 (`ASIA_IN_GOOGLE`, `lib/asia/paths.ts`); Baidu, Naver, Bing and the assistants may list them now. Yahoo Japan uses Google.
+- Set names we could not confirm in Chinese are shown in Japanese, never guessed.
+- Ops check "Asia shop prices". `tests/asia-pages.test.ts`.

@@ -69,10 +69,6 @@ export const ASIA_SHOPS: AsiaShop[] = [
     ],
   },
   {
-    key: "samuraitcg", name: "SAMURAI TCG", base: "https://samuraitcg.shop", country: "JP", currency: "USD", platform: "shopify", langs: ["zh"], shipsCN: true,
-    lists: (["pkj", "op", "fw", "gun"] as AsiaLine[]).map((line) => ({ path: "/collections/booster-box/products.json?limit=250", line, edition: "ja" as const })),
-  },
-  {
     key: "cardotaku", name: "CARDOTAKU", base: "https://www.cardotaku.com", country: "JP", currency: "JPY", platform: "shopify", langs: ["zh"],
     lists: [{ path: "/collections/pokemon-card-game-box/products.json?limit=250", line: "pkj", edition: "ja" }],
   },

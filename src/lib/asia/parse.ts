@@ -80,20 +80,6 @@ export function makeshop(html: string, base: string): Listing[] {
   );
 }
 
-/** EC-CUBE as Fukufuku Toreka draws it (Japan). */
-export function eccube(html: string, base: string): Listing[] {
-  return whole(
-    parts(html, /class="product-list__item__img"/g)
-    .map((b) => ({
-      title: text(/product-list__item__title--name[^>]*>([\s\S]*?)<\/a>/.exec(b)?.[1] ?? ""),
-      price: num(/table--price">\s*￥([\d,]+)/.exec(b)?.[1]),
-      inStock: /add_cart/.test(b) && !/売り切れ|在庫なし|SOLD ?OUT/i.test(b),
-      url: abs(/href="([^"]*\/products\/detail\/\d+)"/.exec(b)?.[1], base),
-      image: abs(/<img class="lazy" src="([^"]+)"/.exec(b)?.[1], base),
-    })),
-  );
-}
-
 interface ShopifyProduct {
   title: string;
   handle: string;

@@ -5,6 +5,8 @@
 // "one Monday email", amber only on the dashboard). Only a FAIL fails the run,
 // and a failed run is GitHub's email to the owner: red is the only thing that
 // mails. Add a check here for every new scheduled job, API or limit.
+import { asiaVerdict } from "../src/lib/asia/verdict";
+import { asiaFile } from "../src/lib/asia/data";
 import { FAMILY_DIR, FEED_FILE, familyFeeds } from "@/lib/family";
 import fs from "node:fs";
 import path from "node:path";
@@ -143,6 +145,8 @@ async function main() {
       } catch {}
       return feedVerdict(meta.crawl?.seen, Array.isArray(feeds) ? feeds : [], Date.now());
     }),
+    // The Japanese, Korean and Chinese pages' shops (scripts/asia-import.ts): amber when a shop is not read, red when none is for two days.
+    check("Asia shop prices", async () => asiaVerdict(asiaFile(), Date.now())),
     // Search Console index-diet tracking (scripts/gsc-weekly.ts, Mondays): a missing credential or a stale week is amber, never red.
     check("Search Console weekly", async () => {
       let last: { date: string; impressions28d: number } | null = null;

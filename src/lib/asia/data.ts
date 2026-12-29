@@ -19,6 +19,7 @@ function load(): AsiaFile {
   return file;
 }
 /** Tests put their own file in. */
+export const asiaFile = () => load();
 export const setAsiaFile = (f: AsiaFile | null) => void (file = f);
 
 export interface ShopPrice extends AsiaRow {
