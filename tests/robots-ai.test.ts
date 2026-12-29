@@ -4,13 +4,13 @@ import robots from "../src/app/robots";
 import { aiSourceOf } from "../src/lib/ai-referral";
 
 // Owner, 2026-12-13: visitors from every AI assistant, not only ChatGPT. No AI answer engine's crawler is shut out of the whole
-// site, Meta's (Meta AI, Muse) included; Bytespider stays blocked.
+// site, Meta's (Meta AI, Muse) included, and since 2026-12-29 Doubao's (Bytespider).
 test("no AI answer engine's crawler is blocked from the whole site", () => {
   const rules = [robots().rules].flat();
   const blocked = rules.filter((r) => r.disallow === "/" || (Array.isArray(r.disallow) && r.disallow.includes("/"))).flatMap((r) => [r.userAgent].flat());
-  for (const bot of ["GPTBot", "OAI-SearchBot", "ChatGPT-User", "ClaudeBot", "Claude-SearchBot", "Claude-User", "PerplexityBot", "Google-Extended", "Googlebot", "Bingbot", "meta-externalagent", "Meta-ExternalAgent", "meta-externalfetcher"])
+  for (const bot of ["GPTBot", "OAI-SearchBot", "ChatGPT-User", "ClaudeBot", "Claude-SearchBot", "Claude-User", "PerplexityBot", "Google-Extended", "Googlebot", "Bingbot", "meta-externalagent", "Meta-ExternalAgent", "meta-externalfetcher", "Bytespider", "PetalBot", "Baiduspider", "Yeti"])
     assert.ok(!blocked.includes(bot), bot);
-  assert.ok(blocked.includes("Bytespider"));
+  assert.ok(blocked.includes("MJ12bot"));
 });
 
 test("every assistant's referrer is counted", () => {
@@ -26,7 +26,7 @@ test("every assistant's referrer is counted", () => {
 // Vercel cost pass, 21 Dec 2026: the heaviest crawlers keep off the singles card tail only, never the sealed pages.
 test("the heavy crawlers keep off the singles card tail, and only that", () => {
   const rules = [robots().rules].flat();
-  for (const bot of ["ExaSearchBot", "meta-webindexer", "meta-externalagent"]) {
+  for (const bot of ["ExaSearchBot", "meta-webindexer", "meta-externalagent", "Bytespider", "PetalBot"]) {
     const r = rules.find((x) => [x.userAgent].flat().includes(bot));
     assert.ok(r, bot);
     const dis = [r!.disallow ?? []].flat();

@@ -40,11 +40,11 @@ export default function Sealed() {
   const types = groups.filter((g) => sealedHref(g.t));
   return (
     <div className="flex flex-col gap-10 sm:gap-14">
-      <header className="list-head">
+      <div className="list-head">
         <h1 className="page-h1">{SITE.gameShort} booster box and sealed prices</h1>
         <AnswerLine lines={homeLine()} className="mt-3 max-w-3xl text-muted" />
         <p className="mt-2 text-sm text-muted">The most popular products of each type, from every game. Upcoming sets are on the <Link href="/preorders" className="underline">pre-orders</Link> page.</p>
-      </header>
+      </div>
       <div>
         {types.length > 1 && (
           <nav aria-label="Product types" className="type-tabs">

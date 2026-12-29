@@ -59,6 +59,6 @@ test("robots.txt blocks bulk scrapers and query-string URLs, not search engines"
   assert.ok([all.disallow].flat().includes("/*?"));
   assert.ok([all.allow].flat().includes("/_next/"));
   const blocked = rules.filter((r) => r.disallow === "/").flatMap((r) => [r.userAgent].flat());
-  assert.ok(blocked.includes("Bytespider"));
+  assert.ok(blocked.includes("MJ12bot"));
   for (const ok of ["Googlebot", "Bingbot", "AhrefsBot", "SemrushBot", "GPTBot", "ClaudeBot", "PerplexityBot"]) assert.ok(!blocked.includes(ok), ok);
 });

@@ -4758,3 +4758,20 @@ Edgerunners: Burn Bright 30 June 2027, a placeholder (WeirdCo announced 2 April 
 - **`lib/set-releases.ts`** lists such sets by TCGplayer group id, with the publisher's day and its source; the import applies it, so every date label agrees.
 - The pre-order page's "When does it release?" answer says where the day comes from.
 - Only a day the publisher itself gives goes in. Never a shop's, a distributor's or a fan site's.
+
+## 2026-12-29 · The plan for being found: one report to quote, and doors open to Asia's readers (owner)
+
+"We need to completely redesign our SEO strategy around TCG prices, based on all of our learnings. Same with the AEO." In December 153 people came
+from ChatGPT, 178 from Google, 41 from Bing and 37 from Baidu (Vercel, 1-28 Dec). What earlier entries measured decides the shape: Google judges the
+site, so its short list stays short (`lib/google-core.ts`); assistants quote dated reports and rarely product pages; more thin pages hurt.
+
+- **`/price-report` is rebuilt** (`lib/price-report.ts`, `tests/price-report.test.ts`): what a booster box costs in each card game against 30 days before,
+  and the boxes that rose and fell most, from our own daily record of store prices. A week's middle price, one standard box per set, four boxes for a
+  game's figure. A rise or fall is named only with four stores in stock and a price near TCGplayer's market on both days (a check, never printed): without
+  it the list opened with a wrong listing (Radiance at $57.88). `/price-report.csv` carries store prices alone. The table of the dearest sealed products
+  and the count per market went.
+- **It is shown to Google again** (hidden since 30 Nov): the one page added to the short list. If the reads of 10 and 24 January show it did harm,
+  put `robotsFor("not-google")` back and take it off the sitemap.
+- **The dated first sentence no longer sits in a `<header>` element** on any page: text readers that strip a page's chrome dropped it with the header.
+- **Bytespider (Doubao) and PetalBot may read** everything but `/singles/`, as Meta may. Shut one out again if it passes 20,000 requests a day.
+- **`llms.txt`** opens with the report's sentence and lists every game and the singles.

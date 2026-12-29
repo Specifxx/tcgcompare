@@ -129,7 +129,7 @@ export default function SetPage({ params }: { params: { slug: string } }) {
           block first (the page's earner), the grid under it. The set's guides are folded under the grid. */}
       <div>
         <Breadcrumbs items={[line ? { name: line.short, href: `/games/${line.slug}` } : { name: "Sets", href: "/sets" }, { name: s.name }]} />
-        <header className="list-head">
+        <div className="list-head">
           <p className="eyebrow">{isPreorder(s) ? "Upcoming" : "Released"} {s.releasedOn ? shortDate(s.releasedOn) : ""}{seo.code ? ` · ${seo.code}` : ""}</p>
           <h1 className="page-h1 mt-2">{heading}</h1>
           <AnswerLine lines={byMarket((mk) => setAnswer(answer, mk))} tail={`${sealed.length} sealed product${sealed.length === 1 ? "" : "s"} compared.`} />
@@ -137,7 +137,7 @@ export default function SetPage({ params }: { params: { slug: string } }) {
           {preorderSetList().some((x) => x.id === s.id) && (
             <p className="mt-3 text-sm"><Link className="link font-semibold" href={preorderPath(s)}>{isPreorder(s) ? `${s.name} pre-order prices at every store →` : `${s.name} booster box prices at every store →`}</Link></p>
           )}
-        </header>
+        </div>
       </div>
       <SealedQuickBuy
         title={isPreorder(s) ? `Pre-order ${setPhrase(s)}` : `Buy ${s.name} booster boxes and sealed`}

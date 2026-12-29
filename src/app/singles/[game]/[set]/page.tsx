@@ -60,7 +60,7 @@ export default function SinglesSet({ params, searchParams }: { params: { game: s
   const tile = (c: CardRow) => tileOf(g.slug, set.slug, set.name, c, cardLinkRel(c));
   return (
     <div className="flex flex-col gap-10">
-      <header className="flex flex-col gap-3">
+      <div className="flex flex-col gap-3">
         <Breadcrumbs items={[{ name: "Singles", href: "/singles" }, { name: g.name, href: gamePath(g.slug) }, { name: set.name }]} />
         <h1 className="page-h1">{set.name} card prices</h1>
         <AnswerLine
@@ -68,7 +68,7 @@ export default function SinglesSet({ params, searchParams }: { params: { game: s
           tail={set.released ? `Released ${shortDate(set.released)}.` : undefined}
           className="max-w-3xl"
         />
-      </header>
+      </div>
       {sealed.length > 0 && (
         <SealedQuickBuy
           title={`Cheapest ${set.name} booster box, ETB and bundle`}

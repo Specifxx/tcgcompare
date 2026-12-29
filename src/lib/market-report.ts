@@ -46,36 +46,6 @@ export function storesVsTcgplayer(rows: readonly ReportRow[], minRef = 500): Bea
   return { compared, storeCheaper: savings.length, medianSaving: mid == null ? null : Math.round(mid * 10) / 10 };
 }
 
-/** Products with at least one in-stock store offer, per market. */
-export function storeCoverage(rows: readonly ReportRow[], markets: readonly Market[]): Record<Market, number> {
-  const out = Object.fromEntries(markets.map((m) => [m, 0])) as Record<Market, number>;
-  for (const r of rows) for (const m of markets) if (cheapestStore(r.best, m)) out[m]++;
-  return out;
-}
-
-export interface SealedLine {
-  p: Product;
-  ref: number | null;
-  us: Offer | null;
-  /** Percent below (+) or above (−) TCGplayer's market price, US only. */
-  vsRef: number | null;
-  marketsInStock: number;
-}
-
-/** The most valuable sealed products a US store has in stock, and how far under or over TCGplayer it is.
- *  Cases are left out: almost no store lists one, so they would fill the table with dashes. */
-export function sealedLines(rows: readonly ReportRow[], markets: readonly Market[], limit = 12): SealedLine[] {
-  return rows
-    .filter((r) => r.p.kind === "sealed" && r.ref && !/\bcase\b/i.test(r.p.name) && cheapestStore(r.best, "US"))
-    .sort((a, b) => (b.ref ?? 0) - (a.ref ?? 0))
-    .slice(0, limit)
-    .map((r) => {
-      const us = cheapestStore(r.best, "US");
-      const vsRef = us && r.ref && us.currency === "USD" ? Math.round((1 - us.cents / r.ref) * 100) : null;
-      return { p: r.p, ref: r.ref, us, vsRef, marketsInStock: markets.filter((m) => cheapestStore(r.best, m)).length };
-    });
-}
-
 /** "November 2026" for the month a report's data is from. */
 export function reportMonth(iso: string | null | undefined): string {
   const d = iso ? new Date(iso) : new Date();

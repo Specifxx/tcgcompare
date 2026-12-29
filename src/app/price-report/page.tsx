@@ -1,145 +1,166 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import Link from "@/components/Link";
+import { JsonLd } from "@/components/JsonLd";
 import { SITE } from "@/site.config";
-import { robotsFor } from "@/lib/robots-meta";
 import { canon, SITE_URL } from "@/lib/site";
-import { meta, movers, products, refCents, summaryOf } from "@/lib/data";
+import { meta } from "@/lib/data";
 import { money, pct } from "@/lib/format";
 import { shortName } from "@/lib/names";
-import { MARKETS, MARKET_LABEL } from "@/lib/site-types";
-import { reportMonth, sealedLines, storeCoverage, storesVsTcgplayer, type ReportRow } from "@/lib/market-report";
+import { dayOf } from "@/lib/answer-lines";
+import { reportMonth } from "@/lib/market-report";
+import { OPEN_LICENCE, OPEN_LICENCE_URL } from "@/lib/open-data";
+import { fitTitle } from "@/lib/seo-title";
+import { BACK_DAYS, inBlackFridayWeek, MIN_COMPARED, MIN_DAYS, MIN_STORES_NAMED, priceReport, REPORT_CSV, REPORT_PATH, reportLead, WINDOW_DAYS, type BoxFigure } from "@/lib/price-report";
 
-// The self-updating monthly price report (DECISIONS.md, "Self-updating price report",
-// 2026-11-02): the page outreach offers to writers and creators, rebuilt from the
-// committed data on every release, so nobody writes it. One URL for good: a link to
-// it never goes stale. A day per page, like every page here.
+// The price report (lib/price-report.ts says how each figure is made): one dated page anybody can quote, redone with every import. One URL
+// for good, so a link to it never goes stale. Shown to Google since 2026-12-29: every figure on it is ours, for every game, and no
+// other page of the site has them (DECISIONS.md).
 export const revalidate = 86400;
 
+const usd = (c: number) => `US${money(c)}`;
+
 export function generateMetadata(): Metadata {
+  const r = priceReport();
+  if (!r) return {};
   const month = reportMonth(meta()?.updatedAt);
+  const title = fitTitle([`Booster Box Prices, ${month}: What Rose and Fell`, `Booster Box Prices, ${month}`]);
   return {
-    title: `${SITE.gameShort} Price Report, ${month}: Stores vs TCGplayer`,
-    description: `How ${SITE.game} prices compare across ${SITE.stores.length} stores in six markets this month: how often a store undercuts TCGplayer, the cheapest sealed boxes and the biggest price movers. Free to cite.`,
-    ...canon("/price-report"),
-    // Page scorecard 2026-11-30: 79 impressions at position 38 and no clicks. Out of the index (links still followed, it
-    // stays in the nav and is citable by URL); revisit when it ranks. From Google alone since 2026-12-27: assistants quote dated
-    // reports like this one, and "noindex" for everyone had closed it to Bing, ChatGPT and Brave too.
-    ...robotsFor("not-google"),
+    title,
+    description: `What a booster box costs in ${r.games.length} card games at US stores, against ${BACK_DAYS} days before: ${r.up} boxes rose, ${r.down} fell. Read daily from store prices. Free to quote, with a CSV.`,
+    ...canon(REPORT_PATH),
+    openGraph: { ...canon(REPORT_PATH).openGraph, title: title.absolute },
   };
 }
 
-function rows(): ReportRow[] {
-  return products().map((p) => {
-    const s = summaryOf(p.id);
-    return { p, ref: refCents(p.id), best: s.best, change30d: s.change30d };
-  });
+const tone = (v: number) => (v >= 0.05 ? "text-up" : v <= -0.05 ? "text-down" : "text-muted");
+const none = <span className="text-muted">no figure</span>;
+
+function Movers({ title, rows }: { title: string; rows: BoxFigure[] }) {
+  return (
+    <div className="min-w-0">
+      <h2 className="sec-h2 mb-3">{title}</h2>
+      {!rows.length && <p className="text-sm text-muted">No box moved by 1% or more.</p>}
+      <ol>
+        {rows.map((b) => (
+          <li key={b.p.id} className="flex items-center justify-between gap-3 border-t border-line py-2.5 text-sm">
+            <span className="min-w-0 flex-1">
+              <Link className="font-semibold hover:underline" href={`/card/${b.p.slug}`}>{shortName(b.p.name)}</Link>
+              <span className="block text-xs text-muted">{b.game} · {b.stores} US stores have it</span>
+            </span>
+            <span className="text-right tabular-nums">
+              <b>{money(b.now)}</b>
+              <span className="block text-xs text-muted">was {money(b.was)}</span>
+            </span>
+            <span className={`w-16 text-right font-semibold tabular-nums ${tone(b.pct!)}`}>{pct(b.pct)}</span>
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
 }
 
-export default function PriceReport() {
-  const m = meta();
-  const month = reportMonth(m?.updatedAt);
-  const asOf = m?.updatedAt ? new Date(m.updatedAt).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }) : null;
-  const all = rows();
-  const cards = all.filter((r) => r.p.kind === "card");
-  const beat = storesVsTcgplayer(cards);
-  const sealedBeat = storesVsTcgplayer(all.filter((r) => r.p.kind === "sealed"), 1000);
-  const coverage = storeCoverage(all, MARKETS);
-  const sealed = sealedLines(all, MARKETS);
-  // Thirty days once there is a month of history, else the week (a new site has only days).
-  const m30 = movers(30, 300);
-  const span = m30.up.length + m30.down.length ? "30 days" : "7 days";
-  const mo = span === "30 days" ? m30 : movers(7, 300);
-  const share = beat.compared ? Math.round((beat.storeCheaper / beat.compared) * 100) : null;
-  const sealedShare = sealedBeat.compared ? Math.round((sealedBeat.storeCheaper / sealedBeat.compared) * 100) : null;
-  const citation = `${SITE.name}, "${SITE.gameShort} Price Report, ${month}", ${SITE_URL}/price-report`;
-
+export default function PriceReportPage() {
+  const r = priceReport();
+  if (!r) notFound();
+  const month = reportMonth(meta()?.updatedAt);
+  const day = dayOf(r.through) ?? r.through;
+  const before = dayOf(r.before) ?? r.before;
+  const citation = `${SITE.name} price report, ${day}, ${SITE_URL}${REPORT_PATH}`;
+  const dataset = {
+    "@context": "https://schema.org",
+    "@type": "Dataset",
+    name: `Booster box prices by trading card game, ${month}`,
+    description: `The typical lowest in-stock US store price of ${r.boxes.length} booster boxes in ${r.games.length} trading card games on ${r.through}, with the change since ${r.before}. Store prices only.`,
+    url: `${SITE_URL}${REPORT_PATH}`,
+    license: OPEN_LICENCE_URL,
+    isAccessibleForFree: true,
+    creator: { "@type": "Organization", name: SITE.name, url: SITE_URL },
+    dateModified: r.through,
+    temporalCoverage: `${r.before}/${r.through}`,
+    spatialCoverage: "United States",
+    distribution: [{ "@type": "DataDownload", encodingFormat: "text/csv", contentUrl: `${SITE_URL}${REPORT_CSV}` }],
+  };
   return (
-    <article className="flex max-w-4xl flex-col gap-8">
-      <header className="flex flex-col gap-2">
-        <h1 className="page-h1">{SITE.gameShort} price report, {month}</h1>
-        <p className="text-muted">
-          {SITE.game} prices across {SITE.stores.length} stores in {MARKETS.length} markets, compared with TCGplayer. Rebuilt from each day&apos;s prices{asOf ? `; last updated ${asOf}` : ""}.
-          Free to quote with a link.
+    <article className="flex max-w-4xl flex-col gap-10">
+      <JsonLd data={dataset} />
+      <div>
+        <h1 className="page-h1">Booster box prices in {month}: what rose and what fell</h1>
+        <p className="mt-3 max-w-3xl" data-answer="">{reportLead(r, day, SITE.name, usd)}</p>
+        <p className="mt-2 max-w-3xl text-sm text-muted">
+          {r.compared} boxes had a price on both {before} and {day}: {r.up} rose by 1% or more, {r.down} fell and {r.compared - r.up - r.down} stayed put.
+          {inBlackFridayWeek(r.before) ? ` ${before} was in the Black Friday sales, when many shops had cut their prices.` : ""}{" "}
+          <a className="link" href={REPORT_CSV}>Download every box (CSV)</a>
         </p>
-      </header>
+      </div>
 
-      <section className="card-surface flex flex-col gap-3 p-4">
-        <h2 className="text-lg font-bold">Do stores beat TCGplayer?</h2>
-        {share == null && sealedShare != null ? (
-          <p>
-            For <b>{sealedBeat.compared.toLocaleString("en-US")}</b> {SITE.gameShort} sealed products worth $10 or more with an in-stock US store price, a store was cheaper than TCGplayer&apos;s market price on{" "}
-            <b>{sealedShare}%</b> of them{sealedBeat.medianSaving != null ? <>, by a median of <b>{sealedBeat.medianSaving}%</b></> : null}.
-          </p>
-        ) : share == null ? (
-          <p className="text-sm text-muted">Not enough US store prices yet to compare.</p>
-        ) : (
-          <p>
-            For <b>{beat.compared.toLocaleString("en-US")}</b> {SITE.gameShort} cards worth $5 or more with an in-stock US store price, a store was cheaper than TCGplayer&apos;s market price on{" "}
-            <b>{share}%</b> of them{beat.medianSaving != null ? <>, by a median of <b>{beat.medianSaving}%</b></> : null}.
-            {sealedShare != null ? <> For sealed product worth $10 or more, a store was cheaper on <b>{sealedShare}%</b> of {sealedBeat.compared.toLocaleString("en-US")}{sealedBeat.medianSaving != null ? <>, by a median of {sealedBeat.medianSaving}%</> : null}.</> : null}
-          </p>
-        )}
-        <p className="text-xs text-muted">Item prices before shipping, in US dollars on both sides; nothing is converted.</p>
+      <section aria-labelledby="games">
+        <h2 id="games" className="sec-h2 mb-3">What a booster box costs in each card game</h2>
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-sm">
+            <thead>
+              <tr>
+                <th scope="col" className="py-2 pr-3">Game</th>
+                <th scope="col" className="py-2 pr-3 text-right">Typical box</th>
+                <th scope="col" className="py-2 pr-3 text-right">{BACK_DAYS} days</th>
+                <th scope="col" className="hidden py-2 pr-3 text-right sm:table-cell">Boxes on sale</th>
+                <th scope="col" className="py-2">Newest box in stock, cheapest store</th>
+              </tr>
+            </thead>
+            <tbody>
+              {r.games.map((g) => (
+                <tr key={g.line.id} className="border-t border-line align-top">
+                  <th scope="row" className="py-2.5 pr-3 font-semibold"><Link className="hover:underline" href={`/games/${g.line.slug}`}>{g.line.short}</Link></th>
+                  <td className="py-2.5 pr-3 text-right tabular-nums"><b>{money(g.typical)}</b></td>
+                  <td className={`py-2.5 pr-3 text-right tabular-nums ${g.pct == null ? "" : tone(g.pct)}`}>{g.pct == null ? none : Math.abs(g.pct) < 0.05 ? "0.0%" : pct(g.pct)}</td>
+                  <td className="hidden py-2.5 pr-3 text-right tabular-nums sm:table-cell">{g.boxes}</td>
+                  <td className="py-2.5">{g.newest ? <><Link className="hover:underline" href={`/card/${g.newest.p.slug}`}>{shortName(g.newest.p.name)}</Link> <span className="whitespace-nowrap tabular-nums text-muted">{money(g.newest.cents)}</span></> : none}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p className="mt-3 max-w-3xl text-sm text-muted">
+          The typical box is the middle one of a game&apos;s released sets still on sale, old sets included, so it can sit well above the newest box. US dollars, before shipping and tax.
+        </p>
       </section>
 
-      {sealed.length > 0 && (
-        <section className="flex flex-col gap-2">
-          <h2 className="text-lg font-bold">The most valuable sealed products in US stores today</h2>
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[520px] text-left text-sm">
-              <thead className="text-xs uppercase text-muted">
-                <tr><th className="py-1 pr-3">Product</th><th className="py-1 pr-3 text-right">TCGplayer market</th><th className="py-1 pr-3 text-right">Cheapest US store</th><th className="py-1 pr-3 text-right">vs TCGplayer</th><th className="py-1 text-right">Markets in stock</th></tr>
-              </thead>
-              <tbody>
-                {sealed.map((s) => (
-                  <tr key={s.p.id} className="border-t border-ink-800">
-                    <td className="py-1.5 pr-3"><Link className="hover:underline" href={`/card/${s.p.slug}`}>{shortName(s.p.name)}</Link></td>
-                    <td className="py-1.5 pr-3 text-right tabular-nums">{money(s.ref)}</td>
-                    <td className="py-1.5 pr-3 text-right tabular-nums">{s.us ? money(s.us.cents, s.us.currency) : "—"}</td>
-                    <td className={`py-1.5 pr-3 text-right tabular-nums ${s.vsRef == null ? "" : s.vsRef > 0 ? "text-up" : "text-down"}`}>{s.vsRef == null ? "—" : s.vsRef > 0 ? `${s.vsRef}% under` : s.vsRef < 0 ? `${-s.vsRef}% over` : "same"}</td>
-                    <td className="py-1.5 text-right tabular-nums">{s.marketsInStock} of {MARKETS.length}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+      <section className="grid grid-cols-1 gap-10 lg:grid-cols-2 lg:gap-8">
+        <Movers title={`Rose most in ${BACK_DAYS} days`} rows={r.risers} />
+        <Movers title={`Fell most in ${BACK_DAYS} days`} rows={r.fallers} />
+      </section>
+
+      {r.beat && (
+        <section className="max-w-3xl">
+          <h2 className="sec-h2">Is a store cheaper than TCGplayer?</h2>
+          <p className="mt-3">
+            On {day}, a US store asked less than TCGplayer&apos;s market price for <b>{r.beat.share}%</b> of {r.beat.compared.toLocaleString("en-US")} sealed products worth US$10 or more
+            {r.beat.saving != null ? <>, by a middle saving of <b>{r.beat.saving}%</b></> : null}. <Link className="link" href="/tools/deal-finder">See every product a store sells for less</Link>
+          </p>
         </section>
       )}
 
-      <section className="flex flex-col gap-2">
-        <h2 className="text-lg font-bold">Where you can buy from a store</h2>
-        <p className="text-sm text-muted">Products with at least one in-stock store price, by market. Each market compares only stores that charge in its own currency.</p>
-        <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-          {MARKETS.map((mk) => (
-            <li key={mk} className="card-surface p-3 text-sm"><span className="block text-muted">{MARKET_LABEL[mk]}</span><b className="text-xl tabular-nums">{coverage[mk].toLocaleString("en-US")}</b></li>
-          ))}
-        </ul>
+      <section className="max-w-3xl" aria-labelledby="method">
+        <h2 id="method" className="sec-h2">How the figures are made</h2>
+        <div className="mt-3 flex flex-col gap-3 text-muted">
+          <p>
+            Every day we record the cheapest in-stock price of each box at the US stores we read. A box&apos;s price here is the middle one of {WINDOW_DAYS} days, so a price that stood for a day does not move it, and it
+            needs {MIN_DAYS} days in stock. A game&apos;s change is the middle of its boxes&apos; own changes, and needs {MIN_COMPARED} boxes with a price on both dates.
+          </p>
+          <p>
+            One standard booster box per released set: no cases, collector or premium versions, deck displays or pre-orders. A box is named as a rise or a fall only when {MIN_STORES_NAMED} or more stores have it.
+            The prices come from stores alone; eBay and Amazon are not used. More in <Link className="link" href="/methodology">how our prices work</Link>.
+          </p>
+        </div>
       </section>
 
-      <section className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        {([[`Biggest risers, ${span}`, mo.up], [`Biggest fallers, ${span}`, mo.down]] as const).map(([title, list]) => (
-          <div key={title} className="card-surface p-4">
-            <h2 className="mb-2 text-lg font-bold">{title}</h2>
-            {!list.length && <p className="text-sm text-muted">Not enough price history yet.</p>}
-            <ol>
-              {list.slice(0, 8).map((r, i) => (
-                <li key={r.p.id} className="flex items-center justify-between gap-2 border-t border-ink-800 py-1.5 text-sm">
-                  <span className="w-6 text-muted">{i + 1}</span>
-                  <Link className="flex-1 truncate hover:underline" href={`/card/${r.p.slug}`}>{shortName(r.p.name)}</Link>
-                  <span className="tabular-nums">{money(r.cents)}</span>
-                  <span className={`w-16 text-right tabular-nums ${r.change >= 0 ? "text-up" : "text-down"}`}>{pct(r.change)}</span>
-                </li>
-              ))}
-            </ol>
-          </div>
-        ))}
-      </section>
-      <p className="text-sm"><Link className="link" href="/movers">Every price mover →</Link> · <Link className="link" href="/methodology">How prices are collected →</Link></p>
-
-      <section className="card-surface flex flex-col gap-2 p-4">
-        <h2 className="text-lg font-bold">Quote this report</h2>
-        <p className="text-sm">You&apos;re welcome to use any number here in an article, video or store post, with a link to this page. It updates itself, so the link stays current.</p>
-        <p className="rounded bg-ink-900 p-2 font-mono text-xs">{citation}</p>
+      <section className="max-w-3xl">
+        <h2 className="sec-h2">Quote it freely</h2>
+        <p className="mt-3 text-muted">
+          Use any figure, table or the <a className="link" href={REPORT_CSV}>CSV file</a> in an article, a video or a post, with a link to this page ({OPEN_LICENCE}). It is redone every day, so give the date. Suggested credit:
+        </p>
+        <p className="mt-3 break-words rounded-lg border border-line p-3 text-sm">{citation}</p>
+        <p className="mt-3 text-sm"><Link className="link" href="/movers">Every price mover</Link> · <Link className="link" href="/booster-box-index">What the same box costs in other countries</Link> · <Link className="link" href="/data">Free price data</Link></p>
       </section>
     </article>
   );

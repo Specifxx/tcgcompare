@@ -24,14 +24,14 @@ export default function Movers() {
   const mo = movers(30, 300);
   return (
     <div className="flex flex-col gap-8">
-      <header className="flex flex-col gap-3">
+      <div className="flex flex-col gap-3">
         <h1 className="page-h1">{SITE.gameShort} price movers</h1>
         {w.up.length > 0 && <p className="max-w-3xl text-muted" data-answer=""><AnswerParts parts={moversLine(w)} /></p>}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="text-sm"><Link className="link" href="/hot-100">This week&apos;s {SITE.gameShort} Hot 100 →</Link></p>
           <ShareButton path="/movers" name={`${SITE.gameShort} price movers`} medium="movers" text={`This week's biggest ${SITE.gameShort} price moves, from daily TCGplayer market prices`} />
         </div>
-      </header>
+      </div>
       <MoversTable rows={tableRows(w, mo)} noun="products" />
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <List title="Risers this week" rows={w.up} />

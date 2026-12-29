@@ -5,6 +5,11 @@ import { sets } from "@/lib/data";
 import { posts } from "@/lib/posts";
 import { TOOLS } from "@/lib/tool-list";
 import { PRICE_API_PATH } from "@/lib/price-api";
+import { gameViews } from "@/lib/game-hubs";
+import { dayOf } from "@/lib/answer-lines";
+import { money } from "@/lib/format";
+import { priceReport, REPORT_CSV, REPORT_PATH, reportLead } from "@/lib/price-report";
+import { boxEditions } from "@/lib/box-index-store";
 
 // /llms.txt (llmstxt.org): a plain map of the site for AI answer engines, as on
 // Rift Compare, so "where do I compare <game> card prices" can be answered with
@@ -12,19 +17,30 @@ import { PRICE_API_PATH } from "@/lib/price-api";
 export const revalidate = 86400;
 
 export function GET() {
+  const report = priceReport();
   const md = [
     `# ${SITE.name}`,
     "",
     // AEO (2026-12-08): answer engines quote this sentence as-is, so it claims only what the site shows: store prices and
     // TCGplayer's market price, read about twice a day. eBay is the cheapest matching listing our own eBay search found in the last day, else a search link with no eBay price (CLAUDE.md "eBay: our own pass") and the Amazon row has no credentials yet, so neither is named as a price source here.
-    `> ${SITE.name} is a free ${SITE.game} price comparison site. It compares every ${SITE.gameShort} booster box, pack, tin, structure deck and collection (sealed product only, no single cards) across ${SITE.stores.length} online stores and TCGplayer's market price, cheapest in-stock first, and reads prices about twice a day. No account needed.`,
+    `> ${SITE.name} is a free ${SITE.game} price comparison site. It compares every ${SITE.gameShort} booster box, pack, tin, structure deck and collection (sealed product) across ${SITE.stores.length} online stores and TCGplayer's market price, cheapest in-stock first, and reads prices about twice a day. No account needed. Single cards are priced separately under /singles, at TCGplayer's market price.`,
     "",
+    ...(report
+      ? [
+          "## Today's answer",
+          reportLead(report, dayOf(report.through) ?? report.through, SITE.name, (c) => `US${money(c)}`),
+          `- [Price report](${SITE_URL}${REPORT_PATH}): what a booster box costs in ${report.games.length} card games now and 30 days ago, and what rose and fell most. Store prices only, redone daily, free to quote ([CSV](${SITE_URL}${REPORT_CSV}))`,
+          ...(boxEditions().length ? [`- [Booster Box Index](${SITE_URL}/booster-box-index): what the same booster box costs in different countries`] : []),
+          "",
+        ]
+      : []),
     "## Main pages",
     `- [Booster box and sealed prices](${SITE_URL}/sealed)`,
     `- [Compare trading card game prices](${SITE_URL}/compare-trading-card-game-prices): every store's price for the same sealed product, across every card game`,
     `- [Sets in order](${SITE_URL}/sets): every set's booster boxes and sealed with prices`,
     `- [Price movers](${SITE_URL}/movers): biggest risers and fallers this week`,
     `- [Pre-orders](${SITE_URL}/preorders)`,
+    `- [Single card prices](${SITE_URL}/singles): market price and history of single cards, by game and set`,
     `- [Stores compared](${SITE_URL}/stores)`,
     `- [How prices work](${SITE_URL}/methodology)`,
     `- [Free price data](${SITE_URL}/data): CSV of the cheapest in-stock store price per sealed product and market, plus the Sealed Price Index (CC BY 4.0, credit required)`,
@@ -41,6 +57,9 @@ export function GET() {
     `- [prices.json](${SITE_URL}${PRICE_API_PATH}): the cheapest in-stock price per sealed product and market, in that market's own currency (never eBay, never converted), with the time it was built. Free for any use with a visible link to ${SITE_URL}.`,
     `- Machine-readable: [CSV](${SITE_URL}/data/sealed-prices.csv) and [Sealed Price Index JSON](${SITE_URL}/data/price-index.json), updated daily, CC BY 4.0.`,
     `- Suggested credit: "Source: ${SITE.name} (${SITE_URL}), prices as of <date>". Link to the product page you took the price from.`,
+    "",
+    "## Prices by card game",
+    ...gameViews().map((v) => `- [${v.line.name} booster box and sealed prices](${SITE_URL}/games/${v.line.slug})`),
     "",
     "## Sets",
     ...sealedSets().slice(0, 40).map((s) => `- [${s.name} booster box and sealed prices](${SITE_URL}/sets/${s.slug})`),

@@ -82,14 +82,14 @@ export default function CompareTradingCardGamePrices() {
         }}
       />
       <JsonLd data={{ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: FAQ.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) }} />
-      <header>
+      <div>
         <h1 className="page-h1">Compare trading card game prices</h1>
         <AnswerLine lines={homeLine()} className="mt-3 max-w-3xl text-muted" />
         <p className="mt-2 text-sm text-muted">
           {sealed.length.toLocaleString("en-US")} sealed products from {games} card games across {SITE.stores.length.toLocaleString("en-US")} stores and TCGplayer,
           updated twice a day. Every price is a store&apos;s own.
         </p>
-      </header>
+      </div>
 
       <section className="home-shelf">
         <div className="mb-6 flex flex-wrap items-end justify-between gap-x-4 gap-y-1">

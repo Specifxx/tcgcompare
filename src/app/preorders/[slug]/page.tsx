@@ -101,7 +101,7 @@ export default function PreorderRelease({ params }: { params: { slug: string } }
           itemListElement: sealed.slice(0, 30).map((p, i) => ({ "@type": "ListItem", position: i + 1, name: shortName(p.name), url: abs(`/card/${p.slug}`) })),
         }}
       />
-      <header>
+      <div>
         <Breadcrumbs items={[{ name: "Pre-orders", href: "/preorders" }, { name: s.name }]} />
         <p className="text-xs uppercase tracking-wide text-brand-400">
           {pre ? `Pre-order · releases ${longDate(s.releasedOn)}${days != null ? (days === 0 ? " · out today" : ` · ${days} day${days === 1 ? "" : "s"} to go`) : ""}` : `Out now · released ${longDate(s.releasedOn)}`}
@@ -122,7 +122,7 @@ export default function PreorderRelease({ params }: { params: { slug: string } }
             ))}
           </dl>
         )}
-      </header>
+      </div>
 
       <section className="flex flex-col gap-6">
         <h2 className="sec-h2">{pre ? `Where to pre-order ${s.name}` : `Where to buy ${s.name}`}</h2>
