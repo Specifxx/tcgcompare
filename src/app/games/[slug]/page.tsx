@@ -1,3 +1,4 @@
+import { asiaAlternates } from "@/lib/asia/paths";
 import { MoreRow } from "@/components/MoreRow";
 import { HubOffer } from "@/components/HubOffer";
 import type { Metadata } from "next";
@@ -45,6 +46,7 @@ export function generateMetadata({ params }: { params: { slug: string } }): Meta
     title,
     description: gameHubDescription({ short, items, sets: v.sets.length, stores: SITE.stores.length, today: todayIso(), storeName }),
     ...canon(`/games/${line.slug}`),
+    alternates: { canonical: `/games/${line.slug}`, ...asiaAlternates(`/games/${line.slug}`) },
     ...robotsFor(gameListing(line.id)),
     openGraph: { ...canon(`/games/${line.slug}`).openGraph, title: title.absolute },
   };

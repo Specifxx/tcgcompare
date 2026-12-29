@@ -281,6 +281,13 @@ jobs:
         if: ${{ !cancelled() }}
         continue-on-error: true
         run: npx tsx scripts/gold.ts
+      # The Japanese, Korean and Chinese pages' shop prices (src/lib/asia, 2026-12-29) -> data/public/asia.json. At most one read every ten
+      # hours, about 25 requests. Never fatal: a run that fails keeps the last rows, each for 72 hours after its shop was last read.
+      - name: Asia prices
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        timeout-minutes: 6
+        run: npx tsx scripts/asia-import.ts
       - name: Commit data (this commit is the daily release)
         run: |
           set -euo pipefail

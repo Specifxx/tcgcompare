@@ -8,6 +8,7 @@ import { SITE } from "@/site.config";
 import { isPaidSource, subId, tagged } from "@/lib/affiliate";
 import { track } from "@vercel/analytics/server";
 import { withWrap, wrapSubToken } from "@/lib/link-wrap";
+import { ASIA_SHOPS } from "@/lib/asia/shops";
 import { isAiReader } from "@/lib/ai-reader";
 import { logClickVerdict, stripAffiliateParams, untagReason, untaggedDest, suspectClick } from "@/lib/bot-click";
 
@@ -17,7 +18,7 @@ const ALLOWED = [
   /(^|\.)ebay\.(com|co\.uk|com\.au|ca|de|fr|it|es)$/i,
   /(^|\.)tcgplayer\.com$/i,
   /(^|\.)amazon\.(com|co\.uk|ca|com\.au|de)$/i,
-  ...[...SITE.stores, ...(SITE.kits?.stores ?? [])].map((s) => new RegExp(`(^|\\.)${new URL(s.base).hostname.replace(/^www\./, "").replace(/\./g, "\\.")}$`, "i")),
+  ...[...SITE.stores, ...(SITE.kits?.stores ?? []), ...ASIA_SHOPS].map((s) => new RegExp(`(^|\\.)${new URL(s.base).hostname.replace(/^www\./, "").replace(/\./g, "\\.")}$`, "i")),
 ];
 
 /** Our own page a buy link sits on: the product's, else the home page. */
