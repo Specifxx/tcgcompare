@@ -4758,3 +4758,14 @@ Edgerunners: Burn Bright 30 June 2027, a placeholder (WeirdCo announced 2 April 
 - **`lib/set-releases.ts`** lists such sets by TCGplayer group id, with the publisher's day and its source; the import applies it, so every date label agrees.
 - The pre-order page's "When does it release?" answer says where the day comes from.
 - Only a day the publisher itself gives goes in. Never a shop's, a distributor's or a fan site's.
+
+## 2026-12-29 · The free price file holds independent stores' prices only (owner)
+
+Bill's yes to making the free price files shop prices only, as Dex, MTG and OP Compare did the same day. `/prices.json` used
+TCGplayer's price whenever it was the cheapest. People reuse this file on their own sites, and TCGplayer's prices are not ours to hand on.
+
+- The file now takes the cheapest in-stock independent store per market (`storeItems` in `lib/price-api.ts`). A product no store has in
+  stock in a market has no price there, and made-up alert items (launch boxes) are out: it lists real products only.
+- `/collection` and the profile read a new static `/collection-prices.json` with the prices our product pages show, so a member's total
+  does not change. It is for our own pages: not open to other origins and not advertised.
+- The alert feed is unchanged. `tests/price-api.test.ts` checks every price in the file against a store's own listing.
