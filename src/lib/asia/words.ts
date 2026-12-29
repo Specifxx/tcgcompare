@@ -37,6 +37,13 @@ export interface Words {
   checkPrice: string;
   marketPrice: string;
   ebaySub: string;
+  /** Beside the eBay row when it asks for one printed language. */
+  ebayEd?: (ed: string) => string;
+  /** Under the prices: how to buy from abroad. */
+  abroadNote?: string;
+  abroad?: string;
+  enTitle?: string;
+  enLead?: string;
   tcgSub: (ed: string) => string;
   shopsN: (n: number) => string;
   from: string;
@@ -111,6 +118,11 @@ export const WORDS: Record<AsiaLang, Words> = {
     checkPrice: "価格を確認",
     marketPrice: "相場",
     ebaySub: "海外の出品を検索",
+    ebayEd: (ed) => `海外の出品・${ed}`,
+    abroadNote: "TCGplayerとeBayの価格は米ドルです。日本への送料と、輸入時にかかる税金は含みません。日本へ発送できるかは出品者によって違います。",
+    abroad: "海外",
+    enTitle: "英語版ポケモンカードBOXの海外価格",
+    enLead: "日本語版とは別の商品です。TCGplayerのアメリカ相場と、eBayの出品を確認できます。",
     tcgSub: (ed) => `アメリカの相場・${ed}`,
     shopsN: (n) => `${n}店に在庫`,
     from: "",
@@ -139,6 +151,7 @@ export const WORDS: Record<AsiaLang, Words> = {
       ["価格はどのくらいの頻度で更新されますか？", "ショップのページを毎日確認しています。3日以上確認できなかったショップの価格は表示しません。"],
       ["カートンや状態難のBOXは含まれますか？", "含みません。新品未開封の1BOXだけを比べています。バラパック、セット品、「状態B」などの商品は除いています。"],
       ["英語版と日本語版は分けていますか？", "はい。国内ショップの表は日本語版だけです。TCGplayerの相場が英語版のときは「英語版」と書いています。"],
+      ["TCGplayerやeBayは日本から買えますか？", "はい、日本へ発送する出品者から買えます。TCGplayerでは検索欄の横の「Shipping to」でJapanを選び、eBayでは「Shipping to」が日本になっているか確認してください。送料と輸入時の税金は購入者の負担です。"],
     ],
     home: "ホーム",
     about: "運営者について（英語）",

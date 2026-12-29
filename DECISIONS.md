@@ -4878,3 +4878,12 @@ dynamic visual way", and "some suggestions in the search bar for people to click
 - `HomeStory` moves from right under the hero to below the ads, the moving prices, the product rows and the guides, just above the page's closing
   text and questions. This replaces the place given in the entry above. The story itself and the searches under the search box are unchanged.
 - Never put it above an ad, a price row or a product row again. `tests/home-story-place.test.ts`.
+
+## 2026-12-29: Japanese pages: eBay and TCGplayer under every box (owner: "skip [Amazon Japan] for now and focus on ebay and tcgplayer for japan")
+
+- `/ja` home, game and product pages draw an eBay and a TCGplayer link, labelled 広告, under every box tile, beside the shops' yen price. A table of the six
+  newest English Pokémon boxes (`englishBoxes`) follows the Pokémon boxes. Korean and Chinese pages are unchanged.
+- The two always speak of the same printed language: Japanese for Pokémon Japan, English for One Piece, Fusion World and Gundam (TCGplayer sells the English box).
+- `ebayBoxSearchUrl`: eBay's sealed box category, new, Buy It Now, cheapest first from 60% of TCGplayer's price. Checked by eye on eBay: the old cheapest-first
+  search opened on single packs. eBay sets "Shipping to" from the visitor's place, so no country is named.
+- No eBay price is shown: ours come from US sellers who post inside the US (lib/price-rows.ts). TCGplayer ships to Japan per its help pages, seller by seller; the page says so.

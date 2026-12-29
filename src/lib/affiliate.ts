@@ -196,3 +196,9 @@ export function ebaySearchUrl(query: string, market: "US" | "UK" | "AU" | "CA" =
   const host = { US: "www.ebay.com", UK: "www.ebay.co.uk", AU: "www.ebay.com.au", CA: "www.ebay.ca" }[market];
   return `https://${host}/sch/i.html?_nkw=${encodeURIComponent(query)}&_sop=15`;
 }
+
+/** eBay.com's sealed box shelf, new and Buy It Now, cheapest first from `floorCents` up, so the first results are whole boxes and not single packs.
+ *  eBay itself sets "Shipping to" to where the visitor is, so nothing here names a country. */
+export function ebayBoxSearchUrl(query: string, floorCents: number | null): string {
+  return `https://www.ebay.com/sch/261044/i.html?_nkw=${encodeURIComponent(query)}&_sop=15&LH_BIN=1&LH_ItemCondition=1000${floorCents ? `&_udlo=${Math.floor(floorCents / 100)}` : ""}`;
+}
