@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { cheapestStore, sealedLines, storeCoverage, storesVsTcgplayer, type ReportRow } from "../src/lib/market-report";
+import { cheapestStore, storesVsTcgplayer, type ReportRow } from "../src/lib/market-report";
 import type { Offer, Product } from "../src/lib/site-types";
 
 const prod = (id: number, kind: "card" | "sealed" = "card"): Product => ({ id, slug: `p${id}`, name: `P${id}`, kind, setId: 1, number: null, rarity: null, attrs: {}, sealedType: null, image: null, tcgUrl: "", printings: [] });
@@ -18,10 +18,3 @@ test("storesVsTcgplayer counts only USD store prices against TCGplayer, from $5"
   assert.deepEqual(storesVsTcgplayer(rows), { compared: 3, storeCheaper: 2, medianSaving: 15 });
 });
 
-test("storeCoverage and sealedLines read each market on its own", () => {
-  const rows = [row(1, 5000, [offer("s", 4500), offer("t", 7000, "AU")], "sealed"), row(2, 9000, [offer("s", 9900)], "sealed"), row(3, 100, [offer("s", 90)]), row(4, 99000, [offer("s", 90000)], "sealed"), row(5, 20000, [offer("t", 1, "AU")], "sealed")];
-  rows[3].p.name = "Booster Box Case";
-  assert.deepEqual(storeCoverage(rows, ["US", "AU"]), { US: 4, AU: 2 });
-  const lines = sealedLines(rows, ["US", "AU"]);
-  assert.deepEqual(lines.map((l) => [l.p.id, l.vsRef, l.marketsInStock]), [[2, -10, 1], [1, 10, 2]]);
-});

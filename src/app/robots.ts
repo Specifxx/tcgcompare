@@ -6,8 +6,7 @@ import { SITE_URL } from "@/lib/site";
 // list, DECISIONS.md "Vercel cost"). AhrefsBot and SemrushBot stay allowed (the
 // owner's SEO tools), as do Google, Bing and the AI answer engines.
 const BLOCKED_BOTS = [
-  "Bytespider",
-  "MJ12bot", "DotBot", "PetalBot", "DataForSeoBot", "BLEXBot", "Barkrowler", "serpstatbot", "SeekportBot", "ImagesiftBot", "Timpibot",
+  "MJ12bot", "DotBot", "DataForSeoBot", "BLEXBot", "Barkrowler", "serpstatbot", "SeekportBot", "ImagesiftBot", "Timpibot",
 ];
 
 // No sitemap URL carries a query string and every page canonicalises to its
@@ -36,7 +35,13 @@ export const META_BOTS = ["meta-externalagent", "Meta-ExternalAgent"];
 // /singles/<game>/<set>/<card>, whose renders were most of this project's CPU (74k of 88k function calls in 12 h). Both keep every
 // sealed, product, set and guide page, so they can still answer with our prices; only the card tail is off. The owner's rule for
 // Meta (2026-12-18): "Allow it, card pages excluded".
-export const LONG_TAIL_BOTS = [...META_BOTS, "meta-webindexer", "ExaSearchBot"];
+//
+// CHINA'S READERS (2026-12-29; owner: "expand it to China"): Bytespider feeds Doubao, China's most used assistant, and PetalBot feeds
+// Huawei's Petal search. Both were shut out for cost while nobody there was a reader of ours; Baidu now sends about as many people as
+// Bing. They read what a buyer acts on under the same rule, so the billed card tail stays off. Shut one out again if its requests pass
+// 20,000 a day (TCGEmpire's ai-reads job and the firewall page count them).
+export const ASIA_BOTS = ["Bytespider", "PetalBot"];
+export const LONG_TAIL_BOTS = [...META_BOTS, "meta-webindexer", "ExaSearchBot", ...ASIA_BOTS];
 
 export default function robots(): MetadataRoute.Robots {
   return {

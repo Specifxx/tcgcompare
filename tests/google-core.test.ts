@@ -36,7 +36,7 @@ test("what the core leaves out is hidden from Google alone, never from the other
   assert.equal(gameListing("pkm"), "not-google", "DexCompare's game");
   assert.equal(gameListing("fw"), "everyone");
   assert.deepEqual(robotsFor("not-google"), { robots: { index: true, follow: true, googleBot: { index: false, follow: true } } });
-  assert.match(fs.readFileSync("src/app/price-report/page.tsx", "utf8"), /robotsFor\("not-google"\)/, "assistants may quote the report");
+  assert.ok(sitemap().some((e) => e.url.endsWith("/price-report")), "the report is shown to Google since 2026-12-29: one page, our own figures");
 });
 
 test("the sitemap is Google's short list, and IndexNow still hears of the rest", () => {

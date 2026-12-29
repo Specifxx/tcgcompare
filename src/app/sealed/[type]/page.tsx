@@ -58,12 +58,12 @@ export default function SealedHub({ params }: { params: { type: string } }) {
   const types = sealedHubs();
   return (
     <div className="list-page">
-      <header className="list-head">
+      <div className="list-head">
         <Breadcrumbs items={[{ name: "Sealed", href: "/sealed" }, { name: h.label }]} />
         <h1 className="page-h1">{SITE.gameShort} {h.label.toLowerCase()}</h1>
         <AnswerLine lines={typeLine(items)} className="mt-3 max-w-3xl text-muted" />
         <p className="mt-2 text-sm text-muted">{h.items.length.toLocaleString()} products, most popular first. Filter by stock or sort by price. <Link className="link" href="/methodology">How it works</Link></p>
-      </header>
+      </div>
       {types.length > 1 && (
         <nav aria-label="Product types" className="type-tabs">
           {/* One row that scrolls sideways at every width: a wrapping row changes its line count when the web font arrives. */}

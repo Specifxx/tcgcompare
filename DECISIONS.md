@@ -4780,3 +4780,30 @@ Korea (the most engaged), 33 from Japan.
   its read of 24 January 2027 (`ASIA_IN_GOOGLE`, `lib/asia/paths.ts`); Baidu, Naver, Bing and the assistants may list them now. Yahoo Japan uses Google.
 - Set names we could not confirm in Chinese are shown in Japanese, never guessed.
 - Ops check "Asia shop prices". `tests/asia-pages.test.ts`.
+## 2026-12-29 · The plan for being found: one report to quote, and doors open to Asia's readers (owner)
+
+"We need to completely redesign our SEO strategy around TCG prices, based on all of our learnings. Same with the AEO." In December 153 people came
+from ChatGPT, 178 from Google, 41 from Bing and 37 from Baidu (Vercel, 1-28 Dec). What earlier entries measured decides the shape: Google judges the
+site, so its short list stays short (`lib/google-core.ts`); assistants quote dated reports and rarely product pages; more thin pages hurt.
+
+- **`/price-report` is rebuilt** (`lib/price-report.ts`, `tests/price-report.test.ts`): what a booster box costs in each card game against 30 days before,
+  and the boxes that rose and fell most, from our own daily record of store prices. A week's middle price, one standard box per set, four boxes for a
+  game's figure. A rise or fall is named only with four stores in stock and a price near TCGplayer's market on both days (a check, never printed): without
+  it the list opened with a wrong listing (Radiance at $57.88). `/price-report.csv` carries store prices alone. The table of the dearest sealed products
+  and the count per market went.
+- **It is shown to Google again** (hidden since 30 Nov): the one page added to the short list. If the reads of 10 and 24 January show it did harm,
+  put `robotsFor("not-google")` back and take it off the sitemap.
+- **The dated first sentence no longer sits in a `<header>` element** on any page: text readers that strip a page's chrome dropped it with the header.
+- **Bytespider (Doubao) and PetalBot may read** everything but `/singles/`, as Meta may. Shut one out again if it passes 20,000 requests a day.
+- **`llms.txt`** opens with the report's sentence and lists every game and the singles.
+
+## 2026-12-29 · The free price file holds independent stores' prices only (owner)
+
+Bill's yes to making the free price files shop prices only, as Dex, MTG and OP Compare did the same day. `/prices.json` used
+TCGplayer's price whenever it was the cheapest. People reuse this file on their own sites, and TCGplayer's prices are not ours to hand on.
+
+- The file now takes the cheapest in-stock independent store per market (`storeItems` in `lib/price-api.ts`). A product no store has in
+  stock in a market has no price there, and made-up alert items (launch boxes) are out: it lists real products only.
+- `/collection` and the profile read a new static `/collection-prices.json` with the prices our product pages show, so a member's total
+  does not change. It is for our own pages: not open to other origins and not advertised.
+- The alert feed is unchanged. `tests/price-api.test.ts` checks every price in the file against a store's own listing.

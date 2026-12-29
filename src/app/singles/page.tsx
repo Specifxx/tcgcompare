@@ -44,7 +44,7 @@ export default function SinglesHome() {
   const byCards = [...games].sort((a, b) => (meta.games[b.slug]?.cards ?? 0) - (meta.games[a.slug]?.cards ?? 0));
   return (
     <div className="flex flex-col gap-10">
-      <header className="flex flex-col gap-4">
+      <div className="flex flex-col gap-4">
         <p className="eyebrow">Single cards</p>
         <h1 className="page-h1">Single card prices for every game</h1>
         <AnswerLine lines={{ US: singlesHomeAnswer(tops, dayOf(meta.generatedAt)) }} className="max-w-3xl" />
@@ -53,7 +53,7 @@ export default function SinglesHome() {
           {stores ? ` and the ${n(stores)} US stores we check for it in stock` : ""}.{meta.generatedAt && !tops.length ? ` Updated ${shortDate(meta.generatedAt)}.` : ""}
         </p>
         <SinglesSearchForm big />
-      </header>
+      </div>
 
       {lead && leadTop && leadName && leadTop.up.length > 0 && (
         <section>

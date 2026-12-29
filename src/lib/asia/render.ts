@@ -22,7 +22,7 @@ function doc(lang: AsiaLang, en: string, o: { title: string; desc: string; body:
   const alt = o.listed ? Object.entries(asiaLanguages(en)).map(([k, v]) => `<link rel="alternate" hreflang="${k}" href="${h(SITE_URL + (v === "/" ? "/" : v))}">`).join("") : "";
   const langs = [...ASIA_LANGS.map((l) => ({ l: HREFLANG[l], t: WORDS[l].name, href: asiaHas(l, en) ? asiaPath(l, en) : `/${l}`, on: l === lang })), { l: "en", t: "English", href: en, on: false }];
   const html = `<!DOCTYPE html><html lang="${w.html}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${h(o.title)}</title><meta name="description" content="${h(o.desc)}">${robots}<link rel="canonical" href="${h(url)}">${alt}<meta property="og:type" content="website"><meta property="og:site_name" content="TCG Prices"><meta property="og:locale" content="${{ ja: "ja_JP", ko: "ko_KR", zh: "zh_CN" }[lang]}"><meta property="og:url" content="${h(url)}"><meta property="og:title" content="${h(o.title)}"><meta property="og:description" content="${h(o.desc)}">${o.image ? `<meta property="og:image" content="${h(o.image)}">` : ""}<meta name="theme-color" content="#ffffff"><link rel="icon" href="/icon.svg" type="image/svg+xml"><style>${ASIA_CSS}</style>${(o.ld ?? []).map((x) => `<script type="application/ld+json">${JSON.stringify(x).replace(/</g, "\\u003c")}</script>`).join("")}</head><body>
-<header><div class="w hd"><a class="logo" href="/${lang}"><img src="/icon.svg" alt="" width="28" height="28"><b>TCG Prices</b><span>${h(w.tagline)}</span></a><nav class="lg">${langs.map((x) => `<a href="${h(x.href)}" hreflang="${x.l}" lang="${x.l}"${x.on ? ' aria-current="true"' : ""}>${x.t}</a>`).join("")}</nav></div></header>
+<header><div class="w hd"><a class="logo" href="/${lang}"><img src="/icon.svg" alt="TCG Prices" width="28" height="28"><b>TCG Prices</b><span>${h(w.tagline)}</span></a><nav class="lg">${langs.map((x) => `<a href="${h(x.href)}" hreflang="${x.l}" lang="${x.l}"${x.on ? ' aria-current="true"' : ""}>${x.t}</a>`).join("")}</nav></div></header>
 <main class="w">${o.body}</main>
 <footer><div class="w"><p>${h(w.adNote)}</p><p>${h(w.disclaimer)}</p><p><a href="/${lang}">${h(w.home)}</a> · <a href="/about" hreflang="en">${h(w.about)}</a></p></div></footer>
 <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)}</script><script defer src="/_vercel/insights/script.js"></script></body></html>`;
@@ -44,7 +44,7 @@ function tile(b: AsiaBox, lang: AsiaLang): string {
   const ph = photoOf(b, groupsFor(b.slug, lang));
   const lines = gs.slice(0, 2).map((g) => `<span class="pr">${gs.length > 1 && lang === "ko" ? `<small>${h(w.edition[g.edition])}</small>` : ""}<b>${h(asiaMoney(lang, cheapest(g)!.price, g.currency))}</b></span>`).join("");
   const shops = new Set(gs.flatMap((g) => g.live.map((r) => r.shop))).size;
-  return `<a class="t" href="${asiaPath(lang, `/card/${b.slug}`)}"><span class="pl">${img(ph.src, ph.fallback, "", 200)}</span><span class="nm">${h(w.boxName(b))} ${h(w.box)}</span><span class="cd">${h(b.code)}</span>${lines}<span class="mu">${h(w.shopsN(shops))}</span></a>`;
+  return `<a class="t" href="${asiaPath(lang, `/card/${b.slug}`)}"><span class="pl">${img(ph.src, ph.fallback, `${w.boxName(b)} ${b.code}`, 200)}</span><span class="nm">${h(w.boxName(b))} ${h(w.box)}</span><span class="cd">${h(b.code)}</span>${lines}<span class="mu">${h(w.shopsN(shops))}</span></a>`;
 }
 
 /** The sentence every page opens with: box, price, shop, country and day. */

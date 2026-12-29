@@ -37,7 +37,7 @@ export default function SinglesGame({ params }: { params: { game: string } }) {
   const move = (c: (typeof top.up)[number]) => ({ ...tileOf(g.slug, c.set, names.get(c.set) ?? c.set, c), change: c.was ? ((c.v - c.was) / c.was) * 100 : undefined });
   return (
     <div className="flex flex-col gap-10">
-      <header className="flex flex-col gap-3">
+      <div className="flex flex-col gap-3">
         <Breadcrumbs items={[{ name: "Singles", href: "/singles" }, { name: g.name }]} />
         <h1 className="page-h1">{g.name} card prices</h1>
         <AnswerLine
@@ -45,7 +45,7 @@ export default function SinglesGame({ params }: { params: { game: string } }) {
           className="max-w-3xl"
         />
         <SinglesSearchForm game={g.slug} />
-      </header>
+      </div>
       {top.up.length > 0 && (
         <section>
           <h2 className="mb-3 text-lg font-bold">Biggest rises this week</h2>

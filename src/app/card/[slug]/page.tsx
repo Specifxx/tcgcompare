@@ -216,7 +216,8 @@ export default function CardPage({ params }: { params: { slug: string } }) {
           list, in the order a buyer asks (`.pp-o*`). */}
       <div className="pp">
         <div className="pp-main">
-          <header className="pp-o1 min-w-0">
+          {/* A div, not a header element: programs that turn a page into text for an assistant often drop a page's headers whole. */}
+          <div className="pp-o1 min-w-0">
             <div className="flex items-start gap-4">
               {p.image && <span className="pp-thumb"><img src={imageAt(p.image, "200w")!} alt={name} width={96} height={96} /></span>}
               <h1 className="pp-title min-w-0 flex-1">{name} {p.number && <span className="text-muted">{p.number}</span>} price</h1>
@@ -259,7 +260,7 @@ export default function CardPage({ params }: { params: { slug: string } }) {
               </p>
             )}
             {SITE.priceAlerts && <SeenPrice productId={p.id} prices={lowestByMarket(e.offers)} />}
-          </header>
+          </div>
           <section id="prices" className="pp-o2 min-w-0 scroll-mt-28">
             <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-4">
               <h2 className="sec-h2">{storesOpen > 0 ? `Where to buy it now: ${storesOpen} store${storesOpen === 1 ? "" : "s"} in stock` : storesPre > 0 ? `Pre-order at ${storesPre} store${storesPre === 1 ? "" : "s"} worldwide` : "Compare prices"}</h2>
