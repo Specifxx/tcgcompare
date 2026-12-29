@@ -11,7 +11,7 @@
 import { orderSealed } from "./sealed-rank";
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { ebayQueryOf, tcgplayerSlugOf } from "@/lib/lines";
+import { ebayQueryOf, lineBySlug, tcgplayerSlugOf } from "@/lib/lines";
 import { amazonItemUrl } from "./affiliate";
 import { SITE } from "@/site.config";
 import type { Market, Offer, Product, SetInfo } from "./site-types";
@@ -231,12 +231,15 @@ export function adSearch(setName?: string | null, set?: Pick<SetInfo, "line"> | 
 export interface TakeoverPoolTile {
   key: string;
   src: "ebay" | "tcgplayer";
-  from: "page" | "viewed" | "set" | "hot";
+  /** "game": only when asked (opts.game), the same game's other products before the rest of the site's. */
+  from: "page" | "viewed" | "set" | "game" | "hot";
   href: string;
   image: string;
   name: string;
   cents: number;
   currency: string;
+  /** When the import read an eBay listing. */
+  at?: string;
 }
 
 let popMemo: AdRow[] | null = null;
@@ -317,7 +320,7 @@ export function quickAds(p: Pick<Product, "id" | "setId" | "kind">, limit = 8): 
 export function takeoverPool(
   market: Market,
   goLink: (o: { url: string; source: string; market: string }, productId: number, from: string) => string,
-  opts: { product?: string | null; viewed?: boolean; set?: string | null; limit?: number } = {},
+  opts: { product?: string | null; viewed?: boolean; set?: string | null; limit?: number; game?: boolean; line?: string | null } = {},
 ): { ebay: TakeoverPoolTile[]; tcg: TakeoverPoolTile[] } {
   const limit = opts.limit ?? 8;
   const all = popularSealed();
@@ -334,6 +337,12 @@ export function takeoverPool(
   };
   if (prod) add(byId.get(prod.id), opts.viewed ? "viewed" : "page");
   if (setId != null) for (const r of all) if (r.p.setId === setId) add(r, "set");
+  // The leaderboard (lib/leaderboard.ts): a Magic box is no ad for somebody looking at Pokémon.
+  if (opts.game) {
+    const line = (opts.line && lineBySlug(opts.line)?.id) || sets().find((x) => x.id === setId)?.line;
+    const mine = new Set(line ? sets().filter((x) => x.line === line).map((x) => x.id) : []);
+    for (const r of all) if (mine.has(r.p.setId)) add(r, "game");
+  }
   for (const r of all) add(r, "hot");
 
   const ebay: TakeoverPoolTile[] = [];
@@ -345,7 +354,7 @@ export function takeoverPool(
       // The page's own product may bring two of its listings; every other product one.
       for (const o of pick.slice(0, from === "page" || from === "viewed" ? 2 : 1)) {
         if (ebay.length >= limit) break;
-        ebay.push({ key: `e${r.p.id}-${ebay.length}`, src: "ebay", from, href: goLink({ url: cleanEbayUrl(o.url), source: "ebay", market: o.market }, r.p.id, "takeover-ebay"), image: imageAt(r.p.image, "200w") ?? "", name: shortName(r.p.name), cents: o.cents, currency: o.currency });
+        ebay.push({ key: `e${r.p.id}-${ebay.length}`, src: "ebay", from, href: goLink({ url: cleanEbayUrl(o.url), source: "ebay", market: o.market }, r.p.id, "takeover-ebay"), image: imageAt(r.p.image, "200w") ?? "", name: shortName(r.p.name), cents: o.cents, currency: o.currency, at: o.checkedAt });
       }
     }
     if (tcg.length < limit && r.tcgplayer && (r.ref ?? r.tcgplayer.cents) >= 100) {

@@ -26,8 +26,8 @@ import { visitStep } from "./visit-signals";
 export type XpStage = "seen" | "first" | "buy" | "paid" | "tcg" | "ebay" | "signup" | "back" | "deep" | "switch";
 export interface XpTest {
   id: string;
-  /** arms[0] is the control. */
-  arms: readonly [string, string];
+  /** arms[0] is the control. Two arms (a coin), or three (A/B/C since lb1: the control and two variants, a fair three-way draw). */
+  arms: readonly string[];
   /** First moment (UTC) the coin is tossed and the arms are drawn. */
   start: string;
   /** From this moment everyone gets the control again; the winner ships as an ordinary change. */
@@ -109,6 +109,15 @@ export const XP_TESTS: readonly XpTest[] = [
   { id: "db1d", arms: ["hold", "bubble"], start: "2026-12-21T00:00:00Z", end: "2026-12-22T01:00:00Z" },
   // sg1p / sg1d (the "Suggested for you" panel against nothing) was closed by the owner on 2026-12-28, before its first day: every
   //    visitor who is not Premium gets the panel (lib/suggest-panel.ts).
+  // lb1 REVENUE, A/B/C (owner, 2026-12-29: "a leaderboard ad to either eBay or TCGPlayer that's nicely designed and do some testing to see
+  //    if it actually earns money on tcgprices and dexcompare"): one wide ad bar at the top of the shopping pages (products, sets, games, sealed lists), under the header and
+  //    above the title. A third of visitors each: "off" (the holdout), "ebay", "tcg". The coin picks the shop, so the test answers both
+  //    "does a leaderboard add money?" and "which shop's?". CSS from <html data-xp-lb1> holds the bar's height before the first paint.
+  //    Exposure: a shopping page, counted the same in every arm (components/Leaderboard.tsx). Goal: paid clicks per visit, the WHOLE
+  //    visit and not the bar's own clicks; guard: buy; then tcg, ebay. Each bar is read against "off" at half the usual p bounds.
+  //    SEQUENTIAL (TCGEmpire experiments.ts lb1-ebay, lb1-tcg, pooled over DexCompare and TCG Prices). Remove rule: a bar that does not
+  //    raise the visit's estimated earnings goes.
+  { id: "lb1", arms: ["off", "ebay", "tcg"], start: "2026-12-31T00:00:00Z", end: "2027-01-14T00:00:00Z" },
 ];
 
 export const XP_BACK_DAYS = 14;
@@ -141,7 +150,7 @@ export function xpCss(assigned: Record<string, string>): string {
  * The <head> script: for each live test, read or toss the coin and write the CSS that draws the visitor's arm, before the first paint.
  * Self-contained (no imports at run time); a failure leaves the control.
  */
-export const XP_BOOT_SCRIPT = `(function(){try{window.va=window.va||function(){(window.vaq=window.vaq||[]).push([].slice.call(arguments))};}catch(e){}try{var A={},T=${JSON.stringify(XP_TESTS.map((t) => [t.id, t.arms, Date.parse(t.start), Date.parse(t.end)]))},n=Date.now(),c="";for(var i=0;i<T.length;i++){var t=T[i];if(n<t[2]||n>=t[3])continue;var k="xp-"+t[0],v=localStorage.getItem(k);if(t[1].indexOf(v)<0){v=t[1][Math.random()<0.5?0:1];localStorage.setItem(k,v);}A["data-xp-"+t[0]]=v;for(var j=0;j<2;j++)c+='[data-xps="'+t[0]+"-"+t[1][j]+'"]{display:'+(t[1][j]===v?"contents":"none")+"!important}";}if(c){var s=document.createElement("style");s.setAttribute("data-xp","");s.textContent=c;document.head.appendChild(s);}}catch(e){}try{var H=document.documentElement,put=function(){for(var a in A)if(H.getAttribute(a)!==A[a])H.setAttribute(a,A[a])};put();if(typeof MutationObserver=="function")new MutationObserver(put).observe(H,{attributes:true});}catch(e){}})();`;
+export const XP_BOOT_SCRIPT = `(function(){try{window.va=window.va||function(){(window.vaq=window.vaq||[]).push([].slice.call(arguments))};}catch(e){}try{var A={},T=${JSON.stringify(XP_TESTS.map((t) => [t.id, t.arms, Date.parse(t.start), Date.parse(t.end)]))},n=Date.now(),c="";for(var i=0;i<T.length;i++){var t=T[i];if(n<t[2]||n>=t[3])continue;var k="xp-"+t[0],v=localStorage.getItem(k);if(t[1].indexOf(v)<0){v=t[1][Math.floor(Math.random()*t[1].length)];localStorage.setItem(k,v);}A["data-xp-"+t[0]]=v;for(var j=0;j<t[1].length;j++)c+='[data-xps="'+t[0]+"-"+t[1][j]+'"]{display:'+(t[1][j]===v?"contents":"none")+"!important}";}if(c){var s=document.createElement("style");s.setAttribute("data-xp","");s.textContent=c;document.head.appendChild(s);}}catch(e){}try{var H=document.documentElement,put=function(){for(var a in A)if(H.getAttribute(a)!==A[a])H.setAttribute(a,A[a])};put();if(typeof MutationObserver=="function")new MutationObserver(put).observe(H,{attributes:true});}catch(e){}})();`;
 
 /** This visitor's arm in a live test, as the boot script tossed it; null outside its dates, before the toss, or without storage. */
 export function xpArm(id: string, now: number = Date.now()): string | null {
