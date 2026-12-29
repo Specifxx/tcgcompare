@@ -1,4 +1,5 @@
 import { BrowseAds, HeroAd } from "@/components/home/HomeAds";
+import { CompareTag } from "@/components/home/CompareTag";
 import { HomeMoving } from "@/components/home/HomeMoving";
 import { GiveawaySign } from "@/components/home/GiveawaySign";
 import { LOGO_SRC } from "@/lib/logo-src";
@@ -170,6 +171,7 @@ export default function Home() {
       {/* Boxing Day at the very top (owner, 2026-12-25: "the Boxing Day stuff, it should go at the top"); its ad tiles stay lower. */}
       {push && <MarketSlot slots={boxingSlots("band", "mb-6", "/boxing-day")} />}
       <ShopWindow className={push ? "" : "-mt-6"} shelves={<ShopShelves items={shelves} />} ad={<HeroAd pool={topAds} />} sign={<GiveawaySign />}>
+        <CompareTag>Price comparison site · {storeCount.toLocaleString("en")} stores</CompareTag>
         <h1 className="shop-h1">{SITE.gameShort} Booster Box Prices</h1>
         {/* Prices first (2026-12-22, lib/home-line.ts): this is the page ChatGPT opens most, and it keeps about 200 characters from the h1. */}
         {line.US ? (
