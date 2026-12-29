@@ -42,7 +42,7 @@ export function VaultWrapped() {
     setPhase(wrappedPhase(Date.now(), new URLSearchParams(location.search).get("preview") === "1"));
     const sync = () => setItems(readVault());
     sync();
-    fetch("/prices.json", { credentials: "omit" })
+    fetch("/collection-prices.json", { credentials: "omit" })
       .then((r) => (r.ok ? r.json() : null))
       .then((j: PriceFile | null) => setFile(j))
       .catch(() => setFile(null))

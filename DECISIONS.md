@@ -4775,3 +4775,14 @@ site, so its short list stays short (`lib/google-core.ts`); assistants quote dat
 - **The dated first sentence no longer sits in a `<header>` element** on any page: text readers that strip a page's chrome dropped it with the header.
 - **Bytespider (Doubao) and PetalBot may read** everything but `/singles/`, as Meta may. Shut one out again if it passes 20,000 requests a day.
 - **`llms.txt`** opens with the report's sentence and lists every game and the singles.
+
+## 2026-12-29 · The free price file holds independent stores' prices only (owner)
+
+Bill's yes to making the free price files shop prices only, as Dex, MTG and OP Compare did the same day. `/prices.json` used
+TCGplayer's price whenever it was the cheapest. People reuse this file on their own sites, and TCGplayer's prices are not ours to hand on.
+
+- The file now takes the cheapest in-stock independent store per market (`storeItems` in `lib/price-api.ts`). A product no store has in
+  stock in a market has no price there, and made-up alert items (launch boxes) are out: it lists real products only.
+- `/collection` and the profile read a new static `/collection-prices.json` with the prices our product pages show, so a member's total
+  does not change. It is for our own pages: not open to other origins and not advertised.
+- The alert feed is unchanged. `tests/price-api.test.ts` checks every price in the file against a store's own listing.

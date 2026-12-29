@@ -96,7 +96,7 @@ export default function DataPage() {
         <ul className="list-disc pl-5 text-sm">
           <li><a className="link" href={OPEN_PATHS.csv} download>sealed-prices.csv</a>: {rows.length.toLocaleString("en-US")} rows, one per product and market ({marketCounts.map((x) => `${x.m} ${x.n.toLocaleString("en-US")}`).join(", ")}). Opens in Excel and Google Sheets.</li>
           <li><a className="link" href={OPEN_PATHS.index}>price-index.json</a>: the Sealed Price Index, one point a day, all games and each game with {INDEX_MIN_PRODUCTS}+ products.</li>
-          <li><a className="link" href="/prices.json">prices.json</a>: every product&apos;s cheapest in-stock price per market as JSON for bots and tools (this older file also counts TCGplayer&apos;s price; the CSV above is stores only).</li>
+          <li><a className="link" href="/prices.json">prices.json</a>: every product&apos;s cheapest in-stock store price per market as JSON for bots and tools.</li>
         </ul>
         <p className="text-xs text-muted">Columns: {`tcgplayer_product_id, game, set, product, product_type, market, currency, cheapest_store_price, stores_in_stock, url, date`}. Prices are in the store&apos;s own currency and never converted.</p>
       </section>
