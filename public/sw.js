@@ -58,7 +58,7 @@ self.addEventListener("fetch", (e) => {
   const url = new URL(req.url);
   if (url.origin === self.location.origin) {
     if (req.mode === "navigate" && url.pathname === SHELL) return e.respondWith(networkFirst(req, SHELL));
-    if (url.pathname === "/prices.json" && fromCollection(req)) return e.respondWith(networkFirst(req));
+    if (url.pathname === "/collection-prices.json" && fromCollection(req)) return e.respondWith(networkFirst(req));
     if (url.pathname.startsWith("/_next/static/") && fromCollection(req)) return e.respondWith(cacheFirst(req));
     return;
   }

@@ -1,12 +1,15 @@
 // The free public price file (competitor scan, 2026-11-08; Scryfall's model: free data, credited with a link, is
 // how a price site gets used by bots, deck tools and blogs). Served as the static file /prices.json
-// (src/app/prices.json/route.ts), built once per deploy from the same feed RiftCompare's alert service reads
-// (lib/alert-feed.ts), so no function runs for it and only a release changes it. The cheapest in-stock price per
-// market from a store or TCGplayer, in that market's own currency: never eBay, never converted.
+// (src/app/prices.json/route.ts), built once per deploy, so no function runs for it and only a release changes it.
+//
+// INDEPENDENT STORES' OWN PRICES ONLY (owner, 2026-12-29): never TCGplayer, eBay or Amazon, whose prices are not ours to hand on, and
+// never converted. A product no store has in stock in a market has no price there. Our own collection page keeps valuing by the price
+// our product pages show: /collection-prices.json.
 import { SITE } from "@/site.config";
-import { buildAlertFeed, type AlertFeed } from "./alert-feed";
+import { buildAlertFeed, lowestByMarket, type AlertFeed } from "./alert-feed";
+import { priceOf, products } from "./data";
 import { SITE_URL } from "./site";
-import { CURRENCY, MARKETS } from "./site-types";
+import { CURRENCY, MARKETS, type Offer } from "./site-types";
 
 export interface PriceApi {
   version: 1;
@@ -26,8 +29,8 @@ export function attributionHtml(siteUrl = SITE_URL, siteName = SITE.name): strin
   return `<a href="${siteUrl}">Prices from ${siteName}</a>`;
 }
 
-/** Pure: the public file from the alert feed (tests feed it a fixture). */
-export function priceApiFrom(feed: AlertFeed, siteUrl: string, siteName: string, now: Date): PriceApi {
+/** Pure: the public file from the priced items (tests feed it a fixture). */
+export function priceApiFrom(feed: Pick<AlertFeed, "items">, siteUrl: string, siteName: string, now: Date): PriceApi {
   const products = Object.entries(feed.items)
     .map(([id, it]) => ({
       id,
@@ -47,6 +50,32 @@ export function priceApiFrom(feed: AlertFeed, siteUrl: string, siteName: string,
   };
 }
 
+const NOT_A_STORE = /^(tcgplayer|ebay|amazon|cardmarket)/i;
+
+/** Pure: the feed's items at the cheapest independent store's price; an item with no offers of its own (a launch alert) is left out. */
+export function storeItems(items: AlertFeed["items"], offers: Map<string, Offer[]>): AlertFeed["items"] {
+  const out: AlertFeed["items"] = {};
+  for (const [id, it] of Object.entries(items)) {
+    const p = lowestByMarket((offers.get(id) ?? []).filter((o) => !NOT_A_STORE.test(o.source)));
+    if (Object.keys(p).length) out[id] = { ...it, p };
+  }
+  return out;
+}
+
 export function buildPriceApi(now = new Date()): PriceApi {
-  return priceApiFrom(buildAlertFeed(now), SITE_URL, SITE.name, now);
+  const offers = new Map<string, Offer[]>(products().map((p) => [String(p.id), priceOf(p.id).offers]));
+  return priceApiFrom({ items: storeItems(buildAlertFeed(now).items, offers) }, SITE_URL, SITE.name, now);
+}
+
+/**
+ * What /collection and the profile value a member's items by: the price our own product pages show, TCGplayer's included.
+ * For our pages only: not offered for reuse, not open to other origins, and no document points to it.
+ */
+export function buildCollectionPrices(now = new Date()): { products: { id: string; prices: Record<string, { cents: number }> }[] } {
+  return {
+    products: Object.entries(buildAlertFeed(now).items).map(([id, it]) => ({
+      id,
+      prices: Object.fromEntries(Object.entries(it.p).map(([m, cents]) => [m, { cents: cents as number }])),
+    })),
+  };
 }

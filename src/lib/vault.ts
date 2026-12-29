@@ -1,10 +1,10 @@
 // MY COLLECTION (competitor scan, 2026-11-08: Collectr and PriceCharting keep visitors coming back with "what is my
-// collection worth today"). The same file in every Compare Empire site that has a /prices.json; port fixes by hand.
+// collection worth today"). The same file in every Compare Empire site that has a /collection-prices.json; port fixes by hand.
 //
 // A visitor marks products they own; the list lives in this browser (localStorage `ce_vault_v1`) and, for a signed-in member,
 // also with their account (lib/vault-sync.ts, 2026-11-26). Pages value it from the browser copy only:
-// no function of this site and no database here. /collection values it from the site's static /prices.json
-// (lib/price-api.ts: the cheapest in-stock store price per market, never eBay, never converted), so no function of
+// no function of this site and no database here. /collection values it from the site's static /collection-prices.json
+// (lib/price-api.ts: the price our product pages show per market, never eBay, never converted), so no function of
 // ours runs. Each item keeps the market it was added in, and the price there when added, so the page can say what
 // the collection is worth today, the change since the items were added, and the change since the visitor last looked
 // (one total per market and day, `ce_vault_days_v1`).
@@ -19,7 +19,7 @@ export const VAULT_MAX_QTY = 99;
 const MAX_DAYS = 60;
 
 export interface VaultItem {
-  /** the product's id in /prices.json */
+  /** the product's id in /collection-prices.json */
   id: string;
   name: string;
   /** our page for it, e.g. /us/p/<slug> */
@@ -99,7 +99,7 @@ export function setItemQty(items: VaultItem[], key: string, qty: number): VaultI
   return q ? items.map((i) => (itemKey(i) === key ? { ...i, qty: q } : i)) : items.filter((i) => itemKey(i) !== key);
 }
 
-/** Today's price for each item, from the site's /prices.json. */
+/** Today's price for each item, from the site's /collection-prices.json. */
 export function valueItems(items: VaultItem[], file: PriceFile | null, cards: Record<string, number> = {}): ValuedItem[] {
   const by = new Map((file?.products ?? []).map((p) => [p.id, p.prices ?? {}]));
   return items.map((i) => {
