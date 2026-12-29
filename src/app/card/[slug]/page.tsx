@@ -8,7 +8,7 @@ import { Fragment } from "react";
 import { notFound, permanentRedirect } from "next/navigation";
 import { retiredCardTarget } from "@/lib/card-redirects";
 import { culledEntry, culledRedirect } from "@/lib/culled";
-import { gameHubOfLine, gameHubOfSet, storeLowsOf, historyThrough } from "@/lib/data";
+import { gameHubOfLine, gameHubOfSet, storeLowsOf, historyThrough, releaseSetOf } from "@/lib/data";
 import { SITE } from "@/site.config";
 import { relatedPicks } from "@/lib/related-picks";
 import { byValue, summaryOf, historyOf, indexSignals, looseSingleSetId, meta, priceOf, productBySlug, productsInSet, refCents, setById, setBySlug } from "@/lib/data";
@@ -19,7 +19,8 @@ import { sourceNameServer } from "@/lib/sources";
 import { MARKETS, MARKET_LABEL, type Market, type Offer } from "@/lib/site-types";
 import { shortName } from "@/lib/names";
 import { ebayQueryOf, lineOfSet, tcgplayerSlugOf } from "@/lib/lines";
-import { isPreorder } from "@/lib/preorders";
+import { isPreorder, longDate } from "@/lib/preorders";
+import { ownRelease } from "@/lib/product-releases";
 import { ebayQueryFor, jsonLdOffers, orderable, productOffers, storeCounts } from "@/lib/product-page";
 import { PriceTable } from "@/components/PriceTable";
 import { VaultOwn } from "@/components/vault/VaultOwn";
@@ -77,12 +78,13 @@ export function generateMetadata({ params }: { params: { slug: string } }): Meta
   const p = productBySlug(params.slug);
   if (!p) return {};
   const set = setById(p.setId);
+  const rel = releaseSetOf(p); // the set with this product's own release day (lib/product-releases.ts)
   const ref = refCents(p.id);
   const name = shortName(p.name);
   // Sealed: the game's own words lead ("One Piece The Dominance of God Booster Box (OP18) Price", lib/game-seo.ts,
   // DECISIONS.md 2026-11-18); a card keeps "<card> <number> Price — <game> <set>". Stepped down to fit 60 characters.
   const title = fitTitle(p.kind === "sealed" ? productTitleLadder(name, set ?? null) : cardTitleCandidates(name, p.number, set?.name ?? null, false)).absolute;
-  const offers = productOffers(priceOf(p.id).offers, !!set && isPreorder(set));
+  const offers = productOffers(priceOf(p.id).offers, !!rel && isPreorder(rel));
   const game = set ? lineOfSet(set) : null;
   const lead = set && game && !namesGame(name, game) ? `${game.seo?.name ?? game.short} ${name}` : name;
   const setPart = [set ? productSetDetail(lead, set) : SITE.gameShort, p.number, p.rarity].filter(Boolean).join(", ");
@@ -118,8 +120,9 @@ export default function CardPage({ params }: { params: { slug: string } }) {
     notFound();
   }
   const set = setById(p.setId);
+  const rel = releaseSetOf(p); // the set with this product's own release day (lib/product-releases.ts)
   const entry = priceOf(p.id);
-  const e = { ...entry, offers: productOffers(entry.offers, !!set && isPreorder(set)) };
+  const e = { ...entry, offers: productOffers(entry.offers, !!rel && isPreorder(rel)) };
   const ref = refCents(p.id);
   const m = meta();
   const series = historyOf(p);
@@ -151,7 +154,7 @@ export default function CardPage({ params }: { params: { slug: string } }) {
     today: historyThrough(),
     offers: e.offers,
     storeName: (o) => sourceNameServer(o as Offer),
-    set: set ? { name: set.name, releasedOn: set.releasedOn, upcoming: isPreorder(set) } : null,
+    set: set && rel ? { name: set.name, releasedOn: rel.releasedOn, upcoming: isPreorder(rel), own: ownRelease(p.id) != null } : null,
     siblings: p.kind === "sealed" ? productsInSet(p.setId).filter((x) => x.id !== p.id && x.kind === "sealed").map((x) => ({ name: shortName(x.name), sealedType: x.sealedType, refCents: refCents(x.id) })) : [],
     money,
     marketOrder: MARKETS,
@@ -219,7 +222,7 @@ export default function CardPage({ params }: { params: { slug: string } }) {
             </div>
             {/* One quotable sentence, straight after the name (GEO, Bill 18 Dec 2026; the first line since 22 Dec, lib/answer-lines.ts):
                 price, store, the day and who checked. Phones skip it: the price table comes first there. */}
-            <AnswerLine lines={byMarket((mk) => productAnswer({ name, upcoming: !!set && isPreorder(set), offers: e.offers, day: dayOf(m?.updatedAt), dayRead: (o) => dayOf(checked[o.source]), storeName: sourceNameServer }, mk))} className="mt-3 hidden max-w-3xl text-base sm:grid" />
+            <AnswerLine lines={byMarket((mk) => productAnswer({ name, upcoming: !!rel && isPreorder(rel), offers: e.offers, day: dayOf(m?.updatedAt), dayRead: (o) => dayOf(checked[o.source]), storeName: sourceNameServer }, mk))} className="mt-3 hidden max-w-3xl text-base sm:grid" />
             {/* What it costs today beside what it usually sells for: the two numbers the page is opened for. */}
             <dl className="pp-nums">
               <BestNow offers={bestOffers} />
@@ -344,6 +347,7 @@ export default function CardPage({ params }: { params: { slug: string } }) {
             <h2 id="facts" className="sec-h2 scroll-mt-28">Product facts</h2>
           <dl className="facts">
             {set && (<><dt className="text-muted">Set</dt><dd><Link className="link" href={`/sets/${set.slug}`}>{set.name}</Link></dd></>)}
+            {ownRelease(p.id) && (<><dt className="text-muted">Release date</dt><dd>{longDate(ownRelease(p.id))}</dd></>)}
             {p.number && (<><dt className="text-muted">Number</dt><dd>{p.number}</dd></>)}
             {p.rarity && (<><dt className="text-muted">Rarity</dt><dd>{rarityHref(p.rarity) ? <Link className="link" href={rarityHref(p.rarity)!}>{p.rarity}</Link> : p.rarity}</dd></>)}
             {p.upc && (<><dt className="text-muted">{gtinLabel(p.upc)} barcode</dt><dd className="tabular-nums">{p.upc}</dd></>)}

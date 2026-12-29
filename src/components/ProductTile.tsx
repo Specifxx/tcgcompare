@@ -2,7 +2,7 @@ import { SITE } from "@/site.config";
 import type { Product } from "@/lib/site-types";
 import { imageAt } from "@/lib/image";
 import { money } from "@/lib/format";
-import { productsInSet, refCents, setById, summaryOf, type Deal } from "@/lib/data";
+import { productsInSet, refCents, summaryOf, type Deal, releaseSetOf } from "@/lib/data";
 import { caseFor } from "@/lib/case-link";
 import { sealedTier } from "@/lib/sealed-rank";
 import { caseLineOn } from "@/components/CaseLine";
@@ -31,7 +31,7 @@ export function tileView({ p, deal, lc, folded, eager }: TileProps): TileView {
   const ref = refCents(p.id);
   const e = summaryOf(p.id);
   const stores = e.inStockSources;
-  const setInfo = setById(p.setId);
+  const setInfo = releaseSetOf(p);
   const set = setInfo?.name;
   // Not out yet: a store "in stock" is taking pre-orders (2026-11-06, a box out 13 Nov showed "In stock").
   const pre = !!setInfo && isPreorder(setInfo);

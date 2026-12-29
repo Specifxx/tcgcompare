@@ -2,7 +2,7 @@
 // bought first (lib/home-demand.ts rankProducts); tiles past the first screenful carry .lc-x (hidden) until the visitor asks for
 // more, so a type page is a few screens long instead of a hundred. Without scripts the <noscript> rule shows them all.
 import type { Product } from "@/lib/site-types";
-import { refCents, setById, summaryOf } from "@/lib/data";
+import { refCents, setById, summaryOf, releaseSetOf } from "@/lib/data";
 import { isPreorder } from "@/lib/preorders";
 import { rankProducts } from "@/lib/home-demand";
 import { LINES, lineById } from "@/lib/lines";
@@ -20,7 +20,7 @@ export function underMarket(p: Product): number {
 
 /** What the bar reads of a tile: release date | market cents | stores in stock | pre-order | game | set id | % under market. */
 export function lcData(p: Product): string {
-  const set = setById(p.setId);
+  const set = releaseSetOf(p);
   return [set?.releasedOn ?? "", refCents(p.id) ?? 0, summaryOf(p.id).inStockSources, set && isPreorder(set) ? 1 : 0, set?.line ?? "", p.setId, underMarket(p)].join("|");
 }
 

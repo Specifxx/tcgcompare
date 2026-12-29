@@ -7,7 +7,7 @@ import Link from "@/components/Link";
 import { SITE } from "@/site.config";
 import { SearchBox } from "@/components/SearchBox";
 import { MarketChooser } from "@/components/ClientPrefs";
-import { deals, storeDealsIn, type Deal, latestReleasedSet, meta, products, refCents, setById, worthFeaturing } from "@/lib/data";
+import { deals, storeDealsIn, type Deal, latestReleasedSet, meta, products, refCents, worthFeaturing, releaseSetOf } from "@/lib/data";
 import { ago, money } from "@/lib/format";
 import { LiveAgo } from "@/components/LiveAgo";
 import { posts } from "@/lib/posts";
@@ -86,7 +86,7 @@ export default function Home() {
   // across all sites"): every released sealed product worth featuring (Inserts never), ordered by what visitors viewed and bought
   // (lib/home-rank.ts, data/demand.json): the hero's shelf. Only products a store sells today.
   const inDemand = rankProducts(
-    products().filter((p) => p.kind === "sealed" && p.sealedType !== "Insert" && worthFeaturing(p.id) && !setById(p.setId)?.upcoming),
+    products().filter((p) => p.kind === "sealed" && p.sealedType !== "Insert" && worthFeaturing(p.id) && !releaseSetOf(p)?.upcoming),
   )
     .map(heroItem)
     .filter((i) => Object.keys(i.prices).length > 0);

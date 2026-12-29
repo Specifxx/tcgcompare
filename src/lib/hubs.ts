@@ -3,7 +3,7 @@
 // sitemap never lists an empty page.
 import { SITE } from "@/site.config";
 import type { CardHubConfig, Product, SetInfo } from "@/lib/site-types";
-import { byValue, meta, priceOf, products, productsInSet, refCents, setById, sets, worthFeaturing } from "@/lib/data";
+import { byValue, meta, priceOf, products, productsInSet, refCents, sets, worthFeaturing, releaseSetOf } from "@/lib/data";
 import { dayOf, type SetInput } from "@/lib/answer-lines";
 import { seoSet, setPhrase } from "@/lib/game-seo";
 import { shortName } from "@/lib/names";
@@ -58,7 +58,7 @@ export const sealedHref = (t: string | null) => (t && t !== "Other" && SEALED_OR
 // (the pre-order banner has those).
 const SHELF_FILL = ["Illumineer's Trove", "Special Edition", "Tin", "Collection", "Structure Deck", "Deck Display", "Starter Deck", "Sleeved Pack", "Booster Pack"];
 export function featuredSealed(limit = 6): Product[] {
-  const released = (p: Product) => { const s = setById(p.setId); return s && !s.upcoming ? s.releasedOn ?? "" : null; };
+  const released = (p: Product) => { const s = releaseSetOf(p); return s && !s.upcoming ? s.releasedOn ?? "" : null; };
   const pool = products().filter((p) => p.kind === "sealed" && released(p) !== null && refCents(p.id) != null && worthFeaturing(p.id));
   const newest = (a: Product, b: Product) => released(b)!.localeCompare(released(a)!) || (refCents(b.id) ?? 0) - (refCents(a.id) ?? 0);
   const boxes = pool.filter((p) => p.sealedType === "Booster Box").sort(newest);

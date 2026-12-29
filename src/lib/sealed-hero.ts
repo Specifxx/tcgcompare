@@ -12,7 +12,7 @@
 // price, inside bounds that rule out a wrong match.
 import { SITE } from "@/site.config";
 import { CURRENCY, MARKETS, type Market, type Product } from "@/lib/site-types";
-import { featureMin, priceOf, products, refCents, setById } from "@/lib/data";
+import { featureMin, priceOf, products, refCents, releaseSetOf } from "@/lib/data";
 import { featuredSealed, preorderSetList, sealedInSet } from "@/lib/hubs";
 import { popularBoxes } from "@/lib/popular-boxes";
 import { lineOfSet } from "@/lib/lines";
@@ -73,7 +73,7 @@ export function storeSaving(cheapest: number, others: number[], tcgCents: number
 }
 
 export function heroItem(p: Product): HeroItem {
-  const set = setById(p.setId);
+  const set = releaseSetOf(p);
   const pre = set ? isPreorder(set) : false;
   const tcg = refCents(p.id);
   const prices: HeroItem["prices"] = {};

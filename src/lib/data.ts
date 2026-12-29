@@ -6,6 +6,7 @@ import { lineById, lineOfSet } from "./lines";
 import fs from "node:fs";
 import path from "node:path";
 import { isPreorder } from "./preorders";
+import { ownPreorder, withOwnRelease } from "./product-releases";
 import type { Catalog, EbayPick, Market, Meta, Offer, PriceEntry, Product, SetInfo } from "./site-types";
 import { CURRENCY } from "./site-types";
 import { readSetPrices, readSummary, type SummaryEntry } from "./price-store";
@@ -94,6 +95,9 @@ export function looseSingleSetId(slug: string): number | null {
 export const productById = (id: number) => load().byId.get(id) ?? null;
 export const setBySlug = (slug: string) => load().setBySlug.get(slug) ?? null;
 export const setById = (id: number) => load().setById.get(id) ?? null;
+/** The product's set with the product's own release day over the set's (lib/product-releases.ts): ask this, not setById, whether a
+ *  product is a pre-order. Which pages Google sees still goes by the set. */
+export const releaseSetOf = (p: Product): SetInfo | null => withOwnRelease(p, setById(p.setId));
 
 const EMPTY: PriceEntry = { tcg: {}, offers: [], change7d: null, change30d: null };
 // Full offers live in one file per set, loaded only by pages that show them.
@@ -105,7 +109,7 @@ export function priceOf(id: number): PriceEntry {
   const e = shards.get(p.setId)![id] ?? EMPTY;
   // A product whose set is not out yet cannot be "in stock": every store selling it is taking pre-orders (2026-11-06:
   // the Skybox row of a box out 13 November showed as a plain in-stock price).
-  const set = setById(p.setId);
+  const set = releaseSetOf(p);
   if (!set || !isPreorder(set) || !e.offers.some((o) => o.inStock && !o.preorder && o.source !== "tcgplayer" && o.source !== "ebay")) return e;
   return { ...e, offers: e.offers.map((o) => (o.inStock && o.source !== "tcgplayer" && o.source !== "ebay" ? { ...o, preorder: true } : o)) };
 }
@@ -343,7 +347,7 @@ export function deals(limit = 40): Deal[] {
   const out: Deal[] = [];
   for (const p of products()) {
     const market = refCents(p.id);
-    if (!market || market < Math.max(500, featureMin())) continue;
+    if (!market || market < Math.max(500, featureMin()) || ownPreorder(p.id)) continue;
     const sm = summaryOf(p.id);
     for (const o of sm.best) {
       // Stores only: an eBay listing is an ad in its own row, never "today's deal" (a

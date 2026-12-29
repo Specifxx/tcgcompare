@@ -7,7 +7,7 @@
 // cheapest in-stock STORE price (never eBay, never Amazon, never TCGplayer itself, never converted) and TCGplayer's
 // own market price as the reference, so the panel can say "cheapest store $X · TCGplayer market $Y" truthfully.
 import { SITE } from "@/site.config";
-import { priceOf, products, refCents, setById, summaryOf } from "./data";
+import { priceOf, products, refCents, summaryOf, releaseSetOf } from "./data";
 import { SITE_URL } from "./site";
 import { CURRENCY, MARKETS, type Market, type Offer } from "./site-types";
 
@@ -117,7 +117,7 @@ export function buildExtensionFeed(now = new Date()): ExtensionFeed {
     const top = Object.fromEntries(Object.entries(topStoreOffers(priceOf(p.id).offers)).filter(([, l]) => l!.length > 1).map(([m, l]) => [m, l!.slice(1).map((o) => { used.add(`s:${o.source}`); return [o.source, o.cents] as [string, number]; })]));
     const ref = refCents(p.id);
     if (!Object.keys(prices).length && ref == null) continue;
-    const set = setById(p.setId);
+    const set = releaseSetOf(p);
     const g = set?.line ?? null;
     if (g) used.add(g);
     const upcoming = !!set?.releasedOn && set.releasedOn > now.toISOString().slice(0, 10);

@@ -1,4 +1,4 @@
-import { deals, productById, setById, storeDealsIn, worthFeaturing } from "@/lib/data";
+import { deals, productById, setById, storeDealsIn, worthFeaturing, releaseSetOf } from "@/lib/data";
 import { readGold } from "@/lib/gold-file";
 import { rankBy, rankProducts } from "@/lib/home-demand";
 import { movingBoards, MOVING_ROWS, type MovingBoard, type MovingItem } from "@/lib/home-moving";
@@ -28,7 +28,7 @@ function restocked(m: Market): MovingItem[] {
   const back = new Map<number, Product>();
   for (const e of readRestocks()?.events ?? []) {
     const p = here.has(e.s) ? productById(e.p) : undefined;
-    if (p && p.kind === "sealed" && p.image && p.sealedType !== "Insert" && worthFeaturing(p.id) && !setById(p.setId)?.upcoming) back.set(p.id, p);
+    if (p && p.kind === "sealed" && p.image && p.sealedType !== "Insert" && worthFeaturing(p.id) && !releaseSetOf(p)?.upcoming) back.set(p.id, p);
   }
   const out: MovingItem[] = [];
   for (const p of rankProducts([...back.values()])) {

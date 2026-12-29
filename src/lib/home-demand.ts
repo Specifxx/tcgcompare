@@ -4,7 +4,7 @@
 // reads no file and no database for it.
 import raw from "../../data/demand.json";
 import type { Product } from "@/lib/site-types";
-import { refCents, setById, summaryOf } from "@/lib/data";
+import { refCents, summaryOf, releaseSetOf } from "@/lib/data";
 import { isPreorder } from "@/lib/preorders";
 import { rankItems, type DemandFile, type RankFacts } from "./home-rank";
 
@@ -16,7 +16,7 @@ const NOT_A_STORE = new Set(["ebay", "amazon", "tcgplayer"]);
 /** What the ranking reads of a product: its page's views, stores in stock, TCGplayer and eBay rows, price, release. */
 export function productFacts(p: Product): RankFacts {
   const sm = summaryOf(p.id);
-  const set = setById(p.setId);
+  const set = releaseSetOf(p);
   const stores = new Set(sm.best.filter((o) => (o.inStock || o.preorder) && !NOT_A_STORE.has(o.source)).map((o) => o.source)).size;
   const tcg = refCents(p.id);
   const usStore = sm.best.filter((o) => o.market === "US" && o.inStock && !NOT_A_STORE.has(o.source)).reduce<number | null>((m, o) => (m == null || o.cents < m ? o.cents : m), null);
