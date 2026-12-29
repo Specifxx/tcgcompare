@@ -4727,3 +4727,12 @@ The owner's "we found this product on eBay for you for much cheaper", in the pan
 - The choice is made in the browser, as /privacy promises. Clicks read as `suggest` {k: click, v: …:<place>-find}.
 - **This site has every game,** so a find that is only popular shows to a visitor who has opened nothing yet. Once they have opened something, only
   finds of that product or its set go first, else the panel's usual suggestions (the rest of that set): a Pokémon buyer is not offered another game's deck.
+
+## 2026-12-29 · The home page says what we are (owner)
+
+"I want people to know we are a price comparison website not a store".
+
+- **A line above the headline at every width:** "Price comparison site · N stores" (`components/home/CompareTag.tsx`). Above the h1, not after it: assistants
+  keep about 200 characters from the h1, and those stay today's price.
+- **Every product in the hero says how many stores its price was picked from** ("lowest of 38 stores"; a phone's side cards say "16 stores"), in the visitor's market.
+- The phone lag fixed the same day on the sister sites is not here: this hero was measured at 60 frames a second on a slowed phone.

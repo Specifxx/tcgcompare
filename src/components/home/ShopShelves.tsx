@@ -28,6 +28,12 @@ export function ShopShelves({ items }: { items: HeroItem[] }) {
                 {i.name}
               </span>
               <span className="ticket-price">{price ? money(price.cents, price.currency) : "\u00a0"}</span>
+              {!!price?.stores && (
+                <span className="ticket-stores">
+                  {price.stores > 1 && <span>lowest of </span>}
+                  {price.stores} {price.stores === 1 ? "store" : "stores"}
+                </span>
+              )}
             </Link>
           </li>
         );
