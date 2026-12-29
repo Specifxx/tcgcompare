@@ -1,28 +1,40 @@
+import fs from "node:fs";
 import { StoreSession, RequestBudget, eachStore } from "../../src/lib/import/polite-http";
-const H = `https://www.toretoku.jp https://www.cardshop-shinsoku.jp https://www.cardshop-hanjou.jp https://www.torezamunet.com https://www.toreca-ace.com https://www.torecacrown-shop.com https://shop.japan-toreca.com https://samuraiswordtokyo.com https://www.cardrush-pokemon.jp https://www.cardrush-op.jp https://yuyu-tei.jp https://www.hareruya2.com https://www.dorasuta.jp https://torecacamp-pokemon.com https://onepiece.fukufukutoreka.com https://pokemon.fukufukutoreka.com https://www.amiami.com https://otakurepublic.com https://www.pokemoncenter-online.com https://tokyo-tcg.com https://japan2uk.com https://plazajapan.com https://www.nin-nin-game.com https://tcgbox.co.kr https://tcg24.co.kr https://cardbase.co.kr https://deckodecko.com https://ptccollectibles.com https://www.cardnyang.com https://tcgshop.co.kr https://pokemonstore.co.kr https://www.ygoshop.co.kr https://korea-tcg.com https://onestoptcg.com https://www.cardotaku.com https://tcghobby.com https://pokeshopkorea.com https://hobbiesville.com`.split(/\s+/);
+const L: [string, string[]][] = [
+ ["https://www.toreca-ace.com", ["/view/category/pokemon-card","/view/category/onepiece-card"]],
+ ["https://www.torecacrown-shop.com", ["/sitemap.xml"]],
+ ["https://pokemon.fukufukutoreka.com", ["/sitemap.xml"]],
+ ["https://onepiece.fukufukutoreka.com", ["/products/list?category_id=403"]],
+ ["https://www.torezamunet.com", ["/sitemap.xml"]],
+ ["https://www.cardshop-shinsoku.jp", ["/sitemap.xml"]],
+ ["https://www.cardshop-hanjou.jp", ["/sitemap.xml"]],
+ ["https://www.toretoku.jp", ["/category/91","/category/91/753"]],
+ ["https://tcgbox.co.kr", []], ["https://tcg24.co.kr", ["/category/box/45/"]], ["https://deckodecko.com", ["/product/list.html?cate_no=42","/product/list.html?cate_no=43"]],
+ ["https://shop.japan-toreca.com", ["/collections/box/products.json?limit=250"]],
+ ["https://www.cardotaku.com", ["/collections/pokemon-card-game-box/products.json?limit=250","/collections/digimon-card-game-box/products.json?limit=250","/collections.json?limit=250"]],
+ ["https://hobbiesville.com", ["/collections/chinese-pokemon-cards/products.json?limit=250","/collections/japanese-pokemon/products.json?limit=250"]],
+];
 async function main() {
-const budget = new RequestBudget(400);
-await eachStore(H, async (base) => {
-  const s = new StoreSession(base, { budget, perStoreCap: 7 });
-  const o: Record<string, unknown> = { base };
-  try {
-    const home = await s.getText("/");
-    if (home) {
-      o.title = /<title[^>]*>([^<]*)/i.exec(home)?.[1].trim().slice(0, 80);
-      o.plat = ["cdn.shopify.com","cafe24","imweb","makeshop","shop-pro.jp","futureshop","ec-cube","woocommerce","godomall","ochanoko","stores.jp","thebase","sixshop"].filter((w) => home.toLowerCase().includes(w));
-      o.links = [...home.matchAll(/href="([^"]{2,120})"[^>]*>([^<]{0,40})/g)].filter((m) => /box|박스|booster|ボックス|未開封|부스터/i.test(m[1] + m[2])).slice(0, 8).map((m) => `${m[1]} ${m[2].trim()}`);
-    } else o.home = "none";
-    const j = await s.getJson<{ products: any[] }>("/products.json?limit=250");
-    if (j?.products) {
-      const m = await s.getJson<any>("/meta.json");
-      o.shopify = { n: j.products.length, cur: m?.currency, country: m?.country, total: m?.published_products_count, ships: m?.ships_to_countries?.length };
-      o.box = j.products.filter((p) => /box|박스|ボックス/i.test(p.title)).slice(0, 14).map((p) => `${p.title.slice(0, 90)} | ${p.vendor} | ${p.variants[0]?.price} ${p.variants[0]?.available} ${p.variants[0]?.sku ?? ""}`);
-      const c = await s.getJson<{ collections: any[] }>("/collections.json?limit=250");
-      o.cols = c?.collections?.filter((c) => /box|박스|ボックス|sealed|未開封/i.test(c.title + c.handle)).slice(0, 25).map((c) => `${c.handle}:${c.products_count}`);
-    }
-    const r = await s.getText("/robots.txt"); o.robots = r?.replace(/\n+/g, " / ").slice(0, 350);
-  } catch (e) { o.stop = String((e as Error).message); }
-  console.log("PROBE " + JSON.stringify(o));
-});
+  fs.mkdirSync("tmp-fix", { recursive: true });
+  const budget = new RequestBudget(300);
+  await eachStore(L, async ([base, seeds]) => {
+    const h = new URL(base).hostname, s = new StoreSession(base, { budget, perStoreCap: 13, delayMs: h.includes("crown") ? 5000 : 1000 });
+    const save = (p: string, t: string | null) => t && fs.writeFileSync(`tmp-fix/${h}__${p.replace(/[^\w.-]+/g, "_").slice(0, 80)}`, t.slice(0, 900_000));
+    try {
+      const home = seeds[0]?.includes("products.json") ? null : await s.getText("/"); save("home.html", home);
+      for (const p of seeds) save(p, await s.getText(p));
+      if (home) {
+        const seen = new Set(seeds); let n = 0;
+        for (const m of home.matchAll(/<a[^>]+href="([^"#]+)"[^>]*>([\s\S]{0,300}?)<\/a>/g)) {
+          let u: URL; try { u = new URL(m[1].replace(/&amp;/g, "&"), base); } catch { continue; }
+          const t = decodeURIComponent(u.pathname) + m[2].replace(/<[^>]+>/g, "");
+          const p = u.pathname + u.search;
+          if (u.hostname !== h || seen.has(p) || /\/product(s)?\/(detail\/)?\d/.test(p) || !/box|박스|ボックス|未開封/i.test(t)) continue;
+          seen.add(p); if (n++ >= 6) break; save(p, await s.getText(p));
+        }
+      }
+      console.log("OK", h, s.requests);
+    } catch (e) { console.log("STOP", h, (e as Error).message); }
+  }, 6);
 }
 main();

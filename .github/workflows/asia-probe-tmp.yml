@@ -4,7 +4,7 @@ on:
     branches: [claude/project-thread-a5n4mh]
     paths: ["scripts/tmp/**"]
 permissions:
-  contents: read
+  contents: write
 jobs:
   probe:
     runs-on: ubuntu-latest
@@ -15,3 +15,6 @@ jobs:
         with: { node-version: 20, cache: npm }
       - run: npm ci
       - run: npx tsx scripts/tmp/asia-probe.ts
+      - run: |
+          git config user.name github-actions; git config user.email github-actions@github.com
+          git add -f tmp-fix; git commit -qm "tmp fixtures"; git push origin HEAD:refs/heads/claude/project-thread-a5n4mh
