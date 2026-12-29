@@ -53,7 +53,8 @@ sold out here for every game (`sellOutClosedShops`, 2026-12-22): never quote one
 
 `/ja`, `/ko`, `/zh` with the English slugs, whole HTML documents from `lib/asia/render.ts` (words in `lib/asia/words.ts`), prices from local shops only
 (`scripts/asia-import.ts` -> `data/public/asia.json`). A box shows only by set code or its own local name plus printed language (`lib/asia/match.ts`; rules
-may only refuse). Never convert a price or rank across currencies or printed languages; no TCGplayer on `/zh`. At most about 50 addresses a language.
+may only refuse). Never convert a price or rank across currencies or printed languages; no TCGplayer on `/zh`. No Amazon Japan (owner, 2026-12-29):
+`/ja` puts eBay and TCGplayer under every box, both on the same printed language. At most about 50 addresses a language.
 Hidden from Google alone until 24 January 2027 (`ASIA_IN_GOOGLE`). `tests/asia-pages.test.ts`.
 
 ## Our own crawl (games no sister covers)

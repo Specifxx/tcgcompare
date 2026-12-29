@@ -78,6 +78,14 @@ test("the pages: language, own price first sentence, ads on top but never the ch
   assert.equal((ja.match(/rel="sponsored/g) ?? []).length, 2);
   assert.doesNotMatch(ja, /₩|138,000|28,000/);
   assert.match(ja, /"lowPrice":11000,"highPrice":12000,"offerCount":2/);
+  // Japan: eBay and TCGplayer sit under every box and ask for the same printed language, eBay from 60% of TCGplayer's price up.
+  const home = await homePage("ja").text();
+  const by = home.slice(home.indexOf('class="by"'), home.indexOf("</p>", home.indexOf('class="by"')));
+  assert.ok(by.includes("広告") && by.indexOf("eBay") < by.indexOf("TCGplayer") && by.includes("日本語版"));
+  assert.match(decodeURIComponent(by), /ebay\.com\/sch\/261044\/i\.html\?_nkw=pokemon%20japanese[^"]*_udlo=\d+/);
+  assert.match(home, /英語版ポケモンカードBOX/);
+  assert.equal((home.match(/rel="sponsored/g) ?? []).length, 2 + 2 * (home.match(/ lang="en"><b>/g) ?? []).length);
+  assert.doesNotMatch(await homePage("ko").text(), /class="by"/);
   const zh = await cardPage("zh", s)!.text();
   assert.doesNotMatch(zh.slice(zh.indexOf("<main")), /TCGplayer/); // it does not ship to mainland China
   assert.match(zh, /<html lang="zh-Hans">/);

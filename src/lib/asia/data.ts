@@ -1,6 +1,8 @@
 import fs from "node:fs";
 import path from "node:path";
-import { productBySlug, summaryOf } from "@/lib/data";
+import { productBySlug, products, refCents, setById, summaryOf } from "@/lib/data";
+import { lineOfSet } from "@/lib/lines";
+import type { Product } from "@/lib/site-types";
 import { ASIA_BOXES, asiaGame, type AsiaBox, type AsiaLang } from "./catalog";
 import { asiaShop, type AsiaShop } from "./shops";
 import type { Edition } from "./match";
@@ -84,6 +86,15 @@ export function tcgplayerOf(b: AsiaBox): { url: string; cents: number | null; ed
   const t = summaryOf(p.id).tcg as Record<string, { market?: number | null } | undefined>;
   const cents = Object.values(t).map((v) => v?.market).find((v): v is number => typeof v === "number" && v > 0) ?? null;
   return { url: p.tcgUrl, cents, edition: b.line === "pkj" ? "ja" : "en", id: p.id };
+}
+/** The newest English Pokémon booster boxes on sale with a TCGplayer price: what a reader in Japan can only buy abroad. */
+export function englishBoxes(k = 6, today = new Date().toISOString().slice(0, 10)): { p: Product; cents: number }[] {
+  return products()
+    .filter((p) => p.sealedType === "Booster Box" && p.tcgUrl && lineOfSet(setById(p.setId))?.id === "pkm")
+    .map((p) => ({ p, cents: refCents(p.id) ?? 0, out: setById(p.setId)?.releasedOn ?? "" }))
+    .filter((x) => x.cents > 0 && x.out && x.out <= today)
+    .sort((a, b) => b.out.localeCompare(a.out) || a.p.id - b.p.id)
+    .slice(0, k);
 }
 export const gamesIn = (lang: AsiaLang, now = Date.now()) => [...new Set(boxesIn(lang, undefined, now).map((b) => b.line))].map(asiaGame);
 

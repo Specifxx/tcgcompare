@@ -4852,3 +4852,12 @@ slid sideways, tilted and blurred, one every 480 ms, and a fast scroll played ev
 - A tap, an arrow key or a sideways swipe goes straight to a board. Nothing is pinned under reduced motion or where the stage does not fit the
   window (short phones): plain tabs then. Without scripts every board shows. All rows stay real links in the server's HTML.
 - On a phone the four products are a list, so a whole board is in sight at once. `tests/home-moving.test.ts`.
+
+## 2026-12-29: Japanese pages: eBay and TCGplayer under every box (owner: "skip [Amazon Japan] for now and focus on ebay and tcgplayer for japan")
+
+- `/ja` home, game and product pages draw an eBay and a TCGplayer link, labelled 広告, under every box tile, beside the shops' yen price. A table of the six
+  newest English Pokémon boxes (`englishBoxes`) follows the Pokémon boxes. Korean and Chinese pages are unchanged.
+- The two always speak of the same printed language: Japanese for Pokémon Japan, English for One Piece, Fusion World and Gundam (TCGplayer sells the English box).
+- `ebayBoxSearchUrl`: eBay's sealed box category, new, Buy It Now, cheapest first from 60% of TCGplayer's price. Checked by eye on eBay: the old cheapest-first
+  search opened on single packs. eBay sets "Shipping to" from the visitor's place, so no country is named.
+- No eBay price is shown: ours come from US sellers who post inside the US (lib/price-rows.ts). TCGplayer ships to Japan per its help pages, seller by seller; the page says so.
