@@ -57,12 +57,12 @@ export default function Preorders() {
   return (
     <div className="flex flex-col gap-10">
       {PREORDER_COPY.faq.length > 0 && <JsonLd data={{ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: PREORDER_COPY.faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) }} />}
-      <header>
+      <div>
         <p className="text-xs uppercase tracking-wide text-brand-400">Pre-order tracker · updated daily</p>
         <h1 className="page-h1">{SITE.gameShort} pre-orders</h1>
         <AnswerLine lines={byMarket((mk) => preordersAnswer(answers, mk))} />
         {PREORDER_COPY.intro && <p className="mt-3 max-w-3xl text-muted" dangerouslySetInnerHTML={{ __html: PREORDER_COPY.intro }} />}
-      </header>
+      </div>
       {upcoming.length > 0 && (
         <section>
           <h2 className="sec-h2 mb-3">Coming soon</h2>

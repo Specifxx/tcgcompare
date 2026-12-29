@@ -162,7 +162,7 @@ export default async function SinglesCard({ params }: { params: { game: string; 
           </dl>
         </div>
         <div className="contents md:order-2 md:flex md:min-w-0 md:flex-col md:gap-6">
-          <header className="order-1 min-w-0 md:order-none">
+          <div className="order-1 min-w-0 md:order-none">
             <div className="flex flex-wrap items-start gap-x-3 gap-y-2">
               <img src={cardImage(c.id, 200)} alt={c.n} className="w-20 shrink-0 rounded-md md:hidden" width={80} height={112} />
               <h1 className="page-h1 min-w-[11rem] flex-1">
@@ -194,7 +194,7 @@ export default async function SinglesCard({ params }: { params: { game: string; 
                 ))}
               </p>
             )}
-          </header>
+          </div>
           <section id="prices" className="order-2 min-w-0 scroll-mt-28 md:order-none">
             <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-4">
               <h2 className="text-lg font-bold">{storeRows.length ? `Where to buy it now: ${storeRows.length} store${storeRows.length === 1 ? "" : "s"}` : "Where to buy it"}</h2>

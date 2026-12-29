@@ -283,5 +283,5 @@ test("a phone's page is as wide as the phone: a sideways scroller is its own con
   // A grid's own column is as wide as its longest unbroken line unless it is told it may shrink: the movers and the price report
   // were 674px wide on a phone for one long product name.
   assert.match(src("app/movers/page.tsx"), /<div className="grid grid-cols-1 gap-6 lg:grid-cols-2">/);
-  assert.match(src("app/price-report/page.tsx"), /<section className="grid grid-cols-1 gap-6 lg:grid-cols-2">/);
+  assert.match(src("app/price-report/page.tsx"), /<section className="grid grid-cols-1 gap-10 lg:grid-cols-2 lg:gap-8">/);
 });

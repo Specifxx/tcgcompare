@@ -65,7 +65,7 @@ export default function GamePage({ params }: { params: { slug: string } }) {
       <JsonLd data={{ "@context": "https://schema.org", "@type": "ItemList", name: `${line.name} sets`, numberOfItems: v.sets.length, itemListElement: v.sets.slice(0, 30).map((s, i) => ({ "@type": "ListItem", position: i + 1, name: s.name, url: abs(`/sets/${s.slug}`) })) }} />
       <div>
         <Breadcrumbs items={[{ name: "Games", href: "/games" }, { name: line.name }]} />
-        <header className="list-head">
+        <div className="list-head">
           {line.logo && (
             <span className="game-logo mb-3" aria-hidden="true" style={{ backgroundImage: `url(${line.logo})` }} />
           )}
@@ -74,7 +74,7 @@ export default function GamePage({ params }: { params: { slug: string } }) {
           <p className="mt-2 max-w-3xl text-sm text-muted">{line.blurb} {v.sets.length} sets · {v.sealed} sealed products, compared across TCGplayer, eBay, Amazon and {SITE.stores.length} stores.</p>
           {v.newest && <p className="mt-3"><Link className="btn-primary" href={`/sets/${v.newest.slug}`}>Newest set: {v.newest.name} →</Link></p>}
           <HubOffer products={gameSealed(line)} game />
-        </header>
+        </div>
       </div>
 
       {/* RiftCompare's Riftbound giveaway, on the Riftbound page only and only until it closes (owner, 2026-11-22: "we need
