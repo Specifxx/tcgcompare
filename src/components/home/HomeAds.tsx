@@ -1,7 +1,7 @@
 "use client";
 // The home page's ads (owner, 2026-12-28: "move the ad positions to the very, very top … right under the hero"; "ads that actually look
-// really really cool"). TCG Prices' own drawing (styles/shop.css .had-*): two wide shop fronts under the hero, TCGplayer on the site's blue
-// and eBay on white, and a display case each side of the hero's words (one slim strip on a narrower window).
+// really really cool"). TCG Prices' own drawing (styles/shop.css .had-*): two wide shop fronts under the hero, eBay on white first (owner,
+// 2026-12-30) and TCGplayer on the site's blue, and a display case each side of the hero's words (one slim strip on a narrower window).
 //   • Browser only: the server sends an empty box of the final height, so no crawler reads an ad and nothing moves (CLS 0).
 //   • TCGplayer's prices stay in US$. An eBay price is a listing the import holds on the visitor's own eBay, read under 26 hours ago;
 //     without one the tile is a search with no price. Never Amazon, never "the cheapest", never a store row.
@@ -86,8 +86,8 @@ export function BrowseAds({ pool, tcgplayerUrl, className = "" }: { pool: HomeAd
     <div className={`had-browse ${className}`} data-ad={picks ? "home-browse" : undefined}>
       {picks && (
         <>
-          <Front shop="tcg" market={market} tiles={picks.browse.tcg} title="Browse every card game on TCGplayer" sub={market === "US" ? "Market prices today" : "Market prices, in US$"} all={goHref({ url: tcgplayerUrl, source: "tcgplayer", market: "US" }, undefined, "home-browse-tcg")} />
           <Front shop="ebay" market={market} tiles={picks.browse.ebay} title="Sealed boxes and packs on eBay" sub={live ? "Buy It Now prices, before postage" : "Live listings on your eBay"} all={goHref({ url: ebaySearchUrl("trading card game sealed booster box", home), source: "ebay", market: home }, undefined, "home-browse-ebay")} />
+          <Front shop="tcg" market={market} tiles={picks.browse.tcg} title="Browse every card game on TCGplayer" sub={market === "US" ? "Market prices today" : "Market prices, in US$"} all={goHref({ url: tcgplayerUrl, source: "tcgplayer", market: "US" }, undefined, "home-browse-tcg")} />
         </>
       )}
     </div>
@@ -118,8 +118,8 @@ export function HeroAd({ pool }: { pool: HomeAdPool }) {
   };
   return (
     <div className="had-hero" data-ad={picks ? "home-hero" : undefined}>
-      <div className="had-case">{one("tcg")}</div>
       <div className="had-case">{one("ebay")}</div>
+      <div className="had-case">{one("tcg")}</div>
     </div>
   );
 }

@@ -8,6 +8,7 @@
 // Ads, not price claims: a tile never feeds a "cheapest" line, a sort or
 // structured data, and the strips sit below the price comparison, never
 // between a visitor and the price rows.
+import { heldEbay, type HeldEbay } from "./ebay-turn";
 import { orderSealed } from "./sealed-rank";
 import { readFileSync } from "node:fs";
 import path from "node:path";
@@ -33,6 +34,8 @@ export interface AdTile {
   url: string;
   /** TCGplayer's market price (USD cents), the tile's "Market" line. */
   ref: number | null;
+  /** The same product on eBay, for eBay's turn in the side rails and the strip under the title (lib/ebay-turn.ts). */
+  eb?: HeldEbay;
 }
 
 export interface CardAds {
@@ -112,7 +115,7 @@ export function selectCardAds(rows: AdRow[], scope: AdScope = {}): CardAds {
   const tcgplayer = pool
     .filter((r) => r.tcgplayer && (r.ref ?? 0) >= 100)
     .slice(0, limit)
-    .map((r) => tile(r.p, scope.listing ? r.tcgplayer! : { ...r.tcgplayer!, cents: r.ref ?? r.tcgplayer!.cents }, r.ref));
+    .map((r) => ({ ...tile(r.p, scope.listing ? r.tcgplayer! : { ...r.tcgplayer!, cents: r.ref ?? r.tcgplayer!.cents }, r.ref), eb: heldEbay(r.ebay) }));
   const amazon = scope.amazon
     ? pool
         .filter((r) => r.asin && amazonItemUrl(r.asin, "US"))
@@ -203,7 +206,7 @@ export function sealedRailAds(limit = 10): CardAds {
     // rest only to fill. Replaces strict popularity (2026-12-08) on the rails only; the takeover keeps popularSealed().
     (x) => ({ set: String(x.r.p.setId), type: `${x.r.p.sealedType ?? ""} ${x.r.p.name}`, pop: x.p, live: true }),
     { limit: 60, min: 60 },
-  ).map(({ r }) => tile(r.p, { ...r.tcgplayer!, cents: r.ref ?? r.tcgplayer!.cents }, r.ref));
+  ).map(({ r }) => ({ ...tile(r.p, { ...r.tcgplayer!, cents: r.ref ?? r.tcgplayer!.cents }, r.ref), eb: heldEbay(r.ebay) }));
   return { ebay: {}, tcgplayer: railMemo.slice(0, limit) };
 }
 

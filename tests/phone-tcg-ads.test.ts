@@ -66,7 +66,7 @@ test("the strip leads the page: under the title below the rails' width, compact,
   assert.match(s, />Ad</);
   assert.match(s, /rel="sponsored nofollow noopener"/);
   assert.match(s, /CORE_QUIET/);
-  assert.doesNotMatch(s, /amazon|ebay|\bfixed\b|sticky/i);
+  assert.doesNotMatch(s, /amazon|\bfixed\b|sticky/i);
 });
 
 test("every list, set, guide and tool page has the strip once, under its title, and no second block below its content", () => {
