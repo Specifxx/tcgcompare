@@ -175,7 +175,7 @@ export default function CardPage({ params }: { params: { slug: string } }) {
   const ads = quickAds(p);
   const quote = productStoreQuote(e.offers);
   const usLow = quote?.preorder ? null : quote;
-  const timing = buyTiming({ heading: name, series: storeLowsOf(p).US ?? [], today: historyThrough(), now: usLow ? { cents: usLow.cents, store: sourceNameServer(usLow) } : null, money: (c) => money(c) });
+  const timing = buyTiming({ heading: name, series: storeLowsOf(p).US ?? [], today: historyThrough(), now: usLow ? { cents: usLow.cents } : null, money: (c) => money(c) });
   const amazon = p.kind === "sealed" && amazonCarries(p) ? amazonCells(p.id, amazonSearchUrls(`${SITE.game} ${name}`)) : null;
   return (
     <article className="flex flex-col gap-3 sm:gap-8">
@@ -224,7 +224,7 @@ export default function CardPage({ params }: { params: { slug: string } }) {
               <h1 className="pp-title">{name} {p.number && <span className="text-muted">{p.number}</span>} price</h1>
             {/* One quotable sentence, straight after the name (GEO, Bill 18 Dec 2026; the first line since 22 Dec, lib/answer-lines.ts):
                 price, store, the day and who checked. */}
-            <AnswerLine lines={byMarket((mk) => productAnswer({ name, upcoming: !!rel && isPreorder(rel), offers: e.offers, day: dayOf(m?.updatedAt), dayRead: (o) => dayOf(checked[o.source]), storeName: sourceNameServer }, mk))} className="mt-3 text-sm" />
+            <AnswerLine lines={byMarket((mk) => productAnswer({ name, upcoming: !!rel && isPreorder(rel), offers: e.offers, day: dayOf(m?.updatedAt), dayRead: (o) => dayOf(checked[o.source]) }, mk))} className="mt-3 text-sm" />
               <a href="#prices" className="link mt-2 inline-flex min-h-8 items-center text-sm font-semibold">See every store&rsquo;s price&nbsp;<span aria-hidden="true">↓</span></a>
             </div>
           </div>

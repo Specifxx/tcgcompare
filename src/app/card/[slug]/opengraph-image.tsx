@@ -16,7 +16,7 @@ import { SITE } from "@/site.config";
 import { historyOf, priceOf, productBySlug, refCents, setById, summaryOf } from "@/lib/data";
 import { money } from "@/lib/format";
 import { shortName } from "@/lib/names";
-import { moveNote, priceGap, sparkPath, storeName } from "@/lib/share";
+import { moveNote, priceGap, sparkPath } from "@/lib/share";
 
 export const revalidate = 86400;
 export const generateStaticParams = () => [];
@@ -50,10 +50,9 @@ export default function Image({ params }: { params: { slug: string } }) {
             <div style={{ display: "flex", flexDirection: "column", marginTop: 34 }}>
               <div style={{ display: "flex", alignItems: "baseline" }}>
                 <span style={{ fontSize: 76, fontWeight: 800, color: "#4ade80" }}>{money(gap.low.cents, gap.low.currency)}</span>
-                <span style={{ fontSize: 30, color: "#cfd6e6", marginLeft: 18 }}>at {storeName(gap.low)}</span>
               </div>
               <div style={{ fontSize: 34, color: "#cfd6e6", marginTop: 6 }}>
-                {`up to ${money(gap.high.cents, gap.high.currency)} elsewhere`}
+                {`up to ${money(gap.high.cents, gap.high.currency)} at other stores`}
               </div>
               <div style={{ display: "flex", marginTop: 22 }}>
                 <span style={{ fontSize: 34, fontWeight: 800, background: t.accent, color: "#fff", padding: "8px 20px", borderRadius: 12 }}>{`${gap.pct}% less · ${gap.sellers} sellers compared`}</span>

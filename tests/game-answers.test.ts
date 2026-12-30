@@ -22,8 +22,8 @@ const base = (extra: Partial<AnswerInput> = {}): AnswerInput => ({
 test("the booster box answer gives the real US store range and the newest box, never an upcoming or pre-order price", () => {
   const [q] = gameAnswers(base());
   assert.equal(q.q, "How much is a Digimon booster box?");
-  assert.match(q.a, /2 Digimon booster boxes are in stock at US stores we track, from \$70\.00 \(Old Box at Shop A\) to \$85\.00 \(New Box\)/);
-  assert.match(q.a, /The newest, New Box, released 1 November 2026, is \$90\.00 on TCGplayer's market and from \$85\.00 at Shop B\./);
+  assert.match(q.a, /2 Digimon booster boxes are in stock at US stores we track, from \$70\.00 \(Old Box\) to \$85\.00 \(New Box\)/);
+  assert.match(q.a, /The newest, New Box, released 1 November 2026, is \$90\.00 on TCGplayer's market and from \$85\.00\./);
   assert.doesNotMatch(q.a, /Next Box|\$10\.00|\$1\.00/);
   assert.match(q.a, /not a list price/);
   assert.doesNotMatch(q.a, /MSRP|packs? (per|in)/i);
@@ -51,7 +51,7 @@ test("a type hub's answer uses its own words and skips what is not out yet", () 
   const items = [box("Old Deck", "2025-01-01", [o("a", 1500)], { sealedType: "Starter Deck" }), box("A Box", "2026-01-01", [o("a", 9000)])];
   const qa = typeAnswer({ short: "Gundam", items, today: "2026-11-28", storeName: (x) => x.source }, { type: "Starter Deck", one: "starter deck", many: "starter decks" })!;
   assert.equal(qa.q, "How much is a Gundam starter deck?");
-  assert.match(qa.a, /^Today one Gundam starter deck is in stock at a US store we track: Old Deck, \$15\.00 at a\./);
+  assert.match(qa.a, /^Today one Gundam starter deck is in stock at a US store we track: Old Deck, \$15\.00\./);
   assert.equal(typeAnswer({ short: "Lorcana", items, today: "2026-11-28", storeName: (x) => x.source }, { type: "Illumineer's Trove", one: "Illumineer's Trove", many: "Illumineer's Troves" }), null);
   assert.equal(typeAnswer({ short: "X", items: [box("E", "2026-01-01", [o("a", 1)], { sealedType: "Elite Trainer Box" })], today: "2026-11-28", storeName: (x) => x.source }, { type: "Elite Trainer Box", one: "elite trainer box", many: "elite trainer boxes" })!.q, "How much is a X elite trainer box?");
   const boxW = { type: "Booster Box", one: "booster box", many: "booster boxes" };
@@ -65,7 +65,7 @@ test("a game with starter decks gets a starter deck answer from real US store pr
   const deck = (name: string, releasedOn: string, best: Offer[]): HubItem => ({ name, sealedType: "Starter Deck", releasedOn, upcoming: false, tcgCents: 1500, best });
   const qa = gameAnswers(base({ items: [deck("Starter A", "2026-10-01", [o("a", 1299)]), deck("Starter B", "2026-11-01", [o("b", 1599), o("tcgplayer", 100)])] })).find((x) => x.q.includes("starter deck"))!;
   assert.equal(qa.q, "How much is a Digimon starter deck?");
-  assert.match(qa.a, /2 Digimon starter decks are in stock at US stores we track, from \$12\.99 \(Starter A at Shop A\) to \$15\.99 \(Starter B\)/);
+  assert.match(qa.a, /2 Digimon starter decks are in stock at US stores we track, from \$12\.99 \(Starter A\) to \$15\.99 \(Starter B\)/);
   assert.doesNotMatch(qa.a, /booster box/i);
 });
 

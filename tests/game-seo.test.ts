@@ -65,7 +65,7 @@ test("set facts say only what the data settles", () => {
   });
   assert.equal(facts[0], "One Piece The Dominance of God (OP18) releases on November 21, 2026.");
   assert.match(facts[1], /^We compare 2 sealed products from it \(booster boxes and cases\)/);
-  assert.equal(facts[2], "US pre-orders for The Dominance of God Booster Box start at US$92.00 at Shop One, 8% under TCGplayer's market price of US$100.00.");
+  assert.equal(facts[2], "US pre-orders for The Dominance of God Booster Box start at US$92.00, 8% under TCGplayer's market price of US$100.00.");
   assert.ok(!facts.join(" ").match(/packs per|print run|MSRP/i));
 });
 

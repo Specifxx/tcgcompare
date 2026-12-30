@@ -64,13 +64,13 @@ export function typeAnswer(i: Pick<AnswerInput, "short" | "items" | "today" | "s
     const high = [...priced].sort((a, b) => b.offer.cents - a.offer.cents)[0];
     parts.push(
       priced.length === 1
-        ? `Today one ${i.short} ${w.one} is in stock at a US store we track: ${low.item.name}, ${money(low.offer.cents)} at ${i.storeName(low.offer).trim()}.`
-        : `Today ${s(priced.length, `${i.short} ${w.one}`, `${i.short} ${w.many}`)} are in stock at US stores we track, from ${money(low.offer.cents)} (${low.item.name} at ${i.storeName(low.offer).trim()}) to ${money(high.offer.cents)} (${high.item.name}).`,
+        ? `Today one ${i.short} ${w.one} is in stock at a US store we track: ${low.item.name}, ${money(low.offer.cents)}.`
+        : `Today ${s(priced.length, `${i.short} ${w.one}`, `${i.short} ${w.many}`)} are in stock at US stores we track, from ${money(low.offer.cents)} (${low.item.name}) to ${money(high.offer.cents)} (${high.item.name}).`,
     );
   }
   if (newest) {
     const st = usStoreLow(newest.best);
-    const bits = [newest.tcgCents ? `${money(newest.tcgCents)} on TCGplayer's market` : null, st ? `from ${money(st.cents)} at ${i.storeName(st).trim()}` : null].filter(Boolean);
+    const bits = [newest.tcgCents ? `${money(newest.tcgCents)} on TCGplayer's market` : null, st ? `from ${money(st.cents)}` : null].filter(Boolean);
     if (bits.length) parts.push(`The newest, ${newest.name}, released ${longDate(newest.releasedOn!)}, is ${bits.join(" and ")}.`);
   }
   parts.push("These are what stores charge today, not a list price, and we update them every day.");

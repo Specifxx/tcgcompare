@@ -34,7 +34,7 @@ export interface TimingInput {
   series: Series;
   today: number;
   /** Today's cheapest in-stock US store offer, never a marketplace. */
-  now: { cents: number; store: string } | null;
+  now: { cents: number } | null;
   money: (cents: number) => string;
 }
 
@@ -50,6 +50,6 @@ export function buyTiming(i: TimingInput): { q: string; a: string } | null {
   const floor = now <= lo ? ", and the lowest it has been in that time" : `; the lowest in that time was ${i.money(lo)}`;
   return {
     q: `Is now a good time to buy ${i.heading}?`,
-    a: `Today's cheapest US store price, ${i.money(now)} at ${i.now.store}, is ${where}${floor}. This is what US stores asked each day, from our daily price checks; it does not predict the next price.`,
+    a: `Today's cheapest US store price, ${i.money(now)}, is ${where}${floor}. This is what US stores asked each day, from our daily price checks; it does not predict the next price.`,
   };
 }

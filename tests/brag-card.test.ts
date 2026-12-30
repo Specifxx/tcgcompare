@@ -52,7 +52,7 @@ test("the found-it-cheaper card shows only the page's real store gap, never eBay
   const vsRef = gapBragFields("Destined Rivals Booster Box", gap, "US", money, 27999);
   assert.equal(vsRef.value, "$254.99");
   assert.equal(vsRef.pill.text, "$25.00 under TCGplayer market (9% less)", "in the US the yardstick is TCGplayer's market price");
-  assert.deepEqual(vsRef.rows.map((r) => r.label), ["Cheapest: collectorscache", "TCGplayer market", "Stores compared"]);
+  assert.deepEqual(vsRef.rows.map((r) => r.label), ["Lowest price", "TCGplayer market", "Stores compared"]);
   const spread = gapBragFields("Destined Rivals Booster Box", gap, "US", money, 24000);
   assert.equal(spread.pill.text, "$34.00 less than the dearest store", "no saving against a market price the store is above");
   const uk = bragGap([o("a", 9000, { market: "UK", currency: "GBP" }), o("b", 9900, { market: "UK", currency: "GBP" })], "UK")!;
