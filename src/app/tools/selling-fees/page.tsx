@@ -1,3 +1,4 @@
+import { TitleAds } from "@/components/TitleAds";
 import type { Metadata } from "next";
 import { SITE } from "@/site.config";
 import { canon } from "@/lib/site";
@@ -15,6 +16,7 @@ export default function Page() {
     <div className="max-w-3xl">
       <h1 className="page-h1">Selling fee calculator</h1>
       <p className="mt-2 text-muted">Estimates for a US seller using standard rates. Your actual fees depend on your seller level, store category and promotions, so check the marketplace&apos;s own fee page before relying on them.</p>
+      <TitleAds />
       <Fees />
       <h2 className="sec-h2 mt-8">The rates used</h2>
       <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-muted">

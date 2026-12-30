@@ -1,3 +1,4 @@
+import { TitleAds } from "@/components/TitleAds";
 import { MoreRow } from "@/components/MoreRow";
 import type { Metadata } from "next";
 import Link from "@/components/Link";
@@ -48,6 +49,7 @@ export default function Sets() {
       <noscript><style>{`.ff-x{display:flex!important}.ff-box,[data-ff-more]{display:none!important}`}</style></noscript>
       <h1 className="page-h1">{SITE.gameShort} sets in order</h1>
       <p className="mt-3 text-sm text-muted">{listed.length.toLocaleString()} sets{groups.length > 1 ? ` across ${groups.length} games` : ""}, newest first. Open a set for its booster boxes and sealed at every store.</p>
+      <TitleAds />
       <div className="mt-5 max-w-xl"><FoldFinder placeholder={`Find a set, e.g. ${listed.find((s) => !s.upcoming)?.name ?? "a set name"}`} noun="sets" /></div>
       {groups.length > 1 && (
         <nav aria-label="Jump to a game" className="mt-2">

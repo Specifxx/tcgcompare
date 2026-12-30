@@ -1,3 +1,4 @@
+import { TitleAds } from "@/components/TitleAds";
 import type { Metadata } from "next";
 import Link from "@/components/Link";
 import { SITE } from "@/site.config";
@@ -62,6 +63,7 @@ export default function Preorders() {
         <h1 className="page-h1">{SITE.gameShort} pre-orders</h1>
         <AnswerLine lines={byMarket((mk) => preordersAnswer(answers, mk))} />
         {PREORDER_COPY.intro && <p className="mt-3 max-w-3xl text-muted" dangerouslySetInnerHTML={{ __html: PREORDER_COPY.intro }} />}
+        <TitleAds />
       </div>
       {upcoming.length > 0 && (
         <section>

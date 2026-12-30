@@ -1,3 +1,4 @@
+import { TitleAds } from "@/components/TitleAds";
 import { asiaAlternates } from "@/lib/asia/paths";
 import { MoreRow } from "@/components/MoreRow";
 import { HubOffer } from "@/components/HubOffer";
@@ -82,6 +83,7 @@ export default function GamePage({ params }: { params: { slug: string } }) {
           <AnswerLine lines={byMarket((mk) => gameAnswer({ short: line.seo?.name ?? line.short, items: gameSealed(line).map(hubItem), day: dayOf(meta()?.updatedAt), today: todayIso() }, mk))} className="mt-2 max-w-3xl" />
           <p className="mt-2 max-w-3xl text-sm text-muted">{line.blurb} {v.sets.length} sets · {v.sealed} sealed products, compared across TCGplayer, eBay, Amazon and {SITE.stores.length} stores.</p>
           {v.newest && <p className="mt-3"><Link className="btn-primary" href={`/sets/${v.newest.slug}`}>Newest set: {v.newest.name} →</Link></p>}
+          <TitleAds />
           <HubOffer products={gameSealed(line)} game />
         </div>
       </div>
