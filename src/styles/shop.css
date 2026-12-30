@@ -491,8 +491,6 @@ html[data-wall="list"] .wall .pc-body > div > [data-xps] { grid-column: 3; grid-
 /* The promos beside the prices stack: the column is too narrow for a sentence next to two buttons. */
 .pp-side .pp-o10 > * { flex-direction: column; align-items: flex-start; }
 
-/* "On this page": one quiet line of links that stays under the header. */
-
 /* ── The price table: every store is the same row, paid or not ── */
 .pt-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.625rem 1rem; border-bottom: 1px solid rgb(var(--line)); padding: 0.75rem; font-size: 0.8125rem; color: rgb(var(--muted)); }
 .pt-seg { display: inline-flex; max-width: 100%; overflow-x: auto; scrollbar-width: none; border-radius: 0.625rem; background: rgb(var(--raised)); padding: 0.1875rem; }
