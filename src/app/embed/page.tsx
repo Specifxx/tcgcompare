@@ -50,7 +50,7 @@ export default function EmbedPage() {
         <ul className="list-disc pl-5 text-sm text-muted">
           <li>Change <code>{slug}</code> (in both places) to the last part of any card&apos;s address on {SITE.name}, after <code>/card/</code>.</li>
           <li>Add <code>?market=UK</code> to the widget address for another market: {MARKETS.join(", ")}. The US is the default.</li>
-          <li>The plain link under the widget is optional, and it is the part that tells search engines where the price comes from.</li>
+          <li>The credit line under the widget is optional.</li>
         </ul>
       </section>
 

@@ -52,5 +52,5 @@ ol{list-style:none}li a{display:grid;grid-template-columns:1fr auto;gap:0 8px;pa
 
 export function dropsWidgetSnippet(siteUrl: string, siteName: string, room: DropRoom): string {
   const r = DROP_ROOMS[room];
-  return `<iframe src="${siteUrl}/embed/drops/${room}" width="100%" height="300" style="border:0" loading="lazy" title="${esc(r.name)} sealed drops"></iframe>\n<p style="font-size:12px;margin:2px 0 0"><a href="${siteUrl}/restocks">${esc(r.name)} restocks and price drops from ${esc(siteName)}</a></p>`;
+  return `<iframe src="${siteUrl}/embed/drops/${room}" width="100%" height="300" style="border:0" loading="lazy" title="${esc(r.name)} sealed drops"></iframe>\n<p style="font-size:12px;margin:2px 0 0">Drops from <a href="${siteUrl}/restocks" rel="nofollow">${esc(siteName)}</a></p>`;
 }

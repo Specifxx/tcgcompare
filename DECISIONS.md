@@ -5035,3 +5035,9 @@ Every feature was told twice before the plans, and the plans started more than s
   turns, eBay first, and each tile names its shop. Each product shows once, at one shop. eBay's price shows only from a listing our import read in the last 26 hours, else the tile is an eBay search
   with no price (`lib/ebay-turn.ts`). No eBay call added, and the strip keeps its height, so nothing moves.
 - `tests/ebay-attention.test.ts`.
+
+## 2026-12-30 · Our widgets' credit line is our name, nofollow
+
+Google counts a keyword-rich, followed link handed out inside a widget as link spam, and every snippet we gave away had one ("X price on
+TCG Prices"). The line under each widget now names only TCG Prices, with `rel="nofollow"`, and so does the store badge. It still brings readers; it no
+longer asks search engines for anything. Links worth having come from pages people quote, not from widgets.
