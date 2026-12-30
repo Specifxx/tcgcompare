@@ -7036,8 +7036,8 @@
   {
    "d": "2026-12-30",
    "all": {
-    "n": 3400,
-    "median": 4999,
+    "n": 3484,
+    "median": 4995,
     "level": 100
    },
    "games": {
@@ -7087,7 +7087,7 @@
      "level": 100
     },
     "elestrals": {
-     "n": 31,
+     "n": 32,
      "median": 1999,
      "level": 100
     },
@@ -7122,8 +7122,8 @@
      "level": 100
     },
     "magic-the-gathering": {
-     "n": 1177,
-     "median": 6500,
+     "n": 1259,
+     "median": 6199,
      "level": 100
     },
     "one-piece": {
@@ -7177,7 +7177,7 @@
      "level": 100
     },
     "weiss-schwarz": {
-     "n": 133,
+     "n": 134,
      "median": 2799,
      "level": 100
     },
