@@ -1,3 +1,4 @@
+import { TitleAds } from "@/components/TitleAds";
 import type { Metadata } from "next";
 import Link from "@/components/Link";
 import { SingleGrid } from "@/components/singles/SingleTile";
@@ -23,6 +24,7 @@ export default function SinglesSearch({ searchParams }: { searchParams: { q?: st
   return (
     <div className="flex flex-col gap-6">
       <h1 className="page-h1">{q ? `Cards matching “${q}”` : "Search single cards"}</h1>
+      <TitleAds />
       <SinglesSearchForm q={q} game={game?.slug} big />
       {game && (
         <p className="text-sm text-muted">

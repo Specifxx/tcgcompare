@@ -1,3 +1,4 @@
+import { TitleAds } from "@/components/TitleAds";
 import type { Metadata } from "next";
 import { SITE } from "@/site.config";
 import { abs, canon } from "@/lib/site";
@@ -9,7 +10,6 @@ import { fitTitle } from "@/lib/seo-title";
 import { JsonLd } from "@/components/JsonLd";
 import Link from "@/components/Link";
 import { DealGrid, TileGrid } from "@/components/ProductTile";
-import { InlineAds } from "@/components/InlineAds";
 import { AnswerLine } from "@/components/AnswerLine";
 import { homeLine } from "@/lib/home-line";
 import { adSearch, cardAds } from "@/lib/card-ads";
@@ -89,6 +89,7 @@ export default function CompareTradingCardGamePrices() {
           {sealed.length.toLocaleString("en-US")} sealed products from {games} card games across {SITE.stores.length.toLocaleString("en-US")} stores and TCGplayer,
           updated twice a day. Every price is a store&apos;s own.
         </p>
+        <TitleAds />
       </div>
 
       <section className="home-shelf">
@@ -181,8 +182,6 @@ export default function CompareTradingCardGamePrices() {
           ))}
         </dl>
       </section>
-
-      <InlineAds ads={cardAds({ kind: "sealed", limit: 10 })} search={adSearch()} page="compare-trading-card-game-prices" />
     </div>
   );
 }

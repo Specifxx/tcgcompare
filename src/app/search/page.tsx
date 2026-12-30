@@ -1,3 +1,4 @@
+import { TitleAds } from "@/components/TitleAds";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { SearchResults } from "@/components/SearchResults";
@@ -18,6 +19,7 @@ export default function SearchPage() {
   return (
     <div className="mx-auto w-full max-w-3xl">
       <h1 className="page-h1 mb-3">Search</h1>
+      <TitleAds />
       <Suspense fallback={<div className="min-h-[90svh]" aria-busy="true" />}>
         <SearchResults />
       </Suspense>

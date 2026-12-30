@@ -1,3 +1,4 @@
+import { TitleAds } from "@/components/TitleAds";
 import type { Metadata } from "next";
 import { shortDate } from "@/lib/format";
 import { BlogThumb } from "@/components/BlogThumb";
@@ -18,6 +19,7 @@ export default function Blog() {
   return (
     <div>
       <h1 className="page-h1 mb-6">{SITE.gameShort} guides</h1>
+      <TitleAds />
       <ul className="guide-grid">
         {posts().map((p) => (
           <li key={p.slug}>

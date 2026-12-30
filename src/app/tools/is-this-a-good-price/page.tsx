@@ -1,3 +1,4 @@
+import { TitleAds } from "@/components/TitleAds";
 import type { Metadata } from "next";
 import Link from "@/components/Link";
 import { SITE } from "@/site.config";
@@ -50,6 +51,7 @@ export default function Page() {
       <p className="mt-2 text-muted">
         Pick a {SITE.game} {things} and type a price, or paste the link to it at any store, and see how the price compares with the cheapest and the typical in-stock price at every store we read.
       </p>
+      <TitleAds />
       {picks.length > 0 && <GoodPricePicker picks={picks} />}
       <LinkChecker />
 

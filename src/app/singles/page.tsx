@@ -1,3 +1,4 @@
+import { TitleAds } from "@/components/TitleAds";
 import type { Metadata } from "next";
 import Link from "@/components/Link";
 import { SingleGrid } from "@/components/singles/SingleTile";
@@ -52,6 +53,7 @@ export default function SinglesHome() {
           {n(cards)} cards across {games.length} games, each with TCGplayer&apos;s market price per printing (what copies recently sold for, in US$), its price history
           {stores ? ` and the ${n(stores)} US stores we check for it in stock` : ""}.{meta.generatedAt && !tops.length ? ` Updated ${shortDate(meta.generatedAt)}.` : ""}
         </p>
+        <TitleAds />
         <SinglesSearchForm big />
       </div>
 

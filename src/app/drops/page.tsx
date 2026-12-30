@@ -1,3 +1,4 @@
+import { TitleAds } from "@/components/TitleAds";
 import type { Metadata } from "next";
 import Link from "@/components/Link";
 import { SITE } from "@/site.config";
@@ -31,6 +32,7 @@ export default function Drops() {
         <p className="max-w-2xl text-sm text-muted">
           Price drops of 10% or more and restocks of boxes, bundles and trainer boxes at independent stores. Got one, or found it gone? Use the arrows. Votes order this board and nothing else: <Link className="link" href="/methodology">no store pays to be here</Link>.
         </p>
+        <TitleAds />
       </header>
       {top && (
         // The one number the board leads with (Cluely study, move 1): today's widest gap between stores for a product on it.

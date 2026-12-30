@@ -1,3 +1,4 @@
+import { TitleAds } from "@/components/TitleAds";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "@/components/Link";
@@ -44,6 +45,7 @@ export default function SinglesGame({ params }: { params: { game: string } }) {
           lines={{ US: singlesGameAnswer({ game: g.name, top: best ? { name: best.n, set: names.get(best.set) ?? best.set, cents: best.v } : null, cards: counts?.cards ?? 0, sets: counts?.sets ?? sets.length, day: dayOf(generatedAt) }) }}
           className="max-w-3xl"
         />
+        <TitleAds />
         <SinglesSearchForm game={g.slug} />
       </div>
       {top.up.length > 0 && (

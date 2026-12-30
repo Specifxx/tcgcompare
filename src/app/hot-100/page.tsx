@@ -1,3 +1,4 @@
+import { TitleAds } from "@/components/TitleAds";
 import type { ReactNode } from "react";
 import type { Metadata } from "next";
 import Link from "@/components/Link";
@@ -76,6 +77,7 @@ export default function Hot100() {
         <p className="mt-1 text-sm text-muted" data-answer="">
           {c && top ? <AnswerParts parts={hotLine(top, dayLabel(c.day))} /> : `The ${SITE.game} products whose price rose most, biggest rise first.`}
         </p>
+        <TitleAds />
       </div>
       {n > 0 && (
         // "Shop the top risers" (boardroom, 2026-11-20): the week's top three with the cheapest price in the visitor's

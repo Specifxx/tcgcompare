@@ -1,3 +1,4 @@
+import { TitleAds } from "@/components/TitleAds";
 import type { Metadata } from "next";
 import { robotsFor } from "@/lib/robots-meta";
 import { shippedOffers } from "@/lib/store-shipping";
@@ -123,6 +124,7 @@ export default function GoodPricePage({ params }: { params: { slug: string } }) 
           {set && <p className="mt-1 text-sm text-muted">{set.name}</p>}
         </div>
       </div>
+      <TitleAds />
       {lead.cheapestCents != null ? (
         <p className="mt-4 leading-7" data-answer="">
           A good price for {name} in {the(lead.market)} today is <strong className="tabular-nums">{leadMoney(lead.cheapestCents)}</strong> or less
