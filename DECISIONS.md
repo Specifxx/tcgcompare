@@ -4956,3 +4956,15 @@ watches. It doesn't have any details there."
 The live check after the Premium release found that on sites whose phone header has no Premium link, pressing "Premium" in the phone menu
 still only opened a list. The owner asked for the page ("if I click on it, it should take me to the page"), so the word is now a link to
 `/premium` and only the arrow beside it opens the list (`PremiumMenuList`, `tests/premium-menu-phone.test.ts`).
+
+## 2026-12-30: The card gallery of the next set
+
+The owner asked for galleries of every card shown before the launches from 29 January, for each game and in Google. One page per set, a guide, never a
+page per card.
+
+- `gallery: "<slug>"` on a post draws the set's gallery (`lib/launches.ts`, `components/launch-gallery/`, the same files on the sister sites) where its
+  html says `<!--launch-gallery-->`. `scripts/launch-cards.ts` reads the cards daily from TCGCSV's copy of TCGplayer's list into `data/launch/`.
+- Under six cards with a picture there is no gallery and the post is its list of names, so a page is never an empty promise.
+- Pictures are TCGplayer's own, hotlinked. Never another site's scans, a stolen file or invented art.
+- TCG Prices is the Yu-Gi-Oh! site Google shows, so Immortal Phoenix's page is here and not on YGO Compare.
+- `tests/launch-cards.test.ts`.
