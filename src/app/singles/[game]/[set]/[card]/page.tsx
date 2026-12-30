@@ -29,7 +29,6 @@ import { shortName } from "@/lib/names";
 import { imageAt } from "@/lib/image";
 import { setSealedPicks } from "@/lib/singles/set-sealed";
 import { dayOf, singleStoreAnswer } from "@/lib/answer-lines";
-import { storeName } from "@/lib/share";
 import { AnswerLine } from "@/components/AnswerLine";
 
 // One card's price page in TCG Prices' own design (owner, 2026-12-07): the same price table as a sealed product (eBay and
@@ -162,7 +161,7 @@ export default async function SinglesCard({ params }: { params: { game: string; 
               {g.name} · {set.name}
               {c.r ? ` · ${c.r}` : ""}
             </p>
-            <AnswerLine lines={{ US: singleStoreAnswer({ name: c.n, offers, day: priceDay, storeName }) }} className="mt-2 text-sm" />
+            <AnswerLine lines={{ US: singleStoreAnswer({ name: c.n, offers, day: priceDay }) }} className="mt-2 text-sm" />
               <a href="#prices" className="link mt-2 inline-flex min-h-8 items-center text-sm font-semibold">See every store&rsquo;s price&nbsp;<span aria-hidden="true">↓</span></a>
             </div>
           </div>

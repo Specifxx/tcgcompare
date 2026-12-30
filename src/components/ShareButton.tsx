@@ -146,7 +146,7 @@ export function ShareButton({ path, name, medium, offers, text, image, refUsd, l
             <>
               <Link href={`/card/${deal.slug}`} className="link font-semibold">{deal.name}</Link>
               <span className="text-muted">
-                <span className="tabular font-semibold text-ink">{money(deal.cents, deal.currency)}</span> at {deal.store}, {deal.saving}% under market
+                <span className="tabular font-semibold text-ink">{money(deal.cents, deal.currency)}</span>, {deal.saving}% under market
               </span>
             </>
           ) : (

@@ -140,12 +140,12 @@ function whereToBuy(i: BuyerReadInput, markets: MarketRead[]): string[] {
     const where = `in ${i.marketName(lead.market)}`;
     let s: string;
     if (lead.inStock.length === 1) {
-      s = `Only one store we track has ${i.name} in stock ${where}: ${i.storeName(lo)} at ${i.money(lo.cents, lo.currency)}.`;
+      s = `Only one store we track has ${i.name} in stock ${where}, at ${i.money(lo.cents, lo.currency)}.`;
       const out1 = lead.listed - 1;
       if (out1 > 0) s += ` ${plural(out1, "other store")} list${out1 === 1 ? "s" : ""} it but ${out1 === 1 ? "is" : "are"} sold out or taking pre-orders, so a single restock or sell-out moves the cheapest price.`;
     } else {
       const gap = hi.cents - lo.cents;
-      s = `${plural(lead.inStock.length, "store")} have ${i.name} in stock ${where}, from ${i.money(lo.cents, lo.currency)} at ${i.storeName(lo)} to ${i.money(hi.cents, hi.currency)} at ${i.storeName(hi)}.`;
+      s = `${plural(lead.inStock.length, "store")} have ${i.name} in stock ${where}, from ${i.money(lo.cents, lo.currency)} to ${i.money(hi.cents, hi.currency)}.`;
       if (gap > 0 && hi.cents > 0) {
         const p = Math.round((gap / hi.cents) * 100);
         s += p >= 15
@@ -154,7 +154,7 @@ function whereToBuy(i: BuyerReadInput, markets: MarketRead[]): string[] {
       }
       const second = lead.inStock[1];
       if (lead.inStock.length >= 3 && second && second.cents - lo.cents > 0 && pctOf(second.cents, lo.cents) >= 10) {
-        s += ` The next cheapest, ${i.storeName(second)}, is ${pctOf(second.cents, lo.cents)}% dearer, so the lowest price depends on one store's stock.`;
+        s += ` The next lowest price is ${pctOf(second.cents, lo.cents)}% dearer, so the lowest price depends on one store's stock.`;
       }
     }
     // TCGplayer's market price is in US dollars: compare only a US-dollar store price, never a converted one.

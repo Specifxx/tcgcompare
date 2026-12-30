@@ -9,7 +9,6 @@ import { seoSet, setPhrase } from "@/lib/game-seo";
 import { shortName } from "@/lib/names";
 import { isPreorder, preorderSets, todayIso } from "@/lib/preorders";
 import { productOffers } from "@/lib/product-page";
-import { storeName } from "@/lib/share";
 import { PREORDER_COPY } from "@/content/preorders";
 import { slugify } from "@/lib/slug";
 import type { Listing } from "@/lib/robots-meta";
@@ -86,7 +85,6 @@ export function setAnswerInput(s: SetInfo, heading = ""): SetInput {
     upcoming,
     products: sealedInSet(s.id).map((p) => ({ name: shortName(p.name), sealedType: p.sealedType, tcgCents: refCents(p.id), offers: productOffers(priceOf(p.id).offers, upcoming) })),
     day: dayOf(meta()?.updatedAt),
-    storeName,
   };
 }
 

@@ -12,7 +12,6 @@ import { HOME_DEMAND, rankBy, rankProducts } from "@/lib/home-demand";
 import { lineOfSet } from "@/lib/lines";
 import { shortName } from "@/lib/names";
 import { readRestocks } from "@/lib/restocks";
-import { storeName } from "@/lib/share";
 import { CURRENCY, type Market, type Offer, type Product } from "@/lib/site-types";
 
 /** "MTG Star Trek" and "Play Booster Display": what players call the set, then the product without it. A name that does not open with its set
@@ -35,7 +34,7 @@ function wantedLine(items: readonly Product[], n: number): MarketLines {
   const groups = games.length > 1 ? heroGames(games, HOME_DEMAND, n).map((g) => out.filter((p) => lineOfSet(setById(p.setId))?.slug === g.line.slug)) : [out];
   const wanted = groups.map((g) => rankProducts(g).slice(0, 12).map((p): WantedBox => ({ ...named(p), offers: priceOf(p.id).offers })));
   const day = checkedDay();
-  return byMarket((m) => wantedAnswer(wanted, m, day, storeName));
+  return byMarket((m) => wantedAnswer(wanted, m, day));
 }
 
 /** The home page, /sealed and the compare page. Eight games, so a market where the first ones are sold out still has three. */
@@ -74,7 +73,7 @@ const MOST_UNDER = 45;
 export function dealLine(): Part[] {
   const open = deals(400).filter((d) => d.offer.market === "US" && d.saving <= MOST_UNDER && !releaseSetOf(d.p)?.upcoming);
   const d = rankBy(open, (x) => x.p).find((x) => worthNaming(x, "US"));
-  return dealAnswer(d ? { name: spoken(d.p), cents: d.offer.cents, store: storeName(d.offer).trim(), pct: d.saving } : null, checkedDay());
+  return dealAnswer(d ? { name: spoken(d.p), cents: d.offer.cents, pct: d.saving } : null, checkedDay());
 }
 
 const asMoved = (m: Pick<Mover, "p" | "cents" | "change">): Moved => ({ name: spoken(m.p), cents: m.cents, change: m.change });
@@ -98,5 +97,5 @@ export function restocksLine(): MarketLines {
   });
   const ranked = rankBy(back, (b) => b.p).filter((b, k, all) => all.findIndex((x) => x.p.id === b.p.id && x.o.market === b.o.market) === k);
   const day = checkedDay();
-  return byMarket((m) => restocksAnswer(ranked.filter((b) => b.o.market === m).map((b) => ({ name: spoken(b.p), cents: b.o.cents, store: storeName(b.o).trim() })), m, day));
+  return byMarket((m) => restocksAnswer(ranked.filter((b) => b.o.market === m).map((b) => ({ name: spoken(b.p), cents: b.o.cents })), m, day));
 }

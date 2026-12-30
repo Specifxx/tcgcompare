@@ -79,7 +79,7 @@ export default function GamePage({ params }: { params: { slug: string } }) {
             <span className="game-logo mb-3" aria-hidden="true" style={{ backgroundImage: `url(${line.logo})` }} />
           )}
           <h1 className="page-h1">{line.name} prices</h1>
-          <AnswerLine lines={byMarket((mk) => gameAnswer({ short: line.seo?.name ?? line.short, items: gameSealed(line).map(hubItem), day: dayOf(meta()?.updatedAt), today: todayIso(), storeName }, mk))} className="mt-2 max-w-3xl" />
+          <AnswerLine lines={byMarket((mk) => gameAnswer({ short: line.seo?.name ?? line.short, items: gameSealed(line).map(hubItem), day: dayOf(meta()?.updatedAt), today: todayIso() }, mk))} className="mt-2 max-w-3xl" />
           <p className="mt-2 max-w-3xl text-sm text-muted">{line.blurb} {v.sets.length} sets · {v.sealed} sealed products, compared across TCGplayer, eBay, Amazon and {SITE.stores.length} stores.</p>
           {v.newest && <p className="mt-3"><Link className="btn-primary" href={`/sets/${v.newest.slug}`}>Newest set: {v.newest.name} →</Link></p>}
           <HubOffer products={gameSealed(line)} game />

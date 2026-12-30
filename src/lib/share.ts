@@ -60,7 +60,7 @@ export function priceGap(offers: readonly Offer[], market: Market): PriceGap | n
 /** The message the phone's share sheet sends with the link. */
 export function shareText(name: string, gap: PriceGap | null, money: (cents: number, currency: string) => string): string {
   if (!gap) return `${name}: every store's price on ${SITE.name}`;
-  return `${name}: ${money(gap.low.cents, gap.low.currency)} at ${storeName(gap.low)}, up to ${money(gap.high.cents, gap.high.currency)} elsewhere (${gap.pct}% less). Compared on ${SITE.name}`;
+  return `${name}: ${money(gap.low.cents, gap.low.currency)} to ${money(gap.high.cents, gap.high.currency)} at ${gap.sellers} sellers (${gap.pct}% less). Compared on ${SITE.name}`;
 }
 
 // "Share this deal with your group chat" (owner, 2026-11-23, components/DropShare.tsx): the cheapest in-stock STORE price in one
@@ -70,7 +70,7 @@ export function dropText(name: string, offers: readonly Offer[], market: Market,
     .filter((o) => o.market === market && o.inStock && o.cents > 0 && o.source !== "ebay" && o.source !== "tcgplayer" && o.source !== "amazon")
     .sort((a, b) => a.cents - b.cents)[0];
   if (!best) return null;
-  return `${best.preorder ? "Pre-order: " : ""}${name} for ${money(best.cents, best.currency)} at ${storeName(best)}, the cheapest store price we found in ${MARKET_LABEL[market]}. Every store compared on ${SITE.name}:`;
+  return `${best.preorder ? "Pre-order: " : ""}${name} from ${money(best.cents, best.currency)}, the lowest store price we found in ${MARKET_LABEL[market]}. Every store compared on ${SITE.name}:`;
 }
 
 // A shared list (/list?i=…): product ids and quantities in the URL, no account
@@ -190,7 +190,7 @@ export function gapBragFields(
   refUsd?: number | null,
 ): { kicker: string; title: string; value: string; pill: { text: string; tone: "up" }; rows: { label: string; value: string; tone?: "up" }[]; cta: string } {
   const low = gap.low;
-  const cheapest = { label: `Cheapest: ${storeName(low)}`, value: money(low.cents, low.currency), tone: "up" as const };
+  const cheapest = { label: "Lowest price", value: money(low.cents, low.currency), tone: "up" as const };
   const stores = { label: "Stores compared", value: String(gap.sellers) };
   const common = { kicker: `Found it cheaper · ${MARKET_LABEL[market]}`, title: name, value: money(low.cents, low.currency), cta: "Compare every store free" };
   if (market === "US" && low.currency === "USD" && refUsd && refUsd > low.cents) {
@@ -204,6 +204,6 @@ export function gapBragFields(
   return {
     ...common,
     pill: { text: `${money(gap.high.cents - low.cents, low.currency)} less than the dearest store`, tone: "up" },
-    rows: [cheapest, { label: `Dearest: ${storeName(gap.high)}`, value: money(gap.high.cents, gap.high.currency) }, stores],
+    rows: [cheapest, { label: "Highest price", value: money(gap.high.cents, gap.high.currency) }, stores],
   };
 }

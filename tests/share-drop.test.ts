@@ -9,7 +9,7 @@ const fmt = (c: number, cur: string) => `${cur} ${(c / 100).toFixed(2)}`;
 test("dropText: the cheapest in-stock store in the market, never eBay, TCGplayer or Amazon", () => {
   const offers = [o("ebay", 5000), o("tcgplayer", 6000), o("amazon", 6500), o("zzstore", 9999), o("zzstore2", 8999, { inStock: false }), o("zzstore3", 100, { market: "US", currency: "USD" })];
   const t = dropText("Box", offers, "CA", fmt)!;
-  assert.match(t, /^Box for CAD 99\.99 at .+, the cheapest store price we found in Canada\./);
+  assert.match(t, /^Box from CAD 99\.99, the lowest store price we found in Canada\./);
   assert.match(dropText("Box", [o("zzstore", 8999, { preorder: true })], "CA", fmt)!, /^Pre-order: /);
   assert.equal(dropText("Box", [o("ebay", 100)], "CA", fmt), null);
   assert.equal(shareUrl("https://example.com", "/card/x", "drop"), "https://example.com/card/x?utm_source=share&utm_medium=drop");

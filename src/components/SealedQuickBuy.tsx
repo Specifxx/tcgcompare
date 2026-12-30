@@ -56,8 +56,8 @@ export function SealedQuickBuy({ items, title, from = "set_quickbuy", paidFirst 
               <Link href={`/card/${p.slug}`} className="col-span-2 font-semibold [overflow-wrap:anywhere] hover:underline sm:col-span-1">{p.name}</Link>
               <div className="col-span-2 min-w-0 [overflow-wrap:anywhere] sm:col-span-1 sm:col-start-2 sm:row-start-2">
                 <p className="text-xs text-muted">
-                  {o ? <><b className="text-lg text-fg tabular-nums">{o.currency === "USD" && market !== "US" ? "US" : ""}{money(o.cents, o.currency)}</b> at {sourceName(o)}</> : "No live price in your market yet"}
-                  {cheaper && <> · from {money(cheaper.cents, cheaper.currency)} at {sourceName(cheaper)}</>}
+                  {o ? <>{o.source === "tcgplayer" ? "" : "From "}<b className="text-lg text-fg tabular-nums">{o.currency === "USD" && market !== "US" ? "US" : ""}{money(o.cents, o.currency)}</b>{o.source === "tcgplayer" ? " on TCGplayer" : ""}</> : "No live price in your market yet"}
+                  {cheaper && <> · from {money(cheaper.cents, cheaper.currency)} at a store</>}
                   <Link href={`/card/${p.slug}`} className="link block py-1">{p.stores > 1 ? `Compare ${p.stores} stores` : "Price history"}</Link>
                 </p>
                 {p.boxes && o && (
@@ -67,7 +67,7 @@ export function SealedQuickBuy({ items, title, from = "set_quickbuy", paidFirst 
                 )}
                 {p.pack && <PackLine pack={p.pack} market={market} />}
               </div>
-              {o ? (
+              {o?.source === "tcgplayer" ? (
                 <span className="col-start-3 row-start-2 inline-flex items-center gap-1 sm:row-span-2 sm:row-start-1 sm:gap-2">
                   <CartAddButton href={tagged(o.url, subId(o.market, "set_quickbuy_cart", p.id), { checkout: true })} productUrl={o.url} storeName={sourceName(o)} title={p.name} priceCents={o.cents} currency={o.currency} image={p.image} className="text-muted" />
                   <a href={goHref(o, p.id, from)} rel="sponsored nofollow noopener" target="_blank" aria-label={`${o.preorder ? "Pre-order" : "Buy now"} ${p.name} at ${sourceName(o)}`} className="btn-soft min-h-11 shrink-0 whitespace-nowrap">
@@ -75,7 +75,7 @@ export function SealedQuickBuy({ items, title, from = "set_quickbuy", paidFirst 
                   </a>
                 </span>
               ) : (
-                <Link href={`/card/${p.slug}`} className="btn-ghost col-start-3 row-start-2 min-h-11 px-3 py-1.5 sm:row-span-2 sm:row-start-1">Compare</Link>
+                <Link href={`/card/${p.slug}`} className={`${o ? "btn-soft" : "btn-ghost"} col-start-3 row-start-2 min-h-11 px-3 py-1.5 sm:row-span-2 sm:row-start-1`}>{o ? "See prices" : "Compare"}</Link>
               )}
             </li>
           );
@@ -85,7 +85,7 @@ export function SealedQuickBuy({ items, title, from = "set_quickbuy", paidFirst 
   );
 }
 
-/** "Single pack from $4.49 at Store": the pack's cheapest in-stock price in the visitor's market, else TCGplayer's. */
+/** "Single pack from $4.49": the pack's cheapest in-stock price in the visitor's market, else TCGplayer's. */
 function PackLine({ pack, market }: { pack: NonNullable<QuickBuyItem["pack"]>; market: Market }) {
   const local = pack.best.find((o) => o.market === market && orderable(o) && o.source !== "tcgplayer");
   const tcg = pack.best.find((o) => o.source === "tcgplayer" && orderable(o));
@@ -93,7 +93,7 @@ function PackLine({ pack, market }: { pack: NonNullable<QuickBuyItem["pack"]>; m
   if (!o) return null;
   return (
     <p className="text-xs text-muted">
-      Single pack{o.preorder ? " pre-order" : ""} <b className="tabular-nums text-fg">{o.currency === "USD" && market !== "US" ? "US" : ""}{money(o.cents, o.currency)}</b> at {sourceName(o)}
+      Single pack{o.preorder ? " pre-order" : ""} from <b className="tabular-nums text-fg">{o.currency === "USD" && market !== "US" ? "US" : ""}{money(o.cents, o.currency)}</b>
       {" · "}
       <Link href={`/card/${pack.slug}`} className="link">compare pack prices</Link>
     </p>

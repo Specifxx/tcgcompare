@@ -82,7 +82,7 @@ export function GoodPriceChecker({ offers, productId, name }: { offers: Offer[];
       </form>
       <p id="gp-note" className="mt-1.5 text-xs text-muted">
         {facts.cheapestCents != null
-          ? `Cheapest in-stock store in ${MARKET_LABEL[market]}: ${m(facts.cheapestCents)}${facts.cheapestSource ? ` at ${sourceNameServer({ source: facts.cheapestSource, market })}` : ""} (${facts.inStockStores} ${facts.inStockStores === 1 ? "store" : "stores"} in stock). Item price before shipping.`
+          ? `Lowest in-stock store price in ${MARKET_LABEL[market]}: ${m(facts.cheapestCents)} (${facts.inStockStores} ${facts.inStockStores === 1 ? "store" : "stores"} in stock). Item price before shipping.`
           : `No store we read has it in stock in ${MARKET_LABEL[market]} right now.`}
       </p>
 

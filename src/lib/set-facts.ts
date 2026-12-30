@@ -40,7 +40,7 @@ export function setFacts(i: SetFactInput): string[] {
     const us = productStoreQuote(productOffers(box.best, upcoming));
     if (us) {
       const action = us.preorder ? "US pre-orders" : "US in-stock prices";
-      const lead = `${action} for ${box.name} start at US${money(us.cents)} at ${i.storeName(us).trim()}`;
+      const lead = `${action} for ${box.name} start at US${money(us.cents)}`;
       const gap = box.tcgCents ? Math.round(((box.tcgCents - us.cents) / box.tcgCents) * 100) : null;
       const vs = gap == null ? "" : gap > 0 ? `, ${gap}% under` : gap < 0 ? `, ${-gap}% over` : ", about level with";
       out.push(box.tcgCents ? `${lead}${vs} TCGplayer's market price of US${money(box.tcgCents)}.` : `${lead}.`);

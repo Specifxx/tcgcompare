@@ -59,7 +59,7 @@ export function gameHubTitleLadder(name: string, short: string, types: (string |
 
 const priceLine = (h: { item: HubItem; offer: Offer }, storeName: (o: Offer) => string, lead: string) => {
   const vs = h.item.tcgCents ? ` (TCGplayer market ${money(h.item.tcgCents)})` : "";
-  return `${lead}${h.item.name} from ${money(h.offer.cents)} at ${storeName(h.offer).trim()}${vs}.`;
+  return `${lead}${h.item.name} from ${money(h.offer.cents)}${vs}.`;
 };
 
 export function gameHeadline<T extends HubItem>(items: T[], today: string) {
@@ -118,7 +118,7 @@ export function productDescription(i: { lead: string; setPart: string; ref: numb
   const product = i.setPart ? `${i.lead} (${i.setPart})` : i.lead;
   if (quote) {
     const status = quote.preorder ? "Pre-order" : "In stock";
-    return `${product}. ${status} from US${money(quote.cents)} at ${i.storeName(quote).trim()}. ${market || "Compare store prices."}`;
+    return `${product}. ${status} from US${money(quote.cents)}. ${market || "Compare store prices."}`;
   }
   const action = i.offers.some(orderable) ? "Check availability by country." : "Check price history and availability.";
   return [product + ".", market, action].filter(Boolean).join(" ");

@@ -16,7 +16,6 @@ import { byValue, priceOf, productById, products, productsInSet, refCents, setBy
 import { money, pct } from "./format";
 import { shortName } from "./names";
 import { escapeHtml } from "./html";
-import { sourceNameServer } from "./sources";
 import type { Product } from "./site-types";
 import { facetStats } from "./hubs";
 import { beatTable, boxAnswerToday, boxBuyTable, boxTable, caseAnswer, caseTable, fact, productFigure, setBoxTable, variantTable } from "./game-study";
@@ -80,7 +79,7 @@ export function renderPost(html: string): string {
           const stores = priceOf(p.id).offers.filter((o) => o.inStock && o.cents > 0 && !NOT_STORE.has(o.source));
           const us = stores.filter((o) => o.market === "US" && o.currency === "USD").sort((a, b) => a.cents - b.cents);
           const best = us[0] ?? stores[0];
-          return `<tr><td><a href="/card/${p.slug}">${escapeHtml(shortName(p.name))}</a></td><td>${money(refCents(p.id))}</td><td>${best ? `${money(best.cents, best.currency)} at ${escapeHtml(sourceNameServer(best))}` : "—"}</td></tr>`;
+          return `<tr><td><a href="/card/${p.slug}">${escapeHtml(shortName(p.name))}</a></td><td>${money(refCents(p.id))}</td><td>${best ? `${money(best.cents, best.currency)}` : "—"}</td></tr>`;
         })
         .join("");
       return `<table><thead><tr><th>Product</th><th>TCGplayer market</th><th>Cheapest store (US first)</th></tr></thead><tbody>${rows}</tbody></table>`;

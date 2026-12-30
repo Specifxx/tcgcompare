@@ -29,7 +29,7 @@ export function FamilyCluster({ cluster, kind, region = "US", title }: { cluster
               <p className="text-xs uppercase tracking-wide text-brand-400">{site.topic} · {site.name}</p>
               <a href={item.url} rel="noopener nofollow" className="line-clamp-2 font-semibold hover:underline">{item.title}</a>
               <p>
-                <span className="font-bold tabular-nums">{familyMoney(item.cents, item.currency)}</span> <span className="text-muted">at {item.store}</span>
+                <span className="font-bold tabular-nums">{familyMoney(item.cents, item.currency)}</span>
               </p>
               <p className="text-xs text-muted">{tileNote(item)}</p>
               {more ? <a href={more} rel="noopener nofollow" className="text-xs link">More on {site.name} →</a> : null}

@@ -2,7 +2,6 @@ import Link from "@/components/Link";
 import { hubItem } from "@/lib/game-hubs";
 import { gameHeadline, headlineItem } from "@/lib/hub-snippet";
 import { todayIso } from "@/lib/preorders";
-import { storeName } from "@/lib/share";
 import { money } from "@/lib/format";
 import type { Product } from "@/lib/site-types";
 
@@ -17,7 +16,7 @@ export function HubOffer({ products, game = false }: { products: Product[]; game
         <span className="block text-xs text-muted">In stock in the US · before shipping</span>
         <span className="font-semibold">{h.item.name}</span>
       </span>
-      <span className="tabular-nums">{money(h.offer.cents)} at {storeName(h.offer).trim()} · <span className="underline">Compare stores →</span></span>
+      <span className="tabular-nums">From {money(h.offer.cents)} · <span className="underline">Compare stores →</span></span>
     </Link>
   );
 }

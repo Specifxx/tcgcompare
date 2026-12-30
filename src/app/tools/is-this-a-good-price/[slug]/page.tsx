@@ -16,7 +16,6 @@ import { ebayQueryOf } from "@/lib/lines";
 import { shortName } from "@/lib/names";
 import { imageAt } from "@/lib/image";
 import { money } from "@/lib/format";
-import { sourceNameServer } from "@/lib/sources";
 import { storeCheckedMap } from "@/lib/store-checked";
 import { fitTitle } from "@/lib/seo-title";
 import { CURRENCY, MARKETS, MARKET_LABEL, type Market } from "@/lib/site-types";
@@ -68,7 +67,7 @@ function BandLine({ f }: { f: MarketFacts }) {
   return (
     <ul className="mt-2 space-y-1 text-sm">
       <li>
-        <b className="text-up">Good price:</b> {m(f.cheapestCents!)} or less (the cheapest in-stock store{f.cheapestSource ? `, ${sourceNameServer({ source: f.cheapestSource, market: f.market })}` : ""})
+        <b className="text-up">Good price:</b> {m(f.cheapestCents!)} or less (the lowest in-stock store price)
       </li>
       {b.fairUnder != null && (
         <li>
@@ -127,8 +126,7 @@ export default function GoodPricePage({ params }: { params: { slug: string } }) 
       {lead.cheapestCents != null ? (
         <p className="mt-4 leading-7" data-answer="">
           A good price for {name} in {the(lead.market)} today is <strong className="tabular-nums">{leadMoney(lead.cheapestCents)}</strong> or less
-          {leadDay ? ` (checked ${leadDay})` : ""}: the cheapest of the {lead.inStockStores} {lead.inStockStores === 1 ? "store" : "stores"} we read with it in stock
-          {lead.cheapestSource ? `, at ${sourceNameServer({ source: lead.cheapestSource, market: lead.market })}` : ""}.
+          {leadDay ? ` (checked ${leadDay})` : ""}: the cheapest of the {lead.inStockStores} {lead.inStockStores === 1 ? "store" : "stores"} we read with it in stock.
           {lead.medianCents != null && <> Most stores ask about {leadMoney(lead.medianCents)}.</>}
           {ref != null && <> TCGplayer’s market price is US{money(ref)}.</>} Type the price you were quoted below.
         </p>

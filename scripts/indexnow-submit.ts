@@ -25,7 +25,6 @@ import { productListing } from "@/lib/indexing";
 import { indexNowKey } from "@/lib/indexnow-key";
 import { posts } from "@/lib/posts";
 import { preorderListing, preorderPath, todayIso } from "@/lib/preorders";
-import { storeName } from "@/lib/share";
 import { SITE_URL } from "@/lib/site";
 import type { Offer } from "@/lib/site-types";
 
@@ -67,7 +66,7 @@ const wordsOf = (parts: readonly Part[]): string => fingerprint(partsText(parts)
 /** The sentence every product page carries, written for one made-up product: when it reads differently, all of them do. */
 export function productWords(): string {
   const offer = { source: "store", market: "US", currency: "USD", cents: 100, inStock: true } as Offer;
-  return wordsOf(productAnswer({ name: "Product", upcoming: false, offers: [offer], day: null, dayRead: () => null, storeName: () => "Store" }, "US"));
+  return wordsOf(productAnswer({ name: "Product", upcoming: false, offers: [offer], day: null, dayRead: () => null }, "US"));
 }
 
 /** The home page and the lists that show each day's prices. */
@@ -86,7 +85,7 @@ export function pages(): Page[] {
   }
   for (const { line } of gameViews()) {
     const words = (items: ReturnType<typeof gameSealed>, type?: string) =>
-      wordsOf(gameAnswer({ short: line.seo?.name ?? line.short, items: items.map(hubItem), type, day: null, today: todayIso(), storeName }, "US"));
+      wordsOf(gameAnswer({ short: line.seo?.name ?? line.short, items: items.map(hubItem), type, day: null, today: todayIso() }, "US"));
     is.set(`/games/${line.slug}`, words(gameSealed(line)));
     for (const h of gameTypeHubs(line)) is.set(`/games/${line.slug}/${h.slug}`, words(h.items, h.type));
   }
