@@ -4,6 +4,7 @@
 // listings, a sideways row across the top of the right column, and TCGplayer's listings, a list under the photo. Until then they were
 // one small pair under the price rows. This product's own listing leads each, then other products of its set (lib/card-ads.ts, the
 // import's own results: no eBay call). Labelled Ad, tagged links, eBay and TCGplayer only. A block with nothing in it is not drawn.
+// Each tile ends in a solid "View on eBay" button (owner, 2026-12-30: "get more eBay ads more attention").
 // The quick view and, since 2026-12-30, the product pages draw them (`page`: its own click tag, and no room kept for a Close button).
 import type { ReactNode } from "react";
 import type { Market, Offer } from "@/lib/site-types";
@@ -95,6 +96,9 @@ export function QuickEbayAds({ product, ads, query, page = false, className = ""
               <span className="plate block aspect-[5/4] w-full">{t.image && <img src={t.image} alt={t.name} loading="lazy" decoding="async" className="h-full w-full object-contain p-1 mix-blend-multiply" />}</span>
               <span className="mt-1.5 line-clamp-2 min-h-8 text-xs leading-4 text-muted">{t.name}</span>
               <span className="mt-1 whitespace-nowrap text-base font-bold leading-5 tabular text-ink">{price(t)}</span>
+              <span className="mt-1.5 flex h-8 items-center justify-center whitespace-nowrap rounded-md bg-[#0064d2] text-xs font-bold text-[#ffffff]" aria-hidden="true">
+                View on eBay
+              </span>
             </a>
           </li>
         ))}
