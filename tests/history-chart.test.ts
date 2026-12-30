@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { chartRanges, dailyValues, historyLines } from "../src/lib/history-chart";
+import { dailyValues, freeLows, historyLines, rangeView, recordedByMarket } from "../src/lib/history-chart";
 
 test("dailyValues carries each value until the next point, and 0 is a gap for store lows", () => {
   assert.deepEqual(dailyValues([[10, 500], [12, 0], [13, 450]], 9, 14, true), [null, 500, 500, null, 450, 450]);
@@ -27,8 +27,16 @@ test("historyLines starts no earlier than `days` before the last day", () => {
   assert.equal(l.days[0], 135);
 });
 
-test("range tabs are offered only when the history is longer than them; All is last", () => {
-  const days = Array.from({ length: 40 }, (_, i) => i);
-  const r = chartRanges(days, [days.map((d) => d + 1)]);
-  assert.deepEqual(r.map((x) => x.label), ["7D", "30D", "All"]);
+test("a range is its last N days with their own y bounds, and nothing where no line has a value in it", () => {
+  const days = Array.from({ length: 8 }, (_, i) => 100 + i);
+  assert.equal(rangeView(days, [[1, 2, 3, 4, 5, 6, 7, 8]], 7)!.start, 0);
+  assert.equal(rangeView(days, [[1, 2, 3, 4, 5, 6, 7, 8]], 1)!.start, 6);
+  assert.equal(rangeView(days, [[1, 2, 3, 4, 5, 6, 7, 8]], Infinity)!.start, 0);
+  assert.equal(rangeView(days, [[500, 500, 500, 500, 500, 500, null, null]], 1), null);
+});
+
+test("a page carries 7 days of store prices per market, and how many days exist", () => {
+  const lows = { US: [[60, 900], [90, 800], [99, 700]] as [number, number][], CA: [[90, 0]] as [number, number][] };
+  assert.deepEqual(freeLows(lows, 100).US, [[93, 800], [99, 700]]);
+  assert.deepEqual(recordedByMarket(lows, 100), { US: 41 }, "a market no store ever had it in offers no history");
 });

@@ -34,6 +34,8 @@ import { lowestByMarket } from "@/lib/alert-feed";
 import { BestNow, CheckedAgo } from "@/components/CardBuy";
 import { priceRows } from "@/lib/price-rows";
 import { PriceHistory } from "@/components/PriceHistory";
+import { windowPoints } from "@/lib/history-access";
+import { freeLows, recordedByMarket } from "@/lib/history-chart";
 import { TileGrid } from "@/components/ProductTile";
 import { ChaseCards } from "@/components/ChaseCards";
 import { JsonLd } from "@/components/JsonLd";
@@ -304,7 +306,7 @@ export default function CardPage({ params }: { params: { slug: string } }) {
           <section id="history" className="pp-o3 scroll-mt-28">
             <h2 className="sec-h2">Price history</h2>
             <div className="panel">
-              <PriceHistory tcg={series} lows={storeLowsOf(p)} fx={m?.fx} through={historyThrough()} days={365} />
+              <PriceHistory tcg={windowPoints(series, historyThrough())} lows={freeLows(storeLowsOf(p), historyThrough())} recorded={recordedByMarket(storeLowsOf(p), historyThrough())} src={`/api/price-history/${p.slug}`} fx={m?.fx} through={historyThrough()} />
             </div>
           </section>
           <AdSlot slot={process.env.NEXT_PUBLIC_ADSENSE_SLOT_CARD} className="pp-o6" />
