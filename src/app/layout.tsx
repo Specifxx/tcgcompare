@@ -17,6 +17,7 @@ import "@/components/vault/vault.css";
 import "@/components/site-reviews/site-reviews.css";
 // The site's own look on top of the shared one (src/content/site.css; empty on a site that needs none).
 import "@/content/site.css";
+import "@/components/plans/day-bar.css";
 import { SITE } from "@/site.config";
 import { SITE_URL } from "@/lib/site";
 import { THEME_BOOT_SCRIPT, TH1_IN } from "@/lib/theme";
