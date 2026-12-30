@@ -53,7 +53,7 @@ test("a market with no eBay listing takes eBay US's, and says so; nothing at all
 test("labelled Ad, tagged sponsored links under the old placements, never Amazon", () => {
   const c = src("src/components/CardAds.tsx");
   assert.match(c, /const REL = "sponsored nofollow noopener"/);
-  assert.match(c, /const TAG = "quickview-mini"/);
+  assert.match(c, /const QUICK_TAG = "quickview-mini"/);
   for (const tag of ["-ebay-strip`", "-ebay-strip-all`", "-tcg-strip`", "-tcg-strip-all`"]) assert.ok(c.includes(tag), tag);
   assert.equal((c.match(/<a /g) ?? []).length, (c.match(/rel=\{REL\}/g) ?? []).length, "every link is rel sponsored");
   assert.ok(c.includes("Ad · live listings"));

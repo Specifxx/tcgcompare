@@ -185,7 +185,8 @@ look or a stylesheet block from Dex, MTG or Rift; data rules and fixes still por
   separate deals row, best-seller row or Premium block. `tests/home-ads.test.ts`, `tests/home-moving.test.ts`.
 - Home ads and the "Suggested for you" panel (every visitor but Premium members, TCGplayer and eBay in turn, from the visit's second page, no
   timer): browser only, height reserved, no traffic gate, never Amazon; an eBay price only from a held listing under 26 hours old.
-- Product page: name, the numbers and the actions, then the price table at once, with the photo, alert and facts beside it.
+- Product and singles card pages (owner, 2026-12-30: the quick view's order): left photo and name, TCGplayer's listings, the alert, facts; right eBay's
+  listings, price history, then the price rows. No best-price box, no jump links; an empty block is not drawn. `tests/item-page-order.test.ts`.
 - Quick view (owner, 2026-12-28): eBay's live listings top right, TCGplayer's under the photo, then a short price history, then the price rows.
 - Long lists of sets show 12 with a finder and "Show all"; every link stays in the HTML.
 - Light by default, both themes measured (`tests/contrast.test.ts`). The logo is the hand of cards (`public/icon.svg`). Type is Archivo, no

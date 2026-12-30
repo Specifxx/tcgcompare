@@ -444,31 +444,35 @@ html[data-wall="list"] .wall .pc-body > div > [data-xps] { grid-column: 3; grid-
 /* ── The product page ── */
 .pp { display: flex; flex-direction: column; gap: 2rem; }
 .pp-main, .pp-side { display: contents; }
-.pp-o1 { order: 1; } .pp-o2 { order: 2; } .pp-o3 { order: 3; } .pp-o4 { order: 4; } .pp-o5 { order: 5; } .pp-o6 { order: 6; } .pp-o7 { order: 7; }
+.pp-o1 { order: 1; } .pp-o2 { order: 2; } .pp-o3 { order: 3; } .pp-o4 { order: 4; } .pp-o5 { order: 5; } .pp-o6 { order: 6; } .pp-o7 { order: 7; } .pp-o8 { order: 8; } .pp-o9 { order: 9; } .pp-o10 { order: 10; }
+.pp-main > :empty, .pp-side > :empty { display: none; }
 @media (min-width: 768px) {
-  .pp { display: grid; grid-template-columns: minmax(0, 1fr) minmax(14rem, 17rem); align-items: start; gap: 2.25rem; }
-  .pp-main { display: flex; min-width: 0; flex-direction: column; gap: 2.75rem; }
+  .pp { display: grid; grid-template-columns: minmax(14rem, 17rem) minmax(0, 1fr); align-items: start; gap: 2.25rem; }
+  .pp-main { display: flex; min-width: 0; flex-direction: column; gap: 2.25rem; }
   .pp-side { display: flex; min-width: 0; flex-direction: column; gap: 1.75rem; }
   .pp-main > *, .pp-side > * { order: 0; }
 }
-@media (min-width: 1100px) { .pp { grid-template-columns: minmax(0, 1fr) 21rem; gap: 3.5rem; } }
-.pp-title { font-size: clamp(1.5rem, 1.1rem + 1.7vw, 2.5rem); font-weight: 740; line-height: 1.06; letter-spacing: -0.035em; overflow-wrap: break-word; }
+@media (min-width: 1100px) { .pp { grid-template-columns: 20rem minmax(0, 1fr); gap: 3rem; } }
+.pp-title { font-size: clamp(1.375rem, 1.2rem + 0.8vw, 1.875rem); font-weight: 740; line-height: 1.06; letter-spacing: -0.035em; overflow-wrap: break-word; }
 .sec-h2 { font-size: clamp(1.25rem, 1.1rem + 0.6vw, 1.5rem); font-weight: 700; line-height: 1.2; letter-spacing: -0.025em; }
-.pp-thumb { display: grid; width: 5.5rem; height: 5.5rem; flex: none; place-items: center; border-radius: 0.75rem; background: rgb(var(--plate)); }
-@media (min-width: 768px) { .pp-thumb { display: none; } }
-.pp-thumb img { width: 100%; height: 100%; object-fit: contain; padding: 8%; }
-.pp-photo { aspect-ratio: 1; place-items: center; border-radius: 1rem; background: rgb(var(--plate)); }
+/* The photo beside the name on a phone, above it from 768px. */
+.pp-head { display: flex; align-items: flex-start; gap: 1rem; }
+.pp-head > :last-child { flex: 1; }
+.pp-head .pp-photo { width: 7rem; flex: none; }
+@media (min-width: 768px) { .pp-head { flex-direction: column; } .pp-head .pp-photo, .pp-head > :last-child { width: 100%; } }
+.pp-card { width: 7rem; flex: none; border-radius: 0.75rem; }
+@media (min-width: 768px) { .pp-card { width: 100%; } }
+.pp-photo { display: grid; aspect-ratio: 1; place-items: center; border-radius: 1rem; background: rgb(var(--plate)); }
 .pp-photo img { width: 100%; height: 100%; object-fit: contain; padding: 9%; }
-.pp-thumb img, .pp-photo img { mix-blend-mode: multiply; }
+.pp-photo img { mix-blend-mode: multiply; }
 .pp-nums { display: flex; flex-wrap: wrap; gap: 0.75rem 1.5rem; margin-top: 1.25rem; }
 .pp-nums > div { min-width: 0; flex: 1 1 8rem; }
 .pp-nums dt { font-size: 0.8125rem; font-weight: 500; color: rgb(var(--muted)); }
 .pp-num { font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.125rem); font-weight: 700; line-height: 1.2; letter-spacing: -0.035em; font-variant-numeric: tabular-nums; }
-.pp-num.is-best { color: rgb(var(--up)); }
 .pp-num-note { font-size: 0.8125rem; line-height: 1.35; color: rgb(var(--muted)); overflow-wrap: anywhere; }
 @media (min-width: 640px) {
-  .pp-nums { gap: 0; margin-top: 1.5rem; }
-  .pp-nums > div { flex: 0 1 auto; padding-inline: 1.75rem; border-left: 1px solid rgb(var(--line)); }
+  .pp-nums { gap: 0; margin-top: 0; }
+  .pp-nums > div { flex: 0 1 auto; padding-inline: 1.25rem; border-left: 1px solid rgb(var(--line)); }
   .pp-nums > div:first-child { padding-left: 0; border-left: 0; }
 }
 .pp-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-top: 1.25rem; }
@@ -478,15 +482,16 @@ html[data-wall="list"] .wall .pc-body > div > [data-xps] { grid-column: 3; grid-
 .facts dt, .facts dd { border-bottom: 1px solid rgb(var(--line)); padding-block: 0.625rem; }
 .facts dt { padding-right: 1.25rem; color: rgb(var(--muted)); }
 .facts dd { text-align: right; overflow-wrap: anywhere; }
+/* Beside the prices the figures are facts, not the headline: two equal columns, smaller. */
+@media (min-width: 768px) {
+  .pp-side .pp-nums { display: grid; grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr)); gap: 1rem; }
+  .pp-side .pp-nums > div { padding: 0; border: 0; }
+  .pp-side .pp-num { font-size: 1.375rem; }
+}
 /* The promos beside the prices stack: the column is too narrow for a sentence next to two buttons. */
-.pp-side .pp-o7 > * { flex-direction: column; align-items: flex-start; }
+.pp-side .pp-o10 > * { flex-direction: column; align-items: flex-start; }
 
 /* "On this page": one quiet line of links that stays under the header. */
-.jump { margin-inline: -1rem; margin-block: -0.5rem; border-bottom: 1px solid rgb(var(--line)); background: rgb(var(--bg)); padding-inline: 1rem; }
-@media (min-width: 640px) { .jump { margin-inline: 0; padding-inline: 0; } }
-.jump ul { gap: 1.5rem; }
-.jump-link { display: inline-flex; min-height: 2.75rem; align-items: center; white-space: nowrap; border-bottom: 2px solid transparent; font-size: 0.9375rem; font-weight: 550; color: rgb(var(--muted)); }
-.jump-link:is(:hover, :focus-visible) { border-color: rgb(var(--ink)); color: rgb(var(--ink)); }
 
 /* ── The price table: every store is the same row, paid or not ── */
 .pt-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.625rem 1rem; border-bottom: 1px solid rgb(var(--line)); padding: 0.75rem; font-size: 0.8125rem; color: rgb(var(--muted)); }
@@ -530,7 +535,7 @@ html[data-wall="list"] .wall .pc-body > div > [data-xps] { grid-column: 3; grid-
 .guide-grid-name:hover { text-decoration: underline; }
 
 /* On a phone the section links sit right above the photo: a little air between them. */
-@media (max-width: 1023px) { .pp-main > .pp-o1 { padding-top: 0.5rem; } }
+@media (max-width: 1023px) { .pp-side > .pp-o1 { padding-top: 0.5rem; } }
 
 /* A row of pills wider than the screen ends in a "More" button that opens all of it (components/MoreRow.tsx, 2026-12-28). */
 .more-row { display: flex; align-items: flex-end; gap: .5rem; min-width: 0; }

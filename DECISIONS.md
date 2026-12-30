@@ -4906,3 +4906,17 @@ tcgprices and dexcompare"
 - The test kit now draws among three arms as well as two (`lib/xp.ts`), as DexCompare's does.
 - This replaces "no ad above the content" (2026-12-21) for this test only: on 28 December the owner asked for ads "at the very, very top".
 - `tests/leaderboard.test.ts`.
+
+## 2026-12-30 · The item page follows the quick view (owner)
+
+"I want that structure for our item pages as well. Right now we have the best price on the item page. I don't like that ... We don't need to
+have that there. Yeah, have the same format, please."
+
+- Left: the photo and the name, TCGplayer's listings, the price alert. Right: eBay's live listings, the price history, then the price rows. A
+  block with nothing in it is not drawn. A phone reads one column: product, eBay, TCGplayer, history, alert, rows.
+- The best-price box and the jump links are gone. The one-line answer under the name stays (search and AI assistants quote it), with one link
+  down to the price rows.
+- The listings are the quick view's own blocks and data: no new call to eBay or TCGplayer, never a price row, a rank or "the cheapest".
+- Unchanged: addresses, titles, the h1, JSON-LD, the order of the price rows.
+- This page keeps its own look (`styles/shop.css` `.pp`), and a phone puts the alert form after the prices: it is tall. The Discord box is last.
+- `tests/item-page-order.test.ts`.

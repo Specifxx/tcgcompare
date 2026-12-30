@@ -23,6 +23,7 @@ import { ebayQueryOf, lineOfSet, tcgplayerSlugOf } from "@/lib/lines";
 import { isPreorder, longDate } from "@/lib/preorders";
 import { ownRelease } from "@/lib/product-releases";
 import { ebayQueryFor, jsonLdOffers, orderable, productOffers, storeCounts } from "@/lib/product-page";
+import { QuickEbayAds, QuickTcgAds } from "@/components/CardAds";
 import { PriceTable } from "@/components/PriceTable";
 import { VaultOwn } from "@/components/vault/VaultOwn";
 import { PriceAlert } from "@/components/PriceAlert";
@@ -31,15 +32,14 @@ import { XpSeen, XpShow } from "@/components/Xp";
 import { WatchPrice } from "@/components/WatchPrice";
 import { SeenPrice } from "@/components/SinceLastVisit";
 import { lowestByMarket } from "@/lib/alert-feed";
-import { BestNow, CheckedAgo } from "@/components/CardBuy";
-import { priceRows } from "@/lib/price-rows";
+import { CheckedAgo } from "@/components/CardBuy";
 import { PriceHistory } from "@/components/PriceHistory";
 import { TileGrid } from "@/components/ProductTile";
 import { ChaseCards } from "@/components/ChaseCards";
 import { JsonLd } from "@/components/JsonLd";
 import { AdSlot } from "@/components/AdSlot";
 import { InlineAds } from "@/components/InlineAds";
-import { adSearch, cardAds } from "@/lib/card-ads";
+import { quickAds, adSearch, cardAds } from "@/lib/card-ads";
 import { amazonSearchUrls, goHref } from "@/lib/affiliate";
 import { TcgplayerCyberBanner } from "@/components/TcgplayerCyberBanner";
 import { cyberBannerState } from "@/lib/tcgplayer-cyber";
@@ -57,7 +57,6 @@ import { robotsFor } from "@/lib/robots-meta";
 import { gtinLabel, gtinLd } from "@/lib/gtin";
 import { storeCheckedMap } from "@/lib/store-checked";
 import { shippedOffers } from "@/lib/store-shipping";
-import { JumpLinks } from "@/components/JumpLinks";
 import { buyTiming } from "@/lib/buy-timing";
 import { productDescription, productStoreQuote } from "@/lib/hub-snippet";
 import { byMarket, dayOf, productAnswer } from "@/lib/answer-lines";
@@ -144,8 +143,6 @@ export default function CardPage({ params }: { params: { slug: string } }) {
     (id) => summaryOf(id).inStockSources > 0,
   );
   const options = setOptions(p, e.offers, siblings, id => summaryOf(id).best, !!set?.upcoming);
-  const inStock = e.offers.filter((o) => orderable(o) && !o.preorder);
-  const preorders = e.offers.filter((o) => orderable(o) && o.preorder);
   // In-stock US-dollar offers, never eBay or Amazon: no structured data carries an eBay price (2026-11-14).
   const usOffers = jsonLdOffers(e.offers);
   const read = buyerRead({
@@ -171,8 +168,9 @@ export default function CardPage({ params }: { params: { slug: string } }) {
   const { available: storesOpen, preorders: storesPre } = storeCounts(e.offers);
   // The stores' measured shipping: the best price up top and the table read the same rows, so they always agree.
   const shipped = shippedOffers(e.offers);
-  // One row a market: the headline price needs no more, and the whole list again cost each product page about 50 KB.
-  const bestOffers = MARKETS.flatMap((k) => priceRows(shipped.offers, k).cheapest ?? []);
+  // The two listing blocks need this product's own eBay and TCGplayer rows only: the whole list again cost each page about 50 KB.
+  const adProduct = { id: p.id, name, img: p.image ? imageAt(p.image, "400w") : null, offers: e.offers.filter((o) => o.source === "ebay" || o.source === "tcgplayer") };
+  const ads = quickAds(p);
   const quote = productStoreQuote(e.offers);
   const usLow = quote?.preorder ? null : quote;
   const timing = buyTiming({ heading: name, series: storeLowsOf(p).US ?? [], today: historyThrough(), now: usLow ? { cents: usLow.cents, store: sourceNameServer(usLow) } : null, money: (c) => money(c) });
@@ -212,24 +210,25 @@ export default function CardPage({ params }: { params: { slug: string } }) {
       )}
       {/* Game, then set, then product (Cardmarket's hierarchy, DECISIONS.md 2026-11-18): each crumb is a real hub. */}
       <Breadcrumbs items={[(set && lineOfSet(set)) ? { name: lineOfSet(set)!.short, href: `/games/${lineOfSet(set)!.slug}` } : { name: "Sealed", href: "/sealed" }, ...(set ? [{ name: set.name, href: `/sets/${set.slug}` }] : []), { name }]} />
-      <JumpLinks links={[{ id: "prices", label: "Prices" }, { id: "history", label: "History" }, { id: "facts", label: "Facts" }, { id: "faq", label: "Is it worth it?" }]} />
-      {/* The product page's own frame (styles/shop.css `.pp`; DECISIONS.md, 2026-12-28): what it is and what it costs, then every price, then
-          the history and the read, in one wide column; the photo, the alert and the facts beside it. On a phone the two columns are one
-          list, in the order a buyer asks (`.pp-o*`). */}
-      <div className="pp">
-        <div className="pp-main">
+      {/* The product page's own frame (styles/shop.css `.pp`; DECISIONS.md, 2026-12-30), in the quick view's order. Left: the photo, the name
+          and what to do with it, TCGplayer's listings, the alert, the facts. Right: eBay's listings, the price history, every price, then the
+          read. On a phone the two columns are one list (`.pp-o*`). No best-price box (owner). */}
+      <div className="pp" data-item-page="">
+        <div className="pp-side">
           {/* A div, not a header element: programs that turn a page into text for an assistant often drop a page's headers whole. */}
-          <div className="pp-o1 min-w-0">
-            <div className="flex items-start gap-4">
-              {p.image && <span className="pp-thumb"><img src={imageAt(p.image, "200w")!} alt={name} width={96} height={96} /></span>}
-              <h1 className="pp-title min-w-0 flex-1">{name} {p.number && <span className="text-muted">{p.number}</span>} price</h1>
-            </div>
+          <div className="pp-o1 pp-head" data-item="head">
+            {p.image && <div className="pp-photo"><img src={imageAt(p.image, "400w")!} alt={`${name} ${SITE.gameShort} card`} width={400} height={400} /></div>}
+            <div className="min-w-0">
+              <h1 className="pp-title">{name} {p.number && <span className="text-muted">{p.number}</span>} price</h1>
             {/* One quotable sentence, straight after the name (GEO, Bill 18 Dec 2026; the first line since 22 Dec, lib/answer-lines.ts):
-                price, store, the day and who checked. Phones skip it: the price table comes first there. */}
-            <AnswerLine lines={byMarket((mk) => productAnswer({ name, upcoming: !!rel && isPreorder(rel), offers: e.offers, day: dayOf(m?.updatedAt), dayRead: (o) => dayOf(checked[o.source]), storeName: sourceNameServer }, mk))} className="mt-3 hidden max-w-3xl text-base sm:grid" />
-            {/* What it costs today beside what it usually sells for: the two numbers the page is opened for. */}
+                price, store, the day and who checked. */}
+            <AnswerLine lines={byMarket((mk) => productAnswer({ name, upcoming: !!rel && isPreorder(rel), offers: e.offers, day: dayOf(m?.updatedAt), dayRead: (o) => dayOf(checked[o.source]), storeName: sourceNameServer }, mk))} className="mt-3 text-sm" />
+              <a href="#prices" className="link mt-2 inline-flex min-h-8 items-center text-sm font-semibold">See every store&rsquo;s price&nbsp;<span aria-hidden="true">↓</span></a>
+            </div>
+          </div>
+          <div className="pp-o3" data-item="tcg"><QuickTcgAds page product={adProduct} ads={ads} search={adSearch(set?.name, set).tcgplayerUrl} /></div>
+          <div className="pp-o5 min-w-0" data-item="actions">
             <dl className="pp-nums">
-              <BestNow offers={bestOffers} />
               <div>
                 <dt>TCGplayer market</dt>
                 <dd className="pp-num">{marketPrice(ref)}</dd>
@@ -263,7 +262,57 @@ export default function CardPage({ params }: { params: { slug: string } }) {
             )}
             {SITE.priceAlerts && <SeenPrice productId={p.id} prices={lowestByMarket(e.offers)} />}
           </div>
-          <section id="prices" className="pp-o2 min-w-0 scroll-mt-28">
+          {/* The alert: after the price history on a phone, under the photo on a desktop. */}
+          <div className="pp-o7 min-w-0">
+            {SITE.priceAlerts && <PriceAlert site={SITE.key} productId={p.id} prices={lowestByMarket(e.offers)} />}
+            {/* The test kit's t1 (lib/xp.ts, retention, 5-19 Dec): the weekly price drops email under the alert, for half of the visitors. */}
+            {SITE.priceAlerts && (
+              <>
+                <XpShow id="t1" arm="on">
+                  <KeepUpStrip site={SITE.key} siteName={SITE.name} placement="card" className="mt-4" buttonClassName="btn-primary" />
+                </XpShow>
+                <XpSeen id="t1" />
+              </>
+            )}
+            {/* TCGplayer's Cyber Weekend banner (lib/tcgplayer-cyber.ts): under the price table, 22 Nov to 1 Dec, labelled Ad. */}
+            <TcgplayerCyberBanner
+              href={goHref(
+                { url: `https://www.tcgplayer.com/search/${tcgplayerSlugOf(set)}/product?productLineName=${tcgplayerSlugOf(set)}&q=${encodeURIComponent(name)}&ProductTypeName=Sealed+Products`, source: "tcgplayer", market: "US" },
+                p.id,
+                "cyber_banner",
+              )}
+              at={Date.now()}
+              className="mt-4"
+            />
+          </div>
+          <section className="pp-o9">
+            <h2 id="facts" className="sec-h2 scroll-mt-28">Product facts</h2>
+          <dl className="facts">
+            {set && (<><dt className="text-muted">Set</dt><dd><Link className="link" href={`/sets/${set.slug}`}>{set.name}</Link></dd></>)}
+            {ownRelease(p.id) && (<><dt className="text-muted">Release date</dt><dd>{longDate(ownRelease(p.id))}</dd></>)}
+            {p.number && (<><dt className="text-muted">Number</dt><dd>{p.number}</dd></>)}
+            {p.rarity && (<><dt className="text-muted">Rarity</dt><dd>{rarityHref(p.rarity) ? <Link className="link" href={rarityHref(p.rarity)!}>{p.rarity}</Link> : p.rarity}</dd></>)}
+            {p.upc && (<><dt className="text-muted">{gtinLabel(p.upc)} barcode</dt><dd className="tabular-nums">{p.upc}</dd></>)}
+            <dt className="text-muted">TCGplayer ID</dt><dd className="tabular-nums">{p.id}</dd>
+            {p.sealedType && (<><dt className="text-muted">Type</dt><dd>{sealedHref(p.sealedType) ? <Link className="link" href={sealedHref(p.sealedType)!}>{p.sealedType}</Link> : p.sealedType}</dd></>)}
+            {Object.entries(p.attrs).slice(0, 8).map(([k, v]) => { const hubs = attrHref(k, v); return (<Fragment key={k}><dt className="text-muted">{k.replace(/([a-z])([A-Z])/g, "$1 $2")}</dt><dd>{hubs ? hubs.map((l, i) => <Fragment key={l.label}>{i > 0 ? ", " : ""}{l.href ? <Link className="link" href={l.href}>{l.label}</Link> : l.label}</Fragment>) : v}</dd></Fragment>); })}
+          </dl>
+          </section>
+          <div className="pp-o10">
+            <DiscordCta href={SITE.discordInviteRoomBox ?? SITE.discordInvite} game={lineOfSet(set)} />
+            {/* Page budget rule 4 (one promo per page; Noor, 22 Nov): the extension card waits until the Cyber banner has gone. */}
+            {cyberBannerState(Date.now()) === "off" && <ExtensionCta className="mt-4" from="card" />}
+          </div>
+        </div>
+        <div className="pp-main">
+          <div className="pp-o2" data-item="ebay"><QuickEbayAds page product={adProduct} ads={ads} query={ebayQuery} /></div>
+          <section id="history" className="pp-o4 scroll-mt-28">
+            <h2 className="sec-h2">Price history</h2>
+            <div className="panel">
+              <PriceHistory tcg={series} lows={storeLowsOf(p)} fx={m?.fx} through={historyThrough()} days={365} />
+            </div>
+          </section>
+          <section id="prices" className="pp-o6 min-w-0 scroll-mt-28">
             <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-4">
               <h2 className="sec-h2">{storesOpen > 0 ? `Where to buy it now: ${storesOpen} store${storesOpen === 1 ? "" : "s"} in stock` : storesPre > 0 ? `Pre-order at ${storesPre} store${storesPre === 1 ? "" : "s"} worldwide` : "Compare prices"}</h2>
               <CheckedAgo at={m?.updatedAt} />
@@ -300,15 +349,9 @@ export default function CardPage({ params }: { params: { slug: string } }) {
             )}
           </section>
           {/* The page's one ad block, right after the prices (2026-12-27: it sat at the very end, where few got to); never above them or beside a buy button. */}
-          <InlineAds ads={cardAds({ setId: p.setId, kind: p.kind, exclude: p.id, fill: true, limit: 10 })} search={adSearch(set?.name, set)} page="card" about={set ? { id: set.id, name: set.name, skip: p.id } : null} className="pp-o2" />
-          <section id="history" className="pp-o3 scroll-mt-28">
-            <h2 className="sec-h2">Price history</h2>
-            <div className="panel">
-              <PriceHistory tcg={series} lows={storeLowsOf(p)} fx={m?.fx} through={historyThrough()} days={365} />
-            </div>
-          </section>
-          <AdSlot slot={process.env.NEXT_PUBLIC_ADSENSE_SLOT_CARD} className="pp-o6" />
-          <section id="faq" className="prose-site pp-o6 max-w-none scroll-mt-28">
+          <InlineAds ads={cardAds({ setId: p.setId, kind: p.kind, exclude: p.id, fill: true, limit: 10 })} search={adSearch(set?.name, set)} page="card" about={set ? { id: set.id, name: set.name, skip: p.id } : null} className="pp-o7" />
+          <AdSlot slot={process.env.NEXT_PUBLIC_ADSENSE_SLOT_CARD} className="pp-o8" />
+          <section id="faq" className="prose-site pp-o8 max-w-none scroll-mt-28">
             <h2 className="sec-h2">Is {name} worth it?</h2>
             {/* Written from this product's own prices, stock and history (lib/buyer-read.ts, 2026-11-23 SEO quality pass). */}
             {read.map((t, k) => <p key={k}>{t}</p>)}
@@ -321,50 +364,6 @@ export default function CardPage({ params }: { params: { slug: string } }) {
             )}
             <p className="text-muted">Prices from {SITE.stores.length} stores and TCGplayer are checked twice a day.</p>
           </section>
-        </div>
-        <div className="pp-side">
-          {p.image && <div className="pp-photo hidden md:grid"><img src={imageAt(p.image, "400w")!} alt={`${name} ${SITE.gameShort} card`} width={400} height={400} /></div>}
-          {/* The alert: after the price history on a phone, under the photo on a desktop. */}
-          <div className="pp-o4 min-w-0">
-            {SITE.priceAlerts && <PriceAlert site={SITE.key} productId={p.id} prices={lowestByMarket(e.offers)} />}
-            {/* The test kit's t1 (lib/xp.ts, retention, 5-19 Dec): the weekly price drops email under the alert, for half of the visitors. */}
-            {SITE.priceAlerts && (
-              <>
-                <XpShow id="t1" arm="on">
-                  <KeepUpStrip site={SITE.key} siteName={SITE.name} placement="card" className="mt-4" buttonClassName="btn-primary" />
-                </XpShow>
-                <XpSeen id="t1" />
-              </>
-            )}
-            {/* TCGplayer's Cyber Weekend banner (lib/tcgplayer-cyber.ts): under the price table, 22 Nov to 1 Dec, labelled Ad. */}
-            <TcgplayerCyberBanner
-              href={goHref(
-                { url: `https://www.tcgplayer.com/search/${tcgplayerSlugOf(set)}/product?productLineName=${tcgplayerSlugOf(set)}&q=${encodeURIComponent(name)}&ProductTypeName=Sealed+Products`, source: "tcgplayer", market: "US" },
-                p.id,
-                "cyber_banner",
-              )}
-              at={Date.now()}
-              className="mt-4"
-            />
-          </div>
-          <section className="pp-o5">
-            <h2 id="facts" className="sec-h2 scroll-mt-28">Product facts</h2>
-          <dl className="facts">
-            {set && (<><dt className="text-muted">Set</dt><dd><Link className="link" href={`/sets/${set.slug}`}>{set.name}</Link></dd></>)}
-            {ownRelease(p.id) && (<><dt className="text-muted">Release date</dt><dd>{longDate(ownRelease(p.id))}</dd></>)}
-            {p.number && (<><dt className="text-muted">Number</dt><dd>{p.number}</dd></>)}
-            {p.rarity && (<><dt className="text-muted">Rarity</dt><dd>{rarityHref(p.rarity) ? <Link className="link" href={rarityHref(p.rarity)!}>{p.rarity}</Link> : p.rarity}</dd></>)}
-            {p.upc && (<><dt className="text-muted">{gtinLabel(p.upc)} barcode</dt><dd className="tabular-nums">{p.upc}</dd></>)}
-            <dt className="text-muted">TCGplayer ID</dt><dd className="tabular-nums">{p.id}</dd>
-            {p.sealedType && (<><dt className="text-muted">Type</dt><dd>{sealedHref(p.sealedType) ? <Link className="link" href={sealedHref(p.sealedType)!}>{p.sealedType}</Link> : p.sealedType}</dd></>)}
-            {Object.entries(p.attrs).slice(0, 8).map(([k, v]) => { const hubs = attrHref(k, v); return (<Fragment key={k}><dt className="text-muted">{k.replace(/([a-z])([A-Z])/g, "$1 $2")}</dt><dd>{hubs ? hubs.map((l, i) => <Fragment key={l.label}>{i > 0 ? ", " : ""}{l.href ? <Link className="link" href={l.href}>{l.label}</Link> : l.label}</Fragment>) : v}</dd></Fragment>); })}
-          </dl>
-          </section>
-          <div className="pp-o7">
-            <DiscordCta href={SITE.discordInviteRoomBox ?? SITE.discordInvite} game={lineOfSet(set)} />
-            {/* Page budget rule 4 (one promo per page; Noor, 22 Nov): the extension card waits until the Cyber banner has gone. */}
-            {cyberBannerState(Date.now()) === "off" && <ExtensionCta className="mt-4" from="card" />}
-          </div>
         </div>
       </div>
       {/* The cards worth pulling (lib/chase-cards.ts, 2026-12-07): the set's most valuable singles, by TCGplayer group id. */}

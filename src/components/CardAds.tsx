@@ -4,7 +4,7 @@
 // listings, a sideways row across the top of the right column, and TCGplayer's listings, a list under the photo. Until then they were
 // one small pair under the price rows. This product's own listing leads each, then other products of its set (lib/card-ads.ts, the
 // import's own results: no eBay call). Labelled Ad, tagged links, eBay and TCGplayer only. A block with nothing in it is not drawn.
-// Only the quick view draws them; the pages carry the one native block (InlineAds.tsx).
+// The quick view and, since 2026-12-30, the product pages draw them (`page`: its own click tag, and no room kept for a Close button).
 import type { ReactNode } from "react";
 import type { Market, Offer } from "@/lib/site-types";
 import type { AdTile, CardAds } from "@/lib/card-ads";
@@ -17,7 +17,8 @@ import { EbayWord } from "./EbayCallout";
 const EBAY_SEARCH_MARKETS = ["US", "UK", "AU", "CA"] as const;
 const REL = "sponsored nofollow noopener";
 /** /go tags keep the old pair's `quickview-mini` names, so earlier reports still line up. */
-const TAG = "quickview-mini";
+const QUICK_TAG = "quickview-mini";
+const PAGE_TAG = "item-page";
 const EBAY_MOST = 8;
 const TCG_MOST = 5;
 
@@ -61,8 +62,9 @@ function Head({ brand, note, href, more, className = "" }: { brand: ReactNode; n
 
 const EDGE = "rounded-lg border border-line bg-surface transition-colors hover:border-brand";
 
-export function QuickEbayAds({ product, ads, query, className = "" }: { product: QuickAdProduct; ads?: CardAds; /** the "Search eBay" link's words: this product */ query?: string | null; className?: string }) {
+export function QuickEbayAds({ product, ads, query, page = false, className = "" }: { product: QuickAdProduct; ads?: CardAds; /** the "Search eBay" link's words: this product */ query?: string | null; page?: boolean; className?: string }) {
   const { market } = useMarket();
+  const TAG = page ? PAGE_TAG : QUICK_TAG;
   const { tiles, market: from } = quickEbayTiles(product, ads, market);
   const searchMarket = (EBAY_SEARCH_MARKETS as readonly string[]).includes(market) ? (market as (typeof EBAY_SEARCH_MARKETS)[number]) : "US";
   if (!tiles.length && !query) return null;
@@ -73,7 +75,7 @@ export function QuickEbayAds({ product, ads, query, className = "" }: { product:
   if (!tiles.length)
     return (
       <aside data-ad aria-label="Ad: eBay" className={`min-w-0 ${className}`}>
-        <a href={search} rel={REL} target="_blank" className={`${EDGE} flex min-h-11 items-center gap-2 px-3 py-2 text-sm lg:mr-12`}>
+        <a href={search} rel={REL} target="_blank" className={`${EDGE} flex min-h-11 items-center gap-2 px-3 py-2 text-sm ${page ? "" : "lg:mr-12"}`}>
           <EbayWord className="text-base" />
           <span className="text-xs text-muted">Ad</span>
           <span className="ml-auto font-semibold text-brand-strong">
@@ -85,7 +87,7 @@ export function QuickEbayAds({ product, ads, query, className = "" }: { product:
   return (
     <aside data-ad aria-label="Ad: listings on eBay" className={`min-w-0 ${className}`}>
       {/* The room on the right from lg is Close's: it never sits on the link. */}
-      <Head brand={<EbayWord className="text-base" />} note={`Ad · live listings${from !== market ? " on eBay US" : ""}`} href={search} more="Search eBay" className="lg:pr-12" />
+      <Head brand={<EbayWord className="text-base" />} note={`Ad · live listings${from !== market ? " on eBay US" : ""}`} href={search} more="Search eBay" className={page ? "" : "lg:pr-12"} />
       <ul role="list" className="qv-ebay flex gap-2 overflow-x-auto pb-1 lg:gap-3">
         {tiles.map((t, i) => (
           <li key={`${t.id}-${i}`}>
@@ -101,8 +103,9 @@ export function QuickEbayAds({ product, ads, query, className = "" }: { product:
   );
 }
 
-export function QuickTcgAds({ product, ads, search, marketPrice = false, className = "" }: { product: QuickAdProduct; ads?: CardAds; search?: string | null; /** a single card's figures are TCGplayer's market price, not a listing's */ marketPrice?: boolean; className?: string }) {
+export function QuickTcgAds({ product, ads, search, marketPrice = false, page = false, className = "" }: { product: QuickAdProduct; ads?: CardAds; search?: string | null; /** a single card's figures are TCGplayer's market price, not a listing's */ marketPrice?: boolean; page?: boolean; className?: string }) {
   const { market } = useMarket();
+  const TAG = page ? PAGE_TAG : QUICK_TAG;
   const tiles = quickTcgTiles(product, ads);
   if (!tiles.length) return null;
   return (
