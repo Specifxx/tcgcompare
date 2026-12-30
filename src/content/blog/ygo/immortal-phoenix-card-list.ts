@@ -7,7 +7,7 @@ export const post: Post = {
   slug: "immortal-phoenix-card-list",
   gallery: "immortal-phoenix",
   title: "Immortal Phoenix Card List: Every Yu-Gi-Oh! TCG Card Revealed",
-  description: "Every Yu-Gi-Oh! Immortal Phoenix card Konami has named for the TCG, by theme: Sun God, Salamangreat, Winter Raven and Celestigard, before release on 29 January 2027.",
+  description: "Every Yu-Gi-Oh! Immortal Phoenix card Konami has named for the TCG, by theme, with the rarity split. The set releases on 29 January 2027.",
   date: "2026-12-30",
   keywords: ["immortal phoenix card list", "immortal phoenix spoilers", "yugioh immortal phoenix cards", "imph card list", "immortal phoenix card gallery", "immortal phoenix leaks"],
   html: `
