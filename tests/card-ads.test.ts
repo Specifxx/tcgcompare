@@ -59,7 +59,9 @@ test("the ads are ONE native horizontal block per page (owner, 2026-11-13); the 
     const src = read(f);
     assert.equal(src.match(/<InlineAds /g)?.length, 1, `${f}: exactly one block`);
     assert.match(src, new RegExp(`page="${page}"`), f);
-    assert.doesNotMatch(src, /QuickEbayAds|QuickTcgAds|CompactKitAds|KitEbayStrip|LandingAds|SideAds/, f);
+    // The product page draws the quick view's two blocks since 2026-12-30 (owner: "the same format"; tests/item-page-order.test.ts).
+    if (page !== "card") assert.doesNotMatch(src, /QuickEbayAds|QuickTcgAds/, f);
+    assert.doesNotMatch(src, /CompactKitAds|KitEbayStrip|LandingAds|SideAds/, f);
   }
   // Below the price table, never above a price: after the "Compare prices" section on a card and a kit page.
   for (const f of ["src/app/card/[slug]/page.tsx"]) {

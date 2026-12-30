@@ -7,7 +7,8 @@ import { SITE } from "../src/site.config";
 test("the Discord box links this site's own hub invite, never above a price", () => {
   assert.match(SITE.discordInvite ?? "", /^https:\/\/discord\.gg\/[A-Za-z0-9]+$/);
   const page = readFileSync("src/app/card/[slug]/page.tsx", "utf8");
-  assert.ok(page.indexOf("<DiscordCta") > page.indexOf("<PriceTable"), "the box sits under the price table");
+  assert.match(page, /<div className="pp-o10[^"]*">[\s\S]*?<DiscordCta/, "last in the left column, and last of all on a phone (styles/shop.css `.pp-o*`)");
+  assert.match(page, /<section id="prices" className="pp-o6/);
   assert.match(readFileSync("src/components/Footer.tsx", "utf8"), /<DiscordCta href=\{SITE\.discordInvite\}/);
   assert.match(readFileSync("src/components/DiscordCta.tsx", "utf8"), /Restock and price-drop alerts/);
 });

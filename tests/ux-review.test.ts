@@ -56,12 +56,12 @@ test("each store row says when its price was read: the crawl's last read, else i
   assert.deepEqual(storeCheckedMap(null, stores, ["a"]), {});
 });
 
-test("the product page: the marketplaces lead the one table (owner, 2026-12-02), jump links, the prices before anything else", () => {
+test("the product page: the marketplaces lead the one table (owner, 2026-12-02), a link to the prices, the history before them", () => {
   const page = src("src/app/card/[slug]/page.tsx");
   assert.doesNotMatch(page, /marketplacesBelow/);
-  assert.match(page, /<JumpLinks /);
-  // The page's own engine (owner, 2026-12-28): the price table comes first in the main column, the history under it.
-  assert.ok(page.indexOf('id="prices"') > 0 && page.indexOf('id="prices"') < page.indexOf('id="history"'), "prices, then history");
+  // The quick view's order (owner, 2026-12-30): the history, then every price (tests/item-page-order.test.ts).
+  assert.match(page, /href="#prices"/);
+  assert.ok(page.indexOf('id="history"') > 0 && page.indexOf('id="history"') < page.indexOf('id="prices"'), "history, then prices");
   const table = src("src/components/PriceTable.tsx");
   assert.doesNotMatch(table, /data-marketplaces/);
 });

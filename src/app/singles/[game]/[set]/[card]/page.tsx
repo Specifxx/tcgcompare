@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
+import { windowPoints } from "@/lib/history-access";
+import { freeLows, recordedByMarket } from "@/lib/history-chart";
 import { meta } from "@/lib/data";
 import { notFound, permanentRedirect } from "next/navigation";
 import Link from "@/components/Link";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { JsonLd } from "@/components/JsonLd";
+import { QuickEbayAds, QuickTcgAds } from "@/components/CardAds";
+import { singleQuick } from "@/lib/singles/quick";
 import { PriceTable } from "@/components/PriceTable";
 import { PriceHistory } from "@/components/PriceHistory";
-import { windowPoints } from "@/lib/history-access";
-import { freeLows, recordedByMarket } from "@/lib/history-chart";
 import { ShareButton } from "@/components/ShareButton";
 import { CheckedAgo } from "@/components/CardBuy";
 import { SingleGrid } from "@/components/singles/SingleTile";
@@ -85,6 +87,9 @@ export default async function SinglesCard({ params }: { params: { game: string; 
   // in stock, the same picks and buy buttons as the singles set page (lib/singles/set-sealed.ts), by the set's TCGplayer group id.
   // A sealed order earned about twice a singles order in the 30 days to 17 Dec. Click tag singles_card_sealed.
   const openSet = setSealedPicks(sealedInSet(set.groupId), (id) => ({ best: summaryOf(id).best, sellers: summaryOf(id).inStockSources })).slice(0, 2);
+  // TCGplayer's listings under the photo: the quick view's own answer for this card.
+  const quick = await singleQuick(`s~${g.slug}~${set.slug}~${c.s}`);
+  const adProduct = { id: c.id, name: `${c.n}${c.no ? ` ${c.no}` : ""}`, img: cardImage(c.id, 400), offers: offers.filter((o) => o.source === "ebay" || o.source === "tcgplayer") };
   const storeRows = offers.filter((o) => o.source !== "tcgplayer");
   const stats = cardStats(pts, value, through);
   const rank = setRank(cards, c.id);
@@ -144,11 +149,59 @@ export default async function SinglesCard({ params }: { params: { game: string; 
         }}
       />
       <Breadcrumbs items={[{ name: "Singles", href: "/singles" }, { name: g.name, href: gamePath(g.slug) }, { name: set.name, href: setPath(g.slug, set.slug) }, { name: c.n }]} />
-      <div className="grid gap-6 md:grid-cols-[minmax(0,320px)_1fr] md:gap-8">
-        <div className="contents md:order-1 md:flex md:flex-col md:gap-4">
-          <img src={cardImage(c.id, 1000)} alt={`${c.n}, ${set.name}${c.no ? ` #${c.no}` : ""}`} className="hidden w-full rounded-xl md:block" width={400} height={558} fetchPriority="high" />
+      {/* The quick view's order (owner, 2026-12-30), in the product page's own frame (styles/shop.css `.pp`). */}
+      <div className="pp" data-item-page="">
+        <div className="pp-side">
+          <div className="pp-o1 pp-head" data-item="head">
+            <img src={cardImage(c.id, 400)} alt={`${c.n}, ${set.name}${c.no ? ` #${c.no}` : ""}`} className="pp-card" width={400} height={558} fetchPriority="high" />
+            <div className="min-w-0">
+              <h1 className="pp-title">
+                {c.n} {c.no && <span className="text-muted">{c.no}</span>} price
+              </h1>
+            <p className="mt-1 text-sm text-muted">
+              {g.name} · {set.name}
+              {c.r ? ` · ${c.r}` : ""}
+            </p>
+            <AnswerLine lines={{ US: singleStoreAnswer({ name: c.n, offers, day: priceDay, storeName }) }} className="mt-2 text-sm" />
+              <a href="#prices" className="link mt-2 inline-flex min-h-8 items-center text-sm font-semibold">See every store&rsquo;s price&nbsp;<span aria-hidden="true">↓</span></a>
+            </div>
+          </div>
+          <div className="pp-o3" data-item="tcg">{quick && <QuickTcgAds page product={adProduct} ads={quick.ads} search={quick.adSearch.tcgplayerUrl} marketPrice />}</div>
+          <div className="pp-o5 min-w-0" data-item="actions">
+            <div className="mt-3 flex flex-wrap items-baseline gap-x-6 gap-y-2">
+              <p>
+                <span className="tabular font-display text-3xl font-bold text-ink">{value != null ? money(value) : "No sales"}</span> <span className="text-sm text-muted">TCGplayer market{rows.length > 1 ? ` (${rows[0][0].toLowerCase()})` : ""}{priceDay ? <span className="hidden sm:inline"> on {priceDay}</span> : null}</span>
+              </p>
+              {(stats.ch7 != null || stats.ch30 != null) && (
+                <p className="text-sm">
+                  7d <span className={(stats.ch7 ?? 0) >= 0 ? "text-up" : "text-down"}>{pct(stats.ch7)}</span> · 30d <span className={(stats.ch30 ?? 0) >= 0 ? "text-up" : "text-down"}>{pct(stats.ch30)}</span>
+                </p>
+              )}
+            </div>
+            {rows.length > 1 && (
+              <p className="mt-2 flex flex-wrap gap-2 text-xs">
+                {rows.map(([k, v]) => (
+                  <span key={k} className="chip">
+                    {k} <b className="tabular">{money(v)}</b>
+                  </span>
+                ))}
+              </p>
+            )}
+            <ShareButton path={path} name={name} medium="card" offers={offers} image={cardImage(c.id, 400)} refUsd={value} compact className="mt-3" />
+          </div>
+          <dl className="card-surface pp-o8 grid grid-cols-2 gap-x-3 gap-y-1.5 p-4 text-sm">
+            {detailRows.map(([k, v]) => (
+              <div key={k} className="contents">
+                <dt className="text-muted">{k}</dt>
+                <dd className="min-w-0 break-words">{k === "Set" ? <Link className="link" href={setPath(g.slug, set.slug)}>{v}</Link> : v}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+        <div className="pp-main">
+          <div className="pp-o2" data-item="ebay"><QuickEbayAds page product={adProduct} query={cardEbayQuery(g, set, c)} /></div>
           {pts.length > 1 && (
-            <section id="history" className="card-surface order-3 scroll-mt-28 p-4 md:order-none">
+            <section id="history" className="card-surface pp-o4 scroll-mt-28 p-4">
               <h2 className="mb-2 text-lg font-bold">Price history</h2>
               <PriceHistory
                 tcg={windowPoints(toSeries(pts), through + EPOCH_OFFSET)}
@@ -160,50 +213,7 @@ export default async function SinglesCard({ params }: { params: { game: string; 
               {stats.since != null && <p className="mt-2 text-xs text-muted">TCGplayer&apos;s market price as we have read it each day since {shortDate(dayOfIndex(stats.since))}; we do not backfill older prices.</p>}
             </section>
           )}
-          <dl className="card-surface order-5 grid grid-cols-2 gap-x-3 gap-y-1.5 p-4 text-sm md:order-none">
-            {detailRows.map(([k, v]) => (
-              <div key={k} className="contents">
-                <dt className="text-muted">{k}</dt>
-                <dd className="min-w-0 break-words">{k === "Set" ? <Link className="link" href={setPath(g.slug, set.slug)}>{v}</Link> : v}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
-        <div className="contents md:order-2 md:flex md:min-w-0 md:flex-col md:gap-6">
-          <div className="order-1 min-w-0 md:order-none">
-            <div className="flex flex-wrap items-start gap-x-3 gap-y-2">
-              <img src={cardImage(c.id, 200)} alt={c.n} className="w-20 shrink-0 rounded-md md:hidden" width={80} height={112} />
-              <h1 className="page-h1 min-w-[11rem] flex-1">
-                {c.n} {c.no && <span className="text-muted">{c.no}</span>} price
-              </h1>
-              <ShareButton path={path} name={name} medium="card" offers={offers} image={cardImage(c.id, 400)} refUsd={value} compact className="mt-1" />
-            </div>
-            <p className="mt-1 text-sm text-muted">
-              {g.name} · {set.name}
-              {c.r ? ` · ${c.r}` : ""}
-            </p>
-            <div className="mt-3 flex flex-wrap items-baseline gap-x-6 gap-y-2">
-              <p>
-                <span className="tabular font-display text-3xl font-bold text-ink">{value != null ? money(value) : "No sales"}</span> <span className="text-sm text-muted">TCGplayer market{rows.length > 1 ? ` (${rows[0][0].toLowerCase()})` : ""}{priceDay ? <span className="hidden sm:inline"> on {priceDay}</span> : null}</span>
-              </p>
-              {(stats.ch7 != null || stats.ch30 != null) && (
-                <p className="text-sm">
-                  7d <span className={(stats.ch7 ?? 0) >= 0 ? "text-up" : "text-down"}>{pct(stats.ch7)}</span> · 30d <span className={(stats.ch30 ?? 0) >= 0 ? "text-up" : "text-down"}>{pct(stats.ch30)}</span>
-                </p>
-              )}
-            </div>
-            <AnswerLine lines={{ US: singleStoreAnswer({ name: c.n, offers, day: priceDay, storeName }) }} className="mt-2 hidden text-sm sm:grid" />
-            {rows.length > 1 && (
-              <p className="mt-2 flex flex-wrap gap-2 text-xs">
-                {rows.map(([k, v]) => (
-                  <span key={k} className="chip">
-                    {k} <b className="tabular">{money(v)}</b>
-                  </span>
-                ))}
-              </p>
-            )}
-          </div>
-          <section id="prices" className="order-2 min-w-0 scroll-mt-28 md:order-none">
+          <section id="prices" className="pp-o6 min-w-0 scroll-mt-28">
             <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-4">
               <h2 className="text-lg font-bold">{storeRows.length ? `Where to buy it now: ${storeRows.length} store${storeRows.length === 1 ? "" : "s"}` : "Where to buy it"}</h2>
               <CheckedAgo at={generatedAt || undefined} />
@@ -212,7 +222,7 @@ export default async function SinglesCard({ params }: { params: { game: string; 
             <p className="mt-2 text-xs text-muted">Store prices are each store&apos;s own Near Mint price in US$, as last read; check the store for the current price and shipping. Every store we read is listed, whether it pays us or not.</p>
           </section>
           {openSet.length > 0 && (
-            <div className="order-2 min-w-0 md:order-none" data-open-set>
+            <div className="pp-o7 min-w-0" data-open-set>
               <SealedQuickBuy
                 title={`Chasing this card? Open ${set.name}`}
                 from="singles_card_sealed"
@@ -222,7 +232,7 @@ export default async function SinglesCard({ params }: { params: { game: string; 
             </div>
           )}
           {(insights.length > 0 || facts.length > 0) && (
-            <section id="facts" className="order-4 scroll-mt-28 md:order-none">
+            <section id="facts" className="pp-o7 scroll-mt-28">
               <h2 className="mb-2 text-lg font-bold">{c.n} at a glance</h2>
               {facts.length > 0 && (
                 <dl className="mb-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -245,7 +255,7 @@ export default async function SinglesCard({ params }: { params: { game: string; 
             </section>
           )}
           {reprints.length > 0 && (
-            <section className="order-6 md:order-none">
+            <section className="pp-o9">
               <h2 className="mb-2 text-lg font-bold">Other printings of {c.n}</h2>
               <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line text-sm">
                 {reprints.map((r) => (
@@ -263,7 +273,7 @@ export default async function SinglesCard({ params }: { params: { game: string; 
             </section>
           )}
           {(prev || next) && (
-            <nav aria-label="Next and previous card" className="order-7 flex flex-wrap justify-between gap-3 text-sm md:order-none">
+            <nav aria-label="Next and previous card" className="pp-o10 flex flex-wrap justify-between gap-3 text-sm">
               {prev ? (
                 <Link className="link" href={cardPath(g.slug, set.slug, prev.s)} rel={cardLinkRel(prev)}>
                   ← {prev.no ? `#${prev.no} ` : ""}
