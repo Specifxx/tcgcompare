@@ -6,6 +6,7 @@
 // (data/history) and the cheapest in-stock store price per market in that market's own cents (data/store-lows, 0 = no
 // store had it in stock). The chart draws one value a day from the first point to `through`; a store-low of 0 is a gap,
 // never a price, and the TCGplayer line is converted to the visitor's currency at the day's rate and labelled so.
+import { recordedDays, windowPoints } from "./history-access";
 import type { Series } from "./series";
 
 /** The value in effect on each day `from..to` (inclusive), null before the series starts. `zeroIsGap`: 0 means "none". */
@@ -22,20 +23,12 @@ export function dailyValues(series: Series | undefined, from: number, to: number
   return out;
 }
 
-export interface ChartRange {
-  key: string;
-  label: string;
+export interface RangeView {
   /** Index into the day axis where this range starts. */
   start: number;
   lo: number;
   hi: number;
 }
-
-const RANGE_DAYS = [
-  { key: "7d", label: "7D", days: 7 },
-  { key: "30d", label: "30D", days: 30 },
-  { key: "90d", label: "90D", days: 90 },
-];
 
 /** y-axis bounds with 8% headroom, never below zero; a flat line gets ±10%. */
 export function yBounds(values: number[]): { lo: number; hi: number } | null {
@@ -50,24 +43,20 @@ export function yBounds(values: number[]): { lo: number; hi: number } | null {
   return { lo: Math.max(0, lo - span * 0.08), hi: hi + span * 0.08 };
 }
 
-/** The range tabs worth offering (each only when the history is longer than it and still has two days); "All" last. */
-export function chartRanges(days: number[], ys: (number | null)[][]): ChartRange[] {
-  const out: ChartRange[] = [];
-  if (days.length < 2) return out;
-  const last = days[days.length - 1];
-  const span = last - days[0];
-  const boundsFrom = (start: number) => yBounds(ys.flatMap((s) => s.slice(start)).filter((v): v is number => v != null));
-  for (const r of RANGE_DAYS) {
-    if (span <= r.days) continue;
-    const start = days.findIndex((d) => d >= last - r.days);
-    if (start < 0 || days.length - start < 2) continue;
-    const b = boundsFrom(start);
-    if (b) out.push({ key: r.key, label: r.label, start, ...b });
-  }
-  const all = boundsFrom(0);
-  if (all) out.push({ key: "all", label: "All", start: 0, ...all });
-  return out;
+/** The last `back` days of the axis (all of it for Infinity) with their y bounds; null when no line has a value in them. */
+export function rangeView(days: number[], ys: (number | null)[][], back: number): RangeView | null {
+  if (days.length < 2) return null;
+  const start = Number.isFinite(back) ? Math.max(0, days.length - 1 - back) : 0;
+  const b = yBounds(ys.flatMap((s) => s.slice(start)).filter((v): v is number => v != null));
+  return b && { start, ...b };
 }
+
+/** Each market's store series cut to the free window (lib/history-access.ts): what a page or a quick view may carry. */
+export const freeLows = (lows: Partial<Record<string, Series>>, through: number): Record<string, Series> => Object.fromEntries(Object.entries(lows).map(([m, s]) => [m, windowPoints(s, through)]));
+
+/** Days of store prices recorded per market (a market with none is left out): which longer ranges its chart may offer. */
+export const recordedByMarket = (lows: Partial<Record<string, Series>>, through: number): Record<string, number> =>
+  Object.fromEntries(Object.entries(lows).flatMap(([m, s]) => (s?.some(([, c]) => c > 0) ? [[m, recordedDays(s, through)]] : [])));
 
 /** Five evenly spaced tick values from lo to hi. */
 export function ticks(lo: number, hi: number, n = 5): number[] {

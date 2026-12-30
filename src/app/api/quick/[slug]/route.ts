@@ -6,6 +6,8 @@
 // like the pages (DECISIONS.md "Vercel cost"); the data only changes with a release.
 import { NextResponse } from "next/server";
 import { historyOf, meta, priceOf, productBySlug, setById, storeLowsOf, historyThrough } from "@/lib/data";
+import { windowPoints } from "@/lib/history-access";
+import { freeLows, recordedByMarket } from "@/lib/history-chart";
 import { imageAt } from "@/lib/image";
 import { shortName } from "@/lib/names";
 import { adSearch, quickAds } from "@/lib/card-ads";
@@ -41,9 +43,11 @@ export async function GET(_req: Request, { params }: { params: { slug: string } 
       ...shippedOffers(priceOf(p.id).offers),
       fx: meta()?.fx ?? { USD: 1 },
       // The price history chart at the top of the panel (2026-11-17): the card page's own series.
-      history: historyOf(p),
+      // The free 7 days only: this answer is one copy for everybody (lib/history-access.ts). A member's browser asks /api/price-history.
+      history: windowPoints(historyOf(p), historyThrough()),
       // The chart's local line (cheapest store price per market) and its right edge (2026-11-19).
-      lows: storeLowsOf(p),
+      lows: freeLows(storeLowsOf(p), historyThrough()),
+      recorded: recordedByMarket(storeLowsOf(p), historyThrough()),
       through: historyThrough(),
       // The pinned eBay and TCGplayer link rows, as on the card page (owner, 2026-11-14).
       ebayQuery: ebayQueryFor(shortName(p.name), ebayQueryOf(setById(p.setId))),

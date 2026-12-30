@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { windowPoints } from "@/lib/history-access";
+import { freeLows, recordedByMarket } from "@/lib/history-chart";
 import { meta } from "@/lib/data";
 import { notFound, permanentRedirect } from "next/navigation";
 import Link from "@/components/Link";
@@ -201,7 +203,13 @@ export default async function SinglesCard({ params }: { params: { game: string; 
           {pts.length > 1 && (
             <section id="history" className="card-surface pp-o4 scroll-mt-28 p-4">
               <h2 className="mb-2 text-lg font-bold">Price history</h2>
-              <PriceHistory tcg={toSeries(pts)} lows={lows.length ? { US: toSeries(lows) } : undefined} through={through + EPOCH_OFFSET} days={365} />
+              <PriceHistory
+                tcg={windowPoints(toSeries(pts), through + EPOCH_OFFSET)}
+                lows={freeLows(lows.length ? { US: toSeries(lows) } : {}, through + EPOCH_OFFSET)}
+                recorded={recordedByMarket(lows.length ? { US: toSeries(lows) } : {}, through + EPOCH_OFFSET)}
+                src={`/api/price-history/s~${g.slug}~${set.slug}~${c.s}`}
+                through={through + EPOCH_OFFSET}
+              />
               {stats.since != null && <p className="mt-2 text-xs text-muted">TCGplayer&apos;s market price as we have read it each day since {shortDate(dayOfIndex(stats.since))}; we do not backfill older prices.</p>}
             </section>
           )}

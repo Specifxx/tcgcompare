@@ -1,4 +1,6 @@
 import { asiaAlternates } from "@/lib/asia/paths";
+import { windowPoints } from "@/lib/history-access";
+import { freeLows, recordedByMarket } from "@/lib/history-chart";
 import { SetOption } from "@/components/SetOption";
 import { setOptions } from "@/lib/set-option";
 import type { Metadata } from "next";
@@ -309,7 +311,7 @@ export default function CardPage({ params }: { params: { slug: string } }) {
           <section id="history" className="pp-o4 scroll-mt-28">
             <h2 className="sec-h2">Price history</h2>
             <div className="panel">
-              <PriceHistory tcg={series} lows={storeLowsOf(p)} fx={m?.fx} through={historyThrough()} days={365} />
+              <PriceHistory tcg={windowPoints(series, historyThrough())} lows={freeLows(storeLowsOf(p), historyThrough())} recorded={recordedByMarket(storeLowsOf(p), historyThrough())} src={`/api/price-history/${p.slug}`} fx={m?.fx} through={historyThrough()} />
             </div>
           </section>
           <section id="prices" className="pp-o6 min-w-0 scroll-mt-28">

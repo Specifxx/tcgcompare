@@ -1,16 +1,19 @@
 "use client";
 // The price history chart, OP Compare's two-line look (owner, 2026-11-19: "copy it across all our tcg websites"): the
 // cheapest in-stock store price in the visitor's market (solid red) against TCGplayer's market price converted to that
-// market's currency (dashed gold), with Now / Low / High and the change, 7D / 30D / 90D / All tabs where the history is
-// longer than them, and a hover, touch or arrow-key crosshair whose tooltip reads both lines for the day. Either line
+// market's currency (dashed gold), with Now / Low / High and the change, and a hover, touch or arrow-key crosshair whose tooltip reads both lines for the day. Either line
 // draws alone where the other has no data yet (store lows are recorded from 2026-11-16). Pure maths in lib/history-chart.ts.
+// WHAT IT SHOWS TO WHOM (owner, 2026-12-30; lib/history-access.ts): the page hands it the last 7 days only. 1D and 7D (the default) are
+// everyone's; 30D, 3M and All are Premium's, fetched by a member's browser, and those draw the stores' own prices alone.
 // The first paint is server SVG at a fixed height, so nothing shifts; it switches to the visitor's market after mount.
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useMarket } from "./ClientPrefs";
 import { CURRENCY, type Market } from "@/lib/site-types";
 import { money } from "@/lib/format";
 import type { Series } from "@/lib/series";
-import { chartRanges, historyLines, linePath, nearestIndex, seriesChange, ticks } from "@/lib/history-chart";
+import { DEFAULT_RANGE, daysOf, FREE_HISTORY_DAYS, isFreeRange, rangesFor, type HistoryRange } from "@/lib/history-access";
+import { historyLines, linePath, nearestIndex, rangeView, seriesChange, ticks } from "@/lib/history-chart";
+import { HistoryOffer, RangeLock, useHistoryGate } from "./premium/HistoryGate";
 
 const LOCAL = "#ff6b6b";
 const MARKET = "#e9b73a";
@@ -33,35 +36,46 @@ export function PriceHistory({
   lows,
   fx,
   through,
-  days = 365,
+  recorded,
+  src,
   compact = false,
 }: {
-  /** TCGplayer's market price, US cents (data/history). */
+  /** TCGplayer's market price, US cents (data/history): the last 7 days. */
   tcg?: Series;
-  /** The cheapest in-stock store price per market, in its own cents (data/store-lows). */
+  /** The cheapest in-stock store price per market, in its own cents (data/store-lows): the last 7 days. */
   lows?: Partial<Record<string, Series>>;
   /** 1 USD = x of each currency (meta.fx). */
   fx?: Record<string, number>;
   /** The last day the data covers (days since 1970): the day of the import, so the server and browser draw the same axis. */
   through: number;
-  days?: number;
+  /** Days of store prices recorded per market: which longer ranges exist at all. */
+  recorded?: Partial<Record<string, number>>;
+  /** Where a member's browser fetches the full store series. */
+  src?: string;
   compact?: boolean;
 }) {
   const { market } = useMarket();
   const cur = CURRENCY[market];
-  const lines = useMemo(() => historyLines(tcg, lows?.[market], market === "US" ? 1 : (fx?.[cur] ?? null), through, days), [tcg, lows, market, cur, fx, through, days]);
+  const gate = useHistoryGate<{ through: number; lows: Partial<Record<string, Series>> }>(src);
+  const [rangeKey, setRangeKey] = useState<HistoryRange>(DEFAULT_RANGE);
+  // A longer range draws the member's full series once it is here; until then the 7 days stay on the page.
+  const full = isFreeRange(rangeKey) ? null : gate.full;
+  const lines = useMemo(
+    () => (full ? historyLines(undefined, full.lows[market], 1, full.through, 400) : historyLines(tcg, lows?.[market], market === "US" ? 1 : (fx?.[cur] ?? null), through, FREE_HISTORY_DAYS)),
+    [full, tcg, lows, market, cur, fx, through],
+  );
   const series = useMemo(
     () =>
       lines
         ? [
-            { label: `Cheapest ${ADJ[market]} listing`, color: LOCAL, dashed: false, ys: lines.local },
+            { label: full ? `Cheapest ${ADJ[market]} store` : `Cheapest ${ADJ[market]} listing`, color: LOCAL, dashed: false, ys: lines.local },
             { label: market === "US" ? "TCGplayer market" : "TCGplayer market (converted)", color: MARKET, dashed: true, ys: lines.market },
           ].filter((s) => s.ys.some((v) => v != null))
         : [],
-    [lines, market],
+    [lines, market, full],
   );
-  const ranges = useMemo(() => (lines ? chartRanges(lines.days, series.map((s) => s.ys)) : []), [lines, series]);
-  const [rangeKey, setRangeKey] = useState("all");
+  const known = recorded?.[market] ?? 0;
+  const ranges = rangesFor(src ? known : 0);
   const [hover, setHover] = useState<number | null>(null);
   const [measured, setMeasured] = useState<number | null>(null);
   const wrap = useRef<HTMLDivElement>(null);
@@ -78,12 +92,51 @@ export function PriceHistory({
     return () => ro.disconnect();
   }, [drawn]);
 
-  // The quick view draws nothing where there is no history: no box, no line.
-  if (compact && (!lines || !ranges.length)) return null;
-  if (!lines || !ranges.length) {
-    return <p className="text-sm text-muted">Price history starts building from the first daily import — check back in a few days.</p>;
+  // No price of either kind in this market: no chart (the quick view draws no box at all).
+  if (!tcg?.length && !lows?.[market]?.length && !known) {
+    return compact ? null : <p className="text-sm text-muted">Price history starts building from the first daily import — check back in a few days.</p>;
   }
-  const range = ranges.find((r) => r.key === rangeKey) ?? ranges[ranges.length - 1];
+  const pills = (
+    <span className="flex gap-1" role="group" aria-label="Chart range">
+      {ranges.map((r) => {
+        const locked = !gate.member && !isFreeRange(r.key);
+        return (
+          <button
+            key={r.key}
+            type="button"
+            aria-pressed={r.key === rangeKey}
+            aria-label={locked ? `${r.aria}, with Premium` : r.aria}
+            onClick={() => {
+              if (gate.press(r.key)) setRangeKey(r.key);
+              setHover(null);
+            }}
+            className={`inline-flex min-h-8 items-center rounded-md px-2 text-xs font-semibold sm:px-2.5 ${r.key === rangeKey ? "bg-brand/15 text-brand" : gate.asked === r.key ? "ring-1 ring-line" : "text-muted hover:opacity-80"}`}
+          >
+            {r.key}
+            {locked && <RangeLock />}
+          </button>
+        );
+      })}
+    </span>
+  );
+  const offer = (
+    <>
+      {gate.asked && <HistoryOffer since={known ? shortDay(through - known + 1) : null} onClose={gate.close} />}
+      {gate.failed && <p className="mb-2 text-sm text-muted">The full history did not load. Press the range again.</p>}
+    </>
+  );
+  const title = <p className="mb-1.5 text-xs font-semibold uppercase tracking-wider text-muted">{compact ? `Price history · ${cur}` : `In ${cur} · lowest price`}</p>;
+  const range = lines && rangeView(lines.days, series.map((s) => s.ys), isFreeRange(rangeKey) || full ? daysOf(rangeKey) : daysOf(DEFAULT_RANGE));
+  if (!lines || !range) {
+    return (
+      <figure className="m-0" data-price-history="">
+        {title}
+        <div className="mb-2 flex flex-wrap items-center justify-end">{pills}</div>
+        {offer}
+        <p className="py-4 text-sm text-muted">No store we compare had it in stock in {rangeKey === "1D" ? "the last day" : full ? "this time" : "the last 7 days"}.</p>
+      </figure>
+    );
+  }
   const xs = lines.days.slice(range.start);
   const view = series.map((s) => ({ ...s, ys: s.ys.slice(range.start) }));
   const n = xs.length;
@@ -111,6 +164,8 @@ export function PriceHistory({
   });
   const change = head ? seriesChange(head.ys) : null;
   const pct = change?.pct;
+  // "in 7 days" only where both ends of the range had a price; otherwise the change is given without a length.
+  const over = head && head.ys[0] != null && head.ys[n - 1] != null ? (n === 2 ? " in 1 day" : ` in ${n - 1} days`) : "";
   // "Now" only when the headline line has today's value; else the last recorded one, with its day.
   const isNow = last === n - 1;
 
@@ -124,8 +179,8 @@ export function PriceHistory({
   const hx = hover != null ? X(hover) : 0;
 
   return (
-    <figure className="m-0" data-price-history="">
-      <p className="mb-1.5 text-xs font-semibold uppercase tracking-wider text-muted">{compact ? `Price history · ${cur}` : `In ${cur} · lowest price`}</p>
+    <figure className="m-0" data-price-history="" aria-busy={gate.busy || undefined}>
+      {title}
       <div className="mb-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
         {head && last >= 0 ? (
           <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-sm tabular-nums">
@@ -140,34 +195,21 @@ export function PriceHistory({
             )}
             <span className="text-muted">Low {fmt(head.ys[lo]!)}</span>
             <span className="text-muted">High {fmt(head.ys[hi]!)}</span>
-            {pct != null && Math.abs(pct) >= 0.05 && (
-              <span className={`font-semibold ${pct > 0 ? "text-up" : "text-down"}`}>
-                {pct > 0 ? "▲" : "▼"} {Math.abs(pct).toFixed(1)}%
-              </span>
-            )}
+            {pct != null &&
+              (Math.abs(pct) >= 0.05 ? (
+                <span className={`font-semibold ${pct > 0 ? "text-up" : "text-down"}`}>
+                  {pct > 0 ? "▲" : "▼"} {Math.abs(pct).toFixed(1)}%{over}
+                </span>
+              ) : (
+                over && <span className="text-muted">No change{over}</span>
+              ))}
           </p>
         ) : (
           <span />
         )}
-        {ranges.length > 1 && (
-          <span className={`flex gap-1 ${compact ? "max-sm:hidden" : ""}`} role="group" aria-label="Chart range">
-            {ranges.map((r) => (
-              <button
-                key={r.key}
-                type="button"
-                aria-pressed={r.key === range.key}
-                onClick={() => {
-                  setRangeKey(r.key);
-                  setHover(null);
-                }}
-                className={`inline-flex min-h-8 items-center rounded-md px-2.5 text-xs font-semibold ${r.key === range.key ? "bg-brand/15 text-brand" : "text-muted hover:opacity-80"}`}
-              >
-                {r.label}
-              </button>
-            ))}
-          </span>
-        )}
+        {pills}
       </div>
+      {offer}
       <div
         ref={wrap}
         className="relative select-none rounded-md outline-none"
