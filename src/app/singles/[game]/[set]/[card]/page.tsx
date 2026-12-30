@@ -6,6 +6,8 @@ import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { JsonLd } from "@/components/JsonLd";
 import { PriceTable } from "@/components/PriceTable";
 import { PriceHistory } from "@/components/PriceHistory";
+import { windowPoints } from "@/lib/history-access";
+import { freeLows, recordedByMarket } from "@/lib/history-chart";
 import { ShareButton } from "@/components/ShareButton";
 import { CheckedAgo } from "@/components/CardBuy";
 import { SingleGrid } from "@/components/singles/SingleTile";
@@ -148,7 +150,13 @@ export default async function SinglesCard({ params }: { params: { game: string; 
           {pts.length > 1 && (
             <section id="history" className="card-surface order-3 scroll-mt-28 p-4 md:order-none">
               <h2 className="mb-2 text-lg font-bold">Price history</h2>
-              <PriceHistory tcg={toSeries(pts)} lows={lows.length ? { US: toSeries(lows) } : undefined} through={through + EPOCH_OFFSET} days={365} />
+              <PriceHistory
+                tcg={windowPoints(toSeries(pts), through + EPOCH_OFFSET)}
+                lows={freeLows(lows.length ? { US: toSeries(lows) } : {}, through + EPOCH_OFFSET)}
+                recorded={recordedByMarket(lows.length ? { US: toSeries(lows) } : {}, through + EPOCH_OFFSET)}
+                src={`/api/price-history/s~${g.slug}~${set.slug}~${c.s}`}
+                through={through + EPOCH_OFFSET}
+              />
               {stats.since != null && <p className="mt-2 text-xs text-muted">TCGplayer&apos;s market price as we have read it each day since {shortDate(dayOfIndex(stats.since))}; we do not backfill older prices.</p>}
             </section>
           )}

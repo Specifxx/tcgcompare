@@ -12,6 +12,7 @@ import { trackPremium } from "./premium-member";
 export const LOCKED_FEATURES = {
   under_market: "Under-market filters",
   saved_views: "Saved views",
+  price_history: "Full price history",
 } as const;
 export type LockedFeature = keyof typeof LOCKED_FEATURES;
 
