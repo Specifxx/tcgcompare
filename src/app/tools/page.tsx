@@ -1,3 +1,4 @@
+import { TitleAds } from "@/components/TitleAds";
 import type { Metadata } from "next";
 import Link from "@/components/Link";
 import { SITE } from "@/site.config";
@@ -17,6 +18,7 @@ export default function Tools() {
     <div>
       <h1 className="page-h1">Free {SITE.gameShort} price tools</h1>
       <p className="mt-2 text-muted">All free, no account, updated every morning.</p>
+      <TitleAds />
       <div className="mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         {TOOLS.map((t) => (
           <Link key={t.href} href={t.href} className="card-surface p-5 hover:border-brand/60">

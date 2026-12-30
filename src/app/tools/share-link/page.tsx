@@ -1,3 +1,4 @@
+import { TitleAds } from "@/components/TitleAds";
 import type { Metadata } from "next";
 import { canon, SITE_URL } from "@/lib/site";
 import { ShareLinkTool } from "@/components/ShareLinkTool";
@@ -30,6 +31,7 @@ export default function Page() {
     <div className="max-w-3xl">
       <h1 className="page-h1">Share a link with every price beside it</h1>
       <p className="mt-2 text-muted">Paste a TCGplayer, eBay or Amazon product link. You get a short link that opens every store&apos;s price for that product, so whoever you send it to can pick the cheapest.</p>
+      <TitleAds />
       <ShareLinkTool origin={SITE_URL} />
       <h2 className="sec-h2 mt-10">Questions</h2>
       <dl className="mt-3 space-y-4">

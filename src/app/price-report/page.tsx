@@ -1,3 +1,4 @@
+import { TitleAds } from "@/components/TitleAds";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "@/components/Link";
@@ -92,6 +93,7 @@ export default function PriceReportPage() {
           {inBlackFridayWeek(r.before) ? ` ${before} was in the Black Friday sales, when many shops had cut their prices.` : ""}{" "}
           <a className="link" href={REPORT_CSV}>Download every box (CSV)</a>
         </p>
+        <TitleAds />
       </div>
 
       <section aria-labelledby="games">

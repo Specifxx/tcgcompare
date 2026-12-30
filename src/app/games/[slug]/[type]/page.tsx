@@ -1,3 +1,4 @@
+import { TitleAds } from "@/components/TitleAds";
 import { HubOffer } from "@/components/HubOffer";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -55,6 +56,7 @@ export default function GameTypeHub({ params }: { params: { slug: string; type: 
         {/* The first line answers "cheapest <game> <type>" (AEO, 2026-12-16; in the visitor's market since 2026-12-22): store prices only. */}
         <AnswerLine lines={byMarket((mk) => gameAnswer({ short, items: h.items.map(hubItem), type: h.type, day: dayOf(meta()?.updatedAt), today: todayIso() }, mk))} className="mt-2 max-w-3xl" />
         <p className="mt-2 text-sm text-muted">{h.items.length} products, most popular first. <Link className="link" href="/methodology">How it works</Link></p>
+        <TitleAds />
         <HubOffer products={h.items} />
       </div>
       <ReturnCard />

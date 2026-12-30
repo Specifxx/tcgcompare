@@ -1,3 +1,4 @@
+import { TitleAds } from "@/components/TitleAds";
 import type { Metadata } from "next";
 import { BestBasketView } from "@/components/basket/BestBasketView";
 
@@ -18,6 +19,7 @@ export default function Page() {
       <p className="mt-2 text-muted">
         Search for sealed products or start from your shortlist. Compare one checkout with split orders including shipping. Totals are free. Premium shows which stores to buy from.
       </p>
+      <TitleAds />
       <BestBasketView />
     </div>
   );

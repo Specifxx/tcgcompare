@@ -41,7 +41,7 @@ import { DockAds } from "@/components/DockAds";
 import { Takeover } from "@/components/Takeover";
 import { SuggestedForYou } from "@/components/SuggestedForYou";
 import { GutterAds } from "@/components/GutterAds";
-import { PhoneTcgProvider, PhoneTopAd } from "@/components/PhoneTcgAds";
+import { PhoneTcgProvider } from "@/components/PhoneTcgAds";
 import { BottomNav } from "@/components/BottomNav";
 import { NavBoost } from "@/components/NavBoost";
 import { AskSheet } from "@/components/AskSheet";
@@ -148,8 +148,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <main id="main" className="relative min-h-[100svh] min-w-0 flex-1">
             <PhoneTcgProvider tiles={railTiles.tcgplayer}>
               {/* The leaderboard test lb1 (owner, 2026-12-29; lib/leaderboard.ts): shopping pages, two visitors in three. */}
-              {/* Phones: the TCGplayer strip at the top, in the first screen (owner, 2026-12-10; PhoneTcgAds.tsx PhoneTopAd). */}
-              <div className="page py-6"><PhoneTopAd allUrl={adSearch().tcgplayerUrl} /><Leaderboard tcgplayerUrl={adSearch().tcgplayerUrl} />{children}<SiteBanner {...adSearch()} /></div>
+              <div className="page py-6"><Leaderboard tcgplayerUrl={adSearch().tcgplayerUrl} />{children}<SiteBanner {...adSearch()} /></div>
             </PhoneTcgProvider>
             {/* The side rails (owner, 2026-12-06): two labelled TCGplayer tiles on each side of a wide window, from 1440px. */}
             <GutterAds ads={railTiles} search={adSearch()} sides="both" />

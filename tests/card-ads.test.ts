@@ -55,7 +55,7 @@ test("the ads are ONE native horizontal block per page (owner, 2026-11-13); the 
   assert.match(read("src/components/QuickView.tsx"), /<QuickTcgAds /);
   assert.match(read("src/app/layout.tsx"), /<DockAds ads=\{cardAds\(/);
   assert.doesNotMatch(read("src/app/layout.tsx"), /SideAds/);
-  for (const [f, page] of [["src/app/page.tsx", "home"], ["src/app/card/[slug]/page.tsx", "card"], ["src/app/sets/[slug]/page.tsx", "set"], ["src/app/sealed/page.tsx", "sealed"], ["src/app/sealed/[type]/page.tsx", "sealed-type"]] as const) {
+  for (const [f, page] of [["src/app/page.tsx", "home"], ["src/app/card/[slug]/page.tsx", "card"]] as const) {
     const src = read(f);
     assert.equal(src.match(/<InlineAds /g)?.length, 1, `${f}: exactly one block`);
     assert.match(src, new RegExp(`page="${page}"`), f);

@@ -1,3 +1,4 @@
+import { TitleAds } from "@/components/TitleAds";
 import type { Metadata } from "next";
 import { SITE } from "@/site.config";
 import { canon } from "@/lib/site";
@@ -26,6 +27,7 @@ export default function Stores() {
     <div data-ff-root>
       <noscript><style>{`.ff-x{display:flex!important}.ff-box,[data-ff-more]{display:none!important}`}</style></noscript>
       <h1 className="page-h1">{SITE.gameShort} stores we compare</h1>
+      <TitleAds />
       <div className="prose-site mt-3 max-w-3xl">
         <p>{SITE.stores.length.toLocaleString()} stores in {markets.length} countries, plus TCGplayer and eBay (US, UK, Canada and Australia). Know a store we should compare? <a href="#suggest">Suggest it below</a>. Run one? <a href="/list-your-store">List your store</a>, free. Every store is checked before it is listed and every week after: <a href="/how-we-pick-stores">how we pick stores</a>.</p>
       </div>

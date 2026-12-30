@@ -1,3 +1,4 @@
+import { TitleAds } from "@/components/TitleAds";
 import { MoreRow } from "@/components/MoreRow";
 import { abs } from "@/lib/site";
 import { JsonLd } from "@/components/JsonLd";
@@ -7,7 +8,6 @@ import { notFound } from "next/navigation";
 import { SITE } from "@/site.config";
 import { canon } from "@/lib/site";
 import { robotsFor } from "@/lib/robots-meta";
-import { InlineAds } from "@/components/InlineAds";
 import { adSearch, cardAds } from "@/lib/card-ads";
 import { sealedHubs, sealedHubListing } from "@/lib/hubs";
 import { setById } from "@/lib/data";
@@ -63,6 +63,7 @@ export default function SealedHub({ params }: { params: { type: string } }) {
         <h1 className="page-h1">{SITE.gameShort} {h.label.toLowerCase()}</h1>
         <AnswerLine lines={typeLine(items)} className="mt-3 max-w-3xl text-muted" />
         <p className="mt-2 text-sm text-muted">{h.items.length.toLocaleString()} products, most popular first. Filter by stock or sort by price. <Link className="link" href="/methodology">How it works</Link></p>
+        <TitleAds />
       </div>
       {types.length > 1 && (
         <nav aria-label="Product types" className="type-tabs">
@@ -86,7 +87,6 @@ export default function SealedHub({ params }: { params: { type: string } }) {
       )}
       <ReturnCard />
       <FilterGrid items={items} games noun={h.label.toLowerCase()} />
-      <InlineAds ads={cardAds({ kind: "sealed", limit: 10 })} search={adSearch()} page="sealed-type" />
     </div>
   );
 }
