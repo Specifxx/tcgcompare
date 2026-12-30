@@ -7036,7 +7036,7 @@
   {
    "d": "2026-12-30",
    "all": {
-    "n": 3396,
+    "n": 3400,
     "median": 4999,
     "level": 100
    },
@@ -7077,8 +7077,8 @@
      "level": 100
     },
     "dragon-ball-super-fusion-world": {
-     "n": 23,
-     "median": 17999,
+     "n": 22,
+     "median": 18300,
      "level": 100
     },
     "dragon-ball-super-masters": {
@@ -7122,7 +7122,7 @@
      "level": 100
     },
     "magic-the-gathering": {
-     "n": 1176,
+     "n": 1177,
      "median": 6500,
      "level": 100
     },
@@ -7137,8 +7137,8 @@
      "level": 100
     },
     "pokemon": {
-     "n": 684,
-     "median": 5335,
+     "n": 688,
+     "median": 5435,
      "level": 100
     },
     "pokemon-japan": {
