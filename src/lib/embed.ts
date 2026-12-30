@@ -45,14 +45,14 @@ export function badgeHtml(b: Badge): string {
 <body><a class="c" href="${esc(b.href)}" target="_blank" rel="noopener">${img}<div class="b"><div class="n" title="${esc(b.name)}">${esc(b.name)}</div><div class="m">${esc(b.meta)}</div><div class="p">${b.price ? esc(b.price) : "—"}</div><div class="s">${esc(b.sub)}</div></div><div class="t">Compare&nbsp;→</div></a><div class="f">Live prices by ${esc(b.site)}</div></body></html>`;
 }
 
-/** The snippet a site owner copies: the iframe, then one plain text link (the part search engines credit). */
+/** The snippet a site owner copies: the iframe, then one plain credit line: our name only, nofollow, as Google asks of a widget's link. */
 export function embedSnippet(siteUrl: string, siteName: string, slug: string, name: string, title: string): string {
-  return `<iframe src="${siteUrl}/embed/card/${slug}" width="100%" height="130" style="border:0" loading="lazy" title="${title}"></iframe>\n<p style="font-size:12px;margin:2px 0 0"><a href="${siteUrl}/card/${slug}">${name} price on ${siteName}</a></p>`;
+  return `<iframe src="${siteUrl}/embed/card/${slug}" width="100%" height="130" style="border:0" loading="lazy" title="${title}"></iframe>\n<p style="font-size:12px;margin:2px 0 0">Price from <a href="${siteUrl}/card/${slug}" rel="nofollow">${siteName}</a></p>`;
 }
 
 /** Plain-HTML store badge: no iframe, so the link sits on the store's own page. */
 export function storeBadge(siteUrl: string, siteName: string, game: string): string {
-  return `<a href="${siteUrl}/stores" style="display:inline-block;padding:6px 10px;border:1px solid #d6dae1;border-radius:8px;font:600 12px system-ui,sans-serif;color:#0f172a;text-decoration:none;background:#fff">${game} prices compared on ${siteName}</a>`;
+  return `<a href="${siteUrl}/stores" rel="nofollow" style="display:inline-block;padding:6px 10px;border:1px solid #d6dae1;border-radius:8px;font:600 12px system-ui,sans-serif;color:#0f172a;text-decoration:none;background:#fff">Prices compared on ${siteName}</a>`;
 }
 
 /** The daily game's widget (2026-11-03): today's first pair, face up, prices hidden, one link to play. No script. */
@@ -71,7 +71,7 @@ export function dailyHtml(d: { site: string; game: string; n: number; a: { name:
 
 /** The snippet for the daily widget: the iframe, then one plain text link. */
 export function dailySnippet(siteUrl: string, siteName: string, game: string): string {
-  return `<iframe src="${siteUrl}/embed/daily" width="100%" height="270" style="border:0" loading="lazy" title="${game} Price Duel"></iframe>\n<p style="font-size:12px;margin:2px 0 0"><a href="${siteUrl}/daily">Daily ${game} card price game on ${siteName}</a></p>`;
+  return `<iframe src="${siteUrl}/embed/daily" width="100%" height="270" style="border:0" loading="lazy" title="${game} Price Duel"></iframe>\n<p style="font-size:12px;margin:2px 0 0">Daily game by <a href="${siteUrl}/daily" rel="nofollow">${siteName}</a></p>`;
 }
 
 /** Seconds until the next midnight UTC, when the puzzle changes (at least five minutes). */
