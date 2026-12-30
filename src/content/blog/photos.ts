@@ -32,6 +32,7 @@ export const BLOG_PHOTOS: Record<string, number[]> = {
   "which-weiss-schwarz-product-to-buy": [551654, 551655],
   "which-digimon-card-game-product-to-buy": [711381, 730029, 671788],
   "which-union-arena-product-to-buy": [714370, 696143, 704492],
+  "immortal-phoenix-card-list": [736403, 736402],
   "immortal-phoenix-pre-order-price": [736402, 736403],
   "glorious-victors-booster-box-price": [713238, 713237],
   "rarity-collection-5-booster-box-price": [668522, 694075, 668523],

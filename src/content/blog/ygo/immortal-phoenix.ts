@@ -9,6 +9,7 @@ export const post: Post = {
   title: "Immortal Phoenix Pre-Order: Booster Box Price and Where to Buy",
   description: "Yu-Gi-Oh! Immortal Phoenix is out 29 January 2027. What the booster box and packs cost to pre-order today, the cheapest store, and whether to wait.",
   date: "2026-12-17",
+  updated: "2026-12-30",
   keywords: ["immortal phoenix pre order", "immortal phoenix booster box", "immortal phoenix booster box price", "immortal phoenix release date", "immortal phoenix yugioh", "imph booster box"],
   image: { src: "/blog/immortal-phoenix-pre-order-price.jpg", alt: "Immortal Phoenix booster box pre-order price: cheapest store against TCGplayer's market price, 17 December 2026" },
   html: `
@@ -25,7 +26,7 @@ export const post: Post = {
 <ul>
 <li><strong>A 100-card set</strong> at a suggested US$4.49 a pack, sold in 24-pack booster boxes.</li>
 <li><strong>10 Secret Rares, 14 Ultra Rares, 26 Super Rares and 50 Commons,</strong> plus Starlight Rare and extended-art versions of some cards.</li>
-<li><strong>New support</strong> for the Sun God monsters built around Marik's cards, Salamangreat, Winter Raven, the "Sinful Spoils" cards and new Celestigard Xyz monsters.</li>
+<li><strong>New support</strong> for the Sun God monsters built around Marik's cards, Salamangreat, Winter Raven, the "Sinful Spoils" cards and new Celestigard Xyz monsters. Every card named so far is on the <a href="/blog/immortal-phoenix-card-list">Immortal Phoenix card list</a>.</li>
 </ul>
 <p>Source: <a href="https://www.yugioh-card.com/en/products/imph/" rel="nofollow">Konami's Immortal Phoenix product page</a>. Konami notes set contents can change before release.</p>
 

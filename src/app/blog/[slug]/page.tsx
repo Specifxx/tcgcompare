@@ -13,6 +13,8 @@ import { JsonLd } from "@/components/JsonLd";
 import { AdSlot } from "@/components/AdSlot";
 import { abs } from "@/lib/site";
 import { renderPost } from "@/lib/post-render";
+import { launchGallery } from "@/lib/launch-data";
+import { PostBody } from "@/components/blog/PostBody";
 import { ShareButton } from "@/components/ShareButton";
 
 export const revalidate = 86400;
@@ -32,8 +34,9 @@ export function generateMetadata({ params }: { params: { slug: string } }): Meta
 export default function PostPage({ params }: { params: { slug: string } }) {
   const p = postBySlug(params.slug);
   if (!p) notFound();
+  const galleryOut = !!p.gallery && !!launchGallery(p.gallery, "blog");
   return (
-    <article className="mx-auto max-w-3xl">
+    <article className={galleryOut ? "[&>*:not(.launch-wide)]:max-w-3xl" : "mx-auto max-w-3xl"}>
       <JsonLd data={{ "@context": "https://schema.org", "@type": "Article", headline: p.title, description: p.description, datePublished: p.date, dateModified: p.updated ?? p.date, image: blogOgPhoto(p.slug) ?? abs(p.image?.src ?? "/opengraph-image.jpg"), author: { "@type": "Organization", name: SITE.name, url: abs("/about") }, publisher: { "@type": "Organization", name: SITE.name, url: abs("/"), logo: { "@type": "ImageObject", url: abs(LOGO_SRC) } }, mainEntityOfPage: abs(`/blog/${p.slug}`) }} />
       {p.faq && <JsonLd data={{ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: p.faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: renderPost(f.a) } })) }} />}
       <Breadcrumbs items={[{ name: "Guides", href: "/blog" }, { name: p.title }]} />
@@ -53,7 +56,7 @@ export default function PostPage({ params }: { params: { slug: string } }) {
         <BlogThumb slug={p.slug} image={p.image ?? { src: "", alt: p.title }} className="guide-photo mt-6 w-full object-cover" />
       )}
       {/* A box that scrolls sideways would hold the story blocks' scroll animations still, so a post with them clips instead. */}
-      <div className={`prose-site mt-6 ${p.html.includes('class="st ') ? "overflow-x-clip" : "overflow-x-auto"}`} dangerouslySetInnerHTML={{ __html: renderPost(p.html) }} />
+      <PostBody post={p} className={`prose-site mt-6 ${p.html.includes('class="st ') ? "overflow-x-clip" : "overflow-x-auto"}`} />
       <AdSlot slot={process.env.NEXT_PUBLIC_ADSENSE_SLOT_ARTICLE} className="my-6" />
       {p.faq && (
         <section className="mt-8">

@@ -281,6 +281,12 @@ jobs:
         if: ${{ !cancelled() }}
         continue-on-error: true
         run: npx tsx scripts/gold.ts
+      # The card gallery of the set about to come out (lib/launches.ts, 2026-12-30): TCGplayer's list, from TCGCSV's daily copy. Never fatal: a
+      # failed read keeps yesterday's file.
+      - name: Launch card gallery
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        run: npx tsx scripts/launch-cards.ts
       # The Japanese, Korean and Chinese pages' shop prices (src/lib/asia, 2026-12-29) -> data/public/asia.json. At most one read every ten
       # hours, about 25 requests. Never fatal: a run that fails keeps the last rows, each for 72 hours after its shop was last read.
       - name: Asia prices

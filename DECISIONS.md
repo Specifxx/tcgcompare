@@ -4970,3 +4970,15 @@ Bill: "we need a better loyalty system [...] there should be like a progress bar
   account link says today's check-in is waiting.
 - Points are never given for pressing an eBay, Amazon or TCGplayer link: Amazon's programme bans it and eBay has not approved it.
 - `tests/day-bar.test.ts`.
+
+## 2026-12-30: The card gallery of the next set
+
+The owner asked for galleries of every card shown before the launches from 29 January, for each game and in Google. One page per set, a guide, never a
+page per card.
+
+- `gallery: "<slug>"` on a post draws the set's gallery (`lib/launches.ts`, `components/launch-gallery/`, the same files on the sister sites) where its
+  html says `<!--launch-gallery-->`. `scripts/launch-cards.ts` reads the cards daily from TCGCSV's copy of TCGplayer's list into `data/launch/`.
+- Under six cards with a picture there is no gallery and the post is its list of names, so a page is never an empty promise.
+- Pictures are TCGplayer's own, hotlinked. Never another site's scans, a stolen file or invented art.
+- TCG Prices is the Yu-Gi-Oh! site Google shows, so Immortal Phoenix's page is here and not on YGO Compare.
+- `tests/launch-cards.test.ts`.
