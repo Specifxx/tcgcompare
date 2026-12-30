@@ -37,9 +37,9 @@ h1 { letter-spacing: -0.03em; }
 .menu-group > summary::-webkit-details-marker { display: none; }
 .menu-group > summary > svg { color: rgb(var(--muted)); transition: rotate 0.18s ease; }
 .menu-group[open] > summary > svg { rotate: 180deg; }
-.pl-mlist:has(+ .menu-group) { border-bottom: 1px solid rgb(var(--line)); }
-.pl-mlist:has(+ .menu-group) > summary { min-height: 3.25rem; padding-inline: 0.5rem; font-size: 1.125rem; font-weight: 600; letter-spacing: -0.015em; }
-.pl-mlist:has(+ .menu-group) > summary > svg { width: 20px; height: 20px; }
+.pl-mrow:has(+ .menu-group) { border-bottom: 1px solid rgb(var(--line)); }
+.pl-mrow:has(+ .menu-group) summary, .pl-mrow:has(+ .menu-group) > .pl-mrow-go { min-height: 3.25rem; padding-inline: 0.5rem; font-size: 1.125rem; font-weight: 600; letter-spacing: -0.015em; }
+.pl-mrow:has(+ .menu-group) summary > svg { width: 20px; height: 20px; }
 main nav[aria-label="Breadcrumb"] { font-size: 0.8125rem; }
 
 /* The heads of every page and section: two sizes for the whole site. */
