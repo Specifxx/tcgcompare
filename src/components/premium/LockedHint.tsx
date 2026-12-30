@@ -8,7 +8,7 @@ export function LockedHint({ feature, signedIn, onClose }: { feature: LockedFeat
   return (
     <div role="status" className="lc-lock-hint">
       <span><strong>{LOCKED_FEATURES[feature]}</strong> {feature === "saved_views" ? "keep your favourite filters one tap away." : "show only products priced well under TCGplayer's market."} A Premium feature · {PREMIUM_PRICE_LINE}.</span>
-      <Link href={upgradeHref(feature, signedIn)} className="btn-primary min-h-10 px-4" prefetch={false}>{signedIn ? "See Premium" : "Sign in or get Premium"}</Link>
+      <Link href={upgradeHref(feature)} className="btn-primary min-h-10 px-4" prefetch={false}>{signedIn ? "See Premium" : "Try it free for 7 days"}</Link>
       <button type="button" className="lc-clear" onClick={onClose}>Not now</button>
     </div>
   );

@@ -3,6 +3,7 @@
 import Link from "@/components/Link";
 import { useEffect, useState, type ReactNode } from "react";
 import { loadWatches, PREMIUM_SIGN_IN, readStored, writeStored, type Watch } from "@/lib/premium-member";
+import { AlertsIntro } from "@/components/plans/PremiumLine";
 
 const SYMBOL: Record<string, string> = { US: "US$", CA: "CA$", AU: "A$", NZ: "NZ$", SG: "S$", UK: "£", EU: "€" };
 const money = (c: number, region: string) => `${SYMBOL[region] ?? ""}${(c / 100).toFixed(2)}`;
@@ -27,14 +28,8 @@ export function WatchesView({ whenEmpty }: { whenEmpty?: ReactNode } = {}) {
   }, []);
 
   if (state.s === "loading") return <p className="text-muted" aria-live="polite">Loading your watches…</p>;
-  if (state.s === "out") {
-    return (
-      <p>
-        Sign in to see your watches. <a className="underline" href={PREMIUM_SIGN_IN}>Sign in</a> or <Link className="underline" href="/premium">see Premium</Link>.
-      </p>
-    );
-  }
-  if (state.s === "error") return <p>Couldn&rsquo;t load your watches. Try again in a minute.</p>;
+  if (state.s === "out") return <AlertsIntro signInHref={PREMIUM_SIGN_IN} />;
+  if (state.s === "error") return <p>Couldn&rsquo;t load your alerts. Try again in a minute.</p>;
   const { watches, premium } = state;
   return (
     <div>
