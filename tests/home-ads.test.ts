@@ -27,10 +27,14 @@ test("an eBay price only from a listing read under 26 hours ago on the visitor's
   assert.match(src("components/home/HomeAds.tsx"), /t\.live \? money\(t\.cents, t\.currency\) : null/);
 });
 
-test("the hero shows a box most people would buy, not a pack or a four-figure case", () => {
+test("the hero shows the first case at each shop, never a pack or a case over the ceiling (owner, 2026-12-31: cases first)", () => {
   const p = pool(1);
-  p.tcg = [tile(1, 500), tile(2, 200000), ...p.tcg.slice(2)];
-  assert.equal(pickHomeAds(p, "US", NOW).hero.tcg?.id, 3);
+  const kase = (id: number, cents: number): HomeAdTile => ({ ...tile(id, cents), name: `Set ${id} Booster Box Case` });
+  p.tcg = [tile(1, 500), kase(2, 500000), kase(3, 90000), kase(4, 80000), tile(5, 9000)];
+  p.ebay.US = [tile(1, 500), kase(3, 95000), kase(4, 85000), tile(5, 9500)];
+  const ads = pickHomeAds(p, "US", NOW);
+  assert.equal(ads.hero.ebay?.id, 3);
+  assert.equal(ads.hero.tcg?.id, 4, "TCGplayer's is another case, never eBay's again");
 });
 
 test("today's data fills the ads, all in US$ on TCGplayer", () => {

@@ -14,6 +14,7 @@ import { money } from "@/lib/format";
 import { ebayHome } from "@/lib/home-ads";
 import { leaderboardOn, leaderboardQuery, leaderboardTiles, type LbSource } from "@/lib/leaderboard";
 import { xpArm, xpSeen } from "@/lib/xp";
+import { CaseTag } from "./CaseTag";
 import { useMarket } from "./ClientPrefs";
 
 type Shop = "tcg" | "ebay";
@@ -82,6 +83,7 @@ function Bar({ path, tcgplayerUrl }: { path: string; tcgplayerUrl: string }) {
             <a href={t.href} target="_blank" rel={REL} className="lb-tile" aria-label={`${t.name}${t.price ? `, ${t.price}` : ""}, on ${NAME[shop]}`}>
               <span className="had-plate">
                 <img src={t.image.replace(/_200w\.jpg$/, "_400w.jpg")} alt={t.name} width={72} height={72} decoding="async" />
+                <CaseTag name={t.name} />
               </span>
               <span className="lb-words">
                 <span className="lb-on">

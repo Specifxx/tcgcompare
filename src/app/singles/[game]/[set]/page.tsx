@@ -1,4 +1,6 @@
 import { TitleAds } from "@/components/TitleAds";
+import { lineByCategory } from "@/lib/lines";
+import { pageAds } from "@/lib/card-ads";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "@/components/Link";
@@ -69,7 +71,7 @@ export default function SinglesSet({ params, searchParams }: { params: { game: s
           tail={set.released ? `Released ${shortDate(set.released)}.` : undefined}
           className="max-w-3xl"
         />
-        <TitleAds />
+        <TitleAds {...pageAds({ line: lineByCategory(g.category)?.id, setId: set.groupId })} />
       </div>
       {sealed.length > 0 && (
         <SealedQuickBuy

@@ -1,9 +1,10 @@
 import { TitleAds } from "@/components/TitleAds";
+import { guideLine, pageAds } from "@/lib/card-ads";
 import { LOGO_SRC } from "@/lib/logo-src";
 import type { Metadata } from "next";
 import { shortDate } from "@/lib/format";
 import { BlogThumb } from "@/components/BlogThumb";
-import { blogOgPhoto, blogPhotoUrls } from "@/content/blog/photos";
+import { BLOG_PHOTOS, blogOgPhoto, blogPhotoUrls } from "@/content/blog/photos";
 import Link from "@/components/Link";
 import { notFound } from "next/navigation";
 import { SITE } from "@/site.config";
@@ -51,7 +52,7 @@ export default function PostPage({ params }: { params: { slug: string } }) {
       </p>
       <h1 className="page-h1 mt-2">{p.title}</h1>
       <p className="mt-3 text-lg text-muted">{p.description}</p>
-      <TitleAds />
+      <TitleAds {...pageAds({ line: guideLine(BLOG_PHOTOS[p.slug] ?? []) })} />
       <ShareButton path={`/blog/${p.slug}`} name={p.title} medium="guide" text={`${p.title}, on ${SITE.name}`} className="mt-3" />
       {(p.image || blogPhotoUrls(p.slug).length > 0) && (
         // The post's real product photos (hotlinked), else its drawn cover in public/blog: no optimiser, no function.

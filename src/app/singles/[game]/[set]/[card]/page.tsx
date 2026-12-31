@@ -7,6 +7,9 @@ import Link from "@/components/Link";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { JsonLd } from "@/components/JsonLd";
 import { QuickEbayAds, QuickTcgAds } from "@/components/CardAds";
+import { PageRailAds } from "@/components/PhoneTcgAds";
+import { pageAds } from "@/lib/card-ads";
+import { lineByCategory } from "@/lib/lines";
 import { singleQuick } from "@/lib/singles/quick";
 import { PriceTable } from "@/components/PriceTable";
 import { PriceHistory } from "@/components/PriceHistory";
@@ -303,6 +306,7 @@ export default async function SinglesCard({ params }: { params: { game: string; 
         {c.n} is {c.no ? `card #${c.no} in ` : "a card from "}the {g.name} set {set.name}
         {c.r ? `, rarity ${c.r}` : ""}. {value != null ? `Its TCGplayer market price is ${usd(value)}${day ? ` as of ${shortDate(day)}` : ""}: what copies have recently sold for on TCGplayer, in US dollars.` : "It has no recent sales on TCGplayer."} We may earn a commission when you buy through eBay or TCGplayer; it never changes a price shown here.
       </p>
+      <PageRailAds {...pageAds({ line: lineByCategory(g.category)?.id, setId: set.groupId })} />
     </article>
   );
 }

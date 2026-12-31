@@ -1,4 +1,5 @@
 import { TitleAds } from "@/components/TitleAds";
+import { pageAds } from "@/lib/card-ads";
 import type { Metadata } from "next";
 import Link from "@/components/Link";
 import { notFound, permanentRedirect } from "next/navigation";
@@ -116,7 +117,7 @@ export default function PreorderRelease({ params }: { params: { slug: string } }
           {sealed.length > 0 ? " · " : null}
           <Link className="link" href={`/sets/${s.slug}`}>{s.name} card list →</Link>
         </p>
-        <TitleAds />
+        <TitleAds {...pageAds({ setId: s.id })} />
         {copy && copy.facts.length > 0 && (
           <dl className="mt-5 grid max-w-3xl grid-cols-2 gap-3 md:grid-cols-4">
             {copy.facts.map((f) => (

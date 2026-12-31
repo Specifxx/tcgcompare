@@ -17,7 +17,9 @@ import { goHref } from "@/lib/affiliate";
 import { tcgAdPrice, TCG_USD_NOTE } from "@/lib/ad-price";
 import { dealPairs } from "@/lib/ebay-turn";
 import { useRailTop } from "@/lib/use-rail-top";
+import { CaseTag } from "./CaseTag";
 import { ebayTurnLink } from "./ebay-turn-link";
+import { usePageRailTiles } from "./PhoneTcgAds";
 import { useMarket } from "./ClientPrefs";
 
 /** The narrowest window with room for a rail either side of the page's 1272px content (about 136px each). */
@@ -50,12 +52,14 @@ function GutterAdsOn({ ads, sides = "both" }: { ads: CardAds; sides?: "both" | "
     mq.addEventListener("change", update);
     return () => mq.removeEventListener("change", update);
   }, []);
+  // A page about one game or set shows that game's cases and boxes (owner, 2026-12-31); every other page the site's line-up.
+  const mine = usePageRailTiles();
   const top = useRailTop(wide, usePathname() || "/");
   if (!wide || top === null) return null;
 
   // The products are dealt between the two, so none shows twice: eBay takes the left rail, TCGplayer the right.
   const now = Date.now();
-  const { left, right } = splitSides(dealPairs(ads.tcgplayer.filter((t) => t.image).slice(0, GUTTER_TILES), market, now));
+  const { left, right } = splitSides(dealPairs((mine ?? ads.tcgplayer).filter((t) => t.image).slice(0, GUTTER_TILES), market, now));
   const ebay = left.map((t): RailTile => ({ id: t.id, image: t.image!, name: t.name, ...ebayTurnLink(t, market, now, "gutter-ebay") }));
   const tcg = right.map((t): RailTile => ({ id: t.id, image: t.image!, name: t.name, price: tcgAdPrice(t.cents, market), href: goHref({ url: t.url, source: "tcgplayer", market: "US" }, t.id, "gutter-tcg") }));
   const note = market === "US" ? undefined : TCG_USD_NOTE;
@@ -96,6 +100,7 @@ function Rail({ side, shop, tiles, note, top }: { side: "left" | "right"; shop: 
               <span className="relative block aspect-[3/4] w-full overflow-hidden rounded-md">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={t.image} alt={t.name} width={160} height={213} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-contain opacity-90 transition-opacity group-hover:opacity-100" />
+                <CaseTag name={t.name} />
               </span>
               <span className="mt-1 line-clamp-1 block text-[11px] leading-4 opacity-70">{t.name}</span>
               {t.price && <span className="block text-xs font-semibold tabular-nums opacity-80">{t.price}</span>}
