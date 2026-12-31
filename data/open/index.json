@@ -7196,7 +7196,7 @@
   {
    "d": "2026-12-31",
    "all": {
-    "n": 3483,
+    "n": 3481,
     "median": 4995,
     "level": 100
    },
@@ -7238,7 +7238,7 @@
     },
     "dragon-ball-super-fusion-world": {
      "n": 22,
-     "median": 18300,
+     "median": 18400,
      "level": 100
     },
     "dragon-ball-super-masters": {
@@ -7282,8 +7282,8 @@
      "level": 100
     },
     "magic-the-gathering": {
-     "n": 1259,
-     "median": 6199,
+     "n": 1260,
+     "median": 6209,
      "level": 100
     },
     "one-piece": {
@@ -7297,7 +7297,7 @@
      "level": 100
     },
     "pokemon": {
-     "n": 688,
+     "n": 686,
      "median": 5435,
      "level": 100
     },
@@ -7347,8 +7347,8 @@
      "level": 100
     },
     "yugioh": {
-     "n": 252,
-     "median": 1848,
+     "n": 251,
+     "median": 1895,
      "level": 100
     }
    }
