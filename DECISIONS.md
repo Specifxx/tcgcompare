@@ -5059,6 +5059,23 @@ entire day target ... Also improve tcgprices ads strategy pls with the popular g
 - No new ad spot, no eBay call, no price rule changed; eBay still goes first. The leaderboard test (lb1) runs on: both its shops got the same change on the same day.
 - Read on 14 January: paid clicks per 100 visits, and the share of them on cases (`buy_tier`), against 17-30 December. `tests/ad-lineup.test.ts`.
 
+## 2026-12-31 · A fast scroll speeds the home page's scroll animations up and skips none (owner)
+
+"if I scroll relatively or moderately fast then it skips a lot of the animations which sucks - it should just speed it up but not skip them".
+Measured: even a steady 500 pixels a second showed step 1 and then nothing until the scroll rested, because a passing scroll was kept from
+changing anything (2026-12-29) and then went straight to the last. That rule is gone.
+
+- `components/home/use-moving-stage.ts` (the same file on every site): the steps follow the scroll one after another, up or down, none left out.
+  When the scroll is quicker than they are, every animation on the stage runs quicker (its playback rate, at most 6 times, no step under 240 ms)
+  and is back at its calm pace once it has caught up. A tap still goes straight there; reduced motion is unchanged.
+- The stage stands still a little longer (56% of a screen for a step of the story, was 42; 44% for a board of moving prices where there is one,
+  was 38), so that a quick scroll has room for all of them.
+- The story's search results had been there before the search was typed (the CSS variable they wait for was out of their reach). They now arrive as
+  it is typed, and the typing is a fifth quicker.
+- Checked at 500 to 5,000 pixels a second, with thumb flicks on a slowed phone and with a wheel: every step shows up to about 1,500 a second and
+  on repeated flicks. A single sweep of three or more screens a second can carry the stage off the screen before its last step.
+  `tests/price-story.test.ts`.
+
 ## 2026-12-31 · A push for products of $600 and up (owner)
 
 "we need a big push for big ticket items worth $600+ like cases and try to get the buy_clicks there and users to purchase those items."
