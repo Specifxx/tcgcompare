@@ -15,6 +15,8 @@ test("the ranking rule: the popular set first, then case, box, bundle; a case wi
   ];
   assert.deepEqual(orderSealed(items, (x) => x, { limit: 4, min: 4 }).map((x) => x.n), ["Box", "Other box", "Pack"]);
   assert.equal(caseCount("Yu-Gi-Oh! Phantom Revenge Booster Box Case (12 Boxes)"), 12);
+  assert.equal(caseCount("Phantom Revenge 12-Box Case"), 12);
+  for (const n of ["Extra Booster: One Piece Heroines Edition Vol.2 - Booster Box Case", "TEKKEN 8 Booster Box Case", "Story Booster 02 Booster Box Case", "Kaiju No. 8 - Booster Box Case"]) assert.equal(caseCount(n), null, n);
   assert.equal(caseCount("Flesh and Blood Omens of the Third Age Booster Box Case"), null);
 });
 

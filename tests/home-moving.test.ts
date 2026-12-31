@@ -11,8 +11,8 @@ const boards = src("components/home/MovingBoards.tsx");
 const items = (n: number): MovingItem[] => Array.from({ length: n }, (_, i) => ({ slug: `box-${i + 1}`, name: `Box ${i + 1}`, set: "Set", image: null, cents: 10000, currency: "USD" }));
 const data = (n: number) => ({ gold: null, savings: items(n).map((i, k) => ({ ...i, pct: 10 + k })), vs: "market" as const, backs: items(n) });
 
-test("up to six boards in the owner's order in every market, each with real rows", () => {
-  const ids = ["movers", "vanishing-stock", "price-gaps", "savings", "price-drops", "back"];
+test("up to seven boards in the owner's order in every market, each with real rows", () => {
+  const ids = ["cases", "movers", "vanishing-stock", "price-gaps", "savings", "price-drops", "back"];
   for (const m of MARKETS) {
     const all = movingBoards({ ...data(6), gold: readGold(m) });
     assert.deepEqual(all.map((b) => b.id), ids.filter((id) => all.some((b) => b.id === id)), m);

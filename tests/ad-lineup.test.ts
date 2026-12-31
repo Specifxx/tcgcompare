@@ -7,7 +7,7 @@ import { SITE } from "../src/site.config";
 import { products, sets } from "../src/lib/data";
 
 // Owner, 2026-12-31: "Cases first as well. Big ticket items ... improve tcgprices ads strategy pls with the popular games and Gundam which sold a lot".
-const it = (line: string, set: string, name: string, pop = 0, cents = 50_000): AdItem => ({ line, set, name, pop, cents });
+const it = (line: string, set: string, name: string, pop = 0, cents = 90_000): AdItem => ({ line, set, name, pop, cents });
 const id = (x: AdItem) => x;
 
 test("a case is told from a box, a counter display and a pack by its name", () => {
@@ -19,11 +19,11 @@ test("a case is told from a box, a counter display and a pack by its name", () =
   assert.equal(adKind("Black Bolt Booster Pack"), null);
 });
 
-test("each game takes a turn, cases and boxes in pairs, and one hot set never fills the ads", () => {
+test("each game takes a turn, three cases to a box, and one hot set never fills the ads", () => {
   const all = ["a", "b", "c", "d"].flatMap((g) => [it(g, `${g}1`, "X Booster Box", 9), it(g, `${g}1`, "X Booster Box Case", 9), it(g, `${g}1`, "X Elite Trainer Box Case", 99), it(g, `${g}2`, "Y Booster Box Case", 1)]);
   const out = siteLineup(all, id, ["a", "b", "c", "d"], 8);
   assert.deepEqual(out.map((x) => x.line).join(""), "abcdabcd");
-  assert.deepEqual(out.map((x) => adKind(x.name)!.tier), ["case", "case", "box", "box", "box", "box", "case", "case"]);
+  assert.deepEqual(out.map((x) => adKind(x.name)!.tier), ["case", "case", "case", "box", "box", "box", "box", "case"]);
   assert.deepEqual(siteLineup(all, id, ["a"], 3).map((x) => x.set), ["a1", "a1", "a2"], "the next case comes from another set");
   assert.deepEqual(siteLineup(all, id, [], 8), []);
 });

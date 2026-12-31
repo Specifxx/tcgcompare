@@ -127,12 +127,13 @@ export function pinContext<T>(items: readonly T[], get: (t: T) => { set: string 
 /** How many boxes (or packs, displays…) the product's own title says the case holds, or null. Pure. */
 export function caseCount(title: string): number | null {
   const t = title.toLowerCase();
-  // Most specific first; a set code ("OP-13", "EB-02") is never a count.
+  // Most specific first; a set code ("OP-13", "EB-02") is never a count, nor a volume or a name's own number before "Booster Box Case"
+  // ("Vol.2 - Booster Box Case", "TEKKEN 8 Booster Box Case": 16 cases read "2 boxes, $1,075 a box" until 2026-12-31).
   const pats = [
     /\bcase\s+of\s+(\d{1,2})\b/,
     /\((\d{1,2})\s+(?:booster\s+)?(?:box(?:es)?|displays?|bundles?)\)/,
     /\bcase\s*\((\d{1,2})\s*(?:x|boxes|ct)?\)/,
-    /(?<![a-z0-9]-)(?<![a-z0-9])(\d{1,2})[\s-]*(?:booster\s+)?(?:box(?:es)?|displays?|bundles?)\s+(?:booster\s+)?case\b/,
+    /(?<![a-z0-9]-)(?<![a-z0-9])(\d{1,2})(?:\s+|-)?(?:box(?:es)?|displays?|bundles?)\s+(?:booster\s+)?case\b/,
     /(?<![a-z0-9]-)(?<![a-z0-9])(\d{1,2})[\s-]*(?:ct|count|pack)\s+(?:display\s+)?case\b/,
   ];
   for (const p of pats) {
