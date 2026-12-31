@@ -1,3 +1,5 @@
+import { OpenPacks } from "@/components/OpenPacks";
+import { hasVirtualPack } from "@/lib/virtual-pack";
 import { TitleAds } from "@/components/TitleAds";
 import { setRead } from "@/lib/buyer-read";
 import { historyThrough as _ht, priceOf as _po, refCents as _rc, releaseSetOf } from "@/lib/data";
@@ -159,6 +161,7 @@ export default function SetPage({ params }: { params: { slug: string } }) {
         <h2 className="sec-h2 mb-6">Every {s.name} sealed product</h2>
         <TileGrid items={sealed} />
       </section>
+      {hasVirtualPack(s.id) && <OpenPacks setId={s.id} setName={s.name} pages={Object.fromEntries(sealed.map((p) => [p.id, `/card/${p.slug}`]))} />}
       {!isPreorder(s) && <ChaseCards groupId={s.id} setName={s.name} page="set" />}
       {glance.length > 0 && (
         <section className="prose-site max-w-none text-sm">

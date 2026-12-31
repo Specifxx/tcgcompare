@@ -5092,3 +5092,16 @@ changing anything (2026-12-29) and then went straight to the last. That rule is 
 - On those rows TCGplayer's price and button lead and a cheaper shop in the same currency is named beside it (the 17 December rule for boxes and cases), so one press buys.
 - **A wrong number found on the way:** 16 cases ("... Vol.2 - Booster Box Case", "TEKKEN 8 Booster Box Case") said they held 2, 3 or 8 boxes and showed a price a box from
   it. A volume is no longer read as a count (`caseCount`, `sealed-rank.ts`, shared with the other card sites).
+
+## 2026-12-31 · Open virtual packs, with Edit values (owner)
+
+"I want to make a big push towards improving our pack opening simulators ... there should be like a little button where it says like edit values, like where
+you can edit like the odds and stuff ... make it feel like a real pack opening experience ... this is for all of our TCG websites."
+
+- A set page gets "Open virtual packs" where somebody has PUBLISHED that set's pull rates (`lib/virtual-pack.ts`: four Riftbound sets, seven Pokémon sets, The Hobbit and Hyperia City). Every other set has no opener: we never make up a rate.
+- The rates, whose they are, and the card prices are Rip the Box's (our own site): its static file is read on the server once a day per set (`/api/opener/<set id>`, held
+  by the CDN) and checked: rates that don't add up, or a rarity with no cards, and nothing is opened.
+- `components/rip/` is ONE kit, the same files on every site with a pack opener (first copy: `compare-empire/ripthebox`; change it there first). Edit values sets the
+  visitor's own odds, packs, price and smallest card worth counting, in their browser only; ours stay the defaults, one press away. The wrapper is our own drawing.
+- It loads only when it comes near the screen, below every product: no new page, nothing in the sitemap, no single-card page. A pulled card links to TCGplayer, tagged.
+- `tests/virtual-pack.test.ts`, `tests/rip-kit.test.ts`.
