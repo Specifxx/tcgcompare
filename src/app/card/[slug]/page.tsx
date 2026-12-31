@@ -41,7 +41,8 @@ import { ChaseCards } from "@/components/ChaseCards";
 import { JsonLd } from "@/components/JsonLd";
 import { AdSlot } from "@/components/AdSlot";
 import { InlineAds } from "@/components/InlineAds";
-import { quickAds, adSearch, cardAds } from "@/lib/card-ads";
+import { PageRailAds } from "@/components/PhoneTcgAds";
+import { quickAds, adSearch, cardAds, pageAds } from "@/lib/card-ads";
 import { amazonSearchUrls, goHref } from "@/lib/affiliate";
 import { TcgplayerCyberBanner } from "@/components/TcgplayerCyberBanner";
 import { cyberBannerState } from "@/lib/tcgplayer-cyber";
@@ -215,6 +216,7 @@ export default function CardPage({ params }: { params: { slug: string } }) {
       {/* The product page's own frame (styles/shop.css `.pp`; DECISIONS.md, 2026-12-30), in the quick view's order. Left: the photo, the name
           and what to do with it, TCGplayer's listings, the alert, the facts. Right: eBay's listings, the price history, every price, then the
           read. On a phone the two columns are one list (`.pp-o*`). No best-price box (owner). */}
+      <PageRailAds {...pageAds({ setId: p.setId, skip: p.id })} />
       <div className="pp" data-item-page="">
         <div className="pp-side">
           {/* A div, not a header element: programs that turn a page into text for an assistant often drop a page's headers whole. */}

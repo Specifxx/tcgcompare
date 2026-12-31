@@ -11,7 +11,7 @@
 //   • Not a pop-up, not fixed, never over the page, no prompt. The server sends an empty box of the block's height, hidden from
 //     GUTTER_MIN up by CSS (no content: no SEO change), so nothing moves (CLS 0). TCGplayer only: no eBay, no Amazon.
 //   • Shown to everyone, Premium members included (2026-12-02); never in the app (.capacitor-native).
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { SITE } from "@/site.config";
 import type { AdTile } from "@/lib/card-ads";
 import { goHref } from "@/lib/affiliate";
@@ -28,10 +28,38 @@ export const PHONE_TCG_UNTIL = 1600;
 export const PHONE_TCG_H = 264;
 
 const Ctx = createContext<AdTile[]>([]);
+/** What the page itself is about (its game or set), told by PageRailAds or TitleAds and read by the side rails, which the layout draws. */
+const PageCtx = createContext<{ tiles: AdTile[] | null; set: (t: AdTile[] | null) => void }>({ tiles: null, set: () => {} });
 
 /** The layout passes the rails' sealed tiles once; the InlineAds mounts read them. */
 export function PhoneTcgProvider({ tiles, children }: { tiles: AdTile[]; children: ReactNode }) {
-  return <Ctx.Provider value={tiles}>{children}</Ctx.Provider>;
+  const [page, set] = useState<AdTile[] | null>(null);
+  const value = useMemo(() => ({ tiles: page, set }), [page]);
+  return (
+    <Ctx.Provider value={tiles}>
+      <PageCtx.Provider value={value}>{children}</PageCtx.Provider>
+    </Ctx.Provider>
+  );
+}
+
+/** The rails' tiles on this page: the page's own game or set where it said so, else null. */
+export const usePageRailTiles = (): AdTile[] | null => useContext(PageCtx).tiles;
+/** Tells the rails what the page is about for as long as it is open. */
+export function useTellRails(own?: AdTile[], about?: AdAbout | null): void {
+  const { set } = useContext(PageCtx);
+  const popular = useContext(Ctx);
+  useEffect(() => {
+    if (!own?.length || !about) return;
+    set(aboutTiles(popular, own, about));
+    return () => set(null);
+    // The page's tiles never change while it is open.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [set]);
+}
+/** For a page with no strip under its title (a product page): the rails alone. Draws nothing. */
+export function PageRailAds({ own, about }: { own?: AdTile[]; about?: AdAbout | null }) {
+  useTellRails(own, about);
+  return null;
 }
 
 /** The rails' sealed tiles, for the strip under a page's title (TitleAds). */
@@ -44,16 +72,20 @@ export function phoneTcgTiles(tiles: AdTile[]): AdTile[] {
 }
 
 /** Whose page a mount is on (owner, 2026-12-27: "smarter ad placements"): that set's own products lead, the popular ones fill the row up, and
- *  the headline names the set once ABOUT_MIN of the tiles really are from it. `skip`: the product the page is already about. */
-export type AdAbout = { id: number; name: string; skip?: number };
+ *  the headline names the set when its first ABOUT_MIN tiles really are from it. `skip`: the product the page is already about. */
+/** Owner, 2026-12-31 ("the popular games and Gundam"): a game's pages show that game. `line` and `game` name it; no `id`: the page is the game's. */
+export type AdAbout = { id?: number; name: string; line?: string; game?: string; skip?: number };
 export const ABOUT_MIN = 3;
 export function aboutTiles(popular: AdTile[], own: AdTile[] = [], about?: AdAbout | null): AdTile[] {
   if (!about) return popular;
-  const lead = own.filter((t) => t.setId === about.id);
+  const lead = own.filter((t) => (about.id != null && t.setId === about.id) || (about.line && t.line === about.line));
   return [...lead, ...popular.filter((t) => !lead.some((x) => x.id === t.id))].filter((t) => t.id !== about.skip);
 }
 export function phoneTcgHeadline(tiles: AdTile[], about?: AdAbout | null): string {
-  return about && tiles.filter((t) => t.setId === about.id).length >= ABOUT_MIN ? about.name : "Popular sealed";
+  if (about?.id != null && tiles.length >= ABOUT_MIN && tiles.slice(0, ABOUT_MIN).every((t) => t.setId === about.id)) return about.name;
+  // Said only while every tile is that game's.
+  if (about?.line && about.game && tiles.length >= ABOUT_MIN && tiles.every((t) => t.line === about.line)) return `${about.game} cases and boxes`;
+  return tiles.some((t) => /\bcase\b/i.test(t.name)) ? "Sealed cases and boxes" : "Popular sealed";
 }
 
 /** Hidden only where another TCGplayer block really shows. The rails and the phone top strip went off on 21 Dec 2026 but this one still gave

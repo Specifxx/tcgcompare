@@ -30,7 +30,8 @@ const has = (t: string, words: readonly string[]) => words.some((w) => new RegEx
 export function sealedTier(typeOrName: string, opts: TierOptions = {}): SealedTier {
   const t = typeOrName.toLowerCase();
   if (/\bbulk runes\b|\binsert\b|\bsleeves?\b|\bplaymat\b|\bbinder\b|\bdeck box\b/.test(t)) return 3;
-  if (/\bcase\b/.test(t) && !/\bcarrying case\b|\bstorage case\b|\bdisplay case\b/.test(t)) return 0;
+  // A "Booster Display Case" is a sealed case (every Magic and Riftbound one is named so); until 31 Dec 2026 it was read as a storage case.
+  if (/\bcase\b/.test(t) && !/\b(?:carrying|storage|acrylic|magnetic|protective) (?:display )?case\b|\bcase (?:fresh|files?)\b|\bfresh from (?:the )?case\b/.test(t)) return 0;
   if (opts.boxAlso && has(t, opts.boxAlso)) return 1;
   if (/\bbooster box\b|\bdisplay\b|\bbooster display\b|\bhobby box\b/.test(t)) return 1;
   if (/\bbundle\b|\bbox set\b|\bcollection\b|\bkit\b|\belite trainer box\b|\betb\b|\bgift box\b|\bproving grounds\b|\bstarter set\b|\bcommander deck display\b|\bedition\b|\bchampion'?s box\b|\btin display\b/.test(t))

@@ -2,7 +2,7 @@
 // TCG Prices' tiles for "Suggested for you" (components/SuggestPanel.tsx; rules in lib/suggest-panel.ts, owner 2026-12-27 and 28: every
 // visitor who isn't Premium, TCGplayer and eBay taking turns).
 // The import's own sealed tiles (/api/takeover, CDN-held, no eBay call): the rest of the set of the product this visitor is on, or
-// opened last, then the most popular sealed; never the product whose page this is. TCGplayer: always in US$. eBay: the listing the
+// opened last, its game's cases and boxes, then the site's line-up (lib/ad-lineup.ts); never the product whose page this is. TCGplayer: always in US$. eBay: the listing the
 // import holds on the visitor's own eBay with its price, else a tagged eBay search with no price of ours. Every link goes through /go
 // (from=suggest-tcg | suggest-ebay), so BuyClickTracker, the EPN customid and the Impact subId all name the panel.
 import { usePathname } from "next/navigation";
@@ -18,14 +18,14 @@ import { NoPopupsForPremium } from "@/components/premium/NoPopupsForPremium";
 import { useMarket } from "./ClientPrefs";
 import { SuggestPanel, useSuggest, type SuggestItem } from "./SuggestPanel";
 
-interface Tile { key: string; from: "page" | "viewed" | "set" | "hot"; href: string; image: string; name: string; cents: number; currency: string }
+interface Tile { key: string; from: "page" | "viewed" | "set" | "game" | "hot"; href: string; image: string; name: string; cents: number; currency: string }
 
 const idOf = (key: string) => Number(/^[et](\d+)/.exec(key)?.[1] ?? 0);
 const idOfGo = (href: string) => new URLSearchParams(href.split("?")[1]).get("p") ?? href;
 const ebayHome = (m: Market): "US" | "UK" | "AU" | "CA" => (m === "UK" || m === "AU" || m === "CA" ? m : "US");
 
 async function load(path: string, seen: readonly string[], market: Market): Promise<{ items: SuggestItem[]; personal: boolean; lead?: string }> {
-  const q = new URLSearchParams({ m: market });
+  const q = new URLSearchParams({ m: market, g: "1" });
   // The page's own product or set, else the newest one opened here (the route takes whichever of the two the slug names).
   const last = slugsOf(path)[0] ?? seen[0];
   if (last) {

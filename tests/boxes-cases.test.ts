@@ -23,7 +23,7 @@ test("wiring: holdout in <head>, bx-only CSS, buy_tier beside buy_click, rails b
   assert.match(read("src/app/layout.tsx"), /<BxTracker \/>/);
   assert.match(read("src/app/globals.css"), /html:not\(\[data-bx="on"\]\) \.bx-only/);
   assert.match(read("src/components/BuyClickTracker.tsx"), /track\("buy_tier", \{ k: tier, placement \}\)/);
-  assert.match(read("src/lib/card-ads.ts"), /railMemo \?\?= orderSealed\(/);
+  assert.match(read("src/lib/card-ads.ts"), /railMemo \?\?= siteLineup\(/);
   assert.match(read("src/app/api/search/route.ts"), /\.\.\.\(lead\.length \? \{ lead \} : \{\}\)/);
   assert.match(read("src/components/SearchBox.tsx"), /bxArmNow\(\) === "on"/);
 });

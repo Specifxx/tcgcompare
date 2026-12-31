@@ -98,7 +98,7 @@ export const viewport: Viewport = { themeColor: "#0f1013", colorScheme: "dark li
 const ADSENSE = process.env.NEXT_PUBLIC_ADSENSE_CLIENT_ID;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
-  // The side rails' sealed tiles, most popular first: the rails and the phone TCGplayer strip (PhoneTcgAds) read the same list.
+  // The side rails' and the title strip's sealed tiles: a case, then a box, from each popular game (lib/ad-lineup.ts).
   const railTiles = sealedRailAds(14);
   return (
     // The boot scripts stamp data-theme and data-season on this element before React hydrates; React must not report that.
@@ -149,9 +149,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <PhoneTcgProvider tiles={railTiles.tcgplayer}>
               {/* The leaderboard test lb1 (owner, 2026-12-29; lib/leaderboard.ts): shopping pages, two visitors in three. */}
               <div className="page py-6"><Leaderboard tcgplayerUrl={adSearch().tcgplayerUrl} />{children}<SiteBanner {...adSearch()} /></div>
+              {/* The side rails: eBay left, TCGplayer right, from 1600px. Inside the provider, so a game's page can fill them with its own. */}
+              <GutterAds ads={railTiles} search={adSearch()} sides="both" />
             </PhoneTcgProvider>
-            {/* The side rails (owner, 2026-12-06): two labelled TCGplayer tiles on each side of a wide window, from 1440px. */}
-            <GutterAds ads={railTiles} search={adSearch()} sides="both" />
           </main>
           {/* Advertisers' box (owner, 2026-12-07): approved company ads, drawn in the browser; nothing while there are none. */}
           <SiteSponsorAds />

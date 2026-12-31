@@ -5041,3 +5041,20 @@ Every feature was told twice before the plans, and the plans started more than s
 Google counts a keyword-rich, followed link handed out inside a widget as link spam, and every snippet we gave away had one ("X price on
 TCG Prices"). The line under each widget now names only TCG Prices, with `rel="nofollow"`, and so does the store badge. It still brings readers; it no
 longer asks search engines for anything. Links worth having come from pages people quote, not from widgets.
+
+## 2026-12-31 · The ads lead with cases, and with six games instead of one (owner)
+
+"More booster boxes and cases need buy click links pls. We need to advertise those. Cases first as well. Big ticket items. One case purchase can reach out
+entire day target ... Also improve tcgprices ads strategy pls with the popular games and Gundam which sold a lot"
+
+- **What was wrong:** the side rails and the strip under the title drew one list for the whole site, and its first 29 tiles were three Pokémon sets, on Gundam,
+  One Piece and Magic pages too. The home page's ads held no case at all and no Gundam, while the site's best order was a Gundam case.
+- **Site-wide spots** (home ads, rails, strip, leaderboard, "Suggested for you") now take turns between the games in `SITE.adGames`, a case and a box from
+  each (`lib/ad-lineup.ts`). Both of the hero's ads are cases, a different one at each shop.
+- **A page about one game or one set** (game, type, pre-order, set, singles, guide and product pages) shows that game only: the set's own cases and boxes, then the
+  game's. Packs come last.
+- **Every game's page has the "booster box cases" block** Gundam's had, with links to buy. The price a box shows only where the count is known.
+- A case over US$4,000 waits behind the others. A small "Case" tag sits on the photo where names are cut short.
+- `sealed-rank.ts` read "Booster Display Case" (every Magic and Riftbound case) as a storage case; fixed in the same words on every card site.
+- No new ad spot, no eBay call, no price rule changed; eBay still goes first. The leaderboard test (lb1) runs on: both its shops got the same change on the same day.
+- Read on 14 January: paid clicks per 100 visits, and the share of them on cases (`buy_tier`), against 17-30 December. `tests/ad-lineup.test.ts`.

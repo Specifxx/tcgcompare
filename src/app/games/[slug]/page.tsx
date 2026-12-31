@@ -7,7 +7,7 @@ import { SetWall } from "@/components/list/SetWall";
 import { FoldFinder } from "@/components/FoldFinder";
 import { packLine, packPhoto } from "@/lib/pack";
 import { AdBanners } from "@/components/AdBanners";
-import { adSearch } from "@/lib/card-ads";
+import { adSearch, pageAds } from "@/lib/card-ads";
 import Link from "@/components/Link";
 import { notFound } from "next/navigation";
 import { SITE } from "@/site.config";
@@ -62,6 +62,8 @@ export function generateMetadata({ params }: { params: { slug: string } }): Meta
 /** The set tiles shown before "Show all": two rows on a desktop. */
 const FIRST_SETS = 12;
 const CASES_SHOWN = 8;
+/** A case of booster boxes, not of bundles, tins or decks. */
+const BOX_CASE = /\bbooster (?:box|display) case\b/i;
 
 export default function GamePage({ params }: { params: { slug: string } }) {
   const line = lineBySlug(params.slug);
@@ -83,7 +85,7 @@ export default function GamePage({ params }: { params: { slug: string } }) {
           <AnswerLine lines={byMarket((mk) => gameAnswer({ short: line.seo?.name ?? line.short, items: gameSealed(line).map(hubItem), day: dayOf(meta()?.updatedAt), today: todayIso() }, mk))} className="mt-2 max-w-3xl" />
           <p className="mt-2 max-w-3xl text-sm text-muted">{line.blurb} {v.sets.length} sets · {v.sealed} sealed products, compared across TCGplayer, eBay, Amazon and {SITE.stores.length} stores.</p>
           {v.newest && <p className="mt-3"><Link className="btn-primary" href={`/sets/${v.newest.slug}`}>Newest set: {v.newest.name} →</Link></p>}
-          <TitleAds />
+          <TitleAds {...pageAds({ line: line.id })} />
           <HubOffer products={gameSealed(line)} game />
         </div>
       </div>
@@ -171,12 +173,11 @@ export default function GamePage({ params }: { params: { slug: string } }) {
   );
 }
 
-/** The booster box cases someone can order today, newest set first; only for a game whose cases all hold a known number of boxes. */
+/** The booster box cases someone can order today, newest set first; with the price a box where the count is known (every game since 2026-12-31; it was Gundam alone). */
 function caseItems(line: NonNullable<ReturnType<typeof lineBySlug>>): QuickBuyItem[] {
-  if (!line.boxesPerCase) return [];
   return gameSealed(line)
     .map((p) => ({ p, set: releaseSetOf(p), boxes: boxesInCase(p, line) }))
-    .filter((x) => x.boxes && x.set)
+    .filter((x) => x.set && (x.boxes || BOX_CASE.test(x.p.name)))
     .map(({ p, set, boxes }) => ({ id: p.id, slug: p.slug, name: shortName(p.name), image: imageAt(p.image, "200w"), best: productOffers(summaryOf(p.id).best, isPreorder(set!)), stores: summaryOf(p.id).listedSources, boxes, day: set!.releasedOn ?? "" }))
     .filter((x) => x.best.length > 0)
     .sort((a, b) => b.day.localeCompare(a.day))

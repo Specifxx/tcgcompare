@@ -9,10 +9,10 @@
 // structured data, and the strips sit below the price comparison, never
 // between a visitor and the price rows.
 import { heldEbay, type HeldEbay } from "./ebay-turn";
-import { orderSealed } from "./sealed-rank";
+import { gameLineup, siteLineup, type AdItem } from "./ad-lineup";
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { ebayQueryOf, lineBySlug, tcgplayerSlugOf } from "@/lib/lines";
+import { ebayQueryOf, lineById, lineBySlug, tcgplayerSlugOf } from "@/lib/lines";
 import { amazonItemUrl } from "./affiliate";
 import { SITE } from "@/site.config";
 import type { Market, Offer, Product, SetInfo } from "./site-types";
@@ -26,6 +26,8 @@ export interface AdTile {
   id: number;
   /** The set it belongs to, so a set's own page can lead with its own products. */
   setId?: number;
+  /** Its game (SITE.lines id), so a game's pages can lead with that game (lib/ad-lineup.ts). */
+  line?: string;
   slug: string;
   name: string;
   image: string | null;
@@ -179,35 +181,52 @@ export function cardAds(scope: AdScope = {}): CardAds {
   return ads;
 }
 
+const popOf = (r: AdRow) => {
+  const [views, clicks] = demandOf(productFacts(r.p), HOME_DEMAND);
+  return views + clicks * CLICK_WEIGHT;
+};
+let lineMemo: Map<number, string> | null = null;
+const lineOf = (r: AdRow): string => (lineMemo ??= new Map(sets().map((s) => [s.id, s.line ?? ""]))).get(r.p.setId) ?? "";
+const adItem = (r: AdRow): AdItem => ({ line: lineOf(r), set: String(r.p.setId), name: r.p.name, pop: popOf(r), cents: r.ref ?? 0 });
+/** Sealed with TCGplayer's own in-stock row and market price: what a side rail or strip tile needs. */
+const tileable = (r: AdRow) => !!r.tcgplayer && (r.ref ?? 0) >= 100;
+const adTile = (r: AdRow): AdTile => ({ ...tile(r.p, { ...r.tcgplayer!, cents: r.ref ?? r.tcgplayer!.cents }, r.ref), line: lineOf(r), eb: heldEbay(r.ebay) });
+
 /**
- * The TCGplayer side rails (owner, 2026-12-08: "for the TCGplayer banner ads … all be sealed products instead of cards, and most
- * popular first at the top for both sides"): sealed products only (no inserts), each with TCGplayer's own in-stock row and market
- * price and a photo, ordered by lib/home-rank.ts (its page's views and buy clicks from data/demand.json, times what a click can earn)
- * with exploration off, so the order is plain popularity. Same tiles and links as the strips; memoised for the server instance.
+ * The side rails' and the title strip's tiles on every page that is about no one game (owner, 2026-12-31: "Cases first as well. Big ticket
+ * items"; "the popular games and Gundam"): lib/ad-lineup.ts, sealed only. Memoised for the server instance.
  */
 let railMemo: AdTile[] | null = null;
 export function sealedRailAds(limit = 10): CardAds {
-  // Strict popularity (owner, 2026-12-08: "most popular first"): page views + buy clicks × CLICK_WEIGHT, highest first; the value
-  // order (price, stock, newness) only breaks ties and orders products nobody has viewed yet. A stable sort keeps it.
-  const pop = (r: AdRow) => {
-    const [views, clicks] = demandOf(productFacts(r.p), HOME_DEMAND);
-    return views + clicks * CLICK_WEIGHT;
-  };
-  railMemo ??= orderSealed(
-    rankItems(
-    rows().filter((r) => r.p.kind === "sealed" && r.p.image && r.p.sealedType !== "Insert" && r.tcgplayer && (r.ref ?? 0) >= 100),
-    (r) => productFacts(r.p),
-    HOME_DEMAND,
-    { explore: false },
-  )
-    .map((r) => ({ r, p: pop(r) }))
-    .sort((a, b) => b.p - a.p),
-    // Boxes and cases everywhere (owner, 2026-12-18; lib/sealed-rank.ts): the popular SET first, then its case, box, bundle; the
-    // rest only to fill. Replaces strict popularity (2026-12-08) on the rails only; the takeover keeps popularSealed().
-    (x) => ({ set: String(x.r.p.setId), type: `${x.r.p.sealedType ?? ""} ${x.r.p.name}`, pop: x.p, live: true }),
-    { limit: 60, min: 60 },
-  ).map(({ r }) => ({ ...tile(r.p, { ...r.tcgplayer!, cents: r.ref ?? r.tcgplayer!.cents }, r.ref), eb: heldEbay(r.ebay) }));
+  railMemo ??= siteLineup(popularSealed().filter(tileable), adItem, SITE.adGames ?? [], 40).map(adTile);
   return { ebay: {}, tcgplayer: railMemo.slice(0, limit) };
+}
+
+/** The strip and the rails on a page about one game, or one set of it: that game's cases and boxes, not another game's. */
+export interface PageAds {
+  own: AdTile[];
+  about: { id?: number; name: string; line: string; game: string; skip?: number };
+}
+const gameMemo = new Map<string, AdRow[]>();
+/** Undefined when the game is not ours or has nothing to show: the page then keeps the site-wide line-up. */
+export function pageAds(of: { line?: string | null; setId?: number; skip?: number }, limit = 10): PageAds | undefined {
+  const set = of.setId != null ? sets().find((s) => s.id === of.setId) : undefined;
+  const line = lineById(of.line ?? set?.line);
+  if (!line) return undefined;
+  const key = `${line.id}|${set?.id ?? ""}`;
+  let rows = gameMemo.get(key);
+  if (!rows) {
+    rows = gameLineup(popularSealed().filter((r) => tileable(r) && lineOf(r) === line.id), adItem, limit + 1, set ? String(set.id) : undefined);
+    gameMemo.set(key, rows);
+  }
+  const own = rows.filter((r) => r.p.id !== of.skip).slice(0, limit).map(adTile);
+  return own.length ? { own, about: { id: set?.id, name: set?.name ?? line.short, line: line.id, game: line.short, skip: of.skip } } : undefined;
+}
+
+/** The game a guide is about, read from its product photos; undefined for a guide across games or one with no product of ours. */
+export function guideLine(photoIds: readonly number[]): string | undefined {
+  const lines = new Set(photoIds.map((id) => rows().find((r) => r.p.id === id)).filter((r) => !!r).map((r) => lineOf(r!)));
+  return lines.size === 1 ? [...lines][0] : undefined;
 }
 
 /** "See all" destinations: the game (or one set) on eBay and on TCGplayer.
@@ -247,17 +266,14 @@ export interface TakeoverPoolTile {
 
 let popMemo: AdRow[] | null = null;
 function popularSealed(): AdRow[] {
-  const pop = (r: AdRow) => {
-    const [views, clicks] = demandOf(productFacts(r.p), HOME_DEMAND);
-    return views + clicks * CLICK_WEIGHT;
-  };
+  // Strict popularity (owner, 2026-12-08): the value order (price, stock, newness) only breaks ties. A stable sort keeps it.
   popMemo ??= rankItems(
     rows().filter((r) => r.p.kind === "sealed" && r.p.image && r.p.sealedType !== "Insert" && (r.tcgplayer || r.ebay.length)),
     (r) => productFacts(r.p),
     HOME_DEMAND,
     { explore: false },
   )
-    .map((r) => ({ r, p: pop(r) }))
+    .map((r) => ({ r, p: popOf(r) }))
     .sort((a, b) => b.p - a.p)
     .map(({ r }) => r);
   return popMemo;
@@ -280,12 +296,11 @@ export interface HomeAdPool {
 }
 
 /**
- * The home page's ads (components/home/HomeAds.tsx, owner 2026-12-28): the most opened sealed products at US$10 or more, boxes and packs
- * before cases (nobody is met by a US$1,000 case first). The import's own listings and prices: no eBay call.
+ * The home page's ads (components/home/HomeAds.tsx, owner 2026-12-28): the site's line-up, a case and a box from each popular game (owner,
+ * 2026-12-31: "Cases first as well"; it was boxes and packs before cases). The import's own listings and prices: no eBay call.
  */
 export function homeAds(limit = 10): HomeAdPool {
-  const all = popularSealed().filter((r) => (r.ref ?? 0) >= 1000);
-  const list = [...all.filter((r) => r.p.sealedType !== "Case"), ...all.filter((r) => r.p.sealedType === "Case")];
+  const list = siteLineup(popularSealed().filter((r) => (r.ref ?? 0) >= 1000), adItem, SITE.adGames ?? [], 60);
   const out: HomeAdPool = { tcg: [], ebay: {} };
   for (const r of list) {
     const base = { id: r.p.id, name: shortName(r.p.name), image: imageAt(r.p.image, "200w") ?? "" };
@@ -339,13 +354,18 @@ export function takeoverPool(
     }
   };
   if (prod) add(byId.get(prod.id), opts.viewed ? "viewed" : "page");
-  if (setId != null) for (const r of all) if (r.p.setId === setId) add(r, "set");
+  // Cases, then boxes, then the rest (owner, 2026-12-31: "Cases first as well"), in the set, in the game and on the whole site.
+  if (setId != null) {
+    const inSet = all.filter((r) => r.p.setId === setId);
+    for (const r of gameLineup(inSet, adItem, inSet.length, String(setId))) add(r, "set");
+  }
   // The leaderboard (lib/leaderboard.ts): a Magic box is no ad for somebody looking at Pokémon.
   if (opts.game) {
     const line = (opts.line && lineBySlug(opts.line)?.id) || sets().find((x) => x.id === setId)?.line;
-    const mine = new Set(line ? sets().filter((x) => x.line === line).map((x) => x.id) : []);
-    for (const r of all) if (mine.has(r.p.setId)) add(r, "game");
+    const mine = line ? all.filter((r) => lineOf(r) === line) : [];
+    for (const r of gameLineup(mine, adItem, mine.length)) add(r, "game");
   }
+  for (const r of siteLineup(all, adItem, SITE.adGames ?? [], 60)) add(r, "hot");
   for (const r of all) add(r, "hot");
 
   const ebay: TakeoverPoolTile[] = [];

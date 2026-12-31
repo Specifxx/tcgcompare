@@ -286,6 +286,8 @@ export const SITE: SiteConfig = {
   tcgcsvCategoryId: 3,
   tcgplayerSlug: "all",
   lines: LINES,
+  // The popular games by views and buy clicks, and Gundam (owner, 2026-12-31: "the popular games and Gundam which sold a lot").
+  adGames: ["pkm", "gun", "op", "mtg", "ygo", "rb"],
   ebay: {
     query: "",
     singlesCategoryId: "183454",

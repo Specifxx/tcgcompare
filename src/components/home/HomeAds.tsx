@@ -13,6 +13,7 @@ import { ebaySearchUrl, goHref } from "@/lib/affiliate";
 import type { HomeAdPool } from "@/lib/card-ads";
 import { money } from "@/lib/format";
 import { BROWSE_MIN, ebayHome, pickHomeAds, type HomeAdPick, type HomeAdPicks } from "@/lib/home-ads";
+import { CaseTag } from "@/components/CaseTag";
 import type { Market } from "@/lib/site-types";
 
 type Shop = "tcg" | "ebay";
@@ -64,6 +65,7 @@ function Front({ shop, tiles, market, all, title, sub }: { shop: Shop; tiles: Ho
               <Out href={hrefOf(shop, t, market, "home-browse")} className="had-tile" label={`${t.name}${price ? `, ${price}` : ""}, on ${NAME[shop]}`}>
                 <span className="had-plate">
                   <Photo t={t} />
+                  <CaseTag name={t.name} />
                 </span>
                 <span className="had-name">{t.name}</span>
                 <span className="had-price">{price ?? "See price"}</span>
@@ -86,8 +88,8 @@ export function BrowseAds({ pool, tcgplayerUrl, className = "" }: { pool: HomeAd
     <div className={`had-browse ${className}`} data-ad={picks ? "home-browse" : undefined}>
       {picks && (
         <>
-          <Front shop="ebay" market={market} tiles={picks.browse.ebay} title="Sealed boxes and packs on eBay" sub={live ? "Buy It Now prices, before postage" : "Live listings on your eBay"} all={goHref({ url: ebaySearchUrl("trading card game sealed booster box", home), source: "ebay", market: home }, undefined, "home-browse-ebay")} />
-          <Front shop="tcg" market={market} tiles={picks.browse.tcg} title="Browse every card game on TCGplayer" sub={market === "US" ? "Market prices today" : "Market prices, in US$"} all={goHref({ url: tcgplayerUrl, source: "tcgplayer", market: "US" }, undefined, "home-browse-tcg")} />
+          <Front shop="ebay" market={market} tiles={picks.browse.ebay} title="Sealed cases and booster boxes on eBay" sub={live ? "Buy It Now prices, before postage" : "Live listings on your eBay"} all={goHref({ url: ebaySearchUrl("trading card game sealed booster box case", home), source: "ebay", market: home }, undefined, "home-browse-ebay")} />
+          <Front shop="tcg" market={market} tiles={picks.browse.tcg} title="Sealed cases and booster boxes on TCGplayer" sub={market === "US" ? "Market prices today" : "Market prices, in US$"} all={goHref({ url: tcgplayerUrl, source: "tcgplayer", market: "US" }, undefined, "home-browse-tcg")} />
         </>
       )}
     </div>
@@ -105,6 +107,7 @@ export function HeroAd({ pool }: { pool: HomeAdPool }) {
       <Out href={hrefOf(shop, t, market, "home-hero")} className="had-glass" label={`Ad: ${t.name}${price ? `, ${price}` : ""}, on ${NAME[shop]}`}>
         <span className="had-plate">
           <Photo t={t} />
+          <CaseTag name={t.name} />
         </span>
         <span className="had-foot">
           <span className="had-on">

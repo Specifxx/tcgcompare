@@ -19,8 +19,9 @@ import { CORE_QUIET } from "@/lib/core-quiet";
 import { dealPairs } from "@/lib/ebay-turn";
 import { useMarket } from "./ClientPrefs";
 import { GUTTER_ADS_ON } from "./GutterAds";
+import { CaseTag } from "./CaseTag";
 import { ebayTurnLink } from "./ebay-turn-link";
-import { aboutTiles, phoneTcgHeadline, phoneTcgTiles, usePhoneTcgTiles, type AdAbout } from "./PhoneTcgAds";
+import { aboutTiles, phoneTcgHeadline, phoneTcgTiles, usePhoneTcgTiles, useTellRails, type AdAbout } from "./PhoneTcgAds";
 
 /** The off switch. */
 export const TITLE_ADS_ON: boolean = true;
@@ -37,6 +38,7 @@ export function topPage(path: string): string {
 
 export function TitleAds({ own, about, className = "mt-5" }: { own?: AdTile[]; about?: AdAbout | null; className?: string }) {
   const tiles = phoneTcgTiles(aboutTiles(usePhoneTcgTiles(), own, about));
+  useTellRails(own, about);
   const page = topPage(usePathname() || "/");
   const { market } = useMarket();
   const [state, setState] = useState<"wait" | "on" | "off">("wait");
@@ -67,6 +69,7 @@ export function TitleAds({ own, about, className = "mt-5" }: { own?: AdTile[]; a
               <span className="relative block h-[58px] w-full shrink-0 overflow-hidden rounded-md bg-white">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={t.image!} alt={t.name} width={76} height={58} loading={i < 3 ? "eager" : "lazy"} decoding="async" className="absolute inset-0 h-full w-full object-contain p-0.5" />
+                <CaseTag name={t.name} />
               </span>
               <span className="mt-1 block h-[14px] truncate text-[10px] font-semibold leading-[14px] text-ink">{t.name}</span>
               <span className="num block h-4 truncate text-xs font-bold leading-4 text-ink">{price ?? "See price"}</span>

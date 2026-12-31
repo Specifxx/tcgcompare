@@ -155,6 +155,8 @@ export interface SiteConfig {
    *  cents: the shelf, the deals, the newest set's grid and the kits. Cheaper ones stay listed, searchable and linkable.
    *  Owner, 2026-11-12: feature the pricier items. DECISIONS.md. */
   featureMinCents?: number;
+  /** The games the site-wide ads show, in order (lib/ad-lineup.ts): a case and a box from each. */
+  adGames?: string[];
   tagline: string;
   description: string;
   keywords: string[];
