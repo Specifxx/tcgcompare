@@ -9,7 +9,7 @@
 // structured data, and the strips sit below the price comparison, never
 // between a visitor and the price rows.
 import { heldEbay, type HeldEbay } from "./ebay-turn";
-import { gameLineup, siteLineup, type AdItem } from "./ad-lineup";
+import { adKind, gameLineup, siteLineup, type AdItem } from "./ad-lineup";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { ebayQueryOf, lineById, lineBySlug, tcgplayerSlugOf } from "@/lib/lines";
@@ -356,7 +356,8 @@ export function takeoverPool(
   if (prod) add(byId.get(prod.id), opts.viewed ? "viewed" : "page");
   // Cases, then boxes, then the rest (owner, 2026-12-31: "Cases first as well"), in the set, in the game and on the whole site.
   if (setId != null) {
-    const inSet = all.filter((r) => r.p.setId === setId);
+    // The leaderboard has three places: a set's packs wait behind the game's cases and boxes there.
+    const inSet = all.filter((r) => r.p.setId === setId && (!opts.game || adKind(r.p.name)));
     for (const r of gameLineup(inSet, adItem, inSet.length, String(setId))) add(r, "set");
   }
   // The leaderboard (lib/leaderboard.ts): a Magic box is no ad for somebody looking at Pokémon.

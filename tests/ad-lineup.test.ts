@@ -63,6 +63,8 @@ test("the leaderboard and Suggested for you start a game's list with its cases",
   const tcg = takeoverPool("US", link, { game: true, line: SITE.lines!.find((l) => l.id === "gun")!.slug }).tcg;
   assert.equal(tcg[0].from, "game");
   assert.equal(adKind(tcg[0].name)?.tier, "case");
+  const inSet = takeoverPool("US", link, { game: true, set: "stardust-trails" });
+  for (const t of [...inSet.ebay.slice(0, 3), ...inSet.tcg.slice(0, 3)]) assert.ok(adKind(t.name), `${t.name}: no pack in the leaderboard's three places`);
   const line = new Map(sets().map((s) => [s.id, s.line]));
   const byId = new Map(products().map((p) => [p.id, line.get(p.setId)]));
   assert.ok(tcg.filter((t) => t.from === "game").every((t) => byId.get(Number(t.key.slice(1))) === "gun"));
