@@ -36,6 +36,8 @@ import { bragLink, bragModel, prepareBrag, shareBrag, whenIdle } from "@/lib/bra
 
 /** The brag card's accent on its dark ground: the site's indigo, lightened to read on navy. */
 const BRAG_ACCENT = "#818cf8";
+import { BinderButton } from "@/components/binder/Binder";
+import { sealedGroup, type BinderItem } from "@/lib/binder";
 import { VaultHistory } from "./VaultHistory";
 import { VaultBackup, VaultSearch } from "./VaultTools";
 import { VaultCards } from "./VaultCards";
@@ -43,7 +45,7 @@ import { VaultImport } from "./VaultImport";
 import { VaultInstall } from "./VaultInstall";
 import { VaultAppPoints } from "./VaultAppPoints";
 import { useCardPrices } from "./useCardPrices";
-import { isCardId, parseCardId, tcgplayerProductUrl } from "@/lib/card-collection";
+import { isCardId, parseCardId, tcgplayerProductUrl, type OpenSetFile } from "@/lib/card-collection";
 import { ebaySearchUrl, goHref } from "@/lib/affiliate";
 import { VaultWeekly } from "./VaultAccount";
 import { startVaultSync } from "@/lib/vault-sync";
@@ -76,6 +78,26 @@ function stashCard(valued: ValuedItem[], t: MarketTotal, since: { from: number; 
     cta: "Track yours free",
     date: new Date(),
   });
+}
+
+/** The same list as pockets of the binder (components/binder/Binder.tsx): what this page shows, with this page's prices and links. */
+function binderItem(i: ValuedItem, sets: Record<string, OpenSetFile | null>): BinderItem {
+  const card = parseCardId(i.id);
+  const [name, ...rest] = i.name.split(" · ");
+  const base = { id: itemKey(i), image: i.image, qty: i.qty, value: i.nowCents != null ? formatMoney(i.nowCents, i.currency) : null, cents: i.nowCents, market: i.market };
+  if (!card) return { ...base, name: i.name, sub: `${i.market} stores`, group: sealedGroup(i.name), kind: "sealed", links: [{ label: "See prices", href: i.href }] };
+  return {
+    ...base,
+    name,
+    sub: rest.join(" · "),
+    group: sets[`${card.game}/${card.set}`]?.set.name ?? (rest[0]?.replace(/ \S*\d\S*$/, "") || "Cards"),
+    kind: "card",
+    foil: /foil|holo/i.test(card.printing) && !/non-?foil/i.test(card.printing),
+    links: [
+      { label: "Find on eBay", href: goHref({ url: ebaySearchUrl(i.name.split(" · ").slice(0, 2).join(" ")), source: "ebay", market: "US" }, undefined, "binder"), paid: true },
+      { label: "Find on TCGplayer", href: goHref({ url: tcgplayerProductUrl(card.tcgId), source: "tcgplayer", market: "US" }, undefined, "binder"), paid: true },
+    ],
+  };
 }
 
 function Change({ from, to, currency, label }: { from: number; to: number; currency: string; label: string }) {
@@ -197,6 +219,7 @@ export function VaultView() {
   const hasCards = (items ?? []).some((i) => isCardId(i.id));
   const valued = useMemo(() => (items ? valueItems(items, file, cards.prices) : []), [items, file, cards.prices]);
   const totals = useMemo(() => totalsByMarket(valued), [valued]);
+  const binder = useMemo(() => valued.map((i) => binderItem(i, cards.sets)), [valued, cards.sets]);
   useEffect(() => {
     const t = totals.find((x) => x.nowCents > 0);
     if (!t) return;
@@ -266,6 +289,12 @@ export function VaultView() {
     <div className="ce-vault">
       {guest && <GuestNote />}
       {(failed || cards.failed) && <p className="ce-vault-muted">Some of today&apos;s prices didn&apos;t load. Your list is safe; try again in a moment.</p>}
+      <BinderButton
+        items={binder}
+        totals={totals.filter((t) => t.nowCents > 0).map((t) => formatMoney(t.nowCents, t.currency))}
+        site={VAULT_SITE.name}
+        onOpen={(n) => track("binder_open", { items: n })}
+      />
       <VaultInstall items={items.length} />
       <VaultAppPoints />
       {file &&
