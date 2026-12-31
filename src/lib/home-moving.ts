@@ -1,5 +1,5 @@
 // "See what's moving before you buy" (owner, 2026-12-28; components/home/HomeMoving.tsx): the home page's one section of moving prices, up to
-// six boards of real products. Pure: the page hands in the market's prepared Gold file, its deals and its restocks, and nothing here reads a
+// seven boards of real products. Pure: the page hands in the market's prepared Gold file, its deals and its restocks, and nothing here reads a
 // price from anywhere else. A visitor without a plan reads the first two rows of each Gold tool, as in the Premium block this replaced;
 // deals, drops and restocks are free.
 import { money } from "./format";
@@ -12,7 +12,7 @@ export const MOVING_ROWS = 4;
 export const MOVING_MIN = 3;
 const FREE_ROWS = 2;
 
-export type MovingId = "movers" | "vanishing-stock" | "price-gaps" | "savings" | "price-drops" | "back";
+export type MovingId = "cases" | "movers" | "vanishing-stock" | "price-gaps" | "savings" | "price-drops" | "back";
 export interface MovingRow {
   slug: string;
   title: string;
@@ -41,6 +41,8 @@ export interface MovingItem {
   currency: string;
 }
 export interface MovingData {
+  /** Big ticket cases (lib/big-ticket.ts), each with its price a box where the count is known. */
+  cases?: readonly (MovingItem & { boxes: number | null; /** A US$ price shown outside the US. */ abroad: boolean })[];
   gold: GoldFile | null;
   /** `pct` below TCGplayer's market price in the US, below the middle store elsewhere (`vs`). */
   savings: readonly (MovingItem & { pct: number })[];
@@ -66,10 +68,12 @@ const GOLD: { id: ToolId & MovingId; label: string; line: string; text: string; 
   { id: "price-gaps", label: "Price gaps", line: "One store far below all the others", text: "Open Price Gaps", make: ([now, , under]) => ({ price: now, badge: `${under} under typical` }) },
 ];
 
-const plain = (i: MovingItem, badge: string): MovingRow => ({ slug: i.slug, title: i.name, sub: i.set, img: i.image, price: money(i.cents, i.currency), badge });
+const plain = (i: MovingItem, badge: string, price = money(i.cents, i.currency)): MovingRow => ({ slug: i.slug, title: i.name, sub: i.set, img: i.image, price, badge });
 
 export function movingBoards(d: MovingData): MovingBoard[] {
   const out: MovingBoard[] = [];
+  // First (owner, 2026-12-31: "a big push for big ticket items worth $600+ like cases").
+  if (d.cases) out.push({ id: "cases", label: "Cases", line: "The big ones: sealed cases shoppers open most", free: null, all: { href: "/sealed/case", text: "All cases" }, rows: d.cases.map((c) => plain(c, c.boxes ? `${c.boxes} boxes` : "Sealed case", `${c.abroad ? "US" : ""}${money(c.cents, c.currency)}`)) });
   for (const g of d.gold ? GOLD : []) out.push({ id: g.id, label: g.label, line: g.line, free: FREE_ROWS, all: { href: PLAN_SITE.toolHref(g.id), text: g.text }, rows: fromFile(previewOf(g.id, d.gold!).rows, g.make) });
   out.push({
     id: "savings",

@@ -188,9 +188,11 @@ look or a stylesheet block from Dex, MTG or Rift; data rules and fixes still por
 - Product and singles card pages (owner, 2026-12-30: the quick view's order): left photo and name, TCGplayer's listings, the alert, facts; right eBay's
   listings, price history, then the price rows. No best-price box, no jump links; an empty block is not drawn. `tests/item-page-order.test.ts`.
 - **What the ads show (owner, 2026-12-31: "Cases first as well. Big ticket items"; "the popular games and Gundam which sold a lot"):** `lib/ad-lineup.ts`. Site-wide
-  spots take turns between `SITE.adGames` (Pokémon, Gundam, One Piece, Magic, Yu-Gi-Oh!, Riftbound), a case and a box from each; a page about one game or set shows
+  spots take turns between `SITE.adGames` (Pokémon, Gundam, One Piece, Magic, Yu-Gi-Oh!, Riftbound), three cases to a box; a page about one game or set shows
   that game only (`pageAds`, `PageRailAds`), its cases first; both hero ads are cases; a case over US$4,000 waits. A small "Case" tag sits on the photo. Never one
   game's sets in every ad again. `tests/ad-lineup.test.ts`.
+- **$600 and up (owner, 2026-12-31: "a big push for big ticket items worth $600+ like cases"):** `lib/big-ticket.ts`. Cases are a way in and the first board on the home
+  page, `/sealed/case` opens with buy buttons, a set's own case leads its buy block, and every US$600+ buy row has eBay's button. `tests/big-ticket.test.ts`.
 - Quick view (owner, 2026-12-28): eBay's live listings top right, TCGplayer's under the photo, then a short price history, then the price rows.
 - Long lists of sets show 12 with a finder and "Show all"; every link stays in the HTML.
 - Light by default, both themes measured (`tests/contrast.test.ts`). The logo is the hand of cards (`public/icon.svg`). Type is Archivo, no

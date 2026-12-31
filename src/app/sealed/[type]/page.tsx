@@ -17,6 +17,8 @@ import { typeLine } from "@/lib/home-line";
 import { AnswerLine } from "@/components/AnswerLine";
 import { FilterGrid } from "@/components/FilterGrid";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
+import { SealedQuickBuy } from "@/components/SealedQuickBuy";
+import { bigCaseItems } from "@/lib/big-ticket-items";
 import { ReturnCard } from "@/components/ReturnCard";
 
 export const dynamic = "force-dynamic"; // one CDN copy per URL (next.config.js CDN_PAGES), never ISR
@@ -86,6 +88,8 @@ export default function SealedHub({ params }: { params: { type: string } }) {
         <JsonLd data={{ "@context": "https://schema.org", "@type": "ItemList", name: `${SITE.gameShort} ${h.label.toLowerCase()}`, numberOfItems: items.length, itemListElement: rankProducts(items).slice(0, 30).map((p, i) => ({ "@type": "ListItem", position: i + 1, name: p.name, url: abs(`/card/${p.slug}`) })) }} />
       )}
       <ReturnCard />
+      {/* Big ticket cases with their buy buttons before the list (owner, 2026-12-31). */}
+      {h.slug === "case" && <SealedQuickBuy title="Popular cases to buy today" from="big_cases" items={bigCaseItems(8)} />}
       <FilterGrid items={items} games noun={h.label.toLowerCase()} />
     </div>
   );

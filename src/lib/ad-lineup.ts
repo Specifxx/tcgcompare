@@ -3,11 +3,13 @@
 // games is SITE.adGames, the products and prices come from lib/card-ads.ts.
 //
 //   • Cases before boxes, and booster box or trainer box cases before every other kind of case.
-//   • The whole site's line-up: each advertised game in turn, two games with a case, the next two with a box, and so on, then the other way
-//     round. The four tiles a phone shows are two cases and two boxes from four games, and one hot set can no longer fill every ad (on
+//   • The whole site's line-up: each advertised game in turn, three games with a case, the fourth with a box, and so on, then the other way
+//     round; a game with no case of US$600 or more takes its turn with a box. The four tiles a phone shows are three cases and a box from four games, and one hot set can no longer fill every ad (on
 //     31 Dec the first 29 tiles came from three sets of one game).
 //   • One game's line-up: two cases, two boxes, two cases…, a different set each time, the most popular set first.
+//   • A case of US$600 or more before a cheaper one (owner, the same day: "a big push for big ticket items worth $600+ like cases").
 //   • A case over AD_CASE_MAX waits until the others are shown: few people spend that on a link.
+import { isBig } from "./big-ticket";
 import { rankSets, sealedTier } from "./sealed-rank";
 
 export interface AdItem {
@@ -38,27 +40,28 @@ function queue<T>(items: readonly T[], get: (t: T) => AdItem, tier: "case" | "bo
   const pos = new Map(rankSets(rows.map((x) => ({ set: x.a.set, type: x.a.name, pop: x.a.pop, live: true }))).map((s, i) => [s, i]));
   const mine = rows
     .filter((x) => x.k?.tier === tier)
-    .map((x) => ({ ...x, lead: x.k!.main && x.a.cents <= AD_CASE_MAX }))
+    .map((x) => ({ ...x, lead: x.k!.main && x.a.cents <= AD_CASE_MAX && (tier === "box" || isBig(x.a.cents)) }))
     .sort((a, b) => pos.get(a.a.set)! - pos.get(b.a.set)! || b.a.pop - a.a.pop || a.i - b.i);
   const seen = new Set<string>();
   const first = mine.filter((x) => x.lead && !seen.has(x.a.set) && seen.add(x.a.set));
   const rest = mine.filter((x) => !first.includes(x));
-  // The same kinds again from sets already shown, then other cases, then the ones over the ceiling.
-  const group = (x: (typeof mine)[number]) => (x.lead ? 0 : x.a.cents <= AD_CASE_MAX ? 1 : 2);
-  return [...first, ...[0, 1, 2].flatMap((g) => rest.filter((x) => group(x) === g))].map((x) => x.t);
+  // The same kinds again from sets already shown, then other big cases, then the cheaper ones, then the ones over the ceiling.
+  const group = (x: (typeof mine)[number]) => (x.lead ? 0 : x.a.cents > AD_CASE_MAX ? 3 : isBig(x.a.cents) ? 1 : 2);
+  return [...first, ...[0, 1, 2, 3].flatMap((g) => rest.filter((x) => group(x) === g))].map((x) => x.t);
 }
 
 /** The site-wide line-up: the games in the order given, a case or a box from each, then the other one. */
 export function siteLineup<T>(items: readonly T[], get: (t: T) => AdItem, games: readonly string[], limit: number): T[] {
   const by = games.map((g) => {
     const mine = items.filter((t) => get(t).line === g);
-    return { case: queue(mine, get, "case"), box: queue(mine, get, "box") };
+    const cases = queue(mine, get, "case");
+    return { case: cases, box: queue(mine, get, "box"), big: cases.length > 0 && isBig(get(cases[0]).cents) };
   });
   const out: T[] = [];
   for (let round = 0; out.length < limit && by.some((q) => q.case.length > round || q.box.length > round); round++) {
     for (const half of [0, 1]) {
       by.forEach((q, i) => {
-        const tier = ((i >> 1) + half) % 2 === 0 ? "case" : "box";
+        const tier = (q.big && i % 4 !== 3) === (half === 0) ? "case" : "box";
         if (q[tier].length > round && out.length < limit) out.push(q[tier][round]);
       });
     }
