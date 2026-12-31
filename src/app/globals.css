@@ -1056,3 +1056,14 @@ html[data-xp-tg1="glow"] [data-tcg-row] a.btn-primary {
 /* join:end */
 
 
+
+/* The pack opener's and the Edit values sheet's colours (components/rip, the same files on every site). */
+.rip {
+  --rip-panel: rgb(var(--surface));
+  --rip-ink: rgb(var(--ink));
+  --rip-mut: rgb(var(--muted));
+  --rip-line: rgb(var(--line));
+  --rip-soft: rgb(var(--raised));
+  --rip-acc: rgb(var(--brand));
+  --rip-acc-ink: rgb(var(--brand-ink));
+}
