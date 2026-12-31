@@ -1,7 +1,7 @@
 {
  "v": 1,
  "site": "sealed",
- "generatedAt": "2026-12-31T18:49:20.702Z",
+ "generatedAt": "2026-12-31T22:52:54.050Z",
  "links": {
   "US": {
    "deals": "https://tcgprices.app/black-friday",
@@ -61,7 +61,7 @@
    "currency": "USD",
    "store": "NEXUS Games & Collectibles",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/733555_200w.jpg",
-   "refCents": 262729,
+   "refCents": 260868,
    "refLabel": "TCGplayer market price",
    "savingPct": 12
   },
