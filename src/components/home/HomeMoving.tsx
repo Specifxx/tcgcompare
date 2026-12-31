@@ -1,4 +1,6 @@
-import { deals, productById, setById, storeDealsIn, worthFeaturing, releaseSetOf } from "@/lib/data";
+import { bigTicketCases } from "@/lib/card-ads";
+import { caseBoxes } from "@/lib/big-ticket-items";
+import { deals, productById, summaryOf, setById, storeDealsIn, worthFeaturing, releaseSetOf } from "@/lib/data";
 import { readGold } from "@/lib/gold-file";
 import { rankBy, rankProducts } from "@/lib/home-demand";
 import { movingBoards, MOVING_ROWS, type MovingBoard, type MovingItem } from "@/lib/home-moving";
@@ -20,6 +22,18 @@ function savings(m: Market) {
   return rankBy(list, (d) => d.p)
     .slice(0, MOVING_ROWS)
     .map((d) => ({ ...item(d.p, d.offer.cents, d.offer.currency), pct: d.saving }));
+}
+
+/** The big ticket cases, each at this market's own cheapest store, or at TCGplayer in US$ where no local shop has it or it asks less in the same currency. */
+function cases(m: Market) {
+  return bigTicketCases(12)
+    .flatMap((p) => {
+      const local = heroItem(p).prices[m];
+      const tcg = summaryOf(p.id).best.find((o) => o.source === "tcgplayer" && o.inStock);
+      const o = local && !(tcg && tcg.currency === local.currency && tcg.cents < local.cents) ? local : tcg;
+      return o ? [{ ...item(p, o.cents, o.currency), boxes: caseBoxes(p), abroad: o === tcg && m !== "US" }] : [];
+    })
+    .slice(0, MOVING_ROWS);
 }
 
 /** What a store in this market had sold out and sells again this week, most opened first, at today's cheapest store. */
@@ -46,6 +60,6 @@ function restocked(m: Market): MovingItem[] {
  */
 export function HomeMoving() {
   const byMarket: Partial<Record<Market, MovingBoard[]>> = {};
-  for (const m of MARKETS) byMarket[m] = movingBoards({ gold: readGold(m), savings: savings(m), vs: m === "US" ? "market" : "stores", backs: restocked(m) });
+  for (const m of MARKETS) byMarket[m] = movingBoards({ cases: cases(m), gold: readGold(m), savings: savings(m), vs: m === "US" ? "market" : "stores", backs: restocked(m) });
   return <MovingBoards byMarket={byMarket} />;
 }

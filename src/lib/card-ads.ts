@@ -9,7 +9,8 @@
 // structured data, and the strips sit below the price comparison, never
 // between a visitor and the price rows.
 import { heldEbay, type HeldEbay } from "./ebay-turn";
-import { adKind, gameLineup, siteLineup, type AdItem } from "./ad-lineup";
+import { AD_CASE_MAX, adKind, gameLineup, siteLineup, type AdItem } from "@/lib/ad-lineup";
+import { isBig } from "@/lib/big-ticket";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { ebayQueryOf, lineById, lineBySlug, tcgplayerSlugOf } from "@/lib/lines";
@@ -201,6 +202,15 @@ export function sealedRailAds(limit = 10): CardAds {
   railMemo ??= siteLineup(popularSealed().filter(tileable), adItem, SITE.adGames ?? [], 40).map(adTile);
   return { ebay: {}, tcgplayer: railMemo.slice(0, limit) };
 }
+
+/** The big ticket cases to lead with (lib/big-ticket.ts): the most popular one of each advertised game, then each game's next. A seller has it today. */
+export function bigTicketCases(limit: number): Product[] {
+  const big = popularSealed().filter((r) => tileable(r) && isBig(r.ref) && r.ref! <= AD_CASE_MAX && adKind(r.p.name)?.tier === "case");
+  return siteLineup(big, adItem, SITE.adGames ?? [], limit).map((r) => r.p);
+}
+
+/** eBay's held listings for a product, for a client link that decides by the visitor's market and clock (lib/ebay-turn.ts). */
+export const heldEbayOf = (id: number) => heldEbay(summaryOf(id).ebay);
 
 /** The strip and the rails on a page about one game, or one set of it: that game's cases and boxes, not another game's. */
 export interface PageAds {

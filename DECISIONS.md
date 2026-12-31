@@ -5058,3 +5058,20 @@ entire day target ... Also improve tcgprices ads strategy pls with the popular g
 - `sealed-rank.ts` read "Booster Display Case" (every Magic and Riftbound case) as a storage case; fixed in the same words on every card site.
 - No new ad spot, no eBay call, no price rule changed; eBay still goes first. The leaderboard test (lb1) runs on: both its shops got the same change on the same day.
 - Read on 14 January: paid clicks per 100 visits, and the share of them on cases (`buy_tier`), against 17-30 December. `tests/ad-lineup.test.ts`.
+
+## 2026-12-31 · A push for products of $600 and up (owner)
+
+"we need a big push for big ticket items worth $600+ like cases and try to get the buy_clicks there and users to purchase those items."
+
+- `lib/big-ticket.ts`: big means US$600 or more in the US, the same products in every market. 407 products that day, most of them cases.
+- **Home:** "Cases" is a way in under the search box and the first board of "See what's moving", each at the visitor's own market's price (TCGplayer's in US$ where
+  no local shop has it).
+- **`/sealed/case`** opens with eight popular big cases and their buy buttons, one from each game in turn, above the full list.
+- **Set pages** put the set's own case first in the buy block (two at most); the boxes follow.
+- **eBay's button** stands on every US$600+ buy row (sub id `<from>_ebay`), beside the other one: before, a case sent people to TCGplayer or to another page of ours.
+  The held listing and its price while under 26 hours old, else a tagged search with no price.
+- **Ads:** a US$600+ case goes before a cheaper case, and the four tiles a phone shows are three cases and a box. A game with no such case shows a box first.
+- Read on 14 January: buy clicks on US$600+ products (`buy_click` product against our prices) and the `big_cases`, `game_cases` and `_ebay` sub ids. `tests/big-ticket.test.ts`.
+- On those rows TCGplayer's price and button lead and a cheaper shop in the same currency is named beside it (the 17 December rule for boxes and cases), so one press buys.
+- **A wrong number found on the way:** 16 cases ("... Vol.2 - Booster Box Case", "TEKKEN 8 Booster Box Case") said they held 2, 3 or 8 boxes and showed a price a box from
+  it. A volume is no longer read as a count (`caseCount`, `sealed-rank.ts`, shared with the other card sites).

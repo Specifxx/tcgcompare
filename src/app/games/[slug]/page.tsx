@@ -27,6 +27,7 @@ import { money, shortDate } from "@/lib/format";
 import { imageAt } from "@/lib/image";
 import { TileGrid } from "@/components/ProductTile";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
+import { ebayButton } from "@/lib/big-ticket-items";
 import { SealedQuickBuy, type QuickBuyItem } from "@/components/SealedQuickBuy";
 import { boxesInCase } from "@/lib/case-boxes";
 import { shortName } from "@/lib/names";
@@ -178,7 +179,7 @@ function caseItems(line: NonNullable<ReturnType<typeof lineBySlug>>): QuickBuyIt
   return gameSealed(line)
     .map((p) => ({ p, set: releaseSetOf(p), boxes: boxesInCase(p, line) }))
     .filter((x) => x.set && (x.boxes || BOX_CASE.test(x.p.name)))
-    .map(({ p, set, boxes }) => ({ id: p.id, slug: p.slug, name: shortName(p.name), image: imageAt(p.image, "200w"), best: productOffers(summaryOf(p.id).best, isPreorder(set!)), stores: summaryOf(p.id).listedSources, boxes, day: set!.releasedOn ?? "" }))
+    .map(({ p, set, boxes }) => ({ id: p.id, slug: p.slug, name: shortName(p.name), image: imageAt(p.image, "200w"), best: productOffers(summaryOf(p.id).best, isPreorder(set!)), stores: summaryOf(p.id).listedSources, boxes, ebay: ebayButton(p), day: set!.releasedOn ?? "" }))
     .filter((x) => x.best.length > 0)
     .sort((a, b) => b.day.localeCompare(a.day))
     .slice(0, CASES_SHOWN)

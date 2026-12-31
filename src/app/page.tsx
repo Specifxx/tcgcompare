@@ -68,7 +68,7 @@ export function generateMetadata(): Metadata {
 export const revalidate = 21600;
 
 // The window's ways in to the product types, most wanted first: the first three that exist on this site are shown.
-const TYPE_WAYS = ["booster-box", "tin", "structure-deck", "collection", "special-edition", "starter-deck", "booster-pack"];
+const TYPE_WAYS = ["booster-box", "case", "tin", "structure-deck", "collection", "special-edition", "starter-deck", "booster-pack"];
 
 /** "4 Dec" from an ISO date, for a line that names more than one release. */
 const shortDate = (iso: string | null) => (iso ? new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" }) : "date to be announced");
