@@ -110,6 +110,11 @@ For the games no sister prices (the `crawl` words in `site.config.ts`; never a g
   reason); the ops monitor's "Own store crawl" check is red when the list is non-empty and the crawl is stale or read
   no store.
 
+## Local events for the single-game sites (owner, 2027-01-02)
+
+`events.yml` reads event tickets from shops' own catalogues daily (`scripts/events.ts`, `lib/events/parse.ts`) onto the data-only `events` branch; each site copies
+its game's file. Rules may only refuse; never copy a publisher's event finder (terms). Real titles in `tests/events.test.ts`.
+
 ## Store vetting (owner, 2026-11-14: remove scam and suspicious shops)
 
 `lib/import/vet.ts` judges every store on every import: blocked (`data/store-blocklist.json`, one host per line with

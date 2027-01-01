@@ -189,15 +189,16 @@ export function cleanName(title: string, market: Market): string {
   s = s
     .replace(/\b\d{1,2}([:.]\d\d)?\s*(a\.?m|p\.?m)\b\.?/gi, " ")
     .replace(/\b\d{1,2}(:|h)\d\d(:\d\d)?\b|\b\d{1,2}h\b/gi, " ")
-    .replace(/\b(turnier-)?tickets?\b/gi, " ")
+    .replace(/\b(turnier-)?tickets?\b|\| *event entry\b|\b(seat reservation|entry( fee)?|(event |pre-?)registration|teilnahme)\b|^inscri(ção|ption)\b/gi, " ")
     .replace(new RegExp(`${WEEKDAY}[\\s,.–-]*\u0001|\u0001[\\s,(–-]*${WEEKDAY}(?![a-z])\\)?`, "gi"), " ")
     .replace(/\u0001/g, " ")
-    .replace(/[([{][\s@,|:/–—-]*[)\]}]/g, " ")
+    .replace(/[([{]([\s@,|:/–—-]|\bor\b|\bat\b|\bstart\b)*[)\]}]/gi, " ")
     .replace(/\s*\$\s?\d+(\.\d\d)?\s*/g, " ")
     .replace(/\s*([|·•@–—-]|\/\/|:)(\s*([|·•@–—-]|\/\/|:|,))+\s*/g, " | ")
     .replace(/\s+/g, " ")
     .replace(/^[\s|·•@,:–—/*-]+|[\s|·•@,:–—/*-]+$/g, "")
     .trim();
+  s = s.replace(/^(\[?event[oi]?\]?)[\s:–-]+/i, "").replace(/\s+[.!]$|\s+[-–]\s*(\d{1,2}\s*)?\w?$|[\s;,–-]+(at|on|ab|am|um|à|uhr|start)$/i, "").replace(/[\s;,–-]+(at|on|ab|uhr)$/i, "").replace(/^night (?=riftbound|magic|pok|one piece|lorcana)/i, "").trim();
   return s.length >= 6 ? s : title.trim();
 }
 
@@ -205,6 +206,8 @@ export function cleanName(title: string, market: Market): string {
 export function readEvents(l: EventListing, market: Market, today: string, horizonDays = 120): { game: EventGame; events: ShopEvent[] } | null {
   const title = l.title.replace(/[\u2010-\u2012]/g, "-").replace(/\s+/g, " ").trim();
   if (NEVER.test(title)) return null;
+  // The box of packs a shop runs a prerelease with, sold to take home, is a product; VCG is the video game.
+  if (/\b(pre-? ?(release|rift)|event) (kit|pack|box|bundle)s?\b(?!.*\b(ticket|entry|tournament)\b)|\b(VCG|VGC|VG)\b/i.test(title)) return null;
   const eventTitle = EVENTISH.test(title);
   const extra = `${l.collection.replace(/-/g, " ")} ${l.type ?? ""} ${Array.isArray(l.tags) ? l.tags.join(" ") : l.tags ?? ""}`;
   // No event word in the name: only on an events shelf, with no product word, and with a weekday or a clock time beside the date.
