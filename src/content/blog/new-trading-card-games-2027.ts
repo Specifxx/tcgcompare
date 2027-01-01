@@ -82,7 +82,7 @@ ${storyFigures([
 <li><strong>Want a first box to keep?</strong> Check whether it is the first printing, and compare shops before you pay: <a href="/tools/is-this-a-good-price">Is this a good price?</a> tells you how a shop's price sits against the rest.</li>
 <li><strong>Buying to play?</strong> The newest set was the cheaper box in seven of the eight games above.</li>
 </ul>
-<p>We do not list Hellbreak or Naruto yet. Until we do, our <a href="/price-report">price report</a> shows what a box costs in each game today, and <a href="/preorders">pre-orders</a> has every set due next.</p>
+<p>We have started comparing Hellbreak: its boxes and starter join <a href="/preorders">pre-orders</a> as shops and TCGplayer list them. Naruto had one early listing on 1 January, from a single seller, so there is nothing to compare it with yet. Our <a href="/price-report">price report</a> shows what a box costs in each game today.</p>
 `,
   faq: [
     { q: "What new trading card games are coming out in 2027?", a: "Two have dates: Hellbreak from Spin Master on 22 January 2027, and Bandai's Naruto Card Game on 25 June 2027, with a Limited Starter Set on 9 April. Magic: The Gathering also gets its first Star Wars set in 2027, with no date announced." },

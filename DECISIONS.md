@@ -5137,3 +5137,11 @@ Owner: "are the ads on the sides doing anything? if not we can get rid of them".
 - `GUTTER_ADS_ON` is false on every card site (`components/GutterAds.tsx`). The strip under a page's title (`TitleAds`), eBay and TCGplayer taking
   turns, now shows at every width, where wide windows used to hide it. Home pages keep their hero and browse ads.
 - The rail's code stays, unused, so the switch can go back. `tests/phone-tcg-ads.test.ts` pins it off.
+
+## 2027-01-01 · Hellbreak is listed (owner: "All", from the daily ideas)
+
+- `hb`, TCGplayer category 95, our own crawl (no sister site covers it). Its products went up on TCGplayer on 28 December 2026 and Dawn of
+  Terror is out on 22 January 2027, so launch searches happen now.
+- Its market is not known to pass the US$1M a year rule: the game is not out yet. Look at it in late April 2027, three months after release. If
+  few shops hold it and nobody opens its pages, take the line out, with redirects for its pages.
+- No logo: it keeps the plain icon. Its menu entry and page appear only once the import has a product for it.

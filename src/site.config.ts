@@ -66,6 +66,7 @@ const AMAZON: Record<string, GameLine["amazon"]> = {
   wx: { any: ["wixoss"] },
   bss: { any: ["battle spirits"] },
   ac: { any: ["alpha clash"] },
+  hb: { any: ["hellbreak"] },
 };
 
 // Our own crawl (lib/import/crawl.ts): ONLY the games no sister site covers (lib/import/sisters.ts `lines`;
@@ -90,6 +91,7 @@ const CRAWL: Record<string, GameLine["crawl"]> = {
   wx: { any: ["wixoss"] },
   bss: { any: ["battle spirits"] },
   ac: { any: ["alpha clash"] },
+  hb: { any: ["hellbreak"] },
 };
 
 // The sisters' games, for the stores of data/crawl/own-stores.json only (no sister reads those): the words a collection
@@ -236,6 +238,8 @@ const LINES: GameLine[] = [
   g("wx", 67, "WIXOSS", "WIXOSS", "wixoss", "all", "wixoss", "#9a5a9a", "English booster boxes and starter decks."),
   g("bss", 72, "Battle Spirits Saga", "Battle Spirits", "battle-spirits-saga", "all", "battle spirits saga", "#b0553c", "Booster boxes and starter decks."),
   g("ac", 78, "Alpha Clash", "Alpha Clash", "alpha-clash", "all", "alpha clash tcg", "#5a8a4a", "Booster boxes and starter decks."),
+  // Owner, 2027-01-01. Spin Master's horror game; its first set, Dawn of Terror, is out 22 January 2027. Its yearly sales are not known yet.
+  g("hb", 95, "Hellbreak", "Hellbreak", "hellbreak", "all", "hellbreak tcg", "#8f2f2a", "Spin Master's horror card game: booster boxes, the Collector Set and the Jaws vs Dracula starter."),
 ].map((l) => ({ ...l, ...(LOGOS.has(l.id) ? { logo: `/games/${l.id}.webp` } : {}), ...(AMAZON[l.id] ? { amazon: AMAZON[l.id] } : {}), ...(CRAWL[l.id] ? { crawl: CRAWL[l.id] } : {}), ...(OWN_CRAWL[l.id] ? { ownCrawl: OWN_CRAWL[l.id] } : {}), ...(GAP_CRAWL.has(l.id) && OWN_CRAWL[l.id] ? { gapCrawl: true } : {}), ...(BOXES_PER_CASE[l.id] ? { boxesPerCase: BOXES_PER_CASE[l.id] } : {}), ...(ALSO_IN[l.id] ? { alsoIn: ALSO_IN[l.id] } : {}), ...(NUMBERED_SETS[l.id] ? { numberedSets: NUMBERED_SETS[l.id] } : {}), ...(SERIES_SETS[l.id] ? { seriesSets: SERIES_SETS[l.id] } : {}), ...(TITLES[l.id] ? { titles: TITLES[l.id] } : {}), ...(EBAY_ENGLISH.has(l.id) ? { ebayEnglish: true } : {}), ...(SEO[l.id] ? { seo: SEO[l.id] } : {}) }));
 
 export const SITE: SiteConfig = {
