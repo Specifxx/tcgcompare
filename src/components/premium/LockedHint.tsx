@@ -2,12 +2,13 @@
 import Link from "@/components/Link";
 import { LOCKED_FEATURES, upgradeHref, type LockedFeature } from "@/lib/feature-lock";
 import { PREMIUM_PRICE_LINE } from "@/lib/premium-member";
+import { SaleTail } from "@/components/plans/sale";
 
 /** The prompt a padlocked control opens in place: what it is, what Premium costs, one button. Shown only after a press (never on load). */
 export function LockedHint({ feature, signedIn, onClose }: { feature: LockedFeature; signedIn: boolean; onClose: () => void }) {
   return (
     <div role="status" className="lc-lock-hint">
-      <span><strong>{LOCKED_FEATURES[feature]}</strong> {feature === "saved_views" ? "keep your favourite filters one tap away." : "show only products priced well under TCGplayer's market."} A Premium feature · {PREMIUM_PRICE_LINE}.</span>
+      <span><strong>{LOCKED_FEATURES[feature]}</strong> {feature === "saved_views" ? "keep your favourite filters one tap away." : "show only products priced well under TCGplayer's market."} A Premium feature · {PREMIUM_PRICE_LINE}.<SaleTail /></span>
       <Link href={upgradeHref(feature)} className="btn-primary min-h-10 px-4" prefetch={false}>{signedIn ? "See Premium" : "Try it free for 7 days"}</Link>
       <button type="button" className="lc-clear" onClick={onClose}>Not now</button>
     </div>

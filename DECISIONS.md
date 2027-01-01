@@ -5167,3 +5167,14 @@ that as well. And then our SEO should tailor for like booster packs, booster box
 - **Google's short list goes from 264 to about 300 pages**, measured against the owner's "less is more" of 31 December: each game's own pack and case lists (8 or more
   products, games without a sister site), the Elite Trainer Box and bundle lists, and cases that 3 or more stores have. Single pack pages stay out: they repeat their
   box's page. The lever to go back is `CORE_TYPE_HUBS` in `lib/google-core.ts`.
+
+## 2027-01-01: 20% off the first year of Premium until 10 January (owner)
+
+Owner: "lets give a new year discount for premium".
+
+- 20% off the first 12 months of a new Silver or Gold plan, monthly or yearly, after the free trial. Silver US$4.79 a month or US$39.99 a
+  year, Gold US$7.99 or US$63.99, then the normal price. Not Diamond, not passes, not a member's change of plan.
+- It ends at midnight US Pacific after 10 January 2027 and switches itself off (`lib/premium-sale.ts`, the same file on every site). Pages
+  are stored for hours, so the browser reads the clock (`components/plans/sale.tsx`).
+- Why 20%: it brings back last year's yearly price without going under what members who joined before 1 January pay.
+- RiftCompare's checkout takes it off for this site, so this must not go live before RiftCompare's. `tests/premium-sale.test.ts`.
