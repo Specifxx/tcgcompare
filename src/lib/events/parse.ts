@@ -177,7 +177,7 @@ export function readGame(title: string, extra: string): EventGame | null {
 export function readKind(text: string): EventKind {
   if (/pre[- ]?release|pre[- ]?rift|avant-?premi|pre ?launch/i.test(text)) return "prerelease";
   if (/learn|teach|beginner|academy|d[ée]couverte|initiation|intro(duction)? to/i.test(text)) return "learn";
-  if (/skirmish|championship|qualifier|\bcup\b|\brcq\b|regional|league challenge|challenge series|set champ|store champ|showdown series|nationals?|\d+k\b|win[- ]a[- ](box|case)|road to/i.test(text)) return "competitive";
+  if (/skirmish|championship|qualifier|\bcup\b|\brcq\b|regional|league challenge|challenge series|set champ|store champ|showdown series|nationals?|\d+k\b|road to/i.test(text)) return "competitive";
   if (/release (event|party|tournament|celebration)|launch (event|party)|release #?\d/i.test(text)) return "release";
   return "play";
 }
@@ -193,7 +193,7 @@ export function cleanName(title: string, market: Market): string {
     .replace(new RegExp(`${WEEKDAY}[\\s,.–-]*\u0001|\u0001[\\s,(–-]*${WEEKDAY}(?![a-z])\\)?`, "gi"), " ")
     .replace(/\u0001/g, " ")
     .replace(/[([{]([\s@,|:/–—-]|\bor\b|\bat\b|\bstart\b)*[)\]}]/gi, " ")
-    .replace(/\s*\$\s?\d+(\.\d\d)?\s*/g, " ")
+    .replace(/\s*\$\s?\d+(\.\d\d)?(?![\d.]*k)\s*/gi, " ")
     .replace(/\s*([|·•@–—-]|\/\/|:)(\s*([|·•@–—-]|\/\/|:|,))+\s*/g, " | ")
     .replace(/\s+/g, " ")
     .replace(/^[\s|·•@,:–—/*-]+|[\s|·•@,:–—/*-]+$/g, "")

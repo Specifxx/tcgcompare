@@ -51,6 +51,7 @@ test("names lose the date and the ticket words, not the event", () => {
   assert.equal(cleanName("One Piece Pirates Party 2027 Vol.1 Constructed 1v1 | EVENT ENTRY", "AU"), "One Piece Pirates Party 2027 Vol.1 Constructed 1v1");
   assert.equal(cleanName("EVENT - Magic the Gathering - Pauper Swiss", "AU"), "Magic the Gathering - Pauper Swiss");
   assert.equal(cleanName("Pokemon Liga Cup - Teilnahme", "EU"), "Pokemon Liga Cup");
+  assert.equal(cleanName("$1K Two-Headed Giant cEDH Tournament", "US"), "$1K Two-Headed Giant cEDH Tournament");
   assert.equal(cleanName("Lorcana Set 14 Setmeisterschaft - 9.1.2027 ab 17:00 Uhr", "EU"), "Lorcana Set 14 Setmeisterschaft");
   assert.equal(cleanName("Magic: The Gathering - Nauctis: The Sunken Realm Prerelease on January 24th 2027", "US"), "Magic: The Gathering - Nauctis: The Sunken Realm Prerelease");
 });
