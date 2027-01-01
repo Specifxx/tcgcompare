@@ -7,6 +7,7 @@ import { ProfileCard, type ProfileData } from "@/components/account/ProfileCard"
 import { writeAvatarCache } from "@/components/account/avatars";
 import { MemberRewards } from "@/components/account/MemberRewards";
 import { loadWatches, readStored, untilLine, writeStored, PREMIUM_PRICE_LINE, trackPremium, type StoredPremium, type Watch } from "@/lib/premium-member";
+import { silverPrice, usd } from "@/lib/plans";
 import { formatMoney, readVault, totalsByMarket, valueItems, type PriceFile, type VaultItem } from "@/lib/vault";
 // TCG Prices runs no giveaway (ACCOUNT_SITE.giveaway is null), so the giveaway parts of this shared component never render here.
 type Me = { entered?: boolean; points?: number; checkedInToday?: boolean; streak?: number; inviteUrl?: string; signedIn?: boolean; error?: string };
@@ -208,7 +209,7 @@ export function ProfileHub({ info, noAlerts }: { info: StoredPremium; noAlerts?:
           tone={member ? "gold" : "plain"}
           wide={!S.giveaway}
           value={member ? "Active" : "Free plan"}
-          sub={member ? "Billing and perks" : "Plans from US$4.99 a month"}
+          sub={member ? "Billing and perks" : `Plans from US${usd(silverPrice().month)} a month`}
         />
       </div>
 

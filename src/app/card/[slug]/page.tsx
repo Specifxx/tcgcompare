@@ -1,3 +1,4 @@
+import { PremiumLine } from "@/components/plans/PremiumLine";
 import { asiaAlternates } from "@/lib/asia/paths";
 import { windowPoints } from "@/lib/history-access";
 import { freeLows, recordedByMarket } from "@/lib/history-chart";
@@ -340,6 +341,7 @@ export default function CardPage({ params }: { params: { slug: string } }) {
             <p className="mt-2 text-xs text-muted">
               Every store we track is listed, whether it pays us or not, sorted by total with delivery. <Link className="link" href="/methodology">How we compare</Link>
             </p>
+            <PremiumLine at="item" />
             {/* gp1 (lib/xp.ts): the price checker's entry line, held out for half the visitors until buy clicks are proven safe. */}
             {p.kind === "sealed" && (
               <>
