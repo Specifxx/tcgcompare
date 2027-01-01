@@ -2,7 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { AD_CASE_MAX, adKind, gameLineup, siteLineup, type AdItem } from "../src/lib/ad-lineup";
-import { pageAds, sealedRailAds, takeoverPool, homeAds } from "../src/lib/card-ads";
+import { adGameOrder, setOfClick, type Pace } from "../src/lib/ad-games";
+import { adGames, pageAds, sealedRailAds, takeoverPool, homeAds } from "../src/lib/card-ads";
 import { SITE } from "../src/site.config";
 import { products, sets } from "../src/lib/data";
 
@@ -36,8 +37,11 @@ test("a game's own line-up: two cases, two boxes; a set's page starts with that 
 
 test("today's data: every advertised game is on the site and in the ads, cases among the first tiles", () => {
   const known = new Set((SITE.lines ?? []).map((l) => l.id));
-  assert.ok(SITE.adGames!.includes("gun"), "Gundam (owner)");
-  for (const g of SITE.adGames!) assert.ok(known.has(g), g);
+  for (const list of [SITE.adGames!, adGames()]) {
+    assert.equal(list.length, 6);
+    assert.ok(list.indexOf("gun") >= 0 && list.indexOf("gun") <= 2, "Gundam, and with its case (owner)");
+    for (const g of list) assert.ok(known.has(g), g);
+  }
   const rail = sealedRailAds(10).tcgplayer;
   assert.equal(new Set(rail.slice(0, 6).map((t) => t.line)).size, 6, "six games in the first six");
   assert.ok(rail.slice(0, 4).filter((t) => adKind(t.name)?.tier === "case").length >= 2);
@@ -72,4 +76,39 @@ test("the leaderboard and Suggested for you start a game's list with its cases",
 
 test("a case is tagged on its photo wherever names are cut short", () => {
   for (const f of ["TitleAds", "GutterAds", "Leaderboard", "home/HomeAds"]) assert.match(readFileSync(`src/components/${f}.tsx`, "utf8"), /<CaseTag name=\{t\.name\} \/>/, f);
+});
+
+// Owner, 2027-01-01: "we should be like running ads based on, where, demand is running and people are buying stuff".
+test("the ads' games follow buy clicks: a game that heats up moves up, Gundam stays in the first three", () => {
+  const now = Date.parse("2027-01-02T00:00:00Z");
+  const fallback = ["x", "y"];
+  const games: Record<string, Pace> = { pkm: [5216, 1249], mtg: [2914, 963], op: [1859, 699], rb: [1982, 633], gun: [221, 63], lor: [228, 67], ygo: [55, 27], cp: [163, 25] };
+  const own: Record<string, Pace> = { pkm: [134, 25], mtg: [39, 5], op: [29, 6], ygo: [27, 1], rb: [8, 1], gun: [2, 2], cp: [4, 0], lor: [4, 0], sor: [999, 999] };
+  const at = (g: typeof games, asOf = "2027-01-01T20:00:00Z") => adGameOrder({ network: { asOf, games: g }, own, fallback, now });
+  const today = at(games);
+  assert.deepEqual(today, ["pkm", "mtg", "gun", "rb", "op", "ygo"]);
+  assert.deepEqual(at({ ...games, rb: [5000, 4000] }).slice(0, 2), ["pkm", "rb"], "a release week on the single-game site moves its game up");
+  assert.equal(adGameOrder({ network: { asOf: "2027-01-01T20:00:00Z", games: { ...games, rb: [5000, 4000] } }, own: { ...own, rb: [150, 100] }, fallback, now })[0], "rb", "and first once visitors here buy it too");
+  assert.equal(at({ ...games, gun: [9000, 6000] })[1], "gun", "Gundam moves up like any other; it is only kept from falling");
+  assert.deepEqual(at(games, "2026-12-20T00:00:00Z"), fallback, "old numbers decide nothing");
+  assert.deepEqual(at({ pkm: [20, 5], mtg: [3, 1] }), fallback, "nor do a handful of clicks");
+  assert.deepEqual(adGameOrder({ network: null, own, fallback, now }), fallback);
+  const yml = readFileSync(".github/workflows/refresh-prices.yml", "utf8");
+  assert.ok(yml.indexOf("scripts/ad-demand.ts") > 0 && yml.indexOf("scripts/ad-demand.ts") < yml.indexOf("git add data\n"), "written before the data commit");
+});
+
+test("inside a game the set people buy on our single-game site leads, and a click is put with the right set", () => {
+  const a = { ...it("a", "1", "A Booster Box Case", 900), setPop: 0 };
+  const b = { ...it("a", "2", "B Booster Box Case", 300), setPop: 2000 };
+  assert.deepEqual(gameLineup([a, b], id, 2).map((x) => x.set), ["2", "1"]);
+  const sets = [{ id: 1, name: "Origins", code: "OGN" }, { id: 2, name: "Origins: Proving Grounds", code: "OGS" }, { id: 3, name: "OP18: The Dominance of God", code: "OP18" }, { id: 4, name: "Star Trek", code: "TRK" }, { id: 5, name: "ST-37: Starter Deck 37", code: "ST-37" }];
+  const at = (key: string, codes = true) => setOfClick(key, { products: new Map([["odd-name", 2]]), sets, codes });
+  assert.equal(at("odd-name"), 2);
+  assert.equal(at("ogn-booster-box"), 1);
+  assert.equal(at("monkey-d-luffy-op18-118"), 3);
+  assert.equal(at("some-deck-st37-001"), 5);
+  assert.equal(at("star-trek-play-booster-box", false), 4);
+  assert.equal(at("origins-proving-grounds-box"), 2, "the longest name");
+  assert.equal(at("ogn-booster-box", false), null);
+  assert.equal(at("star-treks"), null);
 });

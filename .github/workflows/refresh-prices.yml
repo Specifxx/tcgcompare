@@ -269,6 +269,12 @@ jobs:
         if: ${{ !cancelled() }}
         continue-on-error: true
         run: DEMAND_WRITE_ONLY=1 bash scripts/pull-demand.sh tcgprices data/demand.json
+      # Which games the ads lead with (src/lib/ad-games.ts, 2027-01-01): buy clicks per game from our own sites' committed demand files.
+      # Never fatal: a failed read keeps yesterday's numbers.
+      - name: Ad demand by game
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        run: npx tsx scripts/ad-demand.ts
       # Best Basket's store shipping (lib/borrowed-shipping.ts, 2026-11-25): DexCompare's and MTG Compare's weekly checkout
       # measurements of the same shops, matched by host and market. Never fatal: a sister it cannot read keeps yesterday's rows.
       - name: Borrow measured shipping

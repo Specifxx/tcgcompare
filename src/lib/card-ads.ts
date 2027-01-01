@@ -9,6 +9,8 @@
 // structured data, and the strips sit below the price comparison, never
 // between a visitor and the price rows.
 import { heldEbay, type HeldEbay } from "./ebay-turn";
+import { adGameOrder, freshDemand, OWN_CLICK, type AdDemand, type Pace } from "@/lib/ad-games";
+import networkFile from "../../data/ad-demand.json";
 import { AD_CASE_MAX, adKind, gameLineup, siteLineup, type AdItem } from "@/lib/ad-lineup";
 import { isBig } from "@/lib/big-ticket";
 import { readFileSync } from "node:fs";
@@ -182,13 +184,32 @@ export function cardAds(scope: AdScope = {}): CardAds {
   return ads;
 }
 
+const NETWORK = networkFile as unknown as AdDemand;
+/** The games the site-wide ads show today, most wanted first (lib/ad-games.ts). */
+let gamesMemo: string[] | null = null;
+export function adGames(): string[] {
+  if (gamesMemo) return gamesMemo;
+  const game = new Map(sets().map((s) => [s.id, s.line ?? ""]));
+  const own: Record<string, Pace> = {};
+  for (const [slug, [d28, d7]] of Object.entries(HOME_DEMAND.clicks ?? {})) {
+    const g = game.get(productBySlug(slug)?.setId ?? -1);
+    if (g) own[g] = [(own[g]?.[0] ?? 0) + d28, (own[g]?.[1] ?? 0) + d7];
+  }
+  return (gamesMemo = adGameOrder({ network: NETWORK, own, fallback: SITE.adGames ?? [], now: Date.now() }));
+}
+
 const popOf = (r: AdRow) => {
   const [views, clicks] = demandOf(productFacts(r.p), HOME_DEMAND);
   return views + clicks * CLICK_WEIGHT;
 };
 let lineMemo: Map<number, string> | null = null;
 const lineOf = (r: AdRow): string => (lineMemo ??= new Map(sets().map((s) => [s.id, s.line ?? ""]))).get(r.p.setId) ?? "";
-const adItem = (r: AdRow): AdItem => ({ line: lineOf(r), set: String(r.p.setId), name: r.p.name, pop: popOf(r), cents: r.ref ?? 0 });
+/** What the single-game site's visitors clicked of this set, in popOf's unit. */
+const setPopOf = (r: AdRow): number => {
+  const c = freshDemand(NETWORK, Date.now()) ? NETWORK.sets?.[lineOf(r)]?.[r.p.setId] : undefined;
+  return c ? ((c[0] + c[1]) * CLICK_WEIGHT) / OWN_CLICK : 0;
+};
+const adItem = (r: AdRow): AdItem => ({ line: lineOf(r), set: String(r.p.setId), name: r.p.name, pop: popOf(r), setPop: setPopOf(r), cents: r.ref ?? 0 });
 /** Sealed with TCGplayer's own in-stock row and market price: what a side rail or strip tile needs. */
 const tileable = (r: AdRow) => !!r.tcgplayer && (r.ref ?? 0) >= 100;
 const adTile = (r: AdRow): AdTile => ({ ...tile(r.p, { ...r.tcgplayer!, cents: r.ref ?? r.tcgplayer!.cents }, r.ref), line: lineOf(r), eb: heldEbay(r.ebay) });
@@ -199,14 +220,14 @@ const adTile = (r: AdRow): AdTile => ({ ...tile(r.p, { ...r.tcgplayer!, cents: r
  */
 let railMemo: AdTile[] | null = null;
 export function sealedRailAds(limit = 10): CardAds {
-  railMemo ??= siteLineup(popularSealed().filter(tileable), adItem, SITE.adGames ?? [], 40).map(adTile);
+  railMemo ??= siteLineup(popularSealed().filter(tileable), adItem, adGames(), 40).map(adTile);
   return { ebay: {}, tcgplayer: railMemo.slice(0, limit) };
 }
 
 /** The big ticket cases to lead with (lib/big-ticket.ts): the most popular one of each advertised game, then each game's next. A seller has it today. */
 export function bigTicketCases(limit: number): Product[] {
   const big = popularSealed().filter((r) => tileable(r) && isBig(r.ref) && r.ref! <= AD_CASE_MAX && adKind(r.p.name)?.tier === "case");
-  return siteLineup(big, adItem, SITE.adGames ?? [], limit).map((r) => r.p);
+  return siteLineup(big, adItem, adGames(), limit).map((r) => r.p);
 }
 
 /** eBay's held listings for a product, for a client link that decides by the visitor's market and clock (lib/ebay-turn.ts). */
@@ -310,7 +331,7 @@ export interface HomeAdPool {
  * 2026-12-31: "Cases first as well"; it was boxes and packs before cases). The import's own listings and prices: no eBay call.
  */
 export function homeAds(limit = 10): HomeAdPool {
-  const list = siteLineup(popularSealed().filter((r) => (r.ref ?? 0) >= 1000), adItem, SITE.adGames ?? [], 60);
+  const list = siteLineup(popularSealed().filter((r) => (r.ref ?? 0) >= 1000), adItem, adGames(), 60);
   const out: HomeAdPool = { tcg: [], ebay: {} };
   for (const r of list) {
     const base = { id: r.p.id, name: shortName(r.p.name), image: imageAt(r.p.image, "200w") ?? "" };
@@ -376,7 +397,7 @@ export function takeoverPool(
     const mine = line ? all.filter((r) => lineOf(r) === line) : [];
     for (const r of gameLineup(mine, adItem, mine.length)) add(r, "game");
   }
-  for (const r of siteLineup(all, adItem, SITE.adGames ?? [], 60)) add(r, "hot");
+  for (const r of siteLineup(all, adItem, adGames(), 60)) add(r, "hot");
   for (const r of all) add(r, "hot");
 
   const ebay: TakeoverPoolTile[] = [];

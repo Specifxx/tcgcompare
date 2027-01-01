@@ -1,6 +1,6 @@
 // Which sealed products the site's ads lead with (owner, 2026-12-31: "Cases first as well. Big ticket items. One case purchase can reach out
 // entire day target"; "improve tcgprices ads strategy pls with the popular games and Gundam which sold a lot"). Pure, for the tests; which
-// games is SITE.adGames, the products and prices come from lib/card-ads.ts.
+// games, and in what order, is lib/ad-games.ts, the products and prices come from lib/card-ads.ts.
 //
 //   • Cases before boxes, and booster box or trainer box cases before every other kind of case.
 //   • The whole site's line-up: each advertised game in turn, three games with a case, the fourth with a box, and so on, then the other way
@@ -19,6 +19,8 @@ export interface AdItem {
   name: string;
   /** Page views and weighted buy clicks (lib/home-rank.ts). */
   pop: number;
+  /** The set's demand on our single-game sites, in the same unit (lib/ad-games.ts OWN_CLICK). Counted once a set. */
+  setPop?: number;
   cents: number;
 }
 
@@ -37,7 +39,10 @@ export function adKind(name: string): { tier: "case" | "box"; main: boolean } | 
 /** One game's cases or boxes, best first: a different set each, then what is left. */
 function queue<T>(items: readonly T[], get: (t: T) => AdItem, tier: "case" | "box"): T[] {
   const rows = items.map((t, i) => ({ t, i, a: get(t), k: adKind(get(t).name) }));
-  const pos = new Map(rankSets(rows.map((x) => ({ set: x.a.set, type: x.a.name, pop: x.a.pop, live: true }))).map((s, i) => [s, i]));
+  const pos = new Map(rankSets([
+    ...rows.map((x) => ({ set: x.a.set, type: x.a.name, pop: x.a.pop, live: true })),
+    ...[...new Map(rows.map((x) => [x.a.set, x.a])).values()].map((a) => ({ set: a.set, type: a.name, pop: a.setPop ?? 0, live: true })),
+  ]).map((s, i) => [s, i]));
   const mine = rows
     .filter((x) => x.k?.tier === tier)
     .map((x) => ({ ...x, lead: x.k!.main && x.a.cents <= AD_CASE_MAX && (tier === "box" || isBig(x.a.cents)) }))
