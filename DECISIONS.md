@@ -5153,3 +5153,17 @@ Owner: "On mobile phone we should include the region switcher on the home page t
 - The home had no region row on a phone. It now has one line under the search: flag and code, every region in view.
 - `src/styles/shop.css` `region-strip` is the same block on every site; the header keeps its own region menu. Nothing changes at 640px and up.
   `tests/phone-region-row.test.ts`.
+
+## 2027-01-01: TCG Prices is sealed prices, not booster box prices (owner)
+
+Owner: "Right now, it's only TCG booster box prices. I want it to be TCG sealed prices or sealed products, right? Not just booster boxes ... the homepage should say
+that as well. And then our SEO should tailor for like booster packs, booster boxes, booster cases, the whole suite."
+
+- The home page's headline, title, description, questions, first prices (a box, a pack and a case) and ways in name every kind; so do the site's tagline, llms.txt, the
+  footer and the link picture (six kinds of product from six games).
+- **One page a search.** The home page gives up "TCG booster box prices" to `/sealed/booster-box`, which is now titled that; packs, cases, trainer boxes, bundles and
+  decks have theirs the same way. `/sealed` is "Sealed TCG Products & Pre-orders", so it does not compete with the home page. A list of cases that are mostly booster
+  box cases says "Booster Case", the words people type.
+- **Google's short list goes from 264 to about 300 pages**, measured against the owner's "less is more" of 31 December: each game's own pack and case lists (8 or more
+  products, games without a sister site), the Elite Trainer Box and bundle lists, and cases that 3 or more stores have. Single pack pages stay out: they repeat their
+  box's page. The lever to go back is `CORE_TYPE_HUBS` in `lib/google-core.ts`.

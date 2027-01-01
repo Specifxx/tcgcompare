@@ -1,12 +1,12 @@
 [
-  {"id": "tcgcompare", "repo": "tcgcompare", "name": ["TCG", "PRICES"], "title": "Booster box prices<br>for every card game", "line": "TCGplayer, eBay and over 1,000 card stores, side by side", "size": 74, "font": "Archivo", "stretch": "108%", "bg": "245 246 248", "rule": "224 227 233", "ink": "17 18 22", "muted": "88 91 101", "brand": "36 87 224",
+  {"id": "tcgcompare", "repo": "tcgcompare", "name": ["TCG", "PRICES"], "title": "Sealed prices<br>for every card game", "line": "TCGplayer, eBay and over 1,000 card stores, side by side", "size": 74, "font": "Archivo", "stretch": "108%", "bg": "245 246 248", "rule": "224 227 233", "ink": "17 18 22", "muted": "88 91 101", "brand": "36 87 224",
     "items": [
-      {"ref": "712094", "label": "Pokémon"},
-      {"ref": "706138", "label": "Magic"},
-      {"ref": "712901", "label": "One Piece"},
-      {"ref": "713238", "label": "Yu-Gi-Oh!"},
-      {"ref": "711365", "label": "Riftbound"},
-      {"ref": "706239", "label": "Lorcana"}
+      {"ref": "713238", "label": "Booster boxes"},
+      {"ref": "712904", "label": "Booster packs"},
+      {"ref": "711366", "label": "Cases"},
+      {"ref": "712102", "label": "Trainer boxes"},
+      {"ref": "706154", "label": "Bundles"},
+      {"ref": "710638", "label": "Starter decks"}
     ] },
   {"id": "GundamCompare", "repo": "GundamCompare", "name": ["GUNDAM", "COMPARE"], "title": "Gundam Card Game and Gunpla prices", "line": "Booster boxes, starter decks and model kits at over 200 stores", "font": "Geist", "bg": "247 246 242", "rule": "226 224 217", "ink": "17 18 22", "muted": "88 91 101", "brand": "30 86 214",
     "items": [

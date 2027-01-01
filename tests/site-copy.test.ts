@@ -11,7 +11,7 @@ test("/games and home copy reads correctly for many games, never 'compares: trad
   assert.match(g, /^Sealed prices for 31 trading card games: Magic, Pokémon, One Piece and 28 more\. Pick one\.$/);
   const h = homeDescription(names, 120);
   assert.doesNotMatch(h, /structure deck|trading card game booster box/);
-  assert.match(h, /Magic, Pokémon, One Piece and 28 more across TCGplayer, eBay and 120 online stores/);
+  assert.match(h, /^Compare 120 stores.*sealed TCG prices: booster boxes, packs, cases.* for Magic, Pokémon, One Piece and 28 more/);
   assert.ok(h.length <= 200, `${h.length} chars`);
 });
 

@@ -5,7 +5,7 @@ import fs from "node:fs";
 import sitemap from "@/app/sitemap";
 import { indexSignals, products, setById, setIndexable, setListing } from "@/lib/data";
 import { gameListing, typeHubListing } from "@/lib/game-hubs";
-import { CORE_MIN_STORES, CORE_SEALED_TYPE, currentSet, GOOGLE_CORE_ONLY, productInCore } from "@/lib/google-core";
+import { CORE_CASE_STORES, CORE_LIST_MIN, CORE_MIN_STORES, CORE_SEALED_TYPE, currentSet, GOOGLE_CORE_ONLY, productInCore } from "@/lib/google-core";
 import { sealedSets } from "@/lib/hubs";
 import { cardIndexable, productListing } from "@/lib/indexing";
 import { robotsFor } from "@/lib/robots-meta";
@@ -18,6 +18,8 @@ test("a product is in the core when it is a current set's booster box that enoug
   assert.equal(productInCore(CORE_SEALED_TYPE, shops, "2026-10-01", TODAY), true);
   assert.equal(productInCore(CORE_SEALED_TYPE, { storeOffers: CORE_MIN_STORES - 1 }, "2026-10-01", TODAY), false, "too few stores");
   assert.equal(productInCore("Booster Pack", shops, "2026-10-01", TODAY), false, "a pack");
+  assert.equal(productInCore("Case", { storeOffers: CORE_CASE_STORES }, "2026-10-01", TODAY), true, "a case: fewer shops sell one");
+  assert.equal(productInCore("Case", { storeOffers: CORE_CASE_STORES - 1 }, "2026-10-01", TODAY), false);
   assert.equal(productInCore(CORE_SEALED_TYPE, shops, "2023-10-01", TODAY), false, "an old set");
   assert.equal(productInCore("Booster Pack", { storeOffers: 1, searchShown: true }, "2023-10-01", TODAY), true, "Google already shows it to people");
   assert.equal(currentSet(null, TODAY), false, "no release date, no claim");
@@ -31,7 +33,12 @@ test("what the core leaves out is hidden from Google alone, never from the other
     if (cardIndexable(p, s, set)) assert.notEqual(productListing(p, s, set), "nobody", p.slug);
   }
   assert.equal(setListing(sealedSets().find((s) => setIndexable(s.id))!.id), "not-google");
-  assert.equal(typeHubListing("fw", 14, "booster-pack"), "not-google");
+  // Packs and cases by name since 2027-01-01 (owner: "booster packs, booster boxes, booster cases, the whole suite").
+  assert.equal(typeHubListing("fw", 14, "booster-pack"), "everyone");
+  assert.equal(typeHubListing("fw", CORE_LIST_MIN, "case"), "everyone");
+  assert.equal(typeHubListing("fw", CORE_LIST_MIN - 1, "case"), "not-google", "a short list");
+  assert.equal(typeHubListing("fw", 14, "deck-display"), "not-google");
+  assert.equal(typeHubListing("pkm", 100, "case"), "not-google", "DexCompare's game");
   assert.equal(typeHubListing("fw", 14, "booster-box"), "everyone");
   assert.equal(gameListing("pkm"), "not-google", "DexCompare's game");
   assert.equal(gameListing("fw"), "everyone");

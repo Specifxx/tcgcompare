@@ -76,7 +76,7 @@ export function HomeStory({ className }: { className?: string }) {
   if (!first) return null;
   return (
     <div className={className}>
-      <PriceStory stories={stories} first={first} site={SITE.name} hint="Type a set, a box or a deck. Matches show before you press Enter." />
+      <PriceStory stories={stories} first={first} site={SITE.name} hint="Type a set, a box, a pack or a case. Matches show before you press Enter." />
     </div>
   );
 }
@@ -84,5 +84,5 @@ export function HomeStory({ className }: { className?: string }) {
 /** The searches to try under the hero's box: the sets people open most, then two kinds of product. */
 export function heroTries(): string[] {
   const names = wanted().slice(0, 12).map((p) => typed(setById(p.setId)?.name ?? ""));
-  return tryWords([...tryWords(names, 2), "Booster box", "Starter deck"]);
+  return tryWords([...tryWords(names, 2), "Booster pack", "Booster box case"]);
 }

@@ -18,6 +18,8 @@ export function footerColumns(history: boolean): { title: string; links: FooterL
         { href: "/sealed", label: "Sealed prices" },
         { href: "/compare-trading-card-game-prices", label: "Compare TCG prices" },
         { href: "/sealed/booster-box", label: "Booster box prices" },
+        { href: "/sealed/booster-pack", label: "Booster pack prices" },
+        { href: "/sealed/case", label: "Booster case prices" },
         { href: "/sets", label: "Sets" },
         ...(SITE.kits ? [{ href: "/kits", label: `${SITE.kits.label} prices` }] : []),
         ...(history ? [{ href: "/movers", label: "Price movers" }] : []),

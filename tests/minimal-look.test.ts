@@ -146,7 +146,7 @@ test("the home page as a shop window (owner, 2026-11-28): full-screen window, th
   const hero = code(page.slice(page.indexOf("<ShopWindow"), page.indexOf("</ShopWindow>")));
   // The hero may show today's most-opened product of each game (owner, 2026-11-28: "like TCG Player"), and one ad, HeroAd (owner, 2026-12-28).
   assert.doesNotMatch(hero, /InlineAds|EbayCallout|AdSlot|cardAds|BrowseAds/, "no other ad in the hero");
-  assert.match(hero, /<h1 className="shop-h1">\{SITE\.gameShort\} Booster Box Prices<\/h1>/, "the same headline");
+  assert.match(hero, /<h1 className="shop-h1">\{SITE\.gameShort\} Sealed Prices<\/h1>/, "the same headline");
   assert.match(hero, /<SearchBox big \/>/);
   assert.doesNotMatch(hero, /<MascotGuide /, "Penny removed (2026-12-23)");
   // What left the page for good stays gone.
@@ -161,7 +161,7 @@ test("the home page as a shop window (owner, 2026-11-28): full-screen window, th
 test("the home page as a crawler reads it: one h1, every row's products in the HTML, valid JSON-LD, no ad in the server HTML", async () => {
   const html = await home();
   assert.equal(count(html, /<h1[ >]/g), 1, "one h1");
-  assert.equal(text(/<h1[^>]*>([\s\S]*?)<\/h1>/.exec(html)?.[1] ?? ""), `${SITE.gameShort} Booster Box Prices`, "the same headline");
+  assert.equal(text(/<h1[^>]*>([\s\S]*?)<\/h1>/.exec(html)?.[1] ?? ""), `${SITE.gameShort} Sealed Prices`, "the same headline");
   const heroAt = html.indexOf('<section class="shop-window ');
   assert.ok(heroAt > 0);
   // The one exception: the Boxing Day band, 24-31 Dec (owner, 2026-12-25: "it should go at the top").

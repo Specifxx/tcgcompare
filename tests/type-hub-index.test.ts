@@ -33,12 +33,14 @@ test("the types without a page until 26 Dec have one, held back from Google wher
   for (const [type, slug] of [["Elite Trainer Box", "elite-trainer-box"], ["Bundle", "bundle"], ["Commander Deck", "commander-deck"], ["Blister Pack", "blister-pack"]] as const) {
     assert.ok(live.has(slug), slug);
     assert.equal(sealedHref(type), `/sealed/${slug}`);
-    assert.equal(sealedHubListing(slug), "not-google");
-    assert.equal(sealedHubIndexable(slug), false, "and out of the sitemap");
+    // Elite Trainer Boxes and bundles are in since 2027-01-01 (owner: "the whole suite").
+    const open = slug === "elite-trainer-box" || slug === "bundle";
+    assert.equal(sealedHubListing(slug), open ? "everyone" : "not-google", slug);
+    assert.equal(sealedHubIndexable(slug), open, "and the sitemap agrees");
   }
   assert.equal(typeHubListing("pkm", 69, "elite-trainer-box"), "not-google");
   assert.equal(typeHubListing("mtg", 151, "commander-deck"), "not-google");
-  assert.equal(typeHubListing("ygo", 14, "blister-pack"), "not-google", "Google is shown the booster box lists only (lib/google-core.ts)");
+  assert.equal(typeHubListing("ygo", 14, "blister-pack"), "not-google", "Google is shown the box, pack and case lists only (lib/google-core.ts)");
   assert.equal(typeHubListing("ygo", 2, "bundle"), "nobody", "thin");
   assert.equal(typeHubListing("pkm", 40, "booster-box"), "not-google", "DexCompare's game");
 });

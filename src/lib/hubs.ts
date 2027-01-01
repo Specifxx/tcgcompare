@@ -41,8 +41,9 @@ export function sealedHubs(): Hub[] {
 /** Cross-game type hubs held out of Google (page scorecard 2026-12-14: /sealed/tin ranked 30.9, no clicks; each game's own tin hub serves the query). Live for visitors. */
 export const NOINDEX_SEALED_HUBS: ReadonlySet<string> = new Set(["tin"]);
 /** Types that had no page until 26 Dec 2026, with about 540 products between them. Google has this site's trust low and needs fewer list pages,
- *  not more, so their cross-game hubs are held back from Google alone: people, Bing and the AI indexes get them (lib/robots-meta.ts). */
-export const NOT_GOOGLE_SEALED_HUBS: ReadonlySet<string> = new Set(["elite-trainer-box", "bundle", "commander-deck", "blister-pack"]);
+ *  not more, so the hubs of the two nobody searches across games for are held back from Google alone (lib/robots-meta.ts). Elite Trainer Boxes and
+ *  bundles were too, until 1 Jan 2027 (owner: "the whole suite"). */
+export const NOT_GOOGLE_SEALED_HUBS: ReadonlySet<string> = new Set(["commander-deck", "blister-pack"]);
 export const sealedHubListing = (slug: string): Listing => (NOINDEX_SEALED_HUBS.has(slug) ? "nobody" : NOT_GOOGLE_SEALED_HUBS.has(slug) ? "not-google" : "everyone");
 /** In Google, and so in the sitemap. */
 export const sealedHubIndexable = (slug: string): boolean => sealedHubListing(slug) === "everyone";

@@ -94,7 +94,7 @@ export default function SetPage({ params }: { params: { slug: string } }) {
     products: sealed.map((p) => { const sm = summaryOf(p.id); return { name: shortName(p.name), sealedType: p.sealedType, tcgCents: refCents(p.id), best: sm.best, inStockSources: sm.inStockSources }; }),
     storeName,
   });
-  const heading = `${seo.game ? `${seo.game} ` : ""}${seo.name} booster box & sealed prices`;
+  const heading = `${seo.game ? `${seo.game} ` : ""}${seo.name} sealed prices`;
   const answer = setAnswerInput(s, heading);
   const i = listed.findIndex((x) => x.id === s.id);
   const newer = i > 0 ? listed[i - 1] : null;
@@ -140,7 +140,7 @@ export default function SetPage({ params }: { params: { slug: string } }) {
           <TitleAds {...pageAds({ setId: s.id })} />
           <ShareButton path={`/sets/${s.slug}`} name={`${s.name} sealed prices`} medium="set" text={`${s.name}: every booster box and sealed price, compared on ${SITE.name}`} className="mt-3" />
           {preorderSetList().some((x) => x.id === s.id) && (
-            <p className="mt-3 text-sm"><Link className="link font-semibold" href={preorderPath(s)}>{isPreorder(s) ? `${s.name} pre-order prices at every store →` : `${s.name} booster box prices at every store →`}</Link></p>
+            <p className="mt-3 text-sm"><Link className="link font-semibold" href={preorderPath(s)}>{isPreorder(s) ? `${s.name} pre-order prices at every store →` : `${s.name} prices at every store →`}</Link></p>
           )}
         </div>
       </div>

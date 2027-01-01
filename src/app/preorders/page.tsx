@@ -25,7 +25,7 @@ export function generateMetadata(): Metadata {
   const title = fitTitle([`${SITE.gameShort} Pre-Orders: Every Upcoming Release Compared`, `${SITE.gameShort} Pre-Orders: Upcoming Releases`, `${SITE.gameShort} Pre-Orders`]);
   return {
     title,
-    description: `Every upcoming ${SITE.game} release with its release date and a page comparing every store's booster box and sealed pre-order prices, cheapest first. Updated daily.`,
+    description: `Every upcoming ${SITE.game} release with its release date and a page comparing every store's pre-order prices for its booster boxes, packs, cases and decks, cheapest first. Updated daily.`,
     ...canon("/preorders"),
   };
 }

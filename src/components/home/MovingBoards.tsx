@@ -101,7 +101,8 @@ export function MovingBoards({ byMarket }: { byMarket: Partial<Record<Market, Mo
         <div className="mv-run" aria-hidden="true" />
       </div>
       <p className="mv-foot">
-        <Link href="/sealed/booster-box">All booster boxes</Link>
+        <Link href="/sealed/booster-box">Booster boxes</Link>
+        <Link href="/sealed/booster-pack">Booster packs</Link>
         <Link href="/sealed">All sealed</Link>
         {locked && (
           <a

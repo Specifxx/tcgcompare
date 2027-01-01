@@ -21,10 +21,16 @@ Game facts live in `src/site.config.ts`; engine code never names a game.
 - A product the focus drops after it had a page goes to `data/public/culled.json` and must 301 to its set or game
   hub, never 404.
 
-## Google sees about 250 pages, everyone else sees them all (2026-12-27)
+## Sealed prices, not booster box prices (owner, 2027-01-01)
 
-`lib/google-core.ts` decides which pages Google is asked to look at: booster boxes of sets from the last 24 months that 8+ stores have,
-the booster-box lists, games without a site of their own, upcoming pre-orders, guides and tools. Every other page is `not-google`
+"I want it to be TCG sealed prices or sealed products, right? Not just booster boxes ... SEO should tailor for like booster packs, booster boxes, booster cases,
+the whole suite." The home page says "TCG Sealed Prices" and names every kind. One page a search: the home page has "TCG sealed prices", `/sealed/<type>` has its own
+kind ("TCG Booster Pack Prices"), `/sealed` is the whole list. Never call the site a booster box site again. `tests/hub-snippet.test.ts`.
+
+## Google sees about 300 pages, everyone else sees them all (2026-12-27)
+
+`lib/google-core.ts` decides which pages Google is asked to look at: booster boxes (8+ stores) and cases (3+) of sets from the last 24
+months, the box, pack and case lists (packs and cases with 8+ products), games without a site of their own, upcoming pre-orders, guides and tools. Every other page is `not-google`
 (`lib/robots-meta.ts`), never `nobody`: Bing, ChatGPT and the rest keep it. `/sitemap.xml` is that short list; IndexNow sends the full
 one. Never add a page type to the sitemap without a line there. Off switch: `GOOGLE_CORE_ONLY`. `tests/google-core.test.ts`.
 

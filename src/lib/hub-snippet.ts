@@ -37,12 +37,12 @@ export function headlineItem<T extends HubItem>(items: T[], today: string): { it
 const KINDS: [RegExp, string][] = [
   [/^Booster Box$/, "Booster Boxes"],
   [/^(Booster|Sleeved) Pack$/, "Packs"],
+  [/^Case$/, "Cases"],
   [/Deck( Display)?$/, "Decks"],
   [/^Elite Trainer Box$/, "ETBs"],
-  [/^Case$/, "Cases"],
 ];
 
-/** "Booster Boxes, Packs & Decks": the first three kinds the game really has, in that order. */
+/** "Booster Boxes, Packs & Cases": the first three kinds the game really has, in that order. */
 export function kindsPhrase(types: (string | null)[]): string | null {
   const have = KINDS.filter(([re]) => types.some((t) => t && re.test(t))).map(([, k]) => k).slice(0, 3);
   if (!have.length) return null;
@@ -76,6 +76,20 @@ export function gameHubDescription(i: { short: string; items: HubItem[]; sets: n
 /** "Booster packs" -> "Booster Pack": the type as a title word. */
 const titleCase = (s: string) => s.replace(/\b\w/g, (c) => c.toUpperCase());
 
+/** A type as people search for it: a list of cases that are mostly booster box cases is "Booster Case"; "Prerelease" alone names no product. */
+export function typeWords(type: string, label: string, names: readonly string[]): { type: string; label: string } {
+  if (type === "Case" && names.filter((n) => /\bbooster\b/i.test(n)).length * 2 > names.length) return { type: "Booster Case", label: "Booster cases" };
+  if (type === "Collection") return { type: "Collection & Gift Set", label };
+  if (type === "Prerelease") return { type: "Prerelease Kit", label };
+  return { type, label };
+}
+
+/** /sealed/<type>, every game's products of one kind: the page that owns "booster box prices", "booster pack prices", "booster case prices". */
+export function sealedTypeTitleLadder(game: string, type: string, n: number): string[] {
+  const t = titleCase(type).replace(/'S\b/g, "'s");
+  return [`${game} ${t} Prices: ${n.toLocaleString("en-US")} Compared`, `${game} ${t} Prices`, `${t} Prices`];
+}
+
 export function typeHubTitleLadder(name: string, short: string, type: string, label: string, n: number): string[] {
   const t = titleCase(type);
   return [...new Set([`${name} ${t} Prices: All ${n} Compared`, `${short} ${t} Prices: All ${n} Compared`, `${short} ${t} Prices`, `${short} ${titleCase(label)}`])];
@@ -90,10 +104,10 @@ export function typeHubDescription(i: { short: string; label: string; items: Hub
 // /sealed, the all-games sealed index (page scorecard 2026-11-23: 50 impressions at position 9.4, no clicks; its title was
 // "TCG booster box prices — cheapest sealed product", the words of a one-game site). It now names the kinds people search
 // ("booster case preorder" was its top query) and how many games, and its description leads with real counts.
-// Keyword audit (6 Dec 2026): the home page owns "TCG Booster Box Prices", so this index leads with "Sealed TCG Prices"
-// and its pre-order angle, never the booster-box head term (two pages were competing for it).
+// One page a search (owner, 2027-01-01): the home page owns "TCG sealed prices", /sealed/<type> each kind's prices, and this index the
+// list itself and its pre-orders, never the home page's words (two pages would compete for them).
 export function sealedIndexTitleLadder(games: number, _types: (string | null)[]): string[] {
-  return [...new Set([`Sealed TCG Prices & Pre-orders: ${games} Card Games`, `Sealed TCG Prices: ${games} Card Games`, "Sealed TCG Prices & Pre-orders", "Sealed TCG Prices"])];
+  return [...new Set([`Sealed TCG Products & Pre-orders: ${games} Card Games`, "Sealed TCG Products & Pre-orders"])];
 }
 
 export function sealedIndexDescription(i: { items: HubItem[]; games: number; stores: number; today: string; storeName: (o: Offer) => string }): string {
@@ -101,7 +115,7 @@ export function sealedIndexDescription(i: { items: HubItem[]; games: number; sto
   const h = headlineItem(boxes, i.today);
   const lead = h ? priceLine(h, i.storeName, "Newest box in stock in the US: ") + " " : "";
   const n = i.items.length.toLocaleString("en-US");
-  return `${lead}Compare ${n} sealed products from ${i.games} card games across ${i.stores.toLocaleString("en-US")} stores and TCGplayer: booster boxes, cases, ETBs, decks and pre-orders.`;
+  return `${lead}Compare ${n} sealed products from ${i.games} card games across ${i.stores.toLocaleString("en-US")} stores and TCGplayer: booster boxes, packs, cases, ETBs, decks and pre-orders.`;
 }
 
 // Prefer an available store over a cheaper pre-order. Never use a paid

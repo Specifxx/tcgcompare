@@ -77,7 +77,11 @@ export function setTitleLadder(s: Pick<SetInfo, "name" | "code" | "line">, types
   // "Starter Deck 11: Timeline of Fate" already says its product: never "... Starter Deck Starter Deck Prices".
   const word = has(name, said) ? "" : said;
   const core = word === "Booster Box" ? "Booster Box & Sealed Prices" : `${word} Prices`;
+  // Every kind people search for, where the set has it and it fits (owner, 2027-01-01).
+  const more = [types.includes("Booster Pack") && "Pack", types.includes("Case") && "Case"].filter((x): x is string => !!x);
+  const all = word === "Booster Box" && more.length ? `Booster Box${more.length > 1 ? `, ${more[0]} & ${more[1]}` : ` & ${more[0]}`} Prices` : null;
   return uniq([
+    ...(all ? [withGame(game, `${withCode(name, code)} ${all}`), withGame(game, `${name} ${all}`)] : []),
     withGame(game, `${withCode(name, code)} ${core}`),
     withGame(game, `${withCode(name, code)} ${word} Prices`),
     withGame(game, `${name} ${core}`),

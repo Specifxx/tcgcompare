@@ -49,14 +49,15 @@ import { ReturnCard } from "@/components/ReturnCard";
 import { HomeLayoutBeacon } from "@/components/home/HomeLayoutBeacon";
 import { HOME_LAYOUT, PREORDER_ROW_MIN } from "@/lib/home-layout";
 
-// The homepage leads with "<game> Booster Box Prices" (sealed only since 2026-11-06) and the number of stores compared.
+// The homepage leads with "TCG Sealed Prices" and the kinds of product people search for (owner, 2027-01-01: "not just booster boxes ...
+// booster packs, booster boxes, booster cases, the whole suite"). Each kind's own search belongs to its page (/sealed/<type>).
 export function generateMetadata(): Metadata {
   const n = SITE.stores.length;
   // Keyword first, brand last (SEO audit, 2026-11-03: a long game name pushed the brand off Cyberpunk's title). Every
   // candidate is tried with the brand before any is tried bare.
   const g = SITE.gameShort;
   const brand = ` | ${SITE.name}`;
-  const title = fitTitle([`${g} Booster Box Prices — Compare ${n} Stores${brand}`, `${g} Booster Box Prices — ${n} Stores${brand}`, `${g} Booster Box Prices${brand}`, `${g} Booster Box Prices — Compare ${n} Stores`, `${g} Booster Box Prices`]);
+  const title = fitTitle([`${g} Sealed Prices: Booster Boxes, Packs & Cases${brand}`, `${g} Sealed Prices: Boxes, Packs & Cases${brand}`, `${g} Sealed Prices${brand}`]);
   return {
     title,
     description: homeDescription(gameViews().map((v) => v.line.short), n),
@@ -67,8 +68,8 @@ export function generateMetadata(): Metadata {
 
 export const revalidate = 21600;
 
-// The window's ways in to the product types, most wanted first: the first three that exist on this site are shown.
-const TYPE_WAYS = ["booster-box", "case", "tin", "structure-deck", "collection", "special-edition", "starter-deck", "booster-pack"];
+// The window's ways in to the product types, most wanted first: the first four that exist on this site are shown.
+const TYPE_WAYS = ["booster-box", "case", "booster-pack", "starter-deck", "bundle", "elite-trainer-box", "tin", "collection"];
 
 /** "4 Dec" from an ISO date, for a line that names more than one release. */
 const shortDate = (iso: string | null) => (iso ? new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" }) : "date to be announced");
@@ -133,10 +134,10 @@ export default function Home() {
       }),
     );
   const faqs = [
-    { q: `What is ${SITE.name}?`, a: `${SITE.name} is a free ${SITE.game} sealed price comparison site. It compares prices for every ${SITE.gameShort} booster box, pack, tin, structure deck and collection across TCGplayer, eBay and ${storeCount} online game stores in the US, UK, Canada, Australia, Europe and Singapore, and updates them twice a day.` },
-    { q: `Where is the cheapest place to buy a ${SITE.gameShort} booster box?`, a: `It changes box by box. Search a set on ${SITE.name} to see every store's price for its booster box, cheapest in-stock first, in your own currency, with a direct link to buy.` },
+    { q: `What is ${SITE.name}?`, a: `${SITE.name} is a free ${SITE.game} sealed price comparison site. It compares prices for sealed ${SITE.gameShort} products (booster boxes, booster packs, booster cases, bundles, Elite Trainer Boxes, tins, decks and collections) across TCGplayer, eBay and ${storeCount} online game stores in the US, UK, Canada, Australia, Europe and Singapore, and updates them twice a day.` },
+    { q: `Where is the cheapest place to buy ${SITE.gameShort} booster boxes, packs and cases?`, a: `It changes product by product. Search a set on ${SITE.name} to see every store's price for its booster box, packs, cases and decks, cheapest in-stock first, in your own currency, with a direct link to buy.` },
     { q: `How often are ${SITE.gameShort} prices updated?`, a: `Twice a day. TCGplayer prices and store listings are refreshed every 12 hours; the eBay row opens eBay's live listings for the product.` },
-    { q: `Does ${SITE.name} list single cards?`, a: `No. ${SITE.name} compares sealed product only: booster boxes, packs, tins, decks and collections, where store prices differ the most.` },
+    { q: `Does ${SITE.name} list single cards?`, a: `Sealed product is the main job here. Single cards have their own section at ${SITE_URL}/singles, with TCGplayer's market price for each card.` },
     { q: `Is ${SITE.name} free?`, a: `Yes, completely, and you don't need an account. ${SITE.name} is paid for by affiliate commissions: when you buy through some links, the store may pay us a small fee at no cost to you.` },
   ];
 
@@ -146,7 +147,7 @@ export default function Home() {
     ...TYPE_WAYS.flatMap((slug): Way[] => {
       const h = hubs.find((x) => x.slug === slug);
       return h ? [{ href: `/sealed/${h.slug}`, label: h.label }] : [];
-    }).slice(0, 3),
+    }).slice(0, 4),
     { href: "/preorders", label: "Pre-orders" },
     { href: "/tools/deal-finder", label: "Deals" },
     { href: "/sets", label: "All sets" },
@@ -168,7 +169,7 @@ export default function Home() {
       <JsonLd data={{ "@context": "https://schema.org", "@type": "WebSite", name: SITE.name, url: SITE_URL, publisher: { "@id": `${SITE_URL}/#org` } }} />
       {/* The products on this page, by their own URLs: the shelf and the newest set's sealed (SEO audit, 2026-11-03). */}
       {shelf.length + chase.length > 0 && (
-        <JsonLd data={{ "@context": "https://schema.org", "@type": "ItemList", name: `${SITE.gameShort} booster box and sealed prices`, itemListElement: [...shelf, ...chase].map((p, i) => ({ "@type": "ListItem", position: i + 1, url: `${SITE_URL}/card/${p.slug}`, name: p.name })) }} />
+        <JsonLd data={{ "@context": "https://schema.org", "@type": "ItemList", name: `${SITE.gameShort} sealed prices`, itemListElement: [...shelf, ...chase].map((p, i) => ({ "@type": "ListItem", position: i + 1, url: `${SITE_URL}/card/${p.slug}`, name: p.name })) }} />
       )}
       <JsonLd data={{ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) }} />
 
@@ -176,7 +177,7 @@ export default function Home() {
       {push && <MarketSlot slots={boxingSlots("band", "mb-6", "/boxing-day")} />}
       <ShopWindow className={push ? "" : "-mt-6"} shelves={<ShopShelves items={shelves} />} ad={<HeroAd pool={topAds} />} sign={<GiveawaySign />}>
         <CompareTag>Price comparison site · {storeCount.toLocaleString("en")} stores</CompareTag>
-        <h1 className="shop-h1">{SITE.gameShort} Booster Box Prices</h1>
+        <h1 className="shop-h1">{SITE.gameShort} Sealed Prices</h1>
         {/* Prices first (2026-12-22, lib/home-line.ts): this is the page ChatGPT opens most, and it keeps about 200 characters from the h1. */}
         {line.US ? (
           <AnswerLine lines={line} lead="Every price. One look." tail="Every store we track is listed, paid or not." className="shop-sub" />

@@ -1,4 +1,4 @@
-import { sealedSets } from "@/lib/hubs";
+import { sealedHubs, sealedSets } from "@/lib/hubs";
 import { SITE } from "@/site.config";
 import { SITE_URL } from "@/lib/site";
 import { sets } from "@/lib/data";
@@ -32,7 +32,7 @@ export function GET() {
     "",
     // AEO (2026-12-08): answer engines quote this sentence as-is, so it claims only what the site shows: store prices and
     // TCGplayer's market price, read about twice a day. eBay is the cheapest matching listing our own eBay search found in the last day, else a search link with no eBay price (CLAUDE.md "eBay: our own pass") and the Amazon row has no credentials yet, so neither is named as a price source here.
-    `> ${SITE.name} is a free ${SITE.game} price comparison site. It compares every ${SITE.gameShort} booster box, pack, tin, structure deck and collection (sealed product) across ${SITE.stores.length} online stores and TCGplayer's market price, cheapest in-stock first, and reads prices about twice a day. No account needed. Single cards are priced separately under /singles, at TCGplayer's market price.`,
+    `> ${SITE.name} is a free ${SITE.game} price comparison site. It compares sealed ${SITE.gameShort} products (booster boxes, booster packs, booster cases, bundles, Elite Trainer Boxes, tins, decks and collections) across ${SITE.stores.length} online stores and TCGplayer's market price, cheapest in-stock first, and reads prices about twice a day. No account needed. Single cards are priced separately under /singles, at TCGplayer's market price.`,
     "",
     ...(report
       ? [
@@ -44,9 +44,10 @@ export function GET() {
         ]
       : []),
     "## Main pages",
-    `- [Booster box and sealed prices](${SITE_URL}/sealed)`,
+    `- [All sealed products](${SITE_URL}/sealed): every kind of sealed product, by type`,
+    ...sealedHubs().map((h) => `- [${h.label}](${SITE_URL}/sealed/${h.slug}): ${h.items.length} compared, from every card game`),
     `- [Compare trading card game prices](${SITE_URL}/compare-trading-card-game-prices): every store's price for the same sealed product, across every card game`,
-    `- [Sets in order](${SITE_URL}/sets): every set's booster boxes and sealed with prices`,
+    `- [Sets in order](${SITE_URL}/sets): every set's booster boxes, packs, cases and decks with prices`,
     `- [Price movers](${SITE_URL}/movers): biggest risers and fallers this week`,
     `- [Pre-orders](${SITE_URL}/preorders)`,
     `- [Single card prices](${SITE_URL}/singles): market price and history of single cards, by game and set`,
@@ -69,10 +70,10 @@ export function GET() {
     "",
     ...(asia.length ? ["## Other languages", ...asia.map((l) => `- [${ASIA_NAMES[l]}](${SITE_URL}/${l})`), ""] : []),
     "## Prices by card game",
-    ...gameViews().map((v) => `- [${v.line.name} booster box and sealed prices](${SITE_URL}/games/${v.line.slug})`),
+    ...gameViews().map((v) => `- [${v.line.name} sealed prices](${SITE_URL}/games/${v.line.slug})`),
     "",
     "## Sets",
-    ...sealedSets().slice(0, 40).map((s) => `- [${s.name} booster box and sealed prices](${SITE_URL}/sets/${s.slug})`),
+    ...sealedSets().slice(0, 40).map((s) => `- [${s.name} sealed prices](${SITE_URL}/sets/${s.slug})`),
     "",
     "## Tools",
     ...TOOLS.map((t) => `- [${t.name}](${SITE_URL}${t.href}): ${t.text}`),

@@ -1,6 +1,6 @@
 // Per-game views of the catalogue for multi-game sites (SITE.lines): the
 // /games hubs and the homepage's game tiles. Empty on single-game sites.
-import { CORE_TYPE_HUB, GOOGLE_CORE_ONLY } from "./google-core";
+import { CORE_LIST_MIN, CORE_TYPE_HUBS, GOOGLE_CORE_ONLY } from "./google-core";
 import type { GameLine, Product, SetInfo } from "@/lib/site-types";
 import { byValue, products, refCents, sets, summaryOf, releaseSetOf } from "@/lib/data";
 import { shortName } from "@/lib/names";
@@ -77,12 +77,14 @@ export const GAME_TYPE_MIN = 3;
  *  44 impressions, position 39.8, 0 clicks, verdict noindex). Kept as the switch for any game whose type hubs rank past page 3. */
 export const NOINDEX_TYPE_HUB_LINES: ReadonlySet<string> = new Set<string>(["cfv"]);
 
-/** Who a game's type hub asks to list it. The types added on 26 Dec 2026 (NOT_GOOGLE_SEALED_HUBS) stay out of Google for a game a sister
+const SISTER_TYPES: ReadonlySet<string> = new Set(["elite-trainer-box", "bundle", "commander-deck", "blister-pack"]);
+/** Who a game's type hub asks to list it. The types added on 26 Dec 2026 (SISTER_TYPES) stay out of Google for a game a sister
  *  site ranks for (Pokémon's Elite Trainer Boxes are DexCompare's, Magic's Commander decks MTG Compare's). */
 export function typeHubListing(lineId: string, items: number, slug = ""): Listing {
   if (items < GAME_TYPE_MIN || NOINDEX_TYPE_HUB_LINES.has(lineId)) return "nobody";
-  if (NOT_GOOGLE_SEALED_HUBS.has(slug) && SISTER_RANKED_LINES.has(lineId)) return "not-google";
-  return GOOGLE_CORE_ONLY && (slug !== CORE_TYPE_HUB || SISTER_RANKED_LINES.has(lineId)) ? "not-google" : "everyone";
+  if (SISTER_TYPES.has(slug) && SISTER_RANKED_LINES.has(lineId)) return "not-google";
+  if (!GOOGLE_CORE_ONLY) return "everyone";
+  return CORE_TYPE_HUBS.has(slug) && !SISTER_RANKED_LINES.has(lineId) && (slug === "booster-box" || items >= CORE_LIST_MIN) ? "everyone" : "not-google";
 }
 
 /** Who a game's own page asks to list it: a game with its own site of ours is held back from Google (google-core.ts, 2026-12-27). */
