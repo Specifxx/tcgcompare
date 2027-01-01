@@ -1,0 +1,27 @@
+name: MCP registry listing
+
+# Lists the site's price tools (/mcp) in the public registry AI shopping and agent apps read (registry.modelcontextprotocol.io).
+# By hand only, and only when server.json changes: a version can be published once, so raise "version" first (and SERVER in lib/mcp.ts).
+# No key: GitHub vouches for this repository (id-token), which is why the name must start with io.github.Specifxx/.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Get the registry's publisher
+        run: curl -fsSL "https://github.com/modelcontextprotocol/registry/releases/latest/download/mcp-publisher_linux_amd64.tar.gz" | tar xz mcp-publisher
+      - name: Publish
+        run: |
+          ./mcp-publisher login github-oidc
+          ./mcp-publisher publish
+      - name: Read it back
+        run: curl -fsS "https://registry.modelcontextprotocol.io/v0.1/servers?search=tcg-prices" | grep -q "tcgprices.app/mcp"

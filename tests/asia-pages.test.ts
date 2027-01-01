@@ -68,7 +68,7 @@ test("the pages: language, own price first sentence, ads on top but never the ch
   const ja = await cardPage("ja", s)!.text();
   assert.match(ja, /<html lang="ja">/);
   assert.match(ja, /<\/h1><p class="lead">[^<]*トレカエースの11,000円/);
-  assert.match(ja, /<meta name="robots" content="index,follow[^>]*><meta name="googlebot" content="noindex,follow">/);
+  assert.match(ja, /<meta name="robots" content="index,follow[^>]*><meta name="googlebot" content="none">/);
   assert.match(ja, new RegExp(`<link rel="canonical" href="https://tcgprices.app/ja/card/${s}">`));
   for (const l of ["ja", "ko", "zh-Hans", "en", "x-default"]) assert.match(ja, new RegExp(`hreflang="${l}"`));
   const body = ja.slice(ja.indexOf("<table>"));
