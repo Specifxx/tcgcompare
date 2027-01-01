@@ -5117,3 +5117,13 @@ pockets or four box pockets a page, set tabs, and a card that comes out of its p
 - It never opens by itself. Motion is transforms only, no blur or mask (they lag phones), and off for reduced motion. The phone's Back button closes it.
 - A sheet's `z-index` is React's: a drag must put its own value back, never "", or a sheet let go half way drops under the pile.
 - Event `binder_open` (items). `tests/binder.test.ts`.
+
+## 2027-01-01: v1 finished with no winner; the tile "View deals" button is removed
+
+- **Result (18 to 31 Dec 2026, visitors).** Tile with the button (b): 42 buy clickers of 1,546 exposed, 2.7%. Today's tile (a): 33 of
+  1,517, 2.2%. p 0.33 against the 0.04 the test needed. Paid clickers 26 against 23. Nothing to call.
+- **Decision.** The programme's rule: no winner, the control stays. The hidden button is out of `TileFace.tsx` and the exposure
+  mount is out of the root layout; the `v1` line stays in `lib/xp.ts` as the record. `XpSeenIf` stays in `components/Xp.tsx` for
+  the next tile test.
+- **Why it did not repeat h1.** On DexCompare and MTG Compare the same button won in three days. Here under 3% of exposed visitors
+  click to buy at all, so a tile button has little to move: the gap to close on this site is earlier, at the tile's price and stock.

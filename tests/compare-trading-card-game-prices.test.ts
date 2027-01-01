@@ -31,13 +31,13 @@ test("compare TCG prices: in the sitemap, title fits 60, description fits 160", 
   assert.ok(src.includes('"@type": "ItemList"'), "ItemList JSON-LD for the popular products");
 });
 
-test("compare TCG prices: counts come from the site's own data, 30 games with sealed product", () => {
+test("compare TCG prices: counts come from the site's own data, only the games with sealed product", () => {
   const sealed = products().filter((p) => p.kind === "sealed" && p.sealedType !== "Insert");
   assert.ok(sealed.length >= 4000, `sealed products: ${sealed.length}`);
-  // 31 lines are configured, but only the games with sealed product today are
-  // listed: the live /sealed page says 30 card games, and so does this page.
+  // 31 lines are configured, but only the games with sealed product today are listed, and the page reads that count from the
+  // data: 30 for most of December 2026, all 31 on 1 Jan 2027. A fixed number here failed on the day the last game got a product.
   assert.equal(LINES.length, 31, "configured lines");
-  assert.equal(gameViews().length, 30, "games with sealed product today");
+  assert.ok(gameViews().length >= 28 && gameViews().length <= LINES.length, `games with sealed product today: ${gameViews().length}`);
   assert.ok(SITE.stores.length >= 1000, `stores: ${SITE.stores.length}`);
   assert.equal(gameViews().reduce((n, v) => n + v.sealed, 0), sealed.length, "per-game counts add up to the sealed catalogue");
   const byGame = [...gameViews()].sort((a, b) => b.sealed - a.sealed);

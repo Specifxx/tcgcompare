@@ -46,6 +46,8 @@ export const XP_TESTS: readonly XpTest[] = [
   //    The button opens the same quick view the tile does. Exposure: a page that drew at least one such tile (components/Xp.tsx
   //    XpSeenIf, in the root layout). Goal: buy clicks per visit, then paid.
   //    SEQUENTIAL (TCGEmpire lib/earnings/experiments.ts): daily look from day 3, early call at p < 0.005 with 100+ hits; else p < 0.04.
+  //    FINISHED 31 Dec 2026, no winner: buy clickers 42 of 1,546 visitors (b) against 33 of 1,517 (a), 2.7% against 2.2%, p 0.33.
+  //    The button is removed and the tile stays as it was (DECISIONS.md, 2027-01-01).
   { id: "v1", arms: ["a", "b"], start: "2026-12-18T00:00:00Z", end: "2027-01-01T00:00:00Z" },
   // wt1 GROWTH, the winter look (owner, 2026-12-17: "light blue and snowflakes ... redesigning some of the UI, some of the graphics
   //    ... we need to be constantly changing until we optimize"). A site-wide look, so the boot script also stamps the arm on <html>
