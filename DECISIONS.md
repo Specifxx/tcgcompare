@@ -5145,3 +5145,11 @@ Owner: "are the ads on the sides doing anything? if not we can get rid of them".
 - Its market is not known to pass the US$1M a year rule: the game is not out yet. Look at it in late April 2027, three months after release. If
   few shops hold it and nobody opens its pages, take the line out, with redirects for its pages.
 - No logo: it keeps the plain icon. Its menu entry and page appear only once the import has a product for it.
+
+## 2027-01-01: The region row is on the phone home page (owner)
+
+Owner: "On mobile phone we should include the region switcher on the home page to pick a region".
+
+- The home had no region row on a phone. It now has one line under the search: flag and code, every region in view.
+- `src/styles/shop.css` `region-strip` is the same block on every site; the header keeps its own region menu. Nothing changes at 640px and up.
+  `tests/phone-region-row.test.ts`.
