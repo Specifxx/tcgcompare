@@ -5127,3 +5127,11 @@ pockets or four box pockets a page, set tabs, and a card that comes out of its p
   the next tile test.
 - **Why it did not repeat h1.** On DexCompare and MTG Compare the same button won in three days. Here under 3% of exposed visitors
   click to buy at all, so a tile button has little to move: the gap to close on this site is earlier, at the tile's price and stock.
+
+## 2027-01-01 · Hellbreak is listed (owner: "All", from the daily ideas)
+
+- `hb`, TCGplayer category 95, our own crawl (no sister site covers it). Its products went up on TCGplayer on 28 December 2026 and Dawn of
+  Terror is out on 22 January 2027, so launch searches happen now.
+- Its market is not known to pass the US$1M a year rule: the game is not out yet. Look at it in late April 2027, three months after release. If
+  few shops hold it and nobody opens its pages, take the line out, with redirects for its pages.
+- No logo: it keeps the plain icon. Its menu entry and page appear only once the import has a product for it.
