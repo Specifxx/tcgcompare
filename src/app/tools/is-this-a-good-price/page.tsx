@@ -14,7 +14,7 @@ import { goodPricePath } from "@/lib/good-price";
 // from the committed files at render, and every one of the 200 is a plain link in the HTML.
 export const revalidate = 86400;
 
-const things = SITE.sealedOnly ? "booster box, tin or deck" : "card or booster box";
+const things = SITE.sealedOnly ? "booster box, pack, case or deck" : "card or booster box";
 
 export const metadata: Metadata = {
   title: `Is this a good price? ${SITE.gameShort} price checker`,

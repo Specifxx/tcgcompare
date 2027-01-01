@@ -17,5 +17,5 @@ export function gamesDescription(names: string[], tail: string): string {
 /** The home page description. */
 export function homeDescription(names: string[], stores: number): string {
   const games = names.length ? `${gameList(names)}` : "every trading card game";
-  return `Compare booster box, case, pack, deck and pre-order prices for ${games} across TCGplayer, eBay and ${stores} online stores. Cheapest in-stock first, in your currency.`;
+  return `Compare ${stores} stores, TCGplayer and eBay on sealed TCG prices: booster boxes, packs, cases, bundles, decks and pre-orders for ${games}, in your currency.`;
 }

@@ -27,18 +27,21 @@ function named(p: Product): Pick<WantedBox, "phrase" | "label"> {
 const spoken = (p: Product): string => { const { phrase, label } = named(p); return `${phrase} ${label}`.trim(); };
 const checkedDay = () => dayOf(meta()?.updatedAt);
 
-/** The products people open most in each of the first `n` games, in the order the hero links them; never one that is not out yet. */
-function wantedLine(items: readonly Product[], n: number): MarketLines {
+/** The products people open most in each of the first `n` games, in the order the hero links them; never one that is not out yet. With
+ *  `kinds`, the games take turns at them: the first a booster box, the second a pack, the third a case. */
+function wantedLine(items: readonly Product[], n: number, kinds?: readonly string[]): MarketLines {
   const out = items.filter((p) => !releaseSetOf(p)?.upcoming);
   const games = gameViews();
-  const groups = games.length > 1 ? heroGames(games, HOME_DEMAND, n).map((g) => out.filter((p) => lineOfSet(setById(p.setId))?.slug === g.line.slug)) : [out];
+  const groups = games.length > 1 ? heroGames(games, HOME_DEMAND, n).map((g, i) => out.filter((p) => lineOfSet(setById(p.setId))?.slug === g.line.slug && (!kinds || p.sealedType === kinds[i % kinds.length]))) : [out];
   const wanted = groups.map((g) => rankProducts(g).slice(0, 12).map((p): WantedBox => ({ ...named(p), offers: priceOf(p.id).offers })));
   const day = checkedDay();
   return byMarket((m) => wantedAnswer(wanted, m, day));
 }
 
-/** The home page, /sealed and the compare page. Eight games, so a market where the first ones are sold out still has three. */
-export const homeLine = (): MarketLines => wantedLine(products().filter((p) => p.kind === "sealed" && p.sealedType === "Booster Box" && worthFeaturing(p.id)), 8);
+/** The home page, /sealed and the compare page: a box, a pack and a case (owner, 2027-01-01: "not just booster boxes"). Nine games, so a market
+ *  where the first ones are sold out still has three. */
+const HOME_KINDS = ["Booster Box", "Booster Pack", "Case"];
+export const homeLine = (): MarketLines => wantedLine(products().filter((p) => p.kind === "sealed" && HOME_KINDS.includes(p.sealedType ?? "") && (p.sealedType === "Booster Pack" || worthFeaturing(p.id))), 9, HOME_KINDS);
 /** /sealed/<type>: the same for one product type, of every game and at any price: a pack or a deck is never dear enough for the front page. */
 export const typeLine = (items: readonly Product[]): MarketLines => wantedLine(items, Infinity);
 

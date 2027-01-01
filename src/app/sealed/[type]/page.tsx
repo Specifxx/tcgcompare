@@ -9,7 +9,9 @@ import { SITE } from "@/site.config";
 import { canon } from "@/lib/site";
 import { robotsFor } from "@/lib/robots-meta";
 import { adSearch, cardAds } from "@/lib/card-ads";
-import { sealedHubs, sealedHubListing } from "@/lib/hubs";
+import { type Hub, sealedHubs, sealedHubListing } from "@/lib/hubs";
+import { sealedTypeTitleLadder, typeWords } from "@/lib/hub-snippet";
+import { fitTitle } from "@/lib/seo-title";
 import { setById } from "@/lib/data";
 import { lineOfSet } from "@/lib/lines";
 import { rankProducts } from "@/lib/home-demand";
@@ -23,29 +25,29 @@ import { ReturnCard } from "@/components/ReturnCard";
 
 export const dynamic = "force-dynamic"; // one CDN copy per URL (next.config.js CDN_PAGES), never ISR
 
+const words = (h: Hub) => typeWords(h.items[0].sealedType ?? h.label, h.label, h.items.map((p) => p.name));
 const hub = (slug: string) => sealedHubs().find((h) => h.slug === slug) ?? null;
 
-/** "Lorcana Illumineer's Troves: Prices by Set" when every product is one game's, else "TCG Structure Decks: Prices by Set".
- *  It read "TCG illumineer's troves by set and price": lower case, and the generic word where a game owns the type (SEO audit
- *  2026-12-21). */
-function hubTitle(h: { label: string; items: { setId: number }[] }): string {
-  // The game that owns the type: at least 80% of its products (one misfiled product never hides it), else none.
+/** The game that owns the type: at least 80% of its products (one misfiled product never hides it), else none. */
+function owner(h: Hub): string | null {
   const lines = h.items.map((p) => lineOfSet(setById(p.setId)));
   const count = new Map<string, number>();
   for (const l of lines) if (l) count.set(l.id, (count.get(l.id) ?? 0) + 1);
   const [topId, topN] = [...count].sort((a, b) => b[1] - a[1])[0] ?? ["", 0];
   const line = topN >= 0.8 * h.items.length ? lines.find((l) => l?.id === topId) ?? null : null;
-  const game = line ? line.seo?.name ?? line.short : SITE.gameShort;
-  const label = h.label.replace(/(^|\s)(\p{L})/gu, (_m, sp: string, c: string) => sp + c.toUpperCase());
-  return `${game} ${label}: Prices by Set`;
+  return line ? line.seo?.name ?? line.short : null;
 }
 
+/** "TCG Booster Pack Prices: 965 Compared", or the game's own name where one game owns the type ("Lorcana Illumineer's Trove Prices"). This page
+ *  owns its kind's search (owner, 2027-01-01); the home page names them all and /sealed lists them. */
 export function generateMetadata({ params }: { params: { type: string } }): Metadata {
   const h = hub(params.type);
   if (!h) return {};
+  const game = owner(h);
+  const w = words(h);
   return {
-    title: hubTitle(h),
-    description: `Compare prices for ${h.items.length} ${SITE.game} ${h.label.toLowerCase()}. Search by name, filter by stock or budget and sort by price to find a store.`,
+    title: fitTitle(sealedTypeTitleLadder(game ?? SITE.gameShort, w.type, h.items.length)),
+    description: `Compare prices for ${h.items.length.toLocaleString("en-US")} ${game ? `${game} ${w.label}` : `${SITE.gameShort} ${w.label.toLowerCase()} from every card game`} across ${SITE.stores.length.toLocaleString("en-US")} stores, TCGplayer and eBay, in your currency. Updated twice a day.`,
     ...canon(`/sealed/${h.slug}`),
     ...robotsFor(sealedHubListing(h.slug)),
   };
@@ -62,7 +64,7 @@ export default function SealedHub({ params }: { params: { type: string } }) {
     <div className="list-page">
       <div className="list-head">
         <Breadcrumbs items={[{ name: "Sealed", href: "/sealed" }, { name: h.label }]} />
-        <h1 className="page-h1">{SITE.gameShort} {h.label.toLowerCase()}</h1>
+        <h1 className="page-h1">{SITE.gameShort} {words(h).label.toLowerCase()}{h.slug === "case" && " and other sealed cases"}</h1>
         <AnswerLine lines={typeLine(items)} className="mt-3 max-w-3xl text-muted" />
         <p className="mt-2 text-sm text-muted">{h.items.length.toLocaleString()} products, most popular first. Filter by stock or sort by price. <Link className="link" href="/methodology">How it works</Link></p>
         <TitleAds />

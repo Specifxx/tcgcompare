@@ -1,7 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import fs from "node:fs";
 import { fitTitle, TITLE_MAX } from "@/lib/seo-title";
-import { productDescription, sealedIndexDescription, sealedIndexTitleLadder, gameHeadline, gameHubDescription, gameHubTitleLadder, headlineItem, kindsPhrase, typeHubDescription, typeHubTitleLadder, usStoreLow, type HubItem } from "@/lib/hub-snippet";
+import { productDescription, sealedTypeTitleLadder, typeWords, sealedIndexDescription, sealedIndexTitleLadder, gameHeadline, gameHubDescription, gameHubTitleLadder, headlineItem, kindsPhrase, typeHubDescription, typeHubTitleLadder, usStoreLow, type HubItem } from "@/lib/hub-snippet";
 import type { Offer } from "@/lib/site-types";
 
 // Page scorecard 2026-11-23 (Job D): game hubs rank on page one and are not clicked; the snippet is now written from the data.
@@ -23,7 +24,7 @@ test("the headline is the newest released product a US store has, never an upcom
 });
 
 test("the title names only the kinds the game has, and fits", () => {
-  assert.equal(kindsPhrase(["Booster Box", "Booster Pack", "Starter Deck", "Case"]), "Booster Boxes, Packs & Decks");
+  assert.equal(kindsPhrase(["Booster Box", "Booster Pack", "Starter Deck", "Case"]), "Booster Boxes, Packs & Cases");
   assert.equal(kindsPhrase(["Case", "Booster Box"]), "Booster Boxes & Cases");
   assert.equal(kindsPhrase(["Collection"]), null);
   const t = fitTitle(gameHubTitleLadder("Yu-Gi-Oh!", "Yu-Gi-Oh!", ["Booster Box", "Booster Pack", "Structure Deck"])).absolute;
@@ -53,11 +54,11 @@ test("a type hub says how many it compares and the newest one in stock", () => {
 
 test("/sealed names its kinds and games, and leads with the newest box a US store has", () => {
   // 6 Dec 2026: the sealed index never targets the booster-box head term (the home page owns it).
-  assert.equal(fitTitle(sealedIndexTitleLadder(31, ["Booster Box", "Case"])).absolute, "Sealed TCG Prices & Pre-orders: 31 Card Games | TCG Prices");
-  assert.equal(fitTitle(sealedIndexTitleLadder(31, ["Booster Box"])).absolute, "Sealed TCG Prices & Pre-orders: 31 Card Games | TCG Prices");
+  assert.equal(fitTitle(sealedIndexTitleLadder(31, ["Booster Box", "Case"])).absolute, "Sealed TCG Products & Pre-orders: 31 Card Games | TCG Prices");
+  assert.equal(fitTitle(sealedIndexTitleLadder(31, ["Booster Box"])).absolute, "Sealed TCG Products & Pre-orders: 31 Card Games | TCG Prices");
   assert.ok(!sealedIndexTitleLadder(31, ["Booster Box"]).some((t) => /booster box/i.test(t)));
   const d = sealedIndexDescription({ items: [item("Old Box", "2025-01-01", [o("a", 8000)]), item("New Box", "2026-11-01", [o("b", 8500)]), item("New Pack", "2026-11-20", [o("a", 499)], { sealedType: "Booster Pack" })], games: 31, stores: 1350, today, storeName });
-  assert.equal(d, "Newest box in stock in the US: New Box from $85.00 (TCGplayer market $90.00). Compare 3 sealed products from 31 card games across 1,350 stores and TCGplayer: booster boxes, cases, ETBs, decks and pre-orders.");
+  assert.equal(d, "Newest box in stock in the US: New Box from $85.00 (TCGplayer market $90.00). Compare 3 sealed products from 31 card games across 1,350 stores and TCGplayer: booster boxes, packs, cases, ETBs, decks and pre-orders.");
   assert.ok(d.length <= 230, String(d.length));
   assert.ok(!/msrp|ebay|cheapest/i.test(d));
 });
@@ -81,4 +82,16 @@ test("the game link keeps the exact printing behind the snippet and falls back o
   assert.equal(gameHeadline([pack, box], today)?.item.slug, "box");
   assert.equal(gameHeadline([pack, { ...box, upcoming: true }], today)?.item.slug, "pack");
   assert.equal(gameHeadline([{ ...box, best: [o("a", 500, { stale: true })] }], today), null);
+});
+
+// Each kind's own page owns its search (owner, 2027-01-01: "booster packs, booster boxes, booster cases, the whole suite").
+test("/sealed/<type> is titled by what people type, and a case is a booster case only where most are", () => {
+  const title = (type: string, n: number) => fitTitle(sealedTypeTitleLadder("TCG", type, n)).absolute;
+  assert.equal(title("Booster Pack", 965), "TCG Booster Pack Prices: 965 Compared | TCG Prices");
+  assert.equal(title(typeWords("Case", "Cases", ["OP18 Booster Box Case", "Gift Bundle Case", "EB02 Booster Box Case"]).type, 1520), "TCG Booster Case Prices: 1,520 Compared | TCG Prices");
+  assert.equal(typeWords("Case", "Cases", ["Mega Tin Case", "EB02 Booster Box Case"]).type, "Case");
+  assert.equal(title("Illumineer's Trove", 17), "TCG Illumineer's Trove Prices: 17 Compared | TCG Prices");
+  const home = fs.readFileSync("src/app/page.tsx", "utf8");
+  assert.match(home, /Sealed Prices: Booster Boxes, Packs & Cases/);
+  assert.doesNotMatch(home, /Booster Box Prices/, "that search is /sealed/booster-box's");
 });

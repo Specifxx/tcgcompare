@@ -41,7 +41,7 @@ export default function Sealed() {
   return (
     <div className="flex flex-col gap-10 sm:gap-14">
       <div className="list-head">
-        <h1 className="page-h1">{SITE.gameShort} booster box and sealed prices</h1>
+        <h1 className="page-h1">All {SITE.gameShort} sealed products</h1>
         <AnswerLine lines={homeLine()} className="mt-3 max-w-3xl text-muted" />
         <p className="mt-2 text-sm text-muted">The most popular products of each type, from every game. Upcoming sets are on the <Link href="/preorders" className="underline">pre-orders</Link> page.</p>
         <TitleAds />

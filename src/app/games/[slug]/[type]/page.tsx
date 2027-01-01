@@ -8,7 +8,7 @@ import { SITE } from "@/site.config";
 import { abs, canon } from "@/lib/site";
 import { lineBySlug } from "@/lib/lines";
 import { typeHubListing, gameTypeHub, gameTypeHubs, hubItem } from "@/lib/game-hubs";
-import { typeHubDescription, typeHubTitleLadder } from "@/lib/hub-snippet";
+import { typeHubDescription, typeHubTitleLadder, typeWords } from "@/lib/hub-snippet";
 import { fitTitle } from "@/lib/seo-title";
 import { robotsFor } from "@/lib/robots-meta";
 import { storeName } from "@/lib/share";
@@ -30,10 +30,11 @@ export function generateMetadata({ params }: { params: { slug: string; type: str
   const line = lineBySlug(params.slug);
   const h = line ? gameTypeHub(line, params.type) : null;
   if (!line || !h) return {};
+  const w = typeWords(h.type, h.label, h.items.map((p) => p.name));
   return {
     // Written from today's data (lib/hub-snippet.ts; page scorecard 2026-11-23): one real US store price for the newest product.
-    title: fitTitle(typeHubTitleLadder(line.name, line.seo?.name ?? line.short, h.type, h.label, h.items.length)),
-    description: typeHubDescription({ short: line.seo?.name ?? line.short, label: h.label, items: h.items.map(hubItem), stores: SITE.stores.length, today: todayIso(), storeName }),
+    title: fitTitle(typeHubTitleLadder(line.name, line.seo?.name ?? line.short, w.type, w.label, h.items.length)),
+    description: typeHubDescription({ short: line.seo?.name ?? line.short, label: w.label, items: h.items.map(hubItem), stores: SITE.stores.length, today: todayIso(), storeName }),
     ...canon(`/games/${line.slug}/${h.slug}`),
     ...robotsFor(typeHubListing(line.id, h.items.length, h.slug)),
   };
@@ -53,7 +54,7 @@ export default function GameTypeHub({ params }: { params: { slug: string; type: 
       <Breadcrumbs items={[{ name: "Games", href: "/games" }, { name: line.name, href: `/games/${line.slug}` }, { name: h.label }]} />
       <JsonLd data={{ "@context": "https://schema.org", "@type": "ItemList", name: `${line.name} ${h.label.toLowerCase()}`, numberOfItems: items.length, itemListElement: items.slice(0, 30).map((p, i) => ({ "@type": "ListItem", position: i + 1, name: p.name, url: abs(`/card/${p.slug}`) })) }} />
       <div className="list-head">
-        <h1 className="page-h1">{line.name} {h.label.toLowerCase()}</h1>
+        <h1 className="page-h1">{line.name} {typeWords(h.type, h.label, h.items.map((p) => p.name)).label.toLowerCase()}</h1>
         {/* The first line answers "cheapest <game> <type>" (AEO, 2026-12-16; in the visitor's market since 2026-12-22): store prices only. */}
         <AnswerLine lines={byMarket((mk) => gameAnswer({ short, items: h.items.map(hubItem), type: h.type, day: dayOf(meta()?.updatedAt), today: todayIso() }, mk))} className="mt-2 max-w-3xl" />
         <p className="mt-2 text-sm text-muted">{h.items.length} products, most popular first. <Link className="link" href="/methodology">How it works</Link></p>

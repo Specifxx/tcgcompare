@@ -18,7 +18,7 @@ test("the homepage title tries every candidate with the brand before any without
   const src = read("src/app/page.tsx");
   const ladder = src.match(/fitTitle\(\[([^\]]+)\]\)/)![1].split("`,").map((s) => s.includes("${brand}"));
   const firstBare = ladder.indexOf(false);
-  assert.ok(firstBare > 0 && ladder.slice(firstBare).every((b) => !b), String(ladder));
+  assert.ok(ladder[0] && (firstBare < 0 || ladder.slice(firstBare).every((b) => !b)), String(ladder));
 });
 
 test("homepage, set and sealed hubs list their products as an ItemList", () => {

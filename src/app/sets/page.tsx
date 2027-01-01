@@ -19,7 +19,7 @@ import { shortDate } from "@/lib/format";
 export const revalidate = 86400;
 export const metadata: Metadata = {
   // "sets in order" is how people ask for this list (Rift Compare's /blog/riftbound-sets-in-order ranks for it).
-  title: fitTitle([`${SITE.gameShort} Sets in Order — Booster Box & Sealed Prices`, `${SITE.gameShort} Sets in Order`]),
+  title: fitTitle([`${SITE.gameShort} Sets in Order: Booster Box, Pack & Case Prices`, `${SITE.gameShort} Sets in Order`]),
   description: `Every ${SITE.game} set with sealed product, in release order, newest first: each set's booster boxes, packs, tins and decks compared across stores.`,
   ...canon("/sets"),
 };
@@ -48,7 +48,7 @@ export default function Sets() {
       <JsonLd data={{ "@context": "https://schema.org", "@type": "ItemList", name: `${SITE.gameShort} sets`, numberOfItems: listed.length, itemListElement: listed.map((s, i) => ({ "@type": "ListItem", position: i + 1, name: s.name, url: abs(`/sets/${s.slug}`) })) }} />
       <noscript><style>{`.ff-x{display:flex!important}.ff-box,[data-ff-more]{display:none!important}`}</style></noscript>
       <h1 className="page-h1">{SITE.gameShort} sets in order</h1>
-      <p className="mt-3 text-sm text-muted">{listed.length.toLocaleString()} sets{groups.length > 1 ? ` across ${groups.length} games` : ""}, newest first. Open a set for its booster boxes and sealed at every store.</p>
+      <p className="mt-3 text-sm text-muted">{listed.length.toLocaleString()} sets{groups.length > 1 ? ` across ${groups.length} games` : ""}, newest first. Open a set for its booster boxes, packs, cases and decks at every store.</p>
       <TitleAds />
       <div className="mt-5 max-w-xl"><FoldFinder placeholder={`Find a set, e.g. ${listed.find((s) => !s.upcoming)?.name ?? "a set name"}`} noun="sets" /></div>
       {groups.length > 1 && (
