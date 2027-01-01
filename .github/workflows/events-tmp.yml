@@ -1,0 +1,22 @@
+name: events tmp
+on:
+  push:
+    branches: [claude/project-thread-pmuhpr]
+    paths: [.github/workflows/events-tmp.yml]
+permissions:
+  contents: write
+jobs:
+  go:
+    runs-on: ubuntu-latest
+    timeout-minutes: 80
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20, cache: npm }
+      - run: npm ci
+      - run: npx tsx scripts/events.ts events-out --discover
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add events-out && git commit -qm "events result (temporary)"
+          git pull --rebase origin claude/project-thread-pmuhpr && git push origin HEAD:claude/project-thread-pmuhpr
