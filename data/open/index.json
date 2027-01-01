@@ -7356,7 +7356,7 @@
   {
    "d": "2027-01-01",
    "all": {
-    "n": 3481,
+    "n": 3477,
     "median": 4995,
     "level": 100
    },
@@ -7387,7 +7387,7 @@
      "level": 100
     },
     "digimon-card-game": {
-     "n": 91,
+     "n": 92,
      "median": 1299,
      "level": 100
     },
@@ -7442,8 +7442,8 @@
      "level": 100
     },
     "magic-the-gathering": {
-     "n": 1261,
-     "median": 6219,
+     "n": 1260,
+     "median": 6232,
      "level": 100
     },
     "one-piece": {
@@ -7457,8 +7457,8 @@
      "level": 100
     },
     "pokemon": {
-     "n": 683,
-     "median": 5485,
+     "n": 679,
+     "median": 5475,
      "level": 100
     },
     "pokemon-japan": {

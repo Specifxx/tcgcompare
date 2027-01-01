@@ -1,1 +1,1 @@
-{"at":"2027-01-01T03:16:13.012Z","refused":[{"key":"pokepower","name":"PokePower","host":"poke-power.eu","rule":"too-cheap","why":"median price is 58% of TCGplayer's market across 8 products"},{"key":"sgorbati","name":"Sgorbati Piacenza","host":"sgorbati.biz","rule":"too-cheap","why":"median price is 64% of TCGplayer's market across 5 products"}]}
+{"at":"2027-01-01T12:55:49.151Z","refused":[{"key":"sgorbati","name":"Sgorbati Piacenza","host":"sgorbati.biz","rule":"too-cheap","why":"median price is 64% of TCGplayer's market across 5 products"}]}
