@@ -5128,6 +5128,16 @@ pockets or four box pockets a page, set tabs, and a card that comes out of its p
 - **Why it did not repeat h1.** On DexCompare and MTG Compare the same button won in three days. Here under 3% of exposed visitors
   click to buy at all, so a tile button has little to move: the gap to close on this site is earlier, at the tile's price and stock.
 
+## 2027-01-01: the side ads are off; the listings lead from under the title (owner)
+
+Owner: "are the ads on the sides doing anything? if not we can get rid of them".
+- They were not. From their return on 30 December to 1 January (under two days, over New Year) the side rails took 4 of about 720 computer buy
+  clicks on DexCompare, MTG Compare, RiftCompare, OP Compare and TCG Prices together. In two weeks of December they made A$128 on five orders, A$117
+  of it one order.
+- `GUTTER_ADS_ON` is false on every card site (`components/GutterAds.tsx`). The strip under a page's title (`TitleAds`), eBay and TCGplayer taking
+  turns, now shows at every width, where wide windows used to hide it. Home pages keep their hero and browse ads.
+- The rail's code stays, unused, so the switch can go back. `tests/phone-tcg-ads.test.ts` pins it off.
+
 ## 2027-01-01 · Hellbreak is listed (owner: "All", from the daily ideas)
 
 - `hb`, TCGplayer category 95, our own crawl (no sister site covers it). Its products went up on TCGplayer on 28 December 2026 and Dawn of

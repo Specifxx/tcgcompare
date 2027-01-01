@@ -53,7 +53,7 @@ test("the strip leads the page: under the title below the rails' width, compact,
   const { GUTTER_ADS_ON, GUTTER_MIN } = await import("../src/components/GutterAds");
   const { phoneTcgHide } = await import("../src/components/PhoneTcgAds");
   assert.equal(TITLE_ADS_ON, true);
-  assert.equal(GUTTER_ADS_ON, true);
+  assert.equal(GUTTER_ADS_ON, false, "no side rails (owner, 2027-01-01: \"if not we can get rid of them\")");
   assert.equal(TITLE_ADS_H, 162);
   assert.equal(titleAdsHide(), GUTTER_ADS_ON ? `min-[${GUTTER_MIN}px]:hidden` : "", "hands over to the rails at exactly their width");
   assert.equal(phoneTcgHide(), titleAdsHide());
