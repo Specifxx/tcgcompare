@@ -48,7 +48,7 @@ import { AskSheet } from "@/components/AskSheet";
 import { adSearch, cardAds, sealedRailAds } from "@/lib/card-ads";
 import { ReturnBeacon } from "@/components/ReturnBeacon";
 import { VisitSignals } from "@/components/VisitSignals";
-import { XpRoot, XpSeen, XpSeenIf } from "@/components/Xp";
+import { XpRoot, XpSeen } from "@/components/Xp";
 import { XP_BOOT_SCRIPT } from "@/lib/xp";
 import { BX_BOOT_SCRIPT } from "@/lib/bx-boot";
 import { BxTracker } from "@/components/BxTracker";
@@ -183,7 +183,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <XpSeen id="wt1" deep />
         {/* th1, the default theme: only browsers that met it with no saved theme (lib/theme.ts). */}
         <XpSeen id="th1" deep gate={TH1_IN} />
-        <XpSeenIf id="v1" />
         <ImageFallback />
       </body>
     </html>
