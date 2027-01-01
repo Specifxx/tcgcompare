@@ -7356,7 +7356,7 @@
   {
    "d": "2027-01-01",
    "all": {
-    "n": 3477,
+    "n": 3478,
     "median": 4995,
     "level": 100
    },
@@ -7393,7 +7393,7 @@
     },
     "disney-lorcana": {
      "n": 108,
-     "median": 2797,
+     "median": 2924,
      "level": 100
     },
     "dragon-ball-super-fusion-world": {
@@ -7442,8 +7442,8 @@
      "level": 100
     },
     "magic-the-gathering": {
-     "n": 1260,
-     "median": 6232,
+     "n": 1261,
+     "median": 6244,
      "level": 100
     },
     "one-piece": {
@@ -7457,8 +7457,8 @@
      "level": 100
     },
     "pokemon": {
-     "n": 679,
-     "median": 5475,
+     "n": 680,
+     "median": 5480,
      "level": 100
     },
     "pokemon-japan": {
@@ -7507,8 +7507,8 @@
      "level": 100
     },
     "yugioh": {
-     "n": 253,
-     "median": 1895,
+     "n": 252,
+     "median": 1945,
      "level": 100
     }
    }
