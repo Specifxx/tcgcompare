@@ -50,19 +50,18 @@ export function SealedQuickBuy({ items, title, from = "set_quickbuy", paidFirst 
         {items.map((p) => {
           const local = p.best.find((o) => o.market === market && orderable(o) && o.source !== "tcgplayer");
           const tcg = p.best.find((o) => o.source === "tcgplayer" && orderable(o));
-          // TCGplayer's when it is the cheaper of the two in the same currency (2026-12-29: a case showed a shop's $1,895 over TCGplayer's $1,115).
-          const tcgWins = !!(tcg && local && tcg.currency === local.currency && tcg.cents < local.cents);
-          // A big ticket row leads with a button that buys: TCGplayer's, a cheaper shop named beside it (owner, 2026-12-31).
-          const paid = paidFirst || !!(p.ebay && tcg && local && tcg.currency === local.currency);
-          const o = paid || tcgWins ? tcg ?? local ?? null : local ?? tcg ?? null;
-          const cheaper = paid && o === tcg && local && local.currency === tcg.currency && local.cents < tcg.cents ? local : null;
+          // Every row leads with TCGplayer's button when it can be ordered there, in any market, with the shops' price named beside it when
+          // that is lower or in the visitor's own money (owner, 2027-01-02: "number 1 TCG Player, number 2 would be eBay").
+          const paid = paidFirst || !!tcg;
+          const o = paid ? tcg ?? local ?? null : local ?? tcg ?? null;
+          const cheaper = tcg && o === tcg && local && (local.currency !== tcg.currency || local.cents < tcg.cents) ? local : null;
           return (
             <li key={p.id} className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 py-3">
               <span className="qb-photo sm:row-span-2">{p.image && <img src={p.image} alt={p.name} width={80} height={80} loading="lazy" />}</span>
               <Link href={`/card/${p.slug}`} className="col-span-2 font-semibold [overflow-wrap:anywhere] hover:underline sm:col-span-1">{p.name}</Link>
               <div className="col-span-2 min-w-0 [overflow-wrap:anywhere] sm:col-span-1 sm:col-start-2 sm:row-start-2">
                 <p className="text-xs text-muted">
-                  {o ? <>{o.source === "tcgplayer" ? "" : "From "}<b className="text-lg text-fg tabular-nums">{o.currency === "USD" && market !== "US" ? "US" : ""}{money(o.cents, o.currency)}</b>{o.source === "tcgplayer" ? " on TCGplayer" : ""}</> : "No live price in your market yet"}
+                  {o ? <>{o.source === "tcgplayer" ? "" : "From "}<b className="text-lg text-fg tabular-nums">{o.currency === "USD" && market !== "US" ? "US" : ""}{money(o.cents, o.currency)}</b>{o.source === "tcgplayer" && <> on TCGplayer <span className="ad-pill">Ad</span></>}</> : "No live price in your market yet"}
                   {cheaper && <> · from {money(cheaper.cents, cheaper.currency)} at a store</>}
                   <Link href={`/card/${p.slug}`} className="link block py-1">{p.stores > 1 ? `Compare ${p.stores} stores` : "Price history"}</Link>
                 </p>

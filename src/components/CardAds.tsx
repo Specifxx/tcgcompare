@@ -134,7 +134,7 @@ export function QuickTcgAds({ product, ads, search, marketPrice = false, page = 
                 <span className="line-clamp-2 text-xs leading-4 text-muted">{t.name}</span>
                 <span className="block whitespace-nowrap text-sm font-bold leading-5 tabular text-ink">{tcgAdPrice(t.cents, market)}</span>
               </span>
-              <span className="shrink-0 text-xs font-semibold text-brand-strong" aria-hidden="true">
+              <span className="shrink-0 rounded-md bg-[#1f6fe5] px-3 py-1.5 text-xs font-bold text-[#ffffff]" aria-hidden="true">
                 View
               </span>
             </a>

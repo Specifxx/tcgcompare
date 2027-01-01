@@ -9,11 +9,11 @@ import type { AdTile, CardAds } from "@/lib/card-ads";
 const t = (id: number, image: string | null = "x.jpg"): AdTile => ({ id, slug: `s${id}`, name: `Product ${id}`, image, cents: 1000, currency: "USD", url: "https://www.ebay.com/itm/1", ref: null });
 const src = (f: string) => readFileSync(f, "utf8");
 
-test("eBay and TCGplayer take turns, eBay first, at most six, photos only", () => {
+test("eBay and TCGplayer take turns, TCGplayer first, at most six, photos only", () => {
   const ads: CardAds = { ebay: { US: [1, 2, 3, 4].map((i) => t(i)) }, tcgplayer: [11, 12, 13, 14].map((i) => t(i)) };
   const { tiles } = pickInline(ads, "US");
   assert.equal(tiles.length, INLINE_MAX);
-  assert.deepEqual(tiles.map((x) => x.source), ["ebay", "tcgplayer", "ebay", "tcgplayer", "ebay", "tcgplayer"]);
+  assert.deepEqual(tiles.map((x) => x.source), ["tcgplayer", "ebay", "tcgplayer", "ebay", "tcgplayer", "ebay"]);
   const noPhoto: CardAds = { ebay: { US: [t(1, null), t(2), t(3)] }, tcgplayer: [] };
   assert.deepEqual(pickInline(noPhoto, "US").tiles.map((x) => x.tile.id), [2, 3]);
 });

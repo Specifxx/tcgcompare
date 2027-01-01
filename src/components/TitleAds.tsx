@@ -1,5 +1,5 @@
 "use client";
-// eBay's and TCGplayer's listings, taking turns with eBay first (owner, 2026-12-30: "get more eBay ads more attention"), right under a
+// TCGplayer's and eBay's listings, taking turns with TCGplayer first (owner, 2027-01-02: "number 1 TCG Player, number 2 would be eBay"), right under a
 // page's title (owner, 2026-12-30: "Why are the TCGPlayer ads listings at the bottom of every page. They
 // should be higher up or on the sides"). From GUTTER_MIN up they stand down both sides (GutterAds); at every narrower width, phones,
 // tablets and small laptops, this one compact strip leads the page, and that page has no second block below its content.
@@ -48,18 +48,18 @@ export function TitleAds({ own, about, className = "mt-5" }: { own?: AdTile[]; a
   if (state === "wait") return <div data-title-ads aria-hidden="true" className={box} style={{ height: TITLE_ADS_H }} />;
   const headline = phoneTcgHeadline(tiles, about);
   const now = Date.now();
-  // eBay and TCGplayer take turns, eBay first (owner, 2026-12-30: "get more eBay ads more attention"): one product, one shop.
+  // TCGplayer and eBay take turns, TCGplayer first (owner, 2027-01-02): one product, one shop.
   const items = dealPairs(tiles, market, now).map((t, i) =>
-    i % 2 === 0
+    i % 2 === 1
       ? { t, shop: "eBay", ...ebayTurnLink(t, market, now, `${page}-title-ebay`) }
       : { t, shop: "TCGplayer", price: tcgAdPrice(t.cents, market), href: goHref({ url: t.url, source: "tcgplayer", market: "US" }, t.id, `${page}-phone-tcg-top`) },
   );
   return (
-    <aside data-title-ads data-ad="phone-tcg-top" aria-label={`Ad: ${headline} on eBay and TCGplayer`} className={`${box} flex min-w-0 max-w-full flex-col overflow-hidden rounded-xl border border-line bg-surface p-2`} style={{ height: TITLE_ADS_H }}>
+    <aside data-title-ads data-ad="phone-tcg-top" aria-label={`Ad: ${headline} on TCGplayer and eBay`} className={`${box} flex min-w-0 max-w-full flex-col overflow-hidden rounded-xl border border-line bg-surface p-2`} style={{ height: TITLE_ADS_H }}>
       <div className="flex h-5 shrink-0 items-center gap-1.5">
         <span className="text-[10px] leading-3 text-muted">Ad</span>
         <span className="min-w-0 flex-1 truncate text-xs font-bold tracking-tight text-ink">
-          {headline} on eBay and TCGplayer
+          {headline} on TCGplayer and eBay
         </span>
       </div>
       <ul role="list" className="mt-1.5 flex h-[120px] shrink-0 snap-x gap-2 overflow-x-auto overflow-y-hidden [scrollbar-width:none]">
@@ -73,7 +73,7 @@ export function TitleAds({ own, about, className = "mt-5" }: { own?: AdTile[]; a
               </span>
               <span className="mt-1 block h-[14px] truncate text-[10px] font-semibold leading-[14px] text-ink">{t.name}</span>
               <span className="num block h-4 truncate text-xs font-bold leading-4 text-ink">{price ?? "See price"}</span>
-              <span className={`mt-0.5 block h-[14px] shrink-0 truncate rounded-sm text-center text-[10px] font-bold leading-[14px] ${shop === "eBay" ? "bg-[#0064d2] text-white" : "border border-line text-ink"}`}>{shop}</span>
+              <span className={`mt-0.5 block h-[14px] shrink-0 truncate rounded-sm text-center text-[10px] font-bold leading-[14px] ${shop === "TCGplayer" ? "bg-[#1f6fe5] text-white" : "border border-line text-ink"}`}>{shop}</span>
             </a>
           </li>
         ))}
