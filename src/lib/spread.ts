@@ -252,5 +252,5 @@ export const signed = (v: number) => `${v > 0 ? "+" : v < 0 ? "−" : ""}${Math.
 export const SPREAD_CHARTS = [
   { n: "1", title: "How much more the typical store charges, by market" },
   { n: "2", title: "The US gap by product type" },
-  { n: "3", title: "Black Friday against the Friday before" },
+  { n: "3", title: "The big sale day against the week before" },
 ] as const;

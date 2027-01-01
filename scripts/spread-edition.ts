@@ -61,6 +61,8 @@ for (const f of fs.readdirSync(LOWS_DIR)) {
 const EVENTS: { label: string; date: string }[] = [
   { label: "Black Friday", date: "2026-11-27" },
   { label: "Cyber Monday", date: "2026-11-30" },
+  { label: "Christmas Eve", date: "2026-12-24" },
+  { label: "Boxing Day", date: "2026-12-26" },
 ];
 const fromDay = day(from), toDay = day(to);
 const events = EVENTS.map((e) => ({ label: e.label, day: day(e.date), vs: day(e.date) - 7 })).filter((e) => e.vs >= fromDay && e.day <= toDay);

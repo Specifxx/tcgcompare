@@ -63,7 +63,7 @@ function chart(e: Edition, n: string) {
     legend = "Blue: typical store vs cheapest · Grey: dearest store vs cheapest";
     body = <Bars rows={rows} max={Math.max(1, ...rows.map((r) => r.b ?? r.a))} />;
   } else {
-    const ev = e.events.find((x) => x.label === "Black Friday") ?? e.events[0];
+    const ev = e.events.find((x) => x.label === "Black Friday") ?? e.events.find((x) => x.label === "Boxing Day") ?? e.events[0];
     const rows = (ev?.markets ?? []).map((m) => ({ label: label(m.market), a: m.change.fell, b: m.change.rose }));
     title = ev ? `${ev.label}: most prices did not move` : "Sale days";
     sub = ev ? `Share of products cheaper or dearer at the cheapest store, ${dm(ev.day)} vs ${dm(ev.vs)} ${ev.day.slice(0, 4)}` : "";
