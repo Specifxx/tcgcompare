@@ -12,7 +12,7 @@ import { sealedSets } from "@/lib/hubs";
 const NOBODY = { index: false, follow: true };
 
 test("only Googlebot is told noindex on a page held back for Google", () => {
-  assert.deepEqual(robotsFor("not-google"), { robots: { index: true, follow: true, googleBot: NOBODY } });
+  assert.deepEqual(robotsFor("not-google"), { robots: { index: true, follow: true, googleBot: "none" } });
   assert.deepEqual(robotsFor("nobody"), { robots: NOBODY });
   // No key at all: `robots: undefined` would drop the layout's max-image-preview tag (Next replaces the whole field).
   assert.equal("robots" in robotsFor("everyone"), false);

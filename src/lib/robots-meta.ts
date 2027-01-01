@@ -13,5 +13,8 @@ export type Listing = "everyone" | "not-google" | "nobody";
 export function robotsFor(listing: Listing): Pick<Metadata, "robots"> {
   if (listing === "everyone") return {};
   if (listing === "nobody") return { robots: { index: false, follow: true } };
-  return { robots: { index: true, follow: true, googleBot: { index: false, follow: true } } };
+  // "none" is Google's own word for noindex, nofollow, and it is written that way on purpose (2027-01-01): Brave, whose search answers for
+  // Claude, finds pages through its browser and drops any page whose <head> holds the letters "noindex", whoever they are addressed to
+  // (brave/web-discovery-project, "no-index check"). So never spell it out here. DECISIONS.md, 2027-01-01.
+  return { robots: { index: true, follow: true, googleBot: "none" } };
 }
