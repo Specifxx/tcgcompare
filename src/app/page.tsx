@@ -189,6 +189,10 @@ export default function Home() {
           <SearchBox big />
           <SearchTries words={heroTries()} />
         </div>
+        {/* The region row, phones only (owner, 2027-01-01): one line under the search, shop.css `region-strip`. */}
+        <div className="region-strip">
+          <MarketChooser bare />
+        </div>
         <WaysIn links={ways} label="Popular pages" />
         <p className="shop-meta">
           {m ? (
