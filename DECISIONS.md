@@ -5222,3 +5222,21 @@ every quarter". This replaces the figures and the February start in the entry ab
   monthly plan). One quiet line, no countdown, no pop-up. Its figures are worked out from the prices (`RISE_HEADLINE`, `RISE_LINE`).
 - It says the price for new members goes up every three months. That must stay true: the next rises are due 1 June, 1 September and 1 December 2027, and each
   is set before the one ahead of it happens. If a rise is ever skipped, take the sentence out the same day.
+
+## 2027-01-01: The ads' games follow what people are buying (owner)
+
+Owner: "we should have ads based on demand ... we should be like running ads based on, where, demand is running and people are buying stuff. ... I'll let
+you decide this". The ads inside one game already followed clicks, on this site and on every single-game site. The order of the GAMES here did not: it
+was a list written by hand, with Riftbound last.
+
+- `lib/ad-games.ts` orders them every day: half a game's share of buy clicks on our single-game sites, half its share here, the last 7 days counted as
+  much as an average week of the last 28. `scripts/ad-demand.ts` adds the clicks up from the sites' own committed `demand.json` files.
+- The same clicks choose the SET inside a game (`setPop`): on the first day 46 clicks here had Pokémon led by Black Bolt while hundreds a week on DexCompare
+  went to 30th Celebration and Delta Reign. A click here counts as five there (`OWN_CLICK`). Ordering only: no price is ever matched this way.
+- On the first day: Pokémon, Magic, Gundam, Riftbound, One Piece, Yu-Gi-Oh! (was Pokémon, Gundam, One Piece, Magic, Yu-Gi-Oh!, Riftbound). Pokémon is
+  still the most clicked by far; Magic, One Piece and Riftbound are the ones growing.
+- One Piece counts half (`AD_PAYS`): its shoppers click a lot but mostly to independent shops, seldom to the eBay and TCGplayer links these ads are. Read
+  it again when a month of clicks can be compared, and take it out if that has changed.
+- Gundam never falls below third, where it still shows its case: few click it, but it sells by the case (owner, 31 December).
+- Still six games in turn, so no game fills the ads. Numbers older than ten days, or under 200 clicks, give the hand-written order back.
+- Found on the way: a set page's buy block could fill all six places with cases (30th Celebration has more than six). It now keeps to two cases, as meant.

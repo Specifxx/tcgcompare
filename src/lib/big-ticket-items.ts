@@ -34,5 +34,8 @@ export function casesFirst(sealed: readonly Product[]): Product[] {
     .filter((p) => adKind(p.name)?.tier === "case" && ebayButton(p) && summaryOf(p.id).best.some(orderable))
     .sort((a, b) => Number(adKind(b.name)!.main) - Number(adKind(a.name)!.main))
     .slice(0, 2);
-  return [...cases, ...sealed.filter((p) => !cases.includes(p))];
+  const rest = sealed.filter((p) => !cases.includes(p));
+  const isCase = (p: Product) => p.sealedType === "Case";
+  // The set's other cases after everything else: a set with seven of them (30th Celebration) filled all six places.
+  return [...cases, ...rest.filter((p) => !isCase(p)), ...rest.filter(isCase)];
 }

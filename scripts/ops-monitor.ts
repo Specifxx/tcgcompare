@@ -7,6 +7,8 @@
 // mails. Add a check here for every new scheduled job, API or limit.
 import { asiaVerdict } from "../src/lib/asia/verdict";
 import { asiaFile } from "../src/lib/asia/data";
+import { freshDemand, type AdDemand } from "../src/lib/ad-games";
+import adDemand from "../data/ad-demand.json";
 import { FAMILY_DIR, FEED_FILE, familyFeeds } from "@/lib/family";
 import fs from "node:fs";
 import path from "node:path";
@@ -147,6 +149,9 @@ async function main() {
     }),
     // The Japanese, Korean and Chinese pages' shops (scripts/asia-import.ts): amber when a shop is not read, red when none is for two days.
     check("Asia shop prices", async () => asiaVerdict(asiaFile(), Date.now())),
+    // Which games the ads lead with (scripts/ad-demand.ts): amber once the clicks are too old to decide, and the fixed order is back.
+    check("Ads follow demand", async () =>
+      freshDemand(adDemand as unknown as AdDemand, Date.now()) ? { status: "ok", detail: `ad order from clicks read ${adDemand.asOf.slice(0, 10)}` } : { status: "warn", detail: "data/ad-demand.json is old or thin, so the ads use the fixed game order: check the Ad demand step of Refresh prices" }),
     // Search Console index-diet tracking (scripts/gsc-weekly.ts, Mondays): a missing credential or a stale week is amber, never red.
     check("Search Console weekly", async () => {
       let last: { date: string; impressions28d: number } | null = null;
