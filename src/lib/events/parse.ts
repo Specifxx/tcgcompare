@@ -187,9 +187,11 @@ export function cleanName(title: string, market: Market): string {
   const raw = rawDates(title, market);
   let s = (raw ?? { rest: title }).rest;
   s = s
+    .replace(/\b\d{1,2}h(\d\d)?\s*(am|pm)\b/gi, " ")
+    .replace(/\[[^\]\w]*@\s*noon\s*\]|\b\d{1,2}([:.]\d\d)?\s*uhr\b|\s[-–]\s*\d\d\/\d\d$/gi, " ")
     .replace(/\b\d{1,2}([:.]\d\d)?\s*(a\.?m|p\.?m)\b\.?/gi, " ")
     .replace(/\b\d{1,2}(:|h)\d\d(:\d\d)?\b|\b\d{1,2}h\b/gi, " ")
-    .replace(/\b(turnier-)?tickets?\b|\| *event entry\b|\b(seat reservation|entry( fee)?|(event |pre-?)registration|teilnahme)\b|^inscri(ção|ption)\b/gi, " ")
+    .replace(/\b(turnier-)?tickets?\b|\| *event entry\b|\b(seat (reservation|registration)|entry( fee)?|(event |pre-?)registration|teilnahme)\b|^inscri(ção|ption)\b/gi, " ")
     .replace(new RegExp(`${WEEKDAY}[\\s,.–-]*\u0001|\u0001[\\s,(–-]*${WEEKDAY}(?![a-z])\\)?`, "gi"), " ")
     .replace(/\u0001/g, " ")
     .replace(/[([{]([\s@,|:/–—-]|\bor\b|\bat\b|\bstart\b)*[)\]}]/gi, " ")
@@ -198,7 +200,8 @@ export function cleanName(title: string, market: Market): string {
     .replace(/\s+/g, " ")
     .replace(/^[\s|·•@,:–—/*-]+|[\s|·•@,:–—/*-]+$/g, "")
     .trim();
-  s = s.replace(/^(\[?event[oi]?\]?)[\s:–-]+/i, "").replace(/\s+[.!]$|\s+[-–]\s*(\d{1,2}\s*)?\w?$|[\s;,–-]+(at|on|ab|am|um|à|uhr|start)$/i, "").replace(/[\s;,–-]+(at|on|ab|uhr)$/i, "").replace(/^night (?=riftbound|magic|pok|one piece|lorcana)/i, "").trim();
+  s = s.replace(/^(\[?event[oi]?\]?)[\s:–-]+/i, "").replace(/\s+[.!]$|\s+[-–]\s*(\d{1,2}\s*)?\w?$|[\s;,–-]+(at|on|ab|am|um|à|uhr|start)$/i, "").replace(/[\s;,–-]+(at|on|ab|uhr)$/i, "").replace(/^night (?=riftbound|magic|pok|one piece|lorcana|commander|draft|modern|standard|pauper)/i, "")
+    .replace(/\s*&$|\s*\|\s*events?$|\s+fee$/i, "").replace(/\bevent event\b/i, "Event").replace(/\s@\s*\(/, " (").replace(/^([^[\]]+)\]\s*/, "$1: ").trim();
   return s.length >= 6 ? s : title.trim();
 }
 
@@ -216,7 +219,7 @@ export function readEvents(l: EventListing, market: Market, today: string, horiz
   if (/\b(booster (box|display|case)|elite trainer box|playmat|1\/144|1\/100)\b/i.test(title) && !/tournament|ticket|event|win[- ]a/i.test(title)) return null;
   const game = readGame(title, extra);
   if (!game || !PUBLISHED_GAMES.includes(game)) return null;
-  if (game === "pokemon" && /\bGO\b|video ?game|switch/.test(title)) return null;
+  if (game === "pokemon" && (/\bGO\b/.test(title) || /video ?game|switch/i.test(title))) return null;
   const published = l.published ?? null;
   const titleDate = readDate(title, market, published, today);
   const last = new Date(ms(today) + horizonDays * DAY).toISOString().slice(0, 10);

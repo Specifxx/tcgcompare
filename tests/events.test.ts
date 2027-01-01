@@ -51,6 +51,13 @@ test("names lose the date and the ticket words, not the event", () => {
   assert.equal(cleanName("One Piece Pirates Party 2027 Vol.1 Constructed 1v1 | EVENT ENTRY", "AU"), "One Piece Pirates Party 2027 Vol.1 Constructed 1v1");
   assert.equal(cleanName("EVENT - Magic the Gathering - Pauper Swiss", "AU"), "Magic the Gathering - Pauper Swiss");
   assert.equal(cleanName("Pokemon Liga Cup - Teilnahme", "EU"), "Pokemon Liga Cup");
+  assert.equal(cleanName("Salisbury] PKM Flowing Fists Pre-release 24/1/2027", "AU"), "Salisbury: PKM Flowing Fists Pre-release");
+  assert.equal(cleanName("Pokemon TCG: Flowing Fists Prerelease [January 24th @ Noon]", "US"), "Pokemon TCG: Flowing Fists Prerelease");
+  assert.equal(cleanName("One Piece EB-06 Pre-Release-Event – 30.01.2027 (16:00 Uhr)", "EU"), "One Piece EB-06 Pre-Release-Event");
+  assert.equal(cleanName("Riftbound - Legacy Pre-Rift - SEAT REGISTRATION", "AU"), "Riftbound - Legacy Pre-Rift");
+  assert.equal(cleanName("One Piece Card Game EB-06 Release Event Event | EVENT", "AU"), "One Piece Card Game EB-06 Release Event");
+  assert.equal(cleanName("Pokemon TCG Weekly Tournament Fee", "US"), "Pokemon TCG Weekly Tournament");
+  assert.equal(cleanName("Cyberpunk Night City Brawl 1/5/2027", "US"), "Cyberpunk Night City Brawl");
   assert.equal(cleanName("$1K Two-Headed Giant cEDH Tournament", "US"), "$1K Two-Headed Giant cEDH Tournament");
   assert.equal(cleanName("Lorcana Set 14 Setmeisterschaft - 9.1.2027 ab 17:00 Uhr", "EU"), "Lorcana Set 14 Setmeisterschaft");
   assert.equal(cleanName("Magic: The Gathering - Nauctis: The Sunken Realm Prerelease on January 24th 2027", "US"), "Magic: The Gathering - Nauctis: The Sunken Realm Prerelease");
