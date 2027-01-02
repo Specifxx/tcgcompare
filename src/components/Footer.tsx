@@ -23,6 +23,8 @@ export function footerColumns(history: boolean): { title: string; links: FooterL
         { href: "/sets", label: "Sets" },
         ...(SITE.kits ? [{ href: "/kits", label: `${SITE.kits.label} prices` }] : []),
         ...(history ? [{ href: "/movers", label: "Price movers" }] : []),
+        { href: "/releases", label: "Release calendar" },
+        { href: "/market", label: "Market this week" },
         { href: "/data", label: "Free price data" },
         { href: "/data/pricing", label: "Price data API" },
         { href: "/tools/deal-finder", label: "Today's deals" },
