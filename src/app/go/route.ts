@@ -6,7 +6,6 @@
 import { NextResponse } from "next/server";
 import { SITE } from "@/site.config";
 import { isPaidSource, subId, tagged } from "@/lib/affiliate";
-import { track } from "@vercel/analytics/server";
 import { withWrap, wrapSubToken } from "@/lib/link-wrap";
 import { ASIA_SHOPS } from "@/lib/asia/shops";
 import { isAiReader } from "@/lib/ai-reader";
@@ -50,7 +49,7 @@ export async function GET(req: Request) {
   logClickVerdict("go", why, host);
   const target = why ? stripAffiliateParams(untaggedDest(dest)) : tagged(dest, withWrap(subId(market, page, pid), wrapSubToken(u.searchParams.get("w"))), { checkout: u.searchParams.get("c") === "1" });
   // The click log's server half (DECISIONS.md, 2026-11-17): the visitor's country, which the browser does not know. No database:
-  // a Vercel Analytics event and one runtime-log line (scripts/paid-click-share.ts reads either). Bots are not logged.
+  // one runtime-log line (scripts/paid-click-share.ts reads it; no paid Vercel event since 2027-01-02). Bots are not logged.
   // Only the server-side log skips a suspect click; its link stays tagged (owner, 2026-11-22: never untag a real person).
   if (!suspectClick(req.headers)) {
     const source = (u.searchParams.get("s") ?? "").slice(0, 24);
@@ -69,9 +68,6 @@ export async function GET(req: Request) {
       wrap: wrapSubToken(u.searchParams.get("w")) ?? "",
     };
     console.log(JSON.stringify({ evt: "buy_click_geo", ...evt }));
-    try {
-      await track("buy_click_geo", evt);
-    } catch {}
   }
   const res = NextResponse.redirect(target, 302);
   res.headers.set("X-Robots-Tag", "noindex, nofollow");

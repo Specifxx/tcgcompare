@@ -1,6 +1,4 @@
-// Usage events for the go/no-go read (17 Jan 2027): Vercel Web Analytics custom events from the server. Never fatal.
-import { track } from "@vercel/analytics/server";
-
+// Usage lines for the go/no-go read (17 Jan 2027), in the runtime log: Vercel Web Analytics counts buy clicks only (owner, 2027-01-02).
 export function trackData(name: "data_api_call" | "data_api_refused" | "data_export", props: Record<string, string | number>): void {
-  track(name, props).catch(() => {});
+  console.log(JSON.stringify({ evt: name, ...props }));
 }
