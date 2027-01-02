@@ -1,6 +1,6 @@
 "use client";
 
-import { Analytics } from "@vercel/analytics/react";
+import { HumanAnalytics } from "@/components/HumanAnalytics";
 import { isAutomatedBrowser } from "@/lib/automated-browser";
 
 // Vercel Web Analytics. A scripted browser (navigator.webdriver, or a UA naming itself a bot) sends no page view or event:
@@ -9,5 +9,5 @@ import { isAutomatedBrowser } from "@/lib/automated-browser";
 const dropScripted = <T,>(event: T): T | null => (isAutomatedBrowser() ? null : event);
 
 export function SiteAnalytics() {
-  return <Analytics beforeSend={dropScripted} />;
+  return <HumanAnalytics beforeSend={dropScripted} />;
 }

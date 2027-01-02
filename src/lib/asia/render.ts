@@ -25,7 +25,7 @@ function doc(lang: AsiaLang, en: string, o: { title: string; desc: string; body:
 <header><div class="w hd"><a class="logo" href="/${lang}"><img src="/icon.svg" alt="TCG Prices" width="28" height="28"><b>TCG Prices</b><span>${h(w.tagline)}</span></a><nav class="lg">${langs.map((x) => `<a href="${h(x.href)}" hreflang="${x.l}" lang="${x.l}"${x.on ? ' aria-current="true"' : ""}>${x.t}</a>`).join("")}</nav></div></header>
 <main class="w">${o.body}</main>
 <footer><div class="w"><p>${h(w.adNote)}</p><p>${h(w.disclaimer)}</p><p><a href="/${lang}">${h(w.home)}</a> · <a href="/about" hreflang="en">${h(w.about)}</a></p></div></footer>
-<script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)}</script><script defer src="/_vercel/insights/script.js"></script></body></html>`;
+<script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)}</script><script>(function(){var A=["pointerdown","pointermove","mousemove","touchstart","wheel","keydown","click"],K="va-human",S;try{S=sessionStorage}catch(e){}function go(){A.forEach(function(a){removeEventListener(a,act,true)});try{S.setItem(K,"1")}catch(e){}var s=document.createElement("script");s.defer=true;s.src="/_vercel/insights/script.js";document.head.appendChild(s)}function act(e){if(e.isTrusted)go()}var k;try{k=S.getItem(K)}catch(e){}if(k==="1")go();else A.forEach(function(a){addEventListener(a,act,{capture:true,passive:true})})})()</script></body></html>`;
   return new Response(html, { headers: page200 });
 }
 
