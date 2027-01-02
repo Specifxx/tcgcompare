@@ -73,7 +73,7 @@ export function TitleAds({ own, about, className = "mt-5" }: { own?: AdTile[]; a
               </span>
               <span className="mt-1 block h-[14px] truncate text-[10px] font-semibold leading-[14px] text-ink">{t.name}</span>
               <span className="num block h-4 truncate text-xs font-bold leading-4 text-ink">{price ?? "See price"}</span>
-              <span className={`mt-0.5 block h-[14px] shrink-0 truncate rounded-sm text-center text-[10px] font-bold leading-[14px] ${shop === "TCGplayer" ? "bg-[#1f6fe5] text-white" : "border border-line text-ink"}`}>{shop}</span>
+              <span className="mt-0.5 block h-[14px] shrink-0 truncate rounded-sm text-center text-[10px] font-bold leading-[14px] bg-[#15803d] text-white">{shop}</span>
             </a>
           </li>
         ))}

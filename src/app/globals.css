@@ -156,11 +156,13 @@ html[data-xp-f1="fold"] .f1-rest:not([data-open]) {
   .btn-soft {
     @apply btn border border-line bg-surface text-ink hover:border-ink/50; /* calm palette, 2026-11-12: neutral, so a table has one coloured button */
   }
-  /* The buy button (the old name, kept): the money green, written in the surface colour like .pc-badge on the same green.
-     White on the light theme's dark green (5.7:1); on the dark theme's bright green, the default, white read 2.0:1, so the
-     words are the dark surface there (8.8:1). tests/contrast.test.ts measures every filled control from the tokens. */
+  /* The buy buttons (owner, 2027-01-02): green for TCGplayer, eBay and Amazon, grey for every other store, the same words on all
+     (lib/buy-button.ts). White on #15803d is 5.0:1 in both themes. A button that buys nothing is .btn-primary. */
   .btn-buy {
-    @apply btn bg-brand text-brand-ink hover:brightness-110;
+    @apply btn border border-transparent bg-[#15803d] text-[#ffffff] hover:bg-[#166534];
+  }
+  .btn-store {
+    @apply btn border border-transparent bg-ink/15 text-ink hover:bg-ink/25;
   }
   .chip {
     @apply inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface px-3 py-1.5 text-sm font-medium text-ink transition-colors hover:border-ink/30;
@@ -962,7 +964,7 @@ html[data-xp-tg1="glow"] [data-tcg-row] > td {
 html[data-xp-tg1="glow"] [data-tcg-row] > td:first-child {
   box-shadow: inset 3px 0 0 #2457e0;
 }
-html[data-xp-tg1="glow"] [data-tcg-row] a.btn-soft,
+html[data-xp-tg1="glow"] [data-tcg-row] a.btn-buy,
 html[data-xp-tg1="glow"] [data-tcg-row] a.btn-primary {
   box-shadow: 0 0 0 3px rgba(36, 87, 224, 0.22), 0 0 14px rgba(36, 87, 224, 0.35);
 }

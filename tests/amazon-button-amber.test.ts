@@ -6,11 +6,11 @@ import { readFileSync } from "node:fs";
 
 const read = (p: string) => readFileSync(new URL(`../${p}`, import.meta.url), "utf8");
 
-test("the Amazon row's link is the site's own .btn-primary button, keeping rel sponsored and its tracked link", () => {
+test("the Amazon row's link is the green buy button (owner, 2027-01-02), keeping rel sponsored and its tracked link", () => {
   const table = read("src/components/PriceTable.tsx");
   const row = table.slice(table.indexOf("data-amazon-row"));
   const link = /<a href=\{goHref\(\{ url: amazonUrl[^>]*>/.exec(row)?.[0] ?? "";
-  assert.match(link, /className="btn-primary /);
+  assert.match(link, /className="btn-buy /);
   assert.match(link, /rel="sponsored nofollow noopener"/);
   assert.match(link, /_pinned/);
   assert.doesNotMatch(link, /btn-amazon/);

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { amazonSearchUrls } from "@/lib/affiliate";
 import { windowPoints } from "@/lib/history-access";
 import { freeLows, recordedByMarket } from "@/lib/history-chart";
 import { meta } from "@/lib/data";
@@ -201,7 +202,7 @@ export default async function SinglesCard({ params }: { params: { game: string; 
           </dl>
         </div>
         <div className="pp-main">
-          <div className="pp-o3" data-item="ebay"><QuickEbayAds page product={adProduct} query={cardEbayQuery(g, set, c)} /></div>
+          <div className="pp-o3" data-item="ebay"><QuickEbayAds page product={adProduct} ads={quick?.ads} query={cardEbayQuery(g, set, c)} /></div>
           {pts.length > 1 && (
             <section id="history" className="card-surface pp-o4 scroll-mt-28 p-4">
               <h2 className="mb-2 text-lg font-bold">Price history</h2>
@@ -220,7 +221,7 @@ export default async function SinglesCard({ params }: { params: { game: string; 
               <h2 className="text-lg font-bold">{storeRows.length ? `Where to buy it now: ${storeRows.length} store${storeRows.length === 1 ? "" : "s"}` : "Where to buy it"}</h2>
               <CheckedAgo at={generatedAt || undefined} />
             </div>
-            <PriceTable ebayQuery={cardEbayQuery(g, set, c)} tcgUrl={`https://www.tcgplayer.com/product/${c.id}`} offers={offers} fx={meta()?.fx ?? { USD: 1 }} productId={c.id} page="single" image={cardImage(c.id, 200)} product={name} />
+            <PriceTable ebayQuery={cardEbayQuery(g, set, c)} tcgUrl={`https://www.tcgplayer.com/product/${c.id}`} offers={offers} fx={meta()?.fx ?? { USD: 1 }} productId={c.id} page="single" amazon={amazonSearchUrls(cardEbayQuery(g, set, c))} image={cardImage(c.id, 200)} product={name} />
             <p className="mt-2 text-xs text-muted">Store prices are each store&apos;s own Near Mint price in US$, as last read; check the store for the current price and shipping. Every store we read is listed, whether it pays us or not.</p>
           </section>
           {openSet.length > 0 && (

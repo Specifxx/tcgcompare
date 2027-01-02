@@ -103,11 +103,12 @@ export function priceRows(offers: Offer[], market: Market, mode: ShipMode = "tot
   }
   const live = [...inStock, ...refs];
   const pick = (src: string) => inStock.find((o) => o.source === src) ?? refs.find((o) => o.source === src);
-  const pinned = pinnedOrder(pick("ebay") ?? null, pick("tcgplayer") ?? null, market);
+  // A TCGplayer row with only its last known price still leads (owner, 2027-01-02: its row is always first); its button says "Check on TCGplayer".
+  const pinned = pinnedOrder(pick("ebay") ?? null, pick("tcgplayer") ?? stale[0] ?? null, market);
   // The pinned rows lead, then the other live rows, then the stale TCGplayer rows with their last price, then out of
   // stock. A stale US TCGplayer row in a non-US market rides in refs (its usual reference spot), labelled stale; the
   // !live filter keeps it showing exactly once.
-  const display = [...pinned, ...live.filter((o) => !pinned.includes(o)), ...stale.filter((o) => !live.includes(o)), ...outOfStock];
+  const display = [...pinned, ...live.filter((o) => !pinned.includes(o)), ...stale.filter((o) => !live.includes(o) && !pinned.includes(o)), ...outOfStock];
   return { inStock, refs, outOfStock, stale, cheapest, cheapestBasis, paidAlternative, display, pinned };
 }
 

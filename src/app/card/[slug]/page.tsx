@@ -47,7 +47,7 @@ import { quickAds, adSearch, cardAds, pageAds } from "@/lib/card-ads";
 import { amazonSearchUrls, goHref } from "@/lib/affiliate";
 import { TcgplayerCyberBanner } from "@/components/TcgplayerCyberBanner";
 import { cyberBannerState } from "@/lib/tcgplayer-cyber";
-import { amazonCarries, amazonCells } from "@/lib/amazon-live";
+import { amazonCells } from "@/lib/amazon-live";
 import { abs } from "@/lib/site";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { ShareButton } from "@/components/ShareButton";
@@ -178,7 +178,7 @@ export default function CardPage({ params }: { params: { slug: string } }) {
   const quote = productStoreQuote(e.offers);
   const usLow = quote?.preorder ? null : quote;
   const timing = buyTiming({ heading: name, series: storeLowsOf(p).US ?? [], today: historyThrough(), now: usLow ? { cents: usLow.cents } : null, money: (c) => money(c) });
-  const amazon = p.kind === "sealed" && amazonCarries(p) ? amazonCells(p.id, amazonSearchUrls(`${SITE.game} ${name}`)) : null;
+  const amazon = p.kind === "sealed" ? amazonCells(p.id, amazonSearchUrls(`${SITE.game} ${name}`)) : null;
   return (
     <article className="flex flex-col gap-3 sm:gap-8">
       {/* Boxes and cases W4 step 2: a sealed product is remembered in this browser for the return card (lib/bx-last.ts). */}

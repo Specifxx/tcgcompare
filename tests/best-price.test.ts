@@ -33,9 +33,8 @@ test("an affiliate cheapest row keeps the full highlight and no hint", () => {
   assert.deepEqual(bestTreatment(null, []), { loud: true, hint: null });
 });
 
-test("the quick-buy button is the plain store button, paid or not (owner, 2026-12-05)", () => {
-  // Owner, 2026-12-05: a paid row's button is the ordinary store button too (no loud green, no brand colour).
+test("the quick-buy button is green for a paid shop (owner, 2027-01-02)", () => {
   const qb = readFileSync("src/components/SealedQuickBuy.tsx", "utf8");
-  assert.match(qb, /btn-soft/);
-  assert.doesNotMatch(qb, /btn-buy/);
+  assert.match(qb, /className="btn-buy min-h-11/);
+  assert.doesNotMatch(qb, /Buy now/);
 });

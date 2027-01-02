@@ -5,6 +5,7 @@
 // Out-of-stock rows fold behind a button, as on RiftCompare: they are the
 // last thing a buyer needs and used to push the live prices off the screen.
 // Row order is lib/price-rows.ts, shared with the phone buy block.
+import { DEAL_LABEL, buyButtonClass, checkButtonLabel, isPartnerRow } from "@/lib/buy-button";
 import { storeCounts } from "@/lib/product-page";
 import { Fragment, useEffect, useState } from "react";
 import { track } from "@vercel/analytics";
@@ -195,22 +196,22 @@ export function PriceTable({ ebayQuery, tcgUrl, offers, fx, productId, page, com
       <td className="px-2 py-2.5 sm:px-3 text-right">
         <span className="inline-flex items-center justify-end gap-2">
           {ebayCart && <CartAddButton {...ebayCart} className="hidden text-muted sm:inline-flex" />}
-          <a href={goHref({ url: ebaySearchUrl(ebayQuery, ebayMarket), source: "ebay", market }, productId, `${page}_pinned_search`, { pos: tcgUrl || pinned.some((o) => o.source === "tcgplayer") ? 2 : 1 })} rel="sponsored nofollow noopener" target="_blank" className="btn-primary min-h-11 whitespace-nowrap px-2.5 py-1.5 sm:px-3">
-            Check eBay <span aria-hidden="true" className="hidden sm:inline">↗</span>
+          <a href={goHref({ url: ebaySearchUrl(ebayQuery, ebayMarket), source: "ebay", market }, productId, `${page}_pinned_search`, { pos: tcgUrl || pinned.some((o) => o.source === "tcgplayer") ? 2 : 1 })} rel="sponsored nofollow noopener" target="_blank" className="btn-buy min-h-11 px-2.5 py-1.5 text-center max-sm:max-w-[5.5rem] max-sm:leading-tight sm:whitespace-nowrap sm:px-3">
+            {checkButtonLabel("ebay")} <span aria-hidden="true" className="hidden sm:inline">↗</span>
           </a>
         </span>
       </td>
     </tr>
   ) : null;
   // TCGplayer is always the first pinned row (owner, 2027-01-02): with no TCGplayer price in the data, a link to its own page for this product,
-  // with no price claimed (owner, 2026-11-14: "Same for tcgplayer"). A stale TCGplayer row counts as a price: the search
-  // row stays hidden while the last-known price shows (owner, 2026-12-02).
-  const tcgSearchRow = tcgUrl && !pinned.some((o) => o.source === "tcgplayer") && !offers.some((o) => o.source === "tcgplayer" && o.stale) ? (
+  // with no price claimed (owner, 2026-11-14: "Same for tcgplayer"). A stale TCGplayer row is pinned here with its last price.
+  const tcgSearchRow = tcgUrl && !pinned.some((o) => o.source === "tcgplayer") ? (
     <tr data-tcg-search-row data-tcg-row className="border-t border-line">
       <td className="px-2 py-2.5 sm:px-3">
         <span className="pt-store">TCGplayer</span>
         <TcgSaleChip className="ml-2" />
         <StoreVote url={tcgUrl} name="TCGplayer" className="ml-2 hidden text-muted sm:inline-flex" />
+        <span className="ad-pill ml-2">Ad</span>
         {tcgCart && <span className="block sm:hidden"><CartAddButton {...tcgCart} inline className="text-xs" /></span>}
       </td>
       <td className="hidden px-3 py-2.5 text-xs text-muted sm:table-cell">Sealed listings on TCGplayer</td>
@@ -218,8 +219,38 @@ export function PriceTable({ ebayQuery, tcgUrl, offers, fx, productId, page, com
       <td className="px-2 py-2.5 sm:px-3 text-right">
         <span className="inline-flex items-center justify-end gap-2">
           {tcgCart && <CartAddButton {...tcgCart} className="hidden text-muted sm:inline-flex" />}
-          <a href={goHref({ url: tcgUrl, source: "tcgplayer", market }, productId, `${page}_pinned_search`, { pos: 1 })} rel="sponsored nofollow noopener" target="_blank" className="btn-soft min-h-11 whitespace-nowrap px-2.5 py-1.5 sm:px-3">
-            Check TCGplayer <span aria-hidden="true" className="hidden sm:inline">↗</span>
+          <a href={goHref({ url: tcgUrl, source: "tcgplayer", market }, productId, `${page}_pinned_search`, { pos: 1 })} rel="sponsored nofollow noopener" target="_blank" className="btn-buy min-h-11 px-2.5 py-1.5 text-center max-sm:max-w-[5.5rem] max-sm:leading-tight sm:whitespace-nowrap sm:px-3">
+            {checkButtonLabel("tcgplayer")} <span aria-hidden="true" className="hidden sm:inline">↗</span>
+          </a>
+        </span>
+      </td>
+    </tr>
+  ) : null;
+  // A string is the tagged search; a cell (lib/amazon-live.ts) is the item's own page, with this build's price while under 24 hours old.
+  const amazonCell = amazon?.[market];
+  const amazonUrl = typeof amazonCell === "string" ? amazonCell : amazonCell?.url;
+  const amazonLive = typeof amazonCell === "object" ? amazonCell.live : undefined;
+  const amazonCart = amazonUrl && amazonLive?.cents ? { href: tagged(amazonUrl, subId(market, `${page}_cart`, productId)), productUrl: amazonUrl, storeName: "Amazon", title: product ?? "", priceCents: amazonLive.cents, currency: amazonLive.currency ?? cur, image } : null;
+  // Always the third row (owner, 2027-01-02): with no live Amazon price, a tagged search with no number ("Check on Amazon").
+  const amazonRow = amazonUrl ? (
+    <tr data-amazon-row className={`border-t border-line ${PIN_OUTLINE.amazon}`}>
+      <td className="px-2 py-2.5 sm:px-3">
+        <span className="pt-store">Amazon</span>
+        <StoreVote url={amazonUrl} name="Amazon" className="ml-2 hidden text-muted sm:inline-flex" />
+        {amazonCart && <span className="block sm:hidden"><CartAddButton {...amazonCart} inline className="text-xs" /></span>}
+        <span className="ad-pill ml-2">Ad</span>
+      </td>
+      <td className="hidden px-3 py-2.5 text-xs text-muted sm:table-cell">{amazonLive ? "New, in stock on Amazon" : "New listings on Amazon"}</td>
+      {amazonLive ? (
+        <td className="pt-price px-2 py-2.5 sm:px-3 text-right"><AmazonPrice {...amazonLive} /></td>
+      ) : (
+        <td className="px-2 py-2.5 sm:px-3 text-right text-xs text-muted" data-amazon-search>See prices</td>
+      )}
+      <td className="px-2 py-2.5 sm:px-3 text-right">
+        <span className="inline-flex items-center justify-end gap-2">
+          {amazonCart && <CartAddButton {...amazonCart} className="hidden text-muted sm:inline-flex" />}
+          <a href={goHref({ url: amazonUrl, source: "amazon", market }, productId, `${page}_pinned`)} rel="sponsored nofollow noopener" target="_blank" className="btn-buy min-h-11 px-2.5 py-1.5 text-center max-sm:max-w-[5.5rem] max-sm:leading-tight sm:whitespace-nowrap sm:px-3">
+            {amazonLive ? DEAL_LABEL : checkButtonLabel("amazon")} <span aria-hidden="true" className="hidden sm:inline">↗</span>
           </a>
         </span>
       </td>
@@ -229,7 +260,7 @@ export function PriceTable({ ebayQuery, tcgUrl, offers, fx, productId, page, com
     return (
       <div className="overflow-hidden rounded-xl border border-dashed border-line">
         {picker}
-        {(ebaySearchRow || tcgSearchRow) && <table className="pt w-full text-sm"><tbody>{tcgSearchRow}{ebaySearchRow}</tbody></table>}
+        {(ebaySearchRow || tcgSearchRow || amazonRow) && <table className="pt w-full text-sm"><tbody>{tcgSearchRow}{ebaySearchRow}{amazonRow}</tbody></table>}
         <p className="p-4 text-sm text-muted">No store listings in {MARKET_LABEL[market]} right now. Try another market above{ebaySearchRow || tcgSearchRow ? ", or check the links above" : ""}.</p>
         {product && <div className="px-4 pb-3"><ReportPrice product={product} region={market} buttonClassName="btn-ghost px-2.5 py-1.5 sm:px-3" /></div>}
       </div>
@@ -255,32 +286,6 @@ export function PriceTable({ ebayQuery, tcgUrl, offers, fx, productId, page, com
   // The tools bar sits under the last pinned row (and Amazon's, which follows it).
   const headCount = shown.reduce((n, o, i) => (i === n && !isStore(o) ? n + 1 : n), 0);
   const range = view ? openRange(inStock.filter((o) => o.source !== "ebay" && o.source !== "amazon" && o.cents > 0).map((o) => ({ open: true, cents: o.cents, price: money(o.cents, o.currency) }))) : null;
-  // A string is the tagged search; a cell (lib/amazon-live.ts) is the item's own page, with this build's price while under 24 hours old.
-  const amazonCell = amazon?.[market];
-  const amazonUrl = typeof amazonCell === "string" ? amazonCell : amazonCell?.url;
-  const amazonLive = typeof amazonCell === "object" ? amazonCell.live : undefined;
-  const amazonCart = amazonUrl && amazonLive?.cents ? { href: tagged(amazonUrl, subId(market, `${page}_cart`, productId)), productUrl: amazonUrl, storeName: "Amazon", title: product ?? "", priceCents: amazonLive.cents, currency: amazonLive.currency ?? cur, image } : null;
-  const amazonRow = amazonUrl && amazonLive ? (
-    <tr data-amazon-row className={`border-t border-line ${PIN_OUTLINE.amazon}`}>
-      <td className="px-2 py-2.5 sm:px-3">
-        <span className="pt-store">Amazon</span>
-        <StoreVote url={amazonUrl} name="Amazon" className="ml-2 hidden text-muted sm:inline-flex" />
-        {amazonCart && <span className="block sm:hidden"><CartAddButton {...amazonCart} inline className="text-xs" /></span>}
-        <span className="ad-pill ml-2">Ad</span>
-      </td>
-      <td className="hidden px-3 py-2.5 text-xs text-muted sm:table-cell">New, in stock on Amazon</td>
-      <td className="pt-price px-2 py-2.5 sm:px-3 text-right"><AmazonPrice {...amazonLive} /></td>
-      <td className="px-2 py-2.5 sm:px-3 text-right">
-        <span className="inline-flex items-center justify-end gap-2">
-          {amazonCart && <CartAddButton {...amazonCart} className="hidden text-muted sm:inline-flex" />}
-          {/* The Amazon row uses the site's own buy button, like every other row (mobile fixes 2026-12-02, DexCompare BUG-02): no amber. */}
-          <a href={goHref({ url: amazonUrl, source: "amazon", market }, productId, `${page}_pinned`)} rel="sponsored nofollow noopener" target="_blank" className="btn-primary min-h-11 whitespace-nowrap px-2.5 py-1.5 sm:px-3">
-            View deal <span aria-hidden="true" className="hidden sm:inline">↗</span>
-          </a>
-        </span>
-      </td>
-    </tr>
-  ) : null;
   // Click log context (DECISIONS.md, 2026-11-17): a row's position in the table, and its item-price gap to the cheapest in-stock store in its own currency.
   const rowsAbove = [tcgSearchRow, pinned.some((o) => o.source === "tcgplayer") ? null : ebaySearchRow, amazonRow && !shown.some((o) => pinned.includes(o)) ? amazonRow : null].filter(Boolean).length;
   const storeCents = (cur2: string) => shown.filter((x) => x.inStock && x.currency === cur2 && !isPaidSource(x.source) && x.cents > 0).map((x) => x.cents);
@@ -383,8 +388,8 @@ export function PriceTable({ ebayQuery, tcgUrl, offers, fx, productId, page, com
                     {o.inStock && (
                       <CartAddButton href={tagged(o.url, subId(o.market, `${page}_cart`, productId), { checkout: true })} productUrl={o.url} storeName={sourceName(o)} title={product ?? cartTitle ?? o.title} detail={o.printing && o.printing !== "Normal" ? o.printing : null} priceCents={o.cents} currency={o.currency} image={image} className="hidden text-muted sm:inline-flex" />
                     )}
-                    <a href={goHref(o, productId, pinned.includes(o) ? `${page}_pinned` : page, { pos, gapPct: gapOf(o) })} rel="sponsored nofollow noopener" target="_blank" className={`min-h-11 whitespace-nowrap ${o.inStock ? (below ? "btn-primary px-2.5 py-1.5 sm:px-3" : "btn-soft px-2.5 py-1.5 sm:px-3") : "btn-ghost px-2.5 py-1.5 sm:px-3 opacity-80"}`}>
-                      {o.inStock ? "View deal" : "View"} <span aria-hidden="true" className="hidden sm:inline">↗</span>
+                    <a href={goHref(o, productId, pinned.includes(o) ? `${page}_pinned` : page, { pos, gapPct: gapOf(o) })} rel="sponsored nofollow noopener" target="_blank" className={`${buyButtonClass(o.source)} min-h-11 whitespace-nowrap px-2.5 py-1.5 sm:px-3 ${o.inStock || o.stale ? "" : "opacity-80"}`}>
+                      {o.stale && isPartnerRow(o.source) ? checkButtonLabel(o.source) : DEAL_LABEL} <span aria-hidden="true" className="hidden sm:inline">↗</span>
                     </a>
                     </span>
                   </td>

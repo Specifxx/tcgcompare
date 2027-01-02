@@ -1,5 +1,6 @@
 // The quick view's answer for a single card (/api/quick/s~<game>~<set>~<card>), in the same shape as a sealed product's, so the
 // one QuickView panel draws both (owner, 2026-12-07: "everything uses tcgprices.app quickview"). Server only.
+import { amazonSearchUrls } from "@/lib/affiliate";
 import { cardValue, dayIndex, tcgplayerCardUrl } from "./cards";
 import { meta } from "@/lib/data";
 import { windowPoints } from "@/lib/history-access";
@@ -29,7 +30,7 @@ export async function singleQuick(slug: string) {
     through,
     ebayQuery: cardEbayQuery(g, set, c),
     tcgUrl: `https://www.tcgplayer.com/product/${c.id}`,
-    amazon: null,
+    amazon: amazonSearchUrls(cardEbayQuery(g, set, c)),
     name: `${c.n}${c.no ? ` ${c.no}` : ""}`,
     sub: [g.name, set.name, c.r].filter(Boolean).join(" · "),
     img: cardImage(c.id, 400),
