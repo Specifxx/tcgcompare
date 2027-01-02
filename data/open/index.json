@@ -7516,8 +7516,8 @@
   {
    "d": "2027-01-02",
    "all": {
-    "n": 3482,
-    "median": 4995,
+    "n": 3480,
+    "median": 4997,
     "level": 100
    },
    "games": {
@@ -7602,8 +7602,8 @@
      "level": 100
     },
     "magic-the-gathering": {
-     "n": 1263,
-     "median": 6272,
+     "n": 1262,
+     "median": 6295,
      "level": 100
     },
     "one-piece": {
@@ -7617,8 +7617,8 @@
      "level": 100
     },
     "pokemon": {
-     "n": 683,
-     "median": 5485,
+     "n": 682,
+     "median": 5499,
      "level": 100
     },
     "pokemon-japan": {
