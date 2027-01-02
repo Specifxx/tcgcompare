@@ -231,7 +231,7 @@ export default function CardPage({ params }: { params: { slug: string } }) {
               <a href="#prices" className="link mt-2 inline-flex min-h-8 items-center text-sm font-semibold">See every store&rsquo;s price&nbsp;<span aria-hidden="true">↓</span></a>
             </div>
           </div>
-          <div className="pp-o3" data-item="tcg"><QuickTcgAds page product={adProduct} ads={ads} search={adSearch(set?.name, set).tcgplayerUrl} /></div>
+          <div className="pp-o2" data-item="tcg"><QuickTcgAds page product={adProduct} ads={ads} search={adSearch(set?.name, set).tcgplayerUrl} /></div>
           <div className="pp-o5 min-w-0" data-item="actions">
             <dl className="pp-nums">
               <div>
@@ -310,7 +310,7 @@ export default function CardPage({ params }: { params: { slug: string } }) {
           </div>
         </div>
         <div className="pp-main">
-          <div className="pp-o2" data-item="ebay"><QuickEbayAds page product={adProduct} ads={ads} query={ebayQuery} /></div>
+          <div className="pp-o3" data-item="ebay"><QuickEbayAds page product={adProduct} ads={ads} query={ebayQuery} /></div>
           <section id="history" className="pp-o4 scroll-mt-28">
             <h2 className="sec-h2">Price history</h2>
             <div className="panel">

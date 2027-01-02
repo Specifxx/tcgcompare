@@ -143,7 +143,7 @@ ONLY with WargameCompare's weekly Monday run. Never point this site at any other
   product or set of the game named better, read from the catalogue itself. How a game's sellers write is `GameLine.titles` in `site.config.ts`. After changing a rule run
   `npx tsx scripts/ebay-title-audit.ts --pairs` and read what it prints by eye (`tests/ebay-title.test.ts`, `tests/ebay-title-sellers.test.ts`: real titles). Never go back to
   counting words: it let another product through on one row in six and turned right listings away.
-- The eBay row is pinned first, labelled Ad, campaign 5339155912, customid prefix `tcgprices`. It is never "the cheapest", never a
+- The eBay row is pinned second, under TCGplayer's (owner, 2027-01-02), labelled Ad, campaign 5339155912, customid prefix `tcgprices`. It is never "the cheapest", never a
   store, never in a "Cheapest in" box, an alert, the feed or JSON-LD (`price-rows.ts`, `product-page.ts` `jsonLdOffers`,
   `alert-feed.ts`). The ops check "eBay prices" (`lib/ebay-prices.ts`, `tests/ebay-prices.test.ts`) is red for an eBay row with no
   pass of ours, without postage or past 26 hours, or a pass over its cap.
@@ -262,8 +262,9 @@ of deals on several products may name each row's store. `tests/no-price-spotligh
 "Why are the TCGPlayer ads listings at the bottom of every page. They should be higher up or on the sides." One strip right UNDER the page's title at every width
 (`TitleAds`), never above it, and then no block below the content. A new list or guide page gets `<TitleAds />`. `tests/phone-tcg-ads.test.ts`.
 **No side rails (owner, 2027-01-01: "are the ads on the sides doing anything? if not we can get rid of them"):** 4 of ~720 computer buy clicks on five sites.
-`GUTTER_ADS_ON` stays false. **eBay shares the strip (owner: "get more eBay ads more attention"):** the two take turns, eBay first; never TCGplayer alone while
-eBay has something to show. `tests/ebay-attention.test.ts`.
+`GUTTER_ADS_ON` stays false. **TCGplayer first, eBay second, Amazon third (owner, 2027-01-02: "number 1 TCG Player, number 2 would be
+eBay, and then number 3 would be Amazon"):** in every strip, ad, pinned row, listing block and buy button. The strip's tiles still take turns, TCGplayer's first. Replaces every older
+"eBay first" line. Computer item pages keep their two columns; on a phone TCGplayer's block comes before eBay's. `tests/ebay-attention.test.ts`.
 
 ## Checks
 

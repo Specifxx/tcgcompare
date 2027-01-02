@@ -210,12 +210,12 @@ export function QuickView() {
                 {name && <ShareButton path={href} name={name} medium="card" offers={got?.offers} compact className="max-lg:!absolute max-lg:right-2 max-lg:top-[3.375rem] lg:mt-2" />}
               </div>
             </div>
-            {product && <QuickTcgAds product={product} ads={got.ads} search={got.adSearch?.tcgplayerUrl} marketPrice={got.marketPrice} className="order-2 shrink-0 px-3 pb-3 sm:px-5 lg:pb-5" />}
-            {loading && <div className="qv-shimmer order-2 mx-3 mb-3 h-24 shrink-0 rounded-lg sm:mx-5 lg:h-72" aria-hidden="true" />}
+            {product && <QuickTcgAds product={product} ads={got.ads} search={got.adSearch?.tcgplayerUrl} marketPrice={got.marketPrice} className="order-1 shrink-0 px-3 pb-3 sm:px-5 lg:pb-5" />}
+            {loading && <div className="qv-shimmer order-1 mx-3 mb-3 h-24 shrink-0 rounded-lg sm:mx-5 lg:h-72" aria-hidden="true" />}
           </div>
           <div className="contents lg:flex lg:min-w-0 lg:flex-col lg:gap-4 lg:p-5">
-            {product && <QuickEbayAds product={product} ads={got.ads} query={got.ebayQuery ?? got.adSearch?.ebayQuery} className="order-1 shrink-0 px-3 py-3 sm:px-5 lg:p-0" />}
-            {loading && <div className="qv-shimmer order-1 mx-3 my-3 h-48 shrink-0 rounded-lg sm:mx-5 lg:m-0" aria-hidden="true" />}
+            {product && <QuickEbayAds product={product} ads={got.ads} query={got.ebayQuery ?? got.adSearch?.ebayQuery} className="order-2 shrink-0 px-3 py-3 sm:px-5 lg:p-0" />}
+            {loading && <div className="qv-shimmer order-2 mx-3 my-3 h-48 shrink-0 rounded-lg sm:mx-5 lg:m-0" aria-hidden="true" />}
             {loading && <div className="qv-shimmer order-3 mx-3 mb-3 h-44 shrink-0 rounded-lg sm:mx-5 lg:m-0 lg:h-56" aria-hidden="true" />}
             {got && Chart && got.through != null && (
               <div className="order-3 shrink-0 px-3 pb-3 empty:hidden sm:px-5 lg:p-0">

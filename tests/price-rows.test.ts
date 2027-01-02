@@ -49,12 +49,12 @@ test("TCGplayer can be the cheapest by delivered total (mobile fixes 2026-12-02;
   assert.equal(r.paidAlternative, null, "the cheapest already pays");
 });
 
-test("display: eBay first, then TCGplayer (local rows, else the US references), the rest by price, cheapest unchanged (owner, 2026-11-06)", () => {
+test("display: TCGplayer first, then eBay (local rows, else the US references), the rest by price, cheapest unchanged (owner, 2026-11-06)", () => {
   const us = priceRows([o("store1", "US", 1000), o("tcgplayer", "US", 1100), o("store2", "US", 1050), o("ebay", "US", 1300), o("store3", "US", 900, false)], "US");
-  assert.deepEqual(us.display.map((x) => x.source), ["ebay", "tcgplayer", "store1", "store2", "store3"]);
-  assert.deepEqual(us.pinned.map((x) => x.source), ["ebay", "tcgplayer"]);
-  assert.deepEqual(priceRows([o("ebay", "US", 1000), o("tcgplayer", "US", 1100)], "US").pinned.map((x) => x.source), ["ebay", "tcgplayer"], "eBay cheaper");
-  assert.deepEqual(priceRows([o("ebay", "US", 1100), o("tcgplayer", "US", 1100)], "US").pinned.map((x) => x.source), ["ebay", "tcgplayer"], "a tie: eBay still first");
+  assert.deepEqual(us.display.map((x) => x.source), ["tcgplayer", "ebay", "store1", "store2", "store3"]);
+  assert.deepEqual(us.pinned.map((x) => x.source), ["tcgplayer", "ebay"]);
+  assert.deepEqual(priceRows([o("ebay", "US", 1000), o("tcgplayer", "US", 1100)], "US").pinned.map((x) => x.source), ["tcgplayer", "ebay"], "eBay cheaper");
+  assert.deepEqual(priceRows([o("ebay", "US", 1100), o("tcgplayer", "US", 1100)], "US").pinned.map((x) => x.source), ["tcgplayer", "ebay"], "a tie: TCGplayer still first");
   assert.equal(us.cheapest?.source, "store1");
   const au = priceRows([o("au1", "AU", 3000), o("tcgplayer", "US", 50), o("ebay", "US", 40)], "AU");
   assert.deepEqual(au.display.map((x) => x.source), ["tcgplayer", "au1"]);

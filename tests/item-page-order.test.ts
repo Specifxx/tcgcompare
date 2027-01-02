@@ -24,7 +24,7 @@ test("no best-price box, and a phone keeps the order in one column", () => {
   for (let k = 1; k <= 10; k++) assert.ok(css.includes(`.pp-o${k} { order: ${k}; }`));
   assert.ok(css.includes(".pp-side > :empty { display: none; }"), "a block with nothing in it is not drawn");
   const s = readFileSync(PAGES[0], "utf8");
-  for (const [k, what] of [[1, "head"], [2, "ebay"], [3, "tcg"], [5, "actions"]] as const) assert.match(s, new RegExp(`pp-o${k}[^"]*" data-item="${what}"`));
+  for (const [k, what] of [[1, "head"], [2, "tcg"], [3, "ebay"], [5, "actions"]] as const) assert.match(s, new RegExp(`pp-o${k}[^"]*" data-item="${what}"`));
   assert.match(s, /id="history" className="pp-o4/);
   assert.match(s, /id="prices" className="pp-o6/);
 });

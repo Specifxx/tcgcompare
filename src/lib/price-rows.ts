@@ -50,7 +50,7 @@ export interface PriceRows {
    * The table's display order (owner, 2026-10-27: "the top rows should be eBay
    * and TCGplayer, even if they are not the cheapest"): the market's cheapest
    * eBay offer and its cheapest TCGplayer offer (a local row, else the US
-   * reference), eBay on top (`pinnedOrder`), then every other live row (in stock, then references), then the stale
+   * reference), TCGplayer, then eBay on top (`pinnedOrder`), then every other live row (in stock, then references), then the stale
    * TCGplayer rows with their last price, then out of stock. `pinned` holds the two moved rows. `cheapest` is unchanged.
    */
   display: Offer[];
@@ -155,11 +155,10 @@ export function priceSummary(rows: Pick<PriceRows, "inStock">, market: Market, m
 }
 
 /**
- * The two pinned rows in display order: eBay always first, then TCGplayer
- * (owner, 2026-11-06: eBay and Amazon "sit on the very top", eBay first and
- * Amazon second; the price table draws Amazon right under eBay). From
- * 2026-10-27 to 2026-11-06 the cheaper of the two led, TCGplayer on a tie.
+ * The two pinned rows in display order: TCGplayer first, then eBay (owner,
+ * 2027-01-02: "number 1 TCG Player, number 2 would be eBay, and then number 3
+ * would be Amazon"); the price table draws Amazon right under them.
  */
 export function pinnedOrder(ebay: Offer | null, tcgplayer: Offer | null, _market?: Market): Offer[] {
-  return [ebay, tcgplayer].filter((o): o is Offer => o != null);
+  return [tcgplayer, ebay].filter((o): o is Offer => o != null);
 }
