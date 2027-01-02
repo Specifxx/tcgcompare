@@ -64,7 +64,7 @@ export default function Drops() {
       ) : (
         <section className="card flex flex-col gap-2 p-5">
           <h2 className="text-lg font-bold">No drops on the board yet</h2>
-          <p className="max-w-xl text-sm text-muted">The Sniper checks every store twice a day and posts at most three drops a day, each one confirmed at the store first. The next one lands here. Until then, see what came <Link className="link" href="/restocks">back in stock</Link> or <Link className="link" href="/tools/deal-finder">today&apos;s deals</Link>.</p>
+          <p className="max-w-xl text-sm text-muted">The Sniper checks every store several times a day and posts one drop a day, each find confirmed at the store first. The next one lands here. Until then, see what came <Link className="link" href="/restocks">back in stock</Link> or <Link className="link" href="/tools/deal-finder">today&apos;s deals</Link>.</p>
         </section>
       )}
       <TopHunters site="tcgprices" />

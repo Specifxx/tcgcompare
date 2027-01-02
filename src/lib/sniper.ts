@@ -44,6 +44,24 @@ export const DROP_MIN_CENTS = 500;
 export const MAX_POSTS = 5;
 /** Restocks a run when there are drops to post too. */
 export const MAX_RESTOCKS = 3;
+/** One drop a day (owner, 2027-01-02: "stop spammy features that noone is clicking"): the import runs four times a day and
+ * each run posted its own five, ~20 finds a day, and 90 drops in a row drew not one reaction. A run posts only when the
+ * last post is at least this many hours old; the runs in between record nothing, so the day's post is that run's best. */
+export const MIN_HOURS_BETWEEN_DROPS = 20;
+/** When the Sniper last posted anything (the newest time in its dedupe state), or null. */
+export function lastPostAt(state: SniperState): number | null {
+  let last = 0;
+  for (const v of Object.values(state.posted)) {
+    const t = Date.parse(v.at);
+    if (Number.isFinite(t) && t > last) last = t;
+  }
+  return last || null;
+}
+/** May this run post? Only when the last post is MIN_HOURS_BETWEEN_DROPS old or there is none. */
+export const mayPostNow = (state: SniperState, now: number): boolean => {
+  const last = lastPostAt(state);
+  return last === null || now - last >= MIN_HOURS_BETWEEN_DROPS * 3_600_000;
+};
 export const RESTOCK_COOLDOWN_DAYS = 3;
 export const DROP_COOLDOWN_DAYS = 7;
 export const DROP_REPOST_PCT = 5;
