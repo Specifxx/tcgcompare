@@ -188,7 +188,7 @@ test("the home page as a crawler reads it: one h1, every row's products in the H
   // ONE section of products (owner, 2026-12-28), in place of the boxes row, the deals row and the look inside Premium.
   // What the site does, shown while the page scrolls, comes after all of it (owner, 2026-12-29; home-story-place.test.ts).
   assert.equal(h2[0]?.replace("’", "'"), "See what's moving before you buy");
-  assert.deepEqual(h2.slice(-2), ["One search. Every store. Cheapest first.", "Frequently asked questions"]);
+  assert.deepEqual(h2.slice(-3), ["One search. Every store. Cheapest first.", "More than a list of prices", "Frequently asked questions"]);
   assert.ok(h2.length <= 10, `${h2.length} headings`);
   // The guides: a row of their own after the two product rows (owner, 2026-12-20), no longer a folded line at the foot.
   assert.deepEqual(h2.slice(1, 3), ["Pick your game", "Buying guides and price analysis"], "the games, then the guides, right after it");
