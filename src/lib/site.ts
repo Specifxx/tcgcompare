@@ -1,10 +1,14 @@
+import { CHROME_EXTENSION_URL } from "@/lib/extension";
 import { SITE } from "@/site.config";
 
 export const SITE_HOST = SITE.apexHost ? SITE.domain : `www.${SITE.domain}`;
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || `https://${SITE_HOST}`).replace(/\/$/, "");
-/** The Organization's sameAs (AEO, 2026-12-08): only profiles this site really has and links, from site.config. Answer
- *  engines use sameAs to tie the brand to its Instagram, the Discord it posts in and its Trustpilot reviews. */
-export const SAME_AS: string[] = [SITE.instagram, SITE.discordInvite, SITE.trustpilot].filter((u): u is string => !!u);
+/** The Organization's sameAs (AEO, 2026-12-08): only profiles that carry THIS site's own name. Our Instagram is @riftcompare and the
+ *  Discord is the whole family's, so the footer links them but they are not listed here: they told Google that TCG Prices is RiftCompare
+ *  (2027-01-02). */
+export const SAME_AS: string[] = [SITE.trustpilot, CHROME_EXTENSION_URL].filter((u): u is string => !!u);
+/** What people type for this site, for the home page's WebSite and Organization data: Google's site-name guide asks for it. */
+export const ALSO_KNOWN_AS = [SITE.name.replace(/\s+/g, ""), SITE.domain];
 
 export const abs = (p: string) => `${SITE_URL}${p.startsWith("/") ? p : `/${p}`}`;
 

@@ -16,10 +16,10 @@ import { ago, money } from "@/lib/format";
 import { LiveAgo } from "@/components/LiveAgo";
 import { posts } from "@/lib/posts";
 import { JsonLd } from "@/components/JsonLd";
-import { SAME_AS, SITE_URL } from "@/lib/site";
+import { ALSO_KNOWN_AS, SAME_AS, SITE_URL } from "@/lib/site";
 import type { Metadata } from "next";
 import type { SetInfo } from "@/lib/site-types";
-import { fitTitle } from "@/lib/seo-title";
+import { homeTitle } from "@/lib/seo-title";
 import { featuredSealed, sealedHubs, sealedInSet, sealedSets } from "@/lib/hubs";
 import { isPreorder, longDate, preorderPath } from "@/lib/preorders";
 import { imageAt } from "@/lib/image";
@@ -53,11 +53,10 @@ import { HOME_LAYOUT, PREORDER_ROW_MIN } from "@/lib/home-layout";
 // booster packs, booster boxes, booster cases, the whole suite"). Each kind's own search belongs to its page (/sealed/<type>).
 export function generateMetadata(): Metadata {
   const n = SITE.stores.length;
-  // Keyword first, brand last (SEO audit, 2026-11-03: a long game name pushed the brand off Cyberpunk's title). Every
-  // candidate is tried with the brand before any is tried bare.
+  // The name first, then what it is (2027-01-02): people search "tcgprices", and a younger site of the same name takes that search
+  // (DECISIONS.md). Every other page keeps its own words first and the name last.
   const g = SITE.gameShort;
-  const brand = ` | ${SITE.name}`;
-  const title = fitTitle([`${g} Sealed Prices: Booster Boxes, Packs & Cases${brand}`, `${g} Sealed Prices: Boxes, Packs & Cases${brand}`, `${g} Sealed Prices${brand}`]);
+  const title = homeTitle([`${g} Sealed Prices: Booster Boxes, Packs & Cases`, `${g} Sealed Prices: Boxes, Packs & Cases`, `${g} Sealed Prices`]);
   return {
     title,
     description: homeDescription(gameViews().map((v) => v.line.short), n),
@@ -165,8 +164,8 @@ export default function Home() {
   return (
     <div>
       <HomeLayoutBeacon layout={HOME_LAYOUT} />
-      <JsonLd data={{ "@context": "https://schema.org", "@type": "Organization", "@id": `${SITE_URL}/#org`, name: SITE.name, url: SITE_URL, logo: `${SITE_URL}${LOGO_SRC}`, ...(SAME_AS.length ? { sameAs: SAME_AS } : {}) }} />
-      <JsonLd data={{ "@context": "https://schema.org", "@type": "WebSite", name: SITE.name, url: SITE_URL, publisher: { "@id": `${SITE_URL}/#org` } }} />
+      <JsonLd data={{ "@context": "https://schema.org", "@type": "Organization", "@id": `${SITE_URL}/#org`, name: SITE.name, alternateName: ALSO_KNOWN_AS, url: SITE_URL, logo: `${SITE_URL}${LOGO_SRC}`, ...(SAME_AS.length ? { sameAs: SAME_AS } : {}) }} />
+      <JsonLd data={{ "@context": "https://schema.org", "@type": "WebSite", "@id": `${SITE_URL}/#website`, name: SITE.name, alternateName: ALSO_KNOWN_AS, url: `${SITE_URL}/`, publisher: { "@id": `${SITE_URL}/#org` } }} />
       {/* The products on this page, by their own URLs: the shelf and the newest set's sealed (SEO audit, 2026-11-03). */}
       {shelf.length + chase.length > 0 && (
         <JsonLd data={{ "@context": "https://schema.org", "@type": "ItemList", name: `${SITE.gameShort} sealed prices`, itemListElement: [...shelf, ...chase].map((p, i) => ({ "@type": "ListItem", position: i + 1, url: `${SITE_URL}/card/${p.slug}`, name: p.name })) }} />

@@ -5278,3 +5278,15 @@ Owner: "we should probably have events on our individual compare websites ... sh
 - `lib/events/parse.ts` refuses rather than guesses: one game only, a date it can read one way (03/04 in Canada is refused), the weekday must agree, a title
   and its option must not name different days, no online events, no products. Every rule change gets a real title in `tests/events.test.ts`.
 - A shop that does not answer keeps its rows three days. A run that finds under 40% of the last one publishes nothing. Ops check "Local events".
+
+## 2027-01-02: The home page says the site's name first
+
+Owner: searching Google for "tcgprices" shows tcgprices.com.au first and not us. What we read that day: our home page IS in Google (last read 29
+December, no fault), but it is not in the first four pages for "tcgprices", nor on the first for "tcgprices.app". Until 25 November it stood at 8 to
+10 for that search; that day Google dropped the whole site (600 impressions a day to 0-20), and no change of ours matches it.
+
+- The home page's title opens with the name again ("TCG Prices | TCG Sealed Prices: Booster Boxes, Packs & Cases"). "TCG Sealed Prices" and every
+  kind of product stay in it and in the headline (owner, 1 January).
+- The site data names the other ways people write it: TCGPrices, tcgprices.app (`ALSO_KNOWN_AS`).
+- `sameAs` lists only profiles in this site's own name (Trustpilot, the Chrome extension). It had listed @riftcompare and the family's Discord.
+- This cannot lift the whole-site drop by itself. That work is the short page list and mentions on other sites. `tests/own-name.test.ts`.

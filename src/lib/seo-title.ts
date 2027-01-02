@@ -18,6 +18,12 @@ export function fitTitle(candidates: string[], max = TITLE_MAX): { absolute: str
   return { absolute: candidates[candidates.length - 1] };
 }
 
+/** The home page's title: the site's name, then the longest description that fits. */
+export function homeTitle(descriptions: string[], max = TITLE_MAX): { absolute: string } {
+  const all = descriptions.map((d) => `${SITE.name} | ${d}`);
+  return { absolute: all.find((t) => t.length <= max) ?? SITE.name };
+}
+
 /** "Card List: All 120 Cards + Prices" for a set page, the phrase Rift Compare's set pages rank for. */
 export function setTitleCandidates(setName: string, count: number, upcoming = false): string[] {
   const g = SITE.gameShort;
