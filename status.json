@@ -1,0 +1,113 @@
+{
+ "v": 1,
+ "site": "tcgprices.app",
+ "at": "2027-01-02T16:33:57.016Z",
+ "overall": "warn",
+ "checks": [
+  {
+   "name": "Premium tool files",
+   "status": "ok",
+   "detail": "450 US rows, 2027-01-02"
+  },
+  {
+   "name": "Local events",
+   "status": "ok",
+   "detail": "4657 dates, read 0.2 days ago"
+  },
+  {
+   "name": "Live site",
+   "status": "ok",
+   "detail": "200"
+  },
+  {
+   "name": "The sealed hub",
+   "status": "ok",
+   "detail": "200"
+  },
+  {
+   "name": "eBay account-deletion endpoint",
+   "status": "ok",
+   "detail": "challenge answered, a notice gets 200"
+  },
+  {
+   "name": "Best Basket shipping",
+   "status": "ok",
+   "detail": "998 of 1522 stores measured, 4h old"
+  },
+  {
+   "name": "New games on TCGplayer",
+   "status": "warn",
+   "detail": "New on TCGplayer and not listed here: Hellbreak (category 95, since 2026-12-14, 2 sets). Add it to SITE.lines if it has a market, or to NEW_GAMES_IGNORED with a reason."
+  },
+  {
+   "name": "Daily price import",
+   "status": "ok",
+   "detail": "4.5h old"
+  },
+  {
+   "name": "Restock tracker",
+   "status": "ok",
+   "detail": "800 restocks kept, 4.5h old"
+  },
+  {
+   "name": "Bing ping",
+   "status": "ok",
+   "detail": "last accepted 4.4h ago"
+  },
+  {
+   "name": "Sealed Sniper",
+   "status": "ok",
+   "detail": "0 posted of 0 new candidates, 4.5h ago"
+  },
+  {
+   "name": "Store imports",
+   "status": "ok",
+   "detail": "1522 stores"
+  },
+  {
+   "name": "eBay prices",
+   "status": "ok",
+   "detail": "2957 eBay prices on 2957 products; 1610/4600 calls on 2027-01-02 (Pacific)"
+  },
+  {
+   "name": "Own store crawl",
+   "status": "ok",
+   "detail": "1029 of 1047 stores read, 7914/12000 requests, 12153 of 256474 listings taken, 11702 offers, 91 carried, stopped {\"currency-unknown\":8,\"robots-unreachable\":2,\"blocked\":2,\"currency-mismatch\":6}, 4.5h old"
+  },
+  {
+   "name": "Feed shops",
+   "status": "ok",
+   "detail": "1 feed shops read within 54h"
+  },
+  {
+   "name": "Asia shop prices",
+   "status": "ok",
+   "detail": "70 prices in stock from 7 of 7 shops, 4h old"
+  },
+  {
+   "name": "Ads follow demand",
+   "status": "ok",
+   "detail": "ad order from clicks read 2027-01-02"
+  },
+  {
+   "name": "Search Console weekly",
+   "status": "ok",
+   "detail": "last week recorded 2026-12-28, 131 impressions in 28 days"
+  },
+  {
+   "name": "Index gate",
+   "status": "ok",
+   "detail": "130 of 5124 sealed product pages qualify for the index and sitemap"
+  },
+  {
+   "name": "Family feed",
+   "status": "ok",
+   "detail": "12 items, 4.5h old; 8 sister feeds (rift, op, dex, mtg, gundam, lorcana, ygo, cyberpunk)"
+  },
+  {
+   "name": "Amazon ASIN finder",
+   "status": "ok",
+   "detail": "AU: off, 4h ago; CA: off, 4h ago; EU: off, 4h ago; UK: off, 4h ago; US: off, 4h ago"
+  }
+ ]
+}
