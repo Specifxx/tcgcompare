@@ -14,11 +14,11 @@ test("no page or component draws a photo with empty alt text (share images and t
   }
 });
 
-test("the homepage title tries every candidate with the brand before any without", () => {
-  const src = read("src/app/page.tsx");
-  const ladder = src.match(/fitTitle\(\[([^\]]+)\]\)/)![1].split("`,").map((s) => s.includes("${brand}"));
-  const firstBare = ladder.indexOf(false);
-  assert.ok(ladder[0] && (firstBare < 0 || ladder.slice(firstBare).every((b) => !b)), String(ladder));
+test("the homepage title never loses the brand, whatever fits", async () => {
+  // Since 2027-01-02 the name opens the title (lib/seo-title.ts homeTitle; tests/own-name.test.ts), so no candidate is ever tried bare.
+  const { homeTitle } = await import("../src/lib/seo-title");
+  for (const d of [["Short"], ["x".repeat(49), "Short"], ["x".repeat(90)]]) assert.ok(homeTitle(d).absolute.startsWith("TCG Prices"));
+  assert.match(read("src/app/page.tsx"), /homeTitle\(\[/);
 });
 
 test("homepage, set and sealed hubs list their products as an ItemList", () => {

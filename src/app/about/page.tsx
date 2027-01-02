@@ -1,7 +1,7 @@
 import { LOGO_SRC } from "@/lib/logo-src";
 import type { Metadata } from "next";
 import { SITE } from "@/site.config";
-import { canon, SAME_AS, SITE_URL } from "@/lib/site";
+import { ALSO_KNOWN_AS, canon, SAME_AS, SITE_URL } from "@/lib/site";
 import { JsonLd } from "@/components/JsonLd";
 import { StaticPage } from "@/components/StaticPage";
 
@@ -24,6 +24,7 @@ const aboutLd = {
     "@type": "Organization",
     "@id": `${SITE_URL}/#org`,
     name: SITE.name,
+    alternateName: ALSO_KNOWN_AS,
     url: SITE_URL,
     logo: `${SITE_URL}${LOGO_SRC}`,
     email: SITE.supportEmail,
