@@ -279,6 +279,11 @@ Replaces every older line on button words and colours, "an empty block is not dr
 `components/home/MovingTiles.tsx` (the same file on all eleven card sites: change every one) sits under the price story, never above an ad or a product row. Real products
 and today's prices only; motion follows the scroll and no words are hidden. `tests/moving-tiles.test.ts`.
 
+## Visitor counting waits for a person (owner, 2027-01-02)
+
+Vercel bills every page view and event, and a bot flood cost US$25 in a day. `components/HumanAnalytics.tsx` (the same file on every site) sends nothing until the
+visitor's first tap, key, scroll or mouse move. Never mount `<Analytics>` itself. `tests/human-analytics.test.ts`.
+
 ## Checks
 
 ```
