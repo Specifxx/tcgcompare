@@ -3,9 +3,10 @@
 // should be above the price rows ... for TCG Player it can be on the left side ... under the image of the product"): eBay's live
 // listings, a sideways row across the top of the right column, and TCGplayer's listings, a list under the photo. Until then they were
 // one small pair under the price rows. This product's own listing leads each, then other products of its set (lib/card-ads.ts, the
-// import's own results: no eBay call). Labelled Ad, tagged links, eBay and TCGplayer only. A block with nothing in it is not drawn.
-// Each tile ends in a solid "View on eBay" button (owner, 2026-12-30: "get more eBay ads more attention").
+// import's own results: no eBay call). Labelled Ad, tagged links, eBay and TCGplayer only. Each tile ends in the green "View deal"
+// (owner, 2027-01-02). With no eBay listing in the data the block is tagged search tiles, "Check on eBay", no price and no API call.
 // The quick view and, since 2026-12-30, the product pages draw them (`page`: its own click tag, and no room kept for a Close button).
+import { checkButtonLabel } from "@/lib/buy-button";
 import type { ReactNode } from "react";
 import type { Market, Offer } from "@/lib/site-types";
 import type { AdTile, CardAds } from "@/lib/card-ads";
@@ -22,6 +23,7 @@ const QUICK_TAG = "quickview-mini";
 const PAGE_TAG = "item-page";
 const EBAY_MOST = 8;
 const TCG_MOST = 5;
+const EBAY_SEARCHES = 5;
 
 /** The product the quick view is open on: its own listings lead both blocks. */
 export interface QuickAdProduct {
@@ -68,23 +70,33 @@ export function QuickEbayAds({ product, ads, query, page = false, className = ""
   const TAG = page ? PAGE_TAG : QUICK_TAG;
   const { tiles, market: from } = quickEbayTiles(product, ads, market);
   const searchMarket = (EBAY_SEARCH_MARKETS as readonly string[]).includes(market) ? (market as (typeof EBAY_SEARCH_MARKETS)[number]) : "US";
-  if (!tiles.length && !query) return null;
   // The seller's own currency; a US listing says US$ to a visitor elsewhere.
   const price = (t: AdTile) => (t.currency === "USD" ? tcgAdPrice(t.cents, market) : money(t.cents, t.currency));
   const search = goHref({ url: ebaySearchUrl(query || product.name, searchMarket), source: "ebay", market: searchMarket }, product.id, `${TAG}-ebay-strip-all`);
-  // No listing in the data: one slim search line, no price claimed.
-  if (!tiles.length)
+  // No listing in the data (owner, 2027-01-02: "WE SHOULD STILL HAVE SOME EBAY ADS ... JUST NOT USING THE API"): this product and others
+  // of its set as tagged eBay searches. No price is claimed and eBay is never asked.
+  if (!tiles.length) {
+    const own = { id: product.id, name: product.name, image: product.img };
+    const looks = [own, ...(ads?.tcgplayer ?? []).filter((t) => t.id !== product.id)].filter((t) => t.image).slice(0, EBAY_SEARCHES);
     return (
-      <aside data-ad aria-label="Ad: eBay" className={`min-w-0 ${className}`}>
-        <a href={search} rel={REL} target="_blank" className={`${EDGE} flex min-h-11 items-center gap-2 px-3 py-2 text-sm ${page ? "" : "lg:mr-12"}`}>
-          <EbayWord className="text-base" />
-          <span className="text-xs text-muted">Ad</span>
-          <span className="ml-auto font-semibold text-brand-strong">
-            Search eBay <span aria-hidden="true">→</span>
-          </span>
-        </a>
+      <aside data-ad data-ebay-searches="" aria-label="Ad: searches on eBay" className={`min-w-0 ${className}`}>
+        <Head brand={<EbayWord className="text-base" />} note="Ad" href={search} more="Search eBay" className={page ? "" : "lg:pr-12"} />
+        <ul role="list" className="qv-ebay flex gap-2 overflow-x-auto pb-1 lg:gap-3">
+          {(looks.length ? looks : [own]).map((t) => (
+            <li key={t.id}>
+              <a href={t.id === product.id ? search : goHref({ url: ebaySearchUrl(t.name, searchMarket), source: "ebay", market: searchMarket }, t.id, `${TAG}-ebay-search`)} rel={REL} target="_blank" title={t.name} aria-label={`${t.name}: check on eBay`} className={`${EDGE} flex h-full flex-col p-2`}>
+                <span className="plate block aspect-[5/4] w-full">{t.image && <img src={t.image} alt={t.name} loading="lazy" decoding="async" className="h-full w-full object-contain p-1 mix-blend-multiply" />}</span>
+                <span className="mt-1.5 line-clamp-2 min-h-8 text-xs leading-4 text-muted">{t.name}</span>
+                <span className="mt-1.5 flex h-8 items-center justify-center whitespace-nowrap rounded-md bg-[#15803d] text-xs font-bold text-[#ffffff]" aria-hidden="true">
+                  {checkButtonLabel("ebay")}
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
       </aside>
     );
+  }
   return (
     <aside data-ad aria-label="Ad: listings on eBay" className={`min-w-0 ${className}`}>
       {/* The room on the right from lg is Close's: it never sits on the link. */}
@@ -96,8 +108,8 @@ export function QuickEbayAds({ product, ads, query, page = false, className = ""
               <span className="plate block aspect-[5/4] w-full">{t.image && <img src={t.image} alt={t.name} loading="lazy" decoding="async" className="h-full w-full object-contain p-1 mix-blend-multiply" />}</span>
               <span className="mt-1.5 line-clamp-2 min-h-8 text-xs leading-4 text-muted">{t.name}</span>
               <span className="mt-1 whitespace-nowrap text-base font-bold leading-5 tabular text-ink">{price(t)}</span>
-              <span className="mt-1.5 flex h-8 items-center justify-center whitespace-nowrap rounded-md bg-[#0064d2] text-xs font-bold text-[#ffffff]" aria-hidden="true">
-                View on eBay
+              <span className="mt-1.5 flex h-8 items-center justify-center whitespace-nowrap rounded-md bg-[#15803d] text-xs font-bold text-[#ffffff]" aria-hidden="true">
+                View deal
               </span>
             </a>
           </li>
@@ -134,8 +146,8 @@ export function QuickTcgAds({ product, ads, search, marketPrice = false, page = 
                 <span className="line-clamp-2 text-xs leading-4 text-muted">{t.name}</span>
                 <span className="block whitespace-nowrap text-sm font-bold leading-5 tabular text-ink">{tcgAdPrice(t.cents, market)}</span>
               </span>
-              <span className="shrink-0 rounded-md bg-[#1f6fe5] px-3 py-1.5 text-xs font-bold text-[#ffffff]" aria-hidden="true">
-                View
+              <span className="shrink-0 rounded-md bg-[#15803d] px-2.5 py-1.5 text-xs font-bold text-[#ffffff]" aria-hidden="true">
+                View deal
               </span>
             </a>
           </li>

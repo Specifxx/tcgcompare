@@ -37,7 +37,7 @@ export function HotBuy({ item }: { item: HotBuyItem }) {
       data-qv-sub={item.sub}
       data-qv-img={item.img ?? undefined}
       data-hot-buy=""
-      className="btn-buy mt-1 min-h-9 whitespace-nowrap px-3 py-1 text-xs tabular-nums">
+      className="btn-primary mt-1 min-h-9 whitespace-nowrap px-3 py-1 text-xs tabular-nums">
       {o ? `Buy ${o.currency === "USD" && market !== "US" ? "US" : ""}${money(o.cents, o.currency)}` : "Buy"}
     </Link>
   );

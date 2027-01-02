@@ -9,8 +9,8 @@ import { mixStores } from "../src/lib/suggest-panel";
 const read = (f: string) => readFileSync(new URL(`../${f}`, import.meta.url), "utf8");
 const before = (s: string, a: string, b: string) => assert.ok(s.includes(a) && s.includes(b) && s.indexOf(a) < s.indexOf(b), `${a} comes before ${b}`);
 
-test("every eBay tile in the quick view and on the product page has a solid View on eBay button", () => {
-  assert.match(read("src/components/CardAds.tsx"), /bg-\[#0064d2\][\s\S]*View on eBay/);
+test("every eBay tile in the quick view and on the product page has a solid green View deal button", () => {
+  assert.match(read("src/components/CardAds.tsx"), /bg-\[#15803d\][\s\S]*View deal/);
 });
 
 test("TCGplayer comes first in the home page's ads and in Suggested for you, and the two take turns", () => {
@@ -28,7 +28,7 @@ test("side rails: eBay on the left with a solid button, TCGplayer on the right; 
   const rails = read("src/components/GutterAds.tsx");
   before(rails, 'side="left" shop="eBay"', 'side="right" shop="TCGplayer"');
   assert.match(rails, /"gutter-ebay"/);
-  assert.match(rails, /View on eBay/);
+  assert.match(rails, /View deal/);
   assert.match(rails, /Ad · \{shop\}/);
   const strip = read("src/components/TitleAds.tsx");
   assert.match(strip, /i % 2 === 1\s*\? \{ t, shop: "eBay"/);

@@ -113,7 +113,6 @@ test("every filled control in the stylesheet reads at 4.5:1 or better in the lig
   assert.deepEqual(hard, []);
 });
 
-test("one blue for every button that buys: the buy button is the primary button's colour (owner, 2026-12-28, a cleaner look)", () => {
-  const buy = filled().find((r) => r.rule === ".btn-buy");
-  assert.deepEqual(buy && [buy.bg, buy.text], ["brand", "brand-ink"]);
+test("the buy button is a fixed green with white words in both themes (owner, 2027-01-02)", () => {
+  assert.match(readFileSync(new URL("../src/app/globals.css", import.meta.url), "utf8"), /\.btn-buy \{\s*@apply btn border border-transparent bg-\[#15803d\] text-\[#ffffff\]/);
 });
