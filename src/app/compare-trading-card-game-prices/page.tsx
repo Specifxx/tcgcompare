@@ -1,3 +1,4 @@
+import { RegionLine } from "@/components/RegionLine";
 import { TitleAds } from "@/components/TitleAds";
 import type { Metadata } from "next";
 import { SITE } from "@/site.config";
@@ -89,6 +90,7 @@ export default function CompareTradingCardGamePrices() {
           {sealed.length.toLocaleString("en-US")} sealed products from {games} card games across {SITE.stores.length.toLocaleString("en-US")} stores and TCGplayer,
           updated twice a day. Every price is a store&apos;s own.
         </p>
+        <RegionLine />
         <TitleAds />
       </div>
 

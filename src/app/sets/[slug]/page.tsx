@@ -1,5 +1,6 @@
 import { OpenPacks } from "@/components/OpenPacks";
 import { hasVirtualPack } from "@/lib/virtual-pack";
+import { RegionLine } from "@/components/RegionLine";
 import { TitleAds } from "@/components/TitleAds";
 import { setRead } from "@/lib/buyer-read";
 import { historyThrough as _ht, priceOf as _po, refCents as _rc, releaseSetOf } from "@/lib/data";
@@ -137,6 +138,7 @@ export default function SetPage({ params }: { params: { slug: string } }) {
           <p className="eyebrow">{isPreorder(s) ? "Upcoming" : "Released"} {s.releasedOn ? shortDate(s.releasedOn) : ""}{seo.code ? ` · ${seo.code}` : ""}</p>
           <h1 className="page-h1 mt-2">{heading}</h1>
           <AnswerLine lines={byMarket((mk) => setAnswer(answer, mk))} tail={`${sealed.length} sealed product${sealed.length === 1 ? "" : "s"} compared.`} />
+          <RegionLine />
           <TitleAds {...pageAds({ setId: s.id })} />
           <ShareButton path={`/sets/${s.slug}`} name={`${s.name} sealed prices`} medium="set" text={`${s.name}: every booster box and sealed price, compared on ${SITE.name}`} className="mt-3" />
           {preorderSetList().some((x) => x.id === s.id) && (

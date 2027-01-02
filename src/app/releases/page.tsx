@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "@/components/Link";
 import { JsonLd } from "@/components/JsonLd";
+import { RegionLine } from "@/components/RegionLine";
 import { TitleAds } from "@/components/TitleAds";
 import { FromShops } from "@/components/market/MarketBoards";
 import { imageAt } from "@/lib/image";
@@ -43,6 +44,7 @@ export default function Releases() {
         <p data-answer="" className="mt-3 max-w-3xl text-muted">
           {next ? <>The next {SITE.game} release is {next.game ? `${next.game.short}: ` : ""}{next.name}, out on {longDate(next.date)}.{soon.length > 1 ? ` ${soon.length} releases have a date so far.` : ""}</> : <>No new {SITE.game} set has a published date today. The latest releases are below.</>}
         </p>
+        <RegionLine />
         <TitleAds />
       </div>
 

@@ -16,6 +16,7 @@ import { SITE } from "@/site.config";
 import { CURRENCY, MARKETS, MARKET_LABEL, type Market, type Offer } from "@/lib/site-types";
 import { money } from "@/lib/format";
 import { Flag } from "./Flag";
+import { RegionSelect } from "./RegionLine";
 import { ebaySearchUrl, goHref, isPaidSource, subId, tagged } from "@/lib/affiliate";
 import { CartAddButton } from "./cart/CartAddButton";
 import { deliveredTotalOf, priceRows, priceSummary, type PriceSummary } from "@/lib/price-rows";
@@ -151,7 +152,7 @@ export function PriceTable({ ebayQuery, tcgUrl, offers, fx, productId, page, com
   const picker = (
     <div className="pt-bar" data-market-bar>
       <span>
-        Prices for <Flag code={market} /> <b className="text-ink">{MARKET_LABEL[market]}</b>
+        Prices for {switchMarket ? <><Flag code={market} /> <b className="text-ink">{MARKET_LABEL[market]}</b></> : <RegionSelect place="quickview" />}
         {storesIn > 0 && <> · {storesIn} store{storesIn === 1 ? "" : "s"} in stock</>}
         {storesPre > 0 && <> · {storesPre} store{storesPre === 1 ? "" : "s"} taking pre-orders</>}
       </span>

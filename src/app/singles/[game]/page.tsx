@@ -1,3 +1,4 @@
+import { RegionLine } from "@/components/RegionLine";
 import { TitleAds } from "@/components/TitleAds";
 import { lineByCategory } from "@/lib/lines";
 import { pageAds } from "@/lib/card-ads";
@@ -47,6 +48,7 @@ export default function SinglesGame({ params }: { params: { game: string } }) {
           lines={{ US: singlesGameAnswer({ game: g.name, top: best ? { name: best.n, set: names.get(best.set) ?? best.set, cents: best.v } : null, cards: counts?.cards ?? 0, sets: counts?.sets ?? sets.length, day: dayOf(generatedAt) }) }}
           className="max-w-3xl"
         />
+        <RegionLine />
         <TitleAds {...pageAds({ line: lineByCategory(g.category)?.id })} />
         <SinglesSearchForm game={g.slug} />
       </div>

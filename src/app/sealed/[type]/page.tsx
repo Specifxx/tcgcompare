@@ -1,3 +1,4 @@
+import { RegionLine } from "@/components/RegionLine";
 import { TitleAds } from "@/components/TitleAds";
 import { MoreRow } from "@/components/MoreRow";
 import { abs } from "@/lib/site";
@@ -67,6 +68,7 @@ export default function SealedHub({ params }: { params: { type: string } }) {
         <h1 className="page-h1">{SITE.gameShort} {words(h).label.toLowerCase()}{h.slug === "case" && " and other sealed cases"}</h1>
         <AnswerLine lines={typeLine(items)} className="mt-3 max-w-3xl text-muted" />
         <p className="mt-2 text-sm text-muted">{h.items.length.toLocaleString()} products, most popular first. Filter by stock or sort by price. <Link className="link" href="/methodology">How it works</Link></p>
+        <RegionLine />
         <TitleAds />
       </div>
       {types.length > 1 && (

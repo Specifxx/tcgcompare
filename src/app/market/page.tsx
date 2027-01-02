@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "@/components/Link";
 import { AnswerLine } from "@/components/AnswerLine";
 import { JsonLd } from "@/components/JsonLd";
+import { RegionLine } from "@/components/RegionLine";
 import { TitleAds } from "@/components/TitleAds";
 import { MarketTiles, SetBoard, WeekLists } from "@/components/market/MarketBoards";
 import { byMarket, marketAnswer } from "@/lib/answer-lines";
@@ -34,6 +35,7 @@ export default function MarketPage() {
         <p className="text-xs uppercase tracking-wide text-brand-400">Market · updated daily</p>
         <h1 className="page-h1">{SITE.gameShort} sealed market this week</h1>
         <AnswerLine lines={byMarket((m) => marketAnswer(by[m], m, day))} />
+        <RegionLine />
         <TitleAds />
       </div>
       <MarketTiles by={by} next={next ? { date: longDate(next.date).replace(/ \d{4}$/, ""), name: next.name } : null} />

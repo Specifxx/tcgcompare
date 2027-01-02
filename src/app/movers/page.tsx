@@ -1,3 +1,4 @@
+import { RegionLine } from "@/components/RegionLine";
 import { TitleAds } from "@/components/TitleAds";
 import { PremiumLine } from "@/components/plans/PremiumLine";
 import type { Metadata } from "next";
@@ -29,6 +30,7 @@ export default function Movers() {
       <div className="flex flex-col gap-3">
         <h1 className="page-h1">{SITE.gameShort} price movers</h1>
         {w.up.length > 0 && <p className="max-w-3xl text-muted" data-answer=""><AnswerParts parts={moversLine(w)} /></p>}
+        <RegionLine />
         <TitleAds />
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="text-sm"><Link className="link" href="/hot-100">This week&apos;s {SITE.gameShort} Hot 100 →</Link></p>
