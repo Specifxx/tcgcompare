@@ -1,3 +1,4 @@
+import { RegionLine } from "@/components/RegionLine";
 import { TitleAds } from "@/components/TitleAds";
 import type { Metadata } from "next";
 import Link from "@/components/Link";
@@ -24,6 +25,7 @@ export default function SinglesSearch({ searchParams }: { searchParams: { q?: st
   return (
     <div className="flex flex-col gap-6">
       <h1 className="page-h1">{q ? `Cards matching “${q}”` : "Search single cards"}</h1>
+      <RegionLine />
       <TitleAds />
       <SinglesSearchForm q={q} game={game?.slug} big />
       {game && (

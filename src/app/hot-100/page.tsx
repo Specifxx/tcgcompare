@@ -1,3 +1,4 @@
+import { RegionLine } from "@/components/RegionLine";
 import { TitleAds } from "@/components/TitleAds";
 import type { ReactNode } from "react";
 import type { Metadata } from "next";
@@ -77,6 +78,7 @@ export default function Hot100() {
         <p className="mt-1 text-sm text-muted" data-answer="">
           {c && top ? <AnswerParts parts={hotLine(top, dayLabel(c.day))} /> : `The ${SITE.game} products whose price rose most, biggest rise first.`}
         </p>
+        <RegionLine />
         <TitleAds />
       </div>
       {n > 0 && (

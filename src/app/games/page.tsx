@@ -1,3 +1,4 @@
+import { RegionLine } from "@/components/RegionLine";
 import { TitleAds } from "@/components/TitleAds";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -26,6 +27,7 @@ export default function Games() {
   return (
     <div className="flex flex-col gap-6">
       <h1 className="page-h1">The card games we compare</h1>
+      <RegionLine />
       <TitleAds />
       <GameTiles />
     </div>

@@ -1,3 +1,4 @@
+import { RegionLine } from "@/components/RegionLine";
 import { TitleAds } from "@/components/TitleAds";
 import { lineByCategory } from "@/lib/lines";
 import { pageAds } from "@/lib/card-ads";
@@ -71,6 +72,7 @@ export default function SinglesSet({ params, searchParams }: { params: { game: s
           tail={set.released ? `Released ${shortDate(set.released)}.` : undefined}
           className="max-w-3xl"
         />
+        <RegionLine />
         <TitleAds {...pageAds({ line: lineByCategory(g.category)?.id, setId: set.groupId })} />
       </div>
       {sealed.length > 0 && (

@@ -1,3 +1,4 @@
+import { RegionLine } from "@/components/RegionLine";
 import { TitleAds } from "@/components/TitleAds";
 import type { Metadata } from "next";
 import Link from "@/components/Link";
@@ -32,6 +33,7 @@ export default function Drops() {
         <p className="max-w-2xl text-sm text-muted">
           Price drops of 10% or more and restocks of boxes, bundles and trainer boxes at independent stores. Got one, or found it gone? Use the arrows. Votes order this board and nothing else: <Link className="link" href="/methodology">no store pays to be here</Link>.
         </p>
+        <RegionLine />
         <TitleAds />
       </header>
       {top && (

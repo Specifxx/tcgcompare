@@ -2,6 +2,7 @@ import Link from "@/components/Link";
 import { RateUsLink } from "./site-reviews/SiteReviews";
 import { SITE } from "@/site.config";
 import { historyOn } from "@/lib/data";
+import { MarketChooser } from "./ClientPrefs";
 import { LogoMark } from "./Logo";
 import { ThemeToggle } from "./ThemeToggle";
 import { FeedbackAsk } from "@/components/FeedbackAsk";
@@ -133,6 +134,8 @@ export function Footer() {
           ))}
         </div>
       </div>
+      {/* The region again at the foot of every page (owner, 2027-01-02). */}
+      <div className="page pb-6"><MarketChooser /></div>
       <div className="border-t border-line">
         <div className="page space-y-2 py-6 text-xs leading-5 text-faint">
           <p>
