@@ -4,7 +4,7 @@
 //
 // Every candidate is checked once at the store itself (Shopify /products/<handle>.js through lib/import/polite-http.ts)
 // right before it is posted: sold out, dearer, no answer, robots.txt or a block means no post. At most MAX_POSTS a run,
-// so at most MAX_POSTS + a few store requests a run, all in ONE message (one drop; at most 3 drops a day across the hub) (DECISIONS.md 2026-11-19, "Sealed Sniper").
+// so at most MAX_POSTS + a few store requests a run, all in ONE message (one drop; at most one drop a day since 2027-01-02, MIN_HOURS_BETWEEN_DROPS) (DECISIONS.md 2026-11-19, "Sealed Sniper").
 // SNIPER_DRY=1 checks the stores and prints the posts without sending or saving anything.
 import fs from "node:fs";
 import path from "node:path";
@@ -35,6 +35,7 @@ import {
   judgeLive,
   MAX_POSTS,
   MAX_RESTOCKS,
+  mayPostNow,
   productPath,
   rankEvents,
   recordPosted,
@@ -161,6 +162,13 @@ async function main() {
   if (restocks && fresh) events.push(...restockEvents({ events: restocks.events, at: restocks.updatedAt, products, stores, fx: meta.fx, offers: (id) => cur[String(id)]?.o ?? [] }));
 
   const state = readJson<SniperState>(STATE_FILE) ?? emptySniperState();
+  // one drop a day (MIN_HOURS_BETWEEN_DROPS): a run inside the gap posts nothing and records only its counts
+  if (!dry && !mayPostNow(state, Date.now())) {
+    console.log("sniper: posted within the last day, nothing posted this run (one drop a day)");
+    fs.mkdirSync(path.dirname(STATE_FILE), { recursive: true });
+    fs.writeFileSync(STATE_FILE, JSON.stringify({ ...state, lastRun: { at: new Date().toISOString(), candidates: events.length, fresh: 0, posted: 0, skipped: { "one drop a day": 1 } } }));
+    return;
+  }
   const ranked = rankEvents(events, state, Date.now(), views);
   console.log(`sniper: ${events.length} candidates, ${ranked.length} new`);
 

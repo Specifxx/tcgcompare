@@ -8,6 +8,9 @@ import {
   EXTENSION_PROMO_UNTIL,
   extensionPromo,
   MAX_POSTS,
+  MIN_HOURS_BETWEEN_DROPS,
+  lastPostAt,
+  mayPostNow,
   eligible,
   embedFor,
   preorderEvents,
@@ -275,4 +278,16 @@ test("each drop post links eBay and TCGplayer through the affiliate tags, labell
   assert.match(tg, /eBay: https:\/\/www\.ebay\.com/);
   assert.match(tg, /\(eBay and TCGplayer are affiliate links\)/);
   assert.doesNotMatch(tg, /\*\(/);
+});
+
+test("one drop a day: a run posts only when the last post is 20 hours old (owner, 2027-01-02)", () => {
+  const now = Date.parse("2027-01-02T12:00:00Z");
+  const st = (iso: string) => ({ v: 1 as const, posted: { a: { at: iso, cents: 1 }, b: { at: "2026-12-30T00:00:00Z", cents: 1 } } });
+  assert.equal(mayPostNow(emptySniperState(), now), true, "never posted");
+  assert.equal(mayPostNow(st("2027-01-02T03:00:00Z"), now), false, "9 hours ago");
+  assert.equal(mayPostNow(st("2027-01-01T15:00:00Z"), now), true, "21 hours ago");
+  assert.equal(lastPostAt(st("2027-01-01T15:00:00Z")), Date.parse("2027-01-01T15:00:00Z"));
+  assert.ok(MIN_HOURS_BETWEEN_DROPS >= 12, "at most two drops a day, ever");
+  const src = fs.readFileSync("scripts/sniper.ts", "utf8");
+  assert.match(src, /mayPostNow\(state, Date\.now\(\)\)/, "the script asks the gate before it checks any store");
 });
