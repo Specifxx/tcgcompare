@@ -1,0 +1,55 @@
+name: Local events
+
+# Every day: the event tickets shops sell on their own public catalogue (scripts/events.ts, lib/events/parse.ts), for the
+# events page of each single-game site. The files live alone on the `events` branch (one commit, replaced each run, never
+# deployed, never merged), so main and every server bundle stay as they are. Sundays look for new shops and shelves.
+
+on:
+  schedule:
+    - cron: "35 4 * * *"
+  workflow_dispatch:
+    inputs:
+      discover:
+        description: "Look at every shop again for event shelves"
+        type: boolean
+        default: false
+
+concurrency:
+  group: local-events
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  events:
+    runs-on: ubuntu-latest
+    timeout-minutes: 80
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - name: Last run's files
+        run: |
+          mkdir -p /tmp/events
+          if git fetch --depth 1 origin events; then git archive FETCH_HEAD | tar -x -C /tmp/events; fi
+      - name: Read the shops
+        env:
+          DISCOVER: ${{ inputs.discover }}
+        run: |
+          flag=""
+          if [ "$DISCOVER" = "true" ] || [ "$(date -u +%u)" = "7" ]; then flag="--discover"; fi
+          npx tsx scripts/events.ts /tmp/events $flag
+      - name: Publish to the events branch
+        run: |
+          set -euo pipefail
+          cd /tmp/events
+          git init -q -b events
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- *.json
+          git commit -q -m "events: $(date -u +%F)"
+          git push --force "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" events

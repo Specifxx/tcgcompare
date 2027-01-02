@@ -5266,3 +5266,15 @@ changes you need." This replaces every older "eBay first" and "cheaper of the tw
 - The buy button on a list row (set pages and the sealed lists) goes to TCGplayer's own listing when it has the product at a US$ price.
 - Unchanged: shop rows stay sorted by price, the Best price tag stays on the real cheapest, paid rows keep their small Ad tag, and no Amazon
   in strips or pop-ups.
+
+## 2027-01-02: Local events for the single-game sites, read from the shops' own tickets
+
+Owner: "we should probably have events on our individual compare websites ... showing like Lorcana events happening like locally within the region".
+
+- This repo knows the shops, so it does the reading once for every site: `events.yml` (daily, 04:35 UTC; Sundays look for new shops and shelves) runs
+  `scripts/events.ts` and replaces the data-only `events` branch: one file per game, never on `main`, never deployed. Each site copies its game's file.
+- The source is event tickets in a shop's own public catalogue, through `lib/import/polite-http.ts`. Never a publisher's event finder: Riot's and carde.io's
+  terms forbid copying, so the sites link to them instead.
+- `lib/events/parse.ts` refuses rather than guesses: one game only, a date it can read one way (03/04 in Canada is refused), the weekday must agree, a title
+  and its option must not name different days, no online events, no products. Every rule change gets a real title in `tests/events.test.ts`.
+- A shop that does not answer keeps its rows three days. A run that finds under 40% of the last one publishes nothing. Ops check "Local events".

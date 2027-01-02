@@ -45,6 +45,15 @@ async function main() {
       const days = (Date.now() - Date.parse(f.through)) / 86_400_000;
       return { status: days > 4 ? "fail" : days > 2.5 ? "warn" : "ok", detail: `${f.rows.length} US rows, ${f.through}` };
     }),
+    // The shops' event tickets every single-game site's events page copies (events.yml, 2027-01-02). The pages hide the list at 7 days.
+    check("Local events", async () => {
+      const r = await fetch("https://raw.githubusercontent.com/Specifxx/tcgcompare/events/meta.json", { signal: AbortSignal.timeout(20000) });
+      if (!r.ok) return { status: "warn", detail: `the events branch answered HTTP ${r.status}: events.yml has not published` };
+      const f = (await r.json()) as { updated: string; counts: Record<string, number> };
+      const d = (Date.now() - Date.parse(f.updated)) / 86_400_000;
+      const n = Object.values(f.counts).reduce((a, b) => a + b, 0);
+      return { status: !(d <= 5) ? "fail" : d > 2.25 || n < 500 ? "warn" : "ok", detail: `${n} dates, read ${d.toFixed(1)} days ago` };
+    }),
     check("Live site", async () => {
       const r = await fetch(site, { signal: AbortSignal.timeout(20000) });
       return r.ok ? { status: "ok", detail: `${r.status}` } : { status: "fail", detail: `HTTP ${r.status}` };
