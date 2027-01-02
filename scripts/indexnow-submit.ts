@@ -70,7 +70,7 @@ export function productWords(): string {
 }
 
 /** The home page and the lists that show each day's prices. */
-const DAILY = ["/", "/sealed", "/sets", "/games", "/preorders", "/movers", "/tools/deal-finder", "/drops"];
+const DAILY = ["/", "/sealed", "/sets", "/releases", "/market", "/games", "/preorders", "/movers", "/tools/deal-finder", "/drops"];
 
 /** Every page these engines may list, with what to compare it by. */
 export function pages(): Page[] {

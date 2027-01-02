@@ -336,3 +336,10 @@ export function singleStoreAnswer(i: { name: string; offers: readonly Offer[]; d
   const n = new Set(rows.map((o) => o.source)).size;
   return [`Cheapest Near Mint ${i.name} at a US store`, ...onDay(i.day), ": ", price(rows[0].cents), n > 1 ? `, one of ${count(n)} with it in stock.` : "."];
 }
+
+/** The first line of /market: how many products the shops have and what the week did to their prices (lib/market-board.ts). */
+export function marketAnswer(v: { inStock: number; tracked: number; tally: { compared: number; cheaper: number; dearer: number } | null }, m: Market, day: string | null): Part[] {
+  const { place } = PLACE[m];
+  const start = [`${SITE.name} found `, ...(v.inStock ? [`${v.inStock} of ${v.tracked} sealed ${SITE.gameShort} products in stock at shops in ${place}`] : [`no sealed ${SITE.gameShort} product in stock at the shops it checks in ${place}`]), ...onDay(day)];
+  return v.tally ? [...start, `: ${v.tally.cheaper} cost less than a week ago and ${v.tally.dearer} cost more.`] : [...start, "."];
+}
