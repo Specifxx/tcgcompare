@@ -5240,3 +5240,16 @@ was a list written by hand, with Riftbound last.
 - Gundam never falls below third, where it still shows its case: few click it, but it sells by the case (owner, 31 December).
 - Still six games in turn, so no game fills the ads. Numbers older than ten days, or under 200 clicks, give the hand-written order back.
 - Found on the way: a set page's buy block could fill all six places with cases (30th Celebration has more than six). It now keeps to two cases, as meant.
+
+## 2027-01-02: The free day leads to a plan, and a padlock is one press from the free trial
+
+Bill, 2 Jan 2027: "I like the retention idea ... check in to get like a day of premium. But we also want to try to get more people to pay for
+premium because that's our stable source of income ... do everything in our power to, you know, get people to pay for premium."
+
+- **A free day that ends somewhere.** While an earned day or a pass is on, the check-in row names its end and, once today's check-in is done,
+  offers "Keep it" with the price after the free days, straight to checkout. When it is over one quiet link stays until the next one opens. The
+  member's own Premium page has the same button at its top. Checkout already took these members, with the trial; no page had told them.
+- **One press from a padlock.** The offer under a locked chart range starts the free trial itself (`plans/trial-start.tsx`), with "See plans"
+  beside it. It used to open /premium, where the same button waited. An account that has had its free days is no longer told "7 days free" there.
+- **Nothing more is given away.** The day still takes 28 points, one a week, never for a member on a plan. No pop-up, no email. Presses are
+  counted as `nudge:free-day` and `gate:price-history`. `tests/keep-the-day.test.ts`.
