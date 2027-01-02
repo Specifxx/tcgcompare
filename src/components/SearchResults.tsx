@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { track } from "@vercel/analytics";
+import { SetChips } from "@/components/SetChips";
 import { SearchBox } from "./SearchBox";
 import { FamilySearch } from "./FamilySearch";
 import { SinglesHits } from "./SinglesHits";
@@ -21,19 +22,25 @@ export function SearchResults() {
   const q: string | null = mounted && params ? (params.get("q") ?? "").trim().slice(0, 80) : null;
   const [hits, setHits] = useState<Hit[] | null>(null);
   const [corrected, setCorrected] = useState<string | null>(null);
+  const [sets, setSets] = useState<Hit[]>([]);
+  const [card, setCard] = useState<string | null>(null);
   const [popular, setPopular] = useState<Hit[]>([]);
   useEffect(() => {
     if (q === null) return;
     setHits(null);
     setCorrected(null);
     setPopular([]);
+    setSets([]);
+    setCard(null);
     if (q.length < 2) return setHits([]);
     let live = true;
     fetch(`/api/search?q=${encodeURIComponent(q.toLowerCase())}&limit=60`)
-      .then((r) => r.json() as Promise<{ hits: Hit[]; corrected?: string; popular?: Hit[] }>)
+      .then((r) => r.json() as Promise<{ hits: Hit[]; corrected?: string; popular?: Hit[]; sets?: Hit[]; card?: string }>)
       .then((d) => {
         if (!live) return;
         setHits(d.hits);
+        setSets(d.sets ?? []);
+        setCard(d.card ?? null);
         setCorrected(d.corrected ?? null);
         setPopular(d.popular ?? []);
         // Funnel (owner's UX review, 24): searches that found nothing, so the next fix is the one people need.
@@ -53,6 +60,8 @@ export function SearchResults() {
         <p className="text-sm text-muted" aria-live="polite">
           {hits === null
             ? `Searching for “${q}”…`
+            : card
+              ? <><b className="text-ink">{card}</b> is a card from this set. Here is the sealed product it comes in.</>
             : corrected
               ? <>Showing {hits.length}{hits.length === 60 ? "+" : ""} result{hits.length === 1 ? "" : "s"} for <b className="text-ink">“{corrected}”</b>. No exact match for “{q}”.</>
               : `${hits.length}${hits.length === 60 ? "+" : ""} result${hits.length === 1 ? "" : "s"} for “${q}”`}
@@ -71,6 +80,7 @@ export function SearchResults() {
           ))}
         </ul>
       )}
+      {sets.length > 0 && <SetChips sets={sets} />}
       {hits && hits.length > 0 && (
         <ul className="flex flex-col gap-1">
           {hits.map((h) => (
