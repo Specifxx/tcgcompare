@@ -44,8 +44,10 @@ export const featureId = (name: string) => `pf-${name.toLowerCase().replace(/[^a
 export const usd = (n: number) => `$${n.toFixed(2)}`;
 
 /** The rise, in the same words everywhere it is said. Every figure is worked out from the two prices above. */
-export const RISE_HEADLINE = `Silver goes up ${Math.round((SILVER_NEXT.month / SILVER_NOW.month - 1) * 100)}% on ${RISE_DAY}.`;
-export const RISE_LINE = `It goes from US${usd(SILVER_NOW.month)} to US${usd(SILVER_NEXT.month)} a month, or US${usd(SILVER_NOW.year)} to US${usd(SILVER_NEXT.year)} a year. Paid monthly, waiting costs you US${usd((SILVER_NEXT.month - SILVER_NOW.month) * 12)} more a year. The price rises every three months, but never for members who stay.`;
+/** It leads with the lock (owner, 2027-01-02: "make it clear that the prices are locked in"; "this is a big selling point") and names the normal
+ *  price, never an offer's. True because nothing moves a running plan to a dearer price: a change of plan, or joining again, is a new price. */
+export const RISE_HEADLINE = `Lock in Silver at US${usd(SILVER_NOW.month)} a month. It never goes up while you stay.`;
+export const RISE_LINE = `From ${RISE_DAY}, new members pay ${Math.round((SILVER_NEXT.month / SILVER_NOW.month - 1) * 100)}% more: US${usd(SILVER_NEXT.month)} a month instead of US${usd(SILVER_NOW.month)}, or US${usd(SILVER_NEXT.year)} a year instead of US${usd(SILVER_NOW.year)}. Paid monthly, waiting costs you US${usd((SILVER_NEXT.month - SILVER_NOW.month) * 12)} more a year, and the price rises again every three months. Join now and you keep today's price.`;
 export const perMonth = (p: TierPrice) => Math.floor((p.year / 12) * 100) / 100;
 export const yearSaving = (p: TierPrice) => Math.round((p.month * 12 - p.year) * 100) / 100;
 export const savingPct = (p: TierPrice) => Math.round((yearSaving(p) / (p.month * 12)) * 100);

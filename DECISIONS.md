@@ -5383,3 +5383,16 @@ buy-click events that are showing through Versal analytics?" Vercel bills every 
   `COUNT_PAGE_VIEWS` is false: page views and visitors are no longer counted. Turning it on counts people who did something again.
 - A server-side `track()` would skip that gate, so there is none (`tests/human-analytics.test.ts`).
 - What stops: visitor and page view numbers, A/B test results (they need the "seen" event), visit steps, page speed, AI referrals, search words, ad views.
+
+## 2027-01-02: Premium leads with the price lock
+
+Owner: "Please make it clear that the prices are locked in for premium and it wont go up if you pay today when the prices go up"; "this is a big
+selling point". The promise was the last clause of a small grey note.
+
+- Under the plan page's main button there is now one plain box (`components/plans/PriceLock.tsx`): the lock first, then the March rise and what
+  waiting costs. Each paid plan says its own price is locked in, and so do the padlock offers.
+- It always names the normal price, never the New Year one: that 20% lasts a year, then the joined-at price applies.
+- What is true in the billing: a running plan stays on the price it was bought at, monthly or yearly. Changing plan or billing, or cancelling and
+  joining again, takes that day's price, and a pass is paid once and locks nothing. The page says so under "Will my price go up?".
+- So never move a member's running plan to a dearer price: the page promises it. The dated box goes by the clock on 1 March 2027; the lock stays.
+- `tests/price-lock.test.ts`.

@@ -4,9 +4,10 @@ import { useEffect, useState, type ReactNode } from "react";
 import { readStored, refreshPremium, trackPremium, MONEY_BACK_LINE, PREMIUM_STORE_KEY } from "@/lib/premium-member";
 import { lockedFrom } from "@/lib/feature-lock";
 import { usePremium } from "@/components/premium/usePremium";
-import { RISE_HEADLINE, RISE_LINE, riseNoteOn, silverPrice, usd } from "@/lib/plans";
+import { riseNoteOn, silverPrice, usd } from "@/lib/plans";
 import { MemberHome } from "./MemberHome";
 import { PlanPage } from "./PlanPage";
+import { PriceLock } from "./PriceLock";
 import { signOut, type MemberInfo } from "./plan-adapter";
 
 // THE PLAN PAGE ON A SISTER SITE (owner, 2026-12-25): the plans, or for a member their dashboard (MemberHome), with the plans one
@@ -62,11 +63,7 @@ export function MemberPlans({ region, views, extra }: {
       silver={silver}
       region={region}
       guarantee={MONEY_BACK_LINE}
-      note={note && (!member || pass) ? (
-        <p className="pl-note" data-price-rise>
-          <strong>{RISE_HEADLINE}</strong> {RISE_LINE}
-        </p>
-      ) : null}
+      note={note && (!member || pass) ? <PriceLock /> : null}
       after={v.status === "out" ? <p className="pl-terms">Already a member? <a href="/account?next=%2Fpremium" className="pl-signin">Sign in</a></p> : null}
     />
   );
