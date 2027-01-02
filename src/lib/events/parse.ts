@@ -201,7 +201,7 @@ export function cleanName(title: string, market: Market): string {
     .replace(/^[\s|·•@,:–—/*-]+|[\s|·•@,:–—/*-]+$/g, "")
     .trim();
   s = s.replace(/^(\[?event[oi]?\]?)[\s:–-]+/i, "").replace(/\s+[.!]$|\s+[-–]\s*(\d{1,2}\s*)?\w?$|[\s;,–-]+(at|on|ab|am|um|à|uhr|start)$/i, "").replace(/[\s;,–-]+(at|on|ab|uhr)$/i, "").replace(/^night (?=riftbound|magic|pok|one piece|lorcana|commander|draft|modern|standard|pauper)/i, "")
-    .replace(/\s*&$|\s*\|\s*events?$|\s+fee$/i, "").replace(/\bevent event\b/i, "Event").replace(/\s@\s*\(/, " (").replace(/^([^[\]]+)\]\s*/, "$1: ").trim();
+    .replace(/\s*&$|\s*\|\s*events?$|\s+fee$/i, "").replace(/\bevent event\b/i, "Event").replace(/\s*\[\s*@[^\]]*\]/, "").replace(/\s@\s*\(/, " (").replace(/^([^[\]]+)\]\s*/, "$1: ").trim();
   return s.length >= 6 ? s : title.trim();
 }
 
