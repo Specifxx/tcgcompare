@@ -58,6 +58,14 @@
 .pl-switch button[aria-checked="true"] { background: var(--p-bg); color: var(--p-ink); box-shadow: 0 0 0 1px var(--p-line); }
 .pl-note { margin: 14px auto 0 !important; max-width: 560px; font-size: 0.86rem; color: var(--p-mut); text-wrap: balance; }
 .pl-note strong { font-weight: 600; color: var(--p-ink); }
+/* The price lock: one plain box, a thin green line round it. The card's own line says the same of its price. */
+.pl-keep { margin: 18px auto 0; max-width: 600px; border: 1px solid var(--p-up); border-radius: 12px; background: var(--p-card); padding: 13px 16px 14px; text-align: center; }
+.pl-keep svg { display: inline-block; vertical-align: -2px; margin-right: 7px; color: var(--p-up); }
+.pl-keep p { text-wrap: balance; }
+.pl-keep strong { font-weight: 650; color: var(--p-ink); }
+.pl-keep p + p { margin-top: 5px; font-size: 0.86rem; color: var(--p-mut); text-wrap: pretty; }
+.pl-locked { display: grid; grid-template-columns: 18px 1fr; gap: 8px; margin-top: 8px !important; font-size: 0.84rem; font-weight: 550; }
+.pl-locked .pl-check { margin-top: 2px; }
 
 /* The four cards. */
 .pl-cards { display: grid; gap: 14px; margin-top: 26px; }

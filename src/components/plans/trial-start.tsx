@@ -11,7 +11,7 @@ import { planClick, startPlan, useCanBuy, usePlan } from "./plan-adapter";
 // - It is never shown inside the Android app, where a plan cannot be sold.
 
 /** What Silver costs, said in one line: the normal price, so an offer only ever makes it less. */
-export const silverTerms = (trial: boolean): string => `${trial ? `${TRIAL_DAYS} days free, then ` : ""}US${usd(silverPrice().month)} a month${trial ? "" : ", cancel any time"}`;
+export const silverTerms = (trial: boolean): string => `${trial ? `${TRIAL_DAYS} days free, then ` : ""}US${usd(silverPrice().month)} a month, price locked in${trial ? "" : ", cancel any time"}`;
 
 /** Whether this visitor may start with the free days: nobody with a plan, and no account that has had them. */
 export function useTrialOpen(): boolean {

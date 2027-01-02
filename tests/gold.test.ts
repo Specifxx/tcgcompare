@@ -22,8 +22,8 @@ test("Silver's next rise (owner, 2027-01-01): 30% to $7.79 and $64.99 from 1 Mar
   assert.deepEqual([RISE_NOTE_FROM - 1, RISE_NOTE_FROM, RISE_AT - 1, RISE_AT].map(riseNoteOn), [false, true, true, false]);
   assert.deepEqual([RISE_AT - 1, RISE_AT].map((t) => passLine(t).find((p) => p.id === "month")?.price), [6.99, 8.99], "a month's pass always costs more than a month of the plan");
   // What waiting costs, in figures that add up, and the promise to members (owner: "a cost for the delay", "every 3 months").
-  assert.equal(RISE_HEADLINE, "Silver goes up 30% on 1 March 2027.");
-  for (const w of ["US$5.99 to US$7.79 a month", "US$49.99 to US$64.99 a year", "waiting costs you US$21.60 more a year", "every three months, but never for members who stay"]) assert.ok(RISE_LINE.includes(w), w);
+  assert.equal(RISE_HEADLINE, "Lock in Silver at US$5.99 a month. It never goes up while you stay.");
+  for (const w of ["US$7.79 a month instead of US$5.99", "US$64.99 a year instead of US$49.99", "waiting costs you US$21.60 more a year", "rises again every three months"]) assert.ok(RISE_LINE.includes(w), w);
 });
 
 const row = (i: number, o: Partial<GoldRow> = {}): GoldRow => ({

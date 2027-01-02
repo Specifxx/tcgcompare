@@ -187,6 +187,7 @@ export function PlanPage({
         </div>
         <p className="pl-billed">{p && member?.canManage && level === t ? "You keep the price you joined at" : p && off ? `${trial ? "$0 today, then " : ""}${billing === "year" ? `${usd(off.year)} for your first year, then ${usd(p.year)} a year` : `${usd(off.month)} a month for your first year, then ${usd(p.month)}`}` : p && trial && t !== "diamond" ? `$0 today, then ${usd(billing === "year" ? p.year : p.month)} a ${billing}` : p ? (billing === "year" ? `Billed as ${usd(p.year)} a year` : "Billed every month") : "No card needed"}</p>
         <p className="pl-save">{off ? `${SALE.pct}% off your first year` : p && billing === "year" ? `You save ${usd(yearSaving(p))} a year` : "\u00a0"}</p>
+        {p && canBuy && (!level || RANK[t] > RANK[level] || !!member?.canCheckout) && <p className="pl-locked" data-price-lock><Check /><span>{usd(billing === "year" ? p.year : p.month)} a {billing}, locked in while you stay</span></p>}
         <ul>
           {PLAN_SITE.bullets[t].map((b) => (
             <li key={b}><Check />{b}</li>
@@ -248,8 +249,8 @@ export function PlanPage({
             <p><a href="#top-pricing">See all plans</a>{passes ? <>{" "}or a <a href="#passes">one-off pass from {usd(passLine()[0].price)}</a></> : null}</p>
           </div>
         )}
-        {sale && <p className="pl-note" data-premium-sale=""><strong>{SALE.name}: {SALE.pct}% off your first year</strong> of Silver or Gold, paid monthly or yearly. Ends {SALE.endsText}.</p>}
         {note}
+        {sale && <p className="pl-note" data-premium-sale=""><strong>{SALE.name}: {SALE.pct}% off your first year</strong> of Silver or Gold, paid monthly or yearly. Ends {SALE.endsText}.</p>}
       </section>
       )}
       {!embedded && <PremiumShow file={gold} region={region} />}
@@ -268,7 +269,7 @@ export function PlanPage({
             <div className="pl-passes" id="passes" role="group" aria-labelledby="pl-passes-h">
               <div>
                 <h3 id="pl-passes-h">One-off pass</h3>
-                <p>Opens everything in Silver. Pay once, it ends by itself.</p>
+                <p>Opens everything in Silver. Pay once, it ends by itself. Only a plan locks your price.</p>
               </div>
               {passLine().map((p) => (
                 <button key={p.id} type="button" disabled={!!busy} onClick={() => run(`pass-${p.id}`, () => buyPass(p.id, state))}>
@@ -317,6 +318,7 @@ export function PlanPage({
         {[
           ...(trial ? [["How does the free trial work?", `You add a card and pay $0 today. After ${TRIAL_DAYS} days your plan starts at the price shown. Cancel before then under Billing and you pay nothing. One trial per person, on Silver or Gold.`]] : []),
           ["Do I have to pay to compare prices?", "No. The cheapest price at every store stays free for everyone, with no account."],
+          ["Will my price go up?", `No. You pay the price you joined at for as long as you keep your plan, monthly or yearly, however often it rises for new members.${sale ? ` The ${SALE.pct}% off lasts for your first year, then you pay the normal price shown today.` : ""} If you cancel and join again, or change plan or billing, you pay the price on that day. A one-off pass is not a plan: each new one costs that day's price.`],
           ["Which prices are the tools built on?", "The public prices and stock of independent stores, read every day. Marketplaces are never used in them. They show what prices have done, not what comes next, and are not financial advice."],
           ["Can I change plan later?", "Yes. Silver moves up to Gold in one tap and you only pay the difference for the time left. You can cancel any time and keep your plan until the period you paid for ends."],
           ["Does one plan work on your other sites?", "Yes. Sign in with the same account on any Compare Empire card site that has Premium and your plan is there."],
