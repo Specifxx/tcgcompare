@@ -168,7 +168,7 @@ export default async function SinglesCard({ params }: { params: { game: string; 
               <a href="#prices" className="link mt-2 inline-flex min-h-8 items-center text-sm font-semibold">See every store&rsquo;s price&nbsp;<span aria-hidden="true">↓</span></a>
             </div>
           </div>
-          <div className="pp-o3" data-item="tcg">{quick && <QuickTcgAds page product={adProduct} ads={quick.ads} search={quick.adSearch.tcgplayerUrl} marketPrice />}</div>
+          <div className="pp-o2" data-item="tcg">{quick && <QuickTcgAds page product={adProduct} ads={quick.ads} search={quick.adSearch.tcgplayerUrl} marketPrice />}</div>
           <div className="pp-o5 min-w-0" data-item="actions">
             <div className="mt-3 flex flex-wrap items-baseline gap-x-6 gap-y-2">
               <p>
@@ -201,7 +201,7 @@ export default async function SinglesCard({ params }: { params: { game: string; 
           </dl>
         </div>
         <div className="pp-main">
-          <div className="pp-o2" data-item="ebay"><QuickEbayAds page product={adProduct} query={cardEbayQuery(g, set, c)} /></div>
+          <div className="pp-o3" data-item="ebay"><QuickEbayAds page product={adProduct} query={cardEbayQuery(g, set, c)} /></div>
           {pts.length > 1 && (
             <section id="history" className="card-surface pp-o4 scroll-mt-28 p-4">
               <h2 className="mb-2 text-lg font-bold">Price history</h2>

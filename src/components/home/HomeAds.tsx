@@ -88,8 +88,8 @@ export function BrowseAds({ pool, tcgplayerUrl, className = "" }: { pool: HomeAd
     <div className={`had-browse ${className}`} data-ad={picks ? "home-browse" : undefined}>
       {picks && (
         <>
-          <Front shop="ebay" market={market} tiles={picks.browse.ebay} title="Sealed cases and booster boxes on eBay" sub={live ? "Buy It Now prices, before postage" : "Live listings on your eBay"} all={goHref({ url: ebaySearchUrl("trading card game sealed booster box case", home), source: "ebay", market: home }, undefined, "home-browse-ebay")} />
           <Front shop="tcg" market={market} tiles={picks.browse.tcg} title="Sealed cases and booster boxes on TCGplayer" sub={market === "US" ? "Market prices today" : "Market prices, in US$"} all={goHref({ url: tcgplayerUrl, source: "tcgplayer", market: "US" }, undefined, "home-browse-tcg")} />
+          <Front shop="ebay" market={market} tiles={picks.browse.ebay} title="Sealed cases and booster boxes on eBay" sub={live ? "Buy It Now prices, before postage" : "Live listings on your eBay"} all={goHref({ url: ebaySearchUrl("trading card game sealed booster box case", home), source: "ebay", market: home }, undefined, "home-browse-ebay")} />
         </>
       )}
     </div>
@@ -121,8 +121,8 @@ export function HeroAd({ pool }: { pool: HomeAdPool }) {
   };
   return (
     <div className="had-hero" data-ad={picks ? "home-hero" : undefined}>
-      <div className="had-case">{one("ebay")}</div>
       <div className="had-case">{one("tcg")}</div>
+      <div className="had-case">{one("ebay")}</div>
     </div>
   );
 }

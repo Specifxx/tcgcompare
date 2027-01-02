@@ -165,7 +165,7 @@ export function PriceTable({ ebayQuery, tcgUrl, offers, fx, productId, page, com
       {summary && measured && <SummaryLine s={summary} cur={CURRENCY[market]} />}
     </div>
   );
-  // eBay is always the first row. With no eBay listing in the data it is a tagged search of the visitor's own eBay
+  // eBay is always the second row, under TCGplayer (owner, 2027-01-02). With no eBay listing in the data it is a tagged search of the visitor's own eBay
   // (the US site where eBay has none for the market), labelled Ad, with no eBay price claimed (at most our labelled estimate, lib/estimate.ts). Where our own eBay pass found a listing (2026-12-09) the pinned eBay row is that listing instead.
   const ebayMarket = market === "UK" || market === "AU" || market === "CA" ? market : "US";
   // Every price row has an Add to cart (owner, 2026-11-17), even a search row with no price: the line opens the row's own tagged link
@@ -195,14 +195,14 @@ export function PriceTable({ ebayQuery, tcgUrl, offers, fx, productId, page, com
       <td className="px-2 py-2.5 sm:px-3 text-right">
         <span className="inline-flex items-center justify-end gap-2">
           {ebayCart && <CartAddButton {...ebayCart} className="hidden text-muted sm:inline-flex" />}
-          <a href={goHref({ url: ebaySearchUrl(ebayQuery, ebayMarket), source: "ebay", market }, productId, `${page}_pinned_search`, { pos: 1 })} rel="sponsored nofollow noopener" target="_blank" className="btn-primary min-h-11 whitespace-nowrap px-2.5 py-1.5 sm:px-3">
+          <a href={goHref({ url: ebaySearchUrl(ebayQuery, ebayMarket), source: "ebay", market }, productId, `${page}_pinned_search`, { pos: tcgUrl || pinned.some((o) => o.source === "tcgplayer") ? 2 : 1 })} rel="sponsored nofollow noopener" target="_blank" className="btn-primary min-h-11 whitespace-nowrap px-2.5 py-1.5 sm:px-3">
             Check eBay <span aria-hidden="true" className="hidden sm:inline">↗</span>
           </a>
         </span>
       </td>
     </tr>
   ) : null;
-  // TCGplayer is always the second pinned row: with no TCGplayer price in the data, a link to its own page for this product,
+  // TCGplayer is always the first pinned row (owner, 2027-01-02): with no TCGplayer price in the data, a link to its own page for this product,
   // with no price claimed (owner, 2026-11-14: "Same for tcgplayer"). A stale TCGplayer row counts as a price: the search
   // row stays hidden while the last-known price shows (owner, 2026-12-02).
   const tcgSearchRow = tcgUrl && !pinned.some((o) => o.source === "tcgplayer") && !offers.some((o) => o.source === "tcgplayer" && o.stale) ? (
@@ -218,7 +218,7 @@ export function PriceTable({ ebayQuery, tcgUrl, offers, fx, productId, page, com
       <td className="px-2 py-2.5 sm:px-3 text-right">
         <span className="inline-flex items-center justify-end gap-2">
           {tcgCart && <CartAddButton {...tcgCart} className="hidden text-muted sm:inline-flex" />}
-          <a href={goHref({ url: tcgUrl, source: "tcgplayer", market }, productId, `${page}_pinned_search`, { pos: ebaySearchRow ? 2 : 1 })} rel="sponsored nofollow noopener" target="_blank" className="btn-soft min-h-11 whitespace-nowrap px-2.5 py-1.5 sm:px-3">
+          <a href={goHref({ url: tcgUrl, source: "tcgplayer", market }, productId, `${page}_pinned_search`, { pos: 1 })} rel="sponsored nofollow noopener" target="_blank" className="btn-soft min-h-11 whitespace-nowrap px-2.5 py-1.5 sm:px-3">
             Check TCGplayer <span aria-hidden="true" className="hidden sm:inline">↗</span>
           </a>
         </span>
@@ -229,7 +229,7 @@ export function PriceTable({ ebayQuery, tcgUrl, offers, fx, productId, page, com
     return (
       <div className="overflow-hidden rounded-xl border border-dashed border-line">
         {picker}
-        {(ebaySearchRow || tcgSearchRow) && <table className="pt w-full text-sm"><tbody>{ebaySearchRow}{tcgSearchRow}</tbody></table>}
+        {(ebaySearchRow || tcgSearchRow) && <table className="pt w-full text-sm"><tbody>{tcgSearchRow}{ebaySearchRow}</tbody></table>}
         <p className="p-4 text-sm text-muted">No store listings in {MARKET_LABEL[market]} right now. Try another market above{ebaySearchRow || tcgSearchRow ? ", or check the links above" : ""}.</p>
         {product && <div className="px-4 pb-3"><ReportPrice product={product} region={market} buttonClassName="btn-ghost px-2.5 py-1.5 sm:px-3" /></div>}
       </div>
@@ -237,7 +237,7 @@ export function PriceTable({ ebayQuery, tcgUrl, offers, fx, productId, page, com
   const live = [...inStock, ...refs, ...stale];
   // Out-of-stock rows show when asked, or when nothing is in stock at all.
   const unfold = showOut || live.length === 0;
-  // Owner, 2026-11-17 (final): eBay first, then TCGplayer, then Amazon (priced), all above the stores; the pinned rows keep that order.
+  // Owner, 2027-01-02: TCGplayer first, then eBay, then Amazon (priced), all above the stores; the pinned rows keep that order.
   const byPrice = (list: Offer[]) => list;
   // Long price lists (owner, 2026-12-09; lib/row-filter.ts): on the full page, a table with FOLD_FROM or more store rows shows the
   // pinned paid rows untouched, then the tools bar and the cheapest TOP_STORES stores, then "Show all N". The tools' In stock chip
@@ -281,15 +281,14 @@ export function PriceTable({ ebayQuery, tcgUrl, offers, fx, productId, page, com
       </td>
     </tr>
   ) : null;
-  // Amazon is the second row, right under eBay (first when there is no eBay row).
   // Click log context (DECISIONS.md, 2026-11-17): a row's position in the table, and its item-price gap to the cheapest in-stock store in its own currency.
-  const rowsAbove = [ebaySearchRow, pinned.some((o) => o.source === "ebay") ? null : tcgSearchRow, amazonRow && shown.findIndex((o) => o.source === "ebay" && pinned.includes(o)) < 0 ? amazonRow : null].filter(Boolean).length;
+  const rowsAbove = [tcgSearchRow, pinned.some((o) => o.source === "tcgplayer") ? null : ebaySearchRow, amazonRow && !shown.some((o) => pinned.includes(o)) ? amazonRow : null].filter(Boolean).length;
   const storeCents = (cur2: string) => shown.filter((x) => x.inStock && x.currency === cur2 && !isPaidSource(x.source) && x.cents > 0).map((x) => x.cents);
   const gapOf = (o: Offer): number | null => {
     const c = storeCents(o.currency);
     return o.inStock && o.cents > 0 && c.length ? ((o.cents - Math.min(...c)) / Math.min(...c)) * 100 : null;
   };
-  // Amazon is the row right under the last pinned row (eBay, then TCGplayer), first when there is none.
+  // Amazon is the row right under the last pinned row (TCGplayer, then eBay), first when there is none.
   const amazonAfter = shown.reduce((at, o, i) => (pinned.includes(o) ? i : at), -1);
   // f1 (lib/xp.ts, owner 2026-12-17): the paid rows and the first store always show; in the fold arm the other stores, the tools bar
   // and "Show all" wait behind "Compare N more stores" (globals.css hides `.f1-rest` under <html data-xp-f1="fold">).
@@ -315,7 +314,9 @@ export function PriceTable({ ebayQuery, tcgUrl, offers, fx, productId, page, com
       </td>
     </tr>
   ) : null;
-  const renderRow = (o: Offer, i: number, pos: number, below: boolean) => {
+  const renderRow = (o: Offer, i: number, at: number, below: boolean) => {
+            // eBay's link row sits between a priced TCGplayer row and everything after it.
+            const pos = at + (ebaySearchRow && i > 0 && shown.slice(0, i).some((x) => x.source === "tcgplayer" && pinned.includes(x)) ? 1 : 0);
             const c = conv(o);
             // Delivered total (item + postage) when the postage is known: the
             // main price on the row (mobile fixes 2026-12-02, DexCompare BUG-05).
@@ -388,6 +389,7 @@ export function PriceTable({ ebayQuery, tcgUrl, offers, fx, productId, page, com
                     </span>
                   </td>
                 </tr>
+                {!below && o.source === "tcgplayer" && pinned.includes(o) && ebaySearchRow}
                 {!below && i === amazonAfter && amazonRow}
                 {i === f1Lead && f1MoreRow}
               </Fragment>
@@ -416,9 +418,9 @@ export function PriceTable({ ebayQuery, tcgUrl, offers, fx, productId, page, com
         </thead>
         <tbody>
             <>
-              {ebaySearchRow}
-              {/* TCGplayer's link row sits right under eBay; a priced TCGplayer row is already the second pinned row. */}
-              {pinned.some((o) => o.source === "ebay") ? null : tcgSearchRow}
+              {/* TCGplayer, then eBay (owner, 2027-01-02): a link row stands in where a shop has no price, in the same place its priced row would have. */}
+              {tcgSearchRow}
+              {pinned.some((o) => o.source === "tcgplayer") ? null : ebaySearchRow}
               {amazonAfter < 0 && amazonRow}
               {shown.slice(0, view ? headCount : shown.length).map((o, i) => renderRow(o, i, i + 1 + rowsAbove + (amazonAfter >= 0 && i > amazonAfter && amazonRow ? 1 : 0), false))}
               {view && (

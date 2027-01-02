@@ -13,25 +13,25 @@ test("every eBay tile in the quick view and on the product page has a solid View
   assert.match(read("src/components/CardAds.tsx"), /bg-\[#0064d2\][\s\S]*View on eBay/);
 });
 
-test("eBay comes first in the home page's ads and in Suggested for you, and the two take turns", () => {
+test("TCGplayer comes first in the home page's ads and in Suggested for you, and the two take turns", () => {
   const home = read("src/components/home/HomeAds.tsx");
-  before(home, '<Front shop="ebay"', '<Front shop="tcg"');
-  before(home, '{one("ebay")}', '{one("tcg")}');
-  assert.deepEqual(mixStores([{ key: "t" }, { key: "t2" }], [{ key: "e" }]).map((x) => x.store), ["ebay", "tcgplayer", "tcgplayer"]);
+  before(home, '<Front shop="tcg"', '<Front shop="ebay"');
+  before(home, '{one("tcg")}', '{one("ebay")}');
+  assert.deepEqual(mixStores([{ key: "t" }, { key: "t2" }], [{ key: "e" }]).map((x) => x.store), ["tcgplayer", "ebay", "tcgplayer"]);
 });
 
 test("TCGplayer's row no longer glows for half the visitors (tg1 ended)", () => {
   assert.match(read("src/lib/xp.ts"), /id: "tg1"[^\n]*end: "2026-12-30/);
 });
 
-test("side rails: eBay on the left with a solid button, TCGplayer on the right; the strip under the title takes turns, eBay first", () => {
+test("side rails: eBay on the left with a solid button, TCGplayer on the right; the strip under the title takes turns, TCGplayer first", () => {
   const rails = read("src/components/GutterAds.tsx");
   before(rails, 'side="left" shop="eBay"', 'side="right" shop="TCGplayer"');
   assert.match(rails, /"gutter-ebay"/);
   assert.match(rails, /View on eBay/);
   assert.match(rails, /Ad · \{shop\}/);
   const strip = read("src/components/TitleAds.tsx");
-  assert.match(strip, /i % 2 === 0\s*\? \{ t, shop: "eBay"/);
+  assert.match(strip, /i % 2 === 1\s*\? \{ t, shop: "eBay"/);
   assert.match(strip, /`\$\{page\}-title-ebay`/);
   assert.match(read("src/components/ebay-turn-link.ts"), /goHref\(\{ url: held\?\.url \?\? ebaySearchUrl/, "tagged through /go either way");
 });
@@ -48,5 +48,5 @@ test("an eBay price is shown only from our own held listing, in that eBay's mone
   assert.equal(ebayTurn(held, "US", now + 20 * 3600_000), null, "too old");
   assert.equal(heldEbay([]), undefined);
   const tiles = [{ id: 1 }, { id: 2, eb: held }, { id: 3, eb: held }, { id: 4 }, { id: 5 }];
-  assert.deepEqual(dealPairs(tiles, "US", now).map((t) => t.id), [2, 1, 3, 4, 5], "eBay takes the one of a pair it has a listing for");
+  assert.deepEqual(dealPairs(tiles, "US", now).map((t) => t.id), [1, 2, 4, 3, 5], "eBay takes the one of a pair it has a listing for");
 });

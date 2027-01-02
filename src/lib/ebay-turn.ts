@@ -35,12 +35,12 @@ export function ebayTurn(held: HeldEbay | undefined, market: Market, now: number
   return { url: `https://${HOST[home]}/itm/${row[1]}`, cents: row[0], currency: MONEY[home] };
 }
 
-/** The tiles in the order they are dealt, eBay first in every pair: where only the second of a pair has a fresh listing, eBay takes that one, so
- *  its tile carries a price instead of a search. No other tile moves. */
+/** The tiles in the order they are dealt, TCGplayer first in every pair (owner, 2027-01-02: "number 1 TCG Player, number 2 would be eBay, and then number 3 would be Amazon"): where only the first of a pair has a
+ *  fresh eBay listing, the two swap, so eBay's tile carries a price instead of a search. No other tile moves. */
 export function dealPairs<T extends { eb?: HeldEbay }>(tiles: readonly T[], market: Market, now: number): T[] {
   const out = [...tiles];
   for (let i = 0; i + 1 < out.length; i += 2) {
-    if (!ebayTurn(out[i].eb, market, now) && ebayTurn(out[i + 1].eb, market, now)) [out[i], out[i + 1]] = [out[i + 1], out[i]];
+    if (ebayTurn(out[i].eb, market, now) && !ebayTurn(out[i + 1].eb, market, now)) [out[i], out[i + 1]] = [out[i + 1], out[i]];
   }
   return out;
 }
