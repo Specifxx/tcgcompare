@@ -1,0 +1,58 @@
+{
+  "at": "2027-01-02T06:28:53.852Z",
+  "clips": [
+    {
+      "id": "rip",
+      "ok": true,
+      "frames": 135,
+      "seconds": 23.686,
+      "steps": [
+        {
+          "i": 0,
+          "ok": true
+        },
+        {
+          "i": 1,
+          "ok": true
+        },
+        {
+          "i": 2,
+          "ok": true
+        },
+        {
+          "i": 3,
+          "ok": true
+        },
+        {
+          "i": 4,
+          "ok": true
+        },
+        {
+          "i": 5,
+          "ok": true
+        },
+        {
+          "i": 6,
+          "ok": true
+        },
+        {
+          "i": 7,
+          "ok": true
+        },
+        {
+          "i": 8,
+          "ok": true
+        },
+        {
+          "i": 9,
+          "ok": true
+        },
+        {
+          "i": 10,
+          "ok": true
+        }
+      ],
+      "file": "rip.mp4"
+    }
+  ]
+}
