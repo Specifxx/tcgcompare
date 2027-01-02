@@ -12,7 +12,9 @@ import { robotsFor } from "@/lib/robots-meta";
 import { fitTitle } from "@/lib/seo-title";
 import { postsAbout } from "@/lib/posts";
 import { PREORDER_COPY } from "@/content/preorders";
-import { productOffers } from "@/lib/product-page";
+import { ebayQueryFor, productOffers } from "@/lib/product-page";
+import { ebayQueryOf } from "@/lib/lines";
+import { amazonSearchUrls } from "@/lib/affiliate";
 import { PriceTable } from "@/components/PriceTable";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { JsonLd } from "@/components/JsonLd";
@@ -144,7 +146,7 @@ export default function PreorderRelease({ params }: { params: { slug: string } }
                   <Link className="hover:underline" href={`/card/${p.slug}`}>{shortName(p.name)}</Link>{" "}
                   {refCents(p.id) ? <span className="text-sm font-normal text-muted">TCGplayer market US{money(refCents(p.id))}</span> : null}
                 </h3>
-                <div className="mt-2"><PriceTable offers={productOffers(e.offers, pre)} fx={fx} productId={p.id} page="preorders" compact /></div>
+                <div className="mt-2"><PriceTable offers={productOffers(e.offers, pre)} fx={fx} productId={p.id} page="preorders" compact ebayQuery={ebayQueryFor(shortName(p.name), ebayQueryOf(s))} tcgUrl={p.tcgUrl || undefined} amazon={amazonSearchUrls(`${SITE.game} ${shortName(p.name)}`)} /></div>
                 <Link className="mt-2 inline-block text-sm link" href={`/card/${p.slug}`}>Every price and the price history →</Link>
               </div>
             </div>

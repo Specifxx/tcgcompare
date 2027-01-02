@@ -1,4 +1,5 @@
 import Link from "@/components/Link";
+import { buyButtonClass } from "@/lib/buy-button";
 import { money } from "@/lib/format";
 import { imageAt } from "@/lib/image";
 import { shortName } from "@/lib/names";
@@ -46,7 +47,7 @@ function Card({ p, offer, saving, against, againstLabel, page }: { p: Product; o
           {change30 != null && change30 <= -5 && <span className="text-up">market down {Math.abs(change30)}% in 30 days</span>}
         </p>
         <div className="mt-auto flex flex-wrap items-center gap-2 pt-1">
-          <a href={goHref(offer, p.id, page)} rel="sponsored nofollow noopener" target="_blank" className="btn-soft min-h-10 whitespace-nowrap px-3 py-1.5 text-sm">
+          <a href={goHref(offer, p.id, page)} rel="sponsored nofollow noopener" target="_blank" className={`${buyButtonClass(offer.source)} min-h-10 whitespace-nowrap px-3 py-1.5 text-sm`}>
             View deal <span aria-hidden="true">↗</span>
           </a>
           <CartAddButton href={tagged(offer.url, subId(offer.market, `${page}_cart`, p.id), { checkout: true })} productUrl={offer.url} storeName={store} title={name} detail={offer.printing && offer.printing !== "Normal" ? offer.printing : null} priceCents={offer.cents} currency={offer.currency} image={p.image} className="text-muted [&_.ce-cart-more]:!inline" />

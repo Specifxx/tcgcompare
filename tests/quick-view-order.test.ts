@@ -39,14 +39,14 @@ test("this product's own listing leads each block, then its set's, eight on eBay
   assert.deepEqual(quickTcgTiles(p, ads).map((x) => x.id), [7, 11, 12, 13, 14]);
 });
 
-test("a market with no eBay listing takes eBay US's, and says so; nothing at all draws nothing", () => {
+test("a market with no eBay listing takes eBay US's, and says so; nothing at all draws tagged searches (owner, 2027-01-02)", () => {
   const ads: CardAds = { ebay: { US: [t(1)] }, tcgplayer: [] };
   assert.deepEqual(quickEbayTiles(product([]), ads, "UK"), { tiles: [t(1)], market: "US" });
   assert.equal(quickEbayTiles(product([offer("ebay", "UK", 900, { currency: "GBP" })]), ads, "UK").market, "UK");
   assert.deepEqual(quickEbayTiles(product([offer("ebay", "US", 900, { inStock: false })]), undefined, "US").tiles, []);
   assert.deepEqual(quickTcgTiles(product([offer("tcgplayer", "US", 900, { stale: true } as Partial<Offer>)]), undefined), []);
   const c = src("src/components/CardAds.tsx");
-  assert.match(c, /if \(!tiles\.length && !query\) return null;/);
+  assert.match(c, /data-ebay-searches/);
   assert.match(c, /if \(!tiles\.length\) return null;/);
 });
 

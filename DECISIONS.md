@@ -5312,3 +5312,15 @@ Owner, on cardwatch.net, mydextcg.com, tcgcompare.com and pokeprice.gg: "I want 
   moves. A week's change needs two shops on both days; a move over 40% is left out as a listing mistake. It counts and dates, and never says where a price will go. Seven days
   only, because longer history is a member feature. No shop is named as the cheapest.
 - `lib/release-timeline.ts`, `lib/market-board.ts`, `lib/market-data.ts` and both pages are the same files on the seven sealed card sites. `tests/market-timeline.test.ts`.
+
+## 2027-01-02: TCGplayer, eBay and Amazon always lead, one "View deal" button
+
+Owner: "even if there isnt any ebay price there should be a link - check on ebay"; "THE TOP THREE ROWS SHOULD BE 1. TCGPLAYER, 2. EBAY, 3. AMAZON - AND IF THERE IS NO
+PRICE JUST MAKE THE BUTTON SAY "CHECK ON XXX""; "WE SHOULD STILL HAVE SOME EBAY ADS AND THE EBAY PRICE ROW - JUST NOT USING THE API".
+
+- **Every price table and quick view** opens with the three rows, also with no store in stock and on the pre-order lists. Until now Amazon had no row without a live price.
+- **One button** (`lib/buy-button.ts`): "View deal" with a price, "Check on ..." without one. Green for the three, grey for every other store. `.btn-buy` is that green now; the
+  buttons that buy nothing use `.btn-primary`.
+- **A TCGplayer row with only its last known price** is the first row too, still marked with its date, and its button says "Check on TCGplayer".
+- **The eBay block is never empty:** with no listing of ours it shows this product and others of its set as tagged searches, with no price and no eBay call.
+- **Singapore has no Amazon row:** we have no Amazon programme there. `tests/three-rows.test.ts`.

@@ -35,7 +35,7 @@ export default function ListYourStorePage() {
         email={SITE.supportEmail}
         pricesRule="a price under a quarter of TCGplayer's market price is dropped as a likely mistake"
         suggestHref="/stores#suggest"
-        buttonClassName="btn-buy"
+        buttonClassName="btn-primary"
       />
     </StaticPage>
   );

@@ -73,7 +73,7 @@ export default function Stores() {
         <section id="suggest" className="prose-site max-w-3xl scroll-mt-24">
           <h2>Suggest a store</h2>
           <p>Tell us about a {SITE.gameShort} store we don&apos;t compare yet. We check every suggestion and add the store if we can read its prices.</p>
-          <SuggestStore regions={markets.map((mk) => [mk, MARKET_LABEL[mk]])} what={`${SITE.gameShort} products`} buttonClassName="btn-buy" />
+          <SuggestStore regions={markets.map((mk) => [mk, MARKET_LABEL[mk]])} what={`${SITE.gameShort} products`} buttonClassName="btn-primary" />
         </section>
       </div>
     </div>

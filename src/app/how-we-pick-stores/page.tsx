@@ -22,7 +22,7 @@ export default function HowWePick() {
         stores={stores}
         priceRule="A store price under a quarter of TCGplayer's market price is dropped automatically."
         marketplaces="TCGplayer and eBay rows are marketplaces, not stores: we show them separately and never count them as a store. We don't vet the individual sellers there, so check a seller's feedback before you buy."
-        buttonClassName="btn-buy"
+        buttonClassName="btn-primary"
         suggestHref="/stores#suggest"
       />
     </StaticPage>

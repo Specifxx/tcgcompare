@@ -1,4 +1,5 @@
 "use client";
+import { buyButtonClass } from "@/lib/buy-button";
 import { useMemo, useState } from "react";
 import type { DealRow } from "@/lib/tools";
 import { money } from "@/lib/format";
@@ -60,7 +61,7 @@ export function DealFinder({ rows }: { rows: DealRow[] }) {
                 <td className="hidden px-3 py-2 text-right text-muted sm:table-cell">{money(r.market)}</td>
                 <td className="whitespace-nowrap px-2 py-2 text-right font-semibold sm:px-3">{money(r.cents, r.currency)}{r.currency !== "USD" && <span className="block text-xs font-normal text-muted">≈ {money(r.usd)}</span>}<span className="block text-xs font-normal text-muted sm:hidden">−{r.saving}% · mkt {money(r.market)}</span></td>
                 <td className="hidden px-3 py-2 text-right sm:table-cell">−{r.saving}%</td>
-                <td className="py-2 pl-1 pr-3 text-right sm:px-3"><a className={isPaidRow({ source: r.source, url: r.url }) ? "btn-soft" : "btn-buy"} rel="sponsored nofollow noopener" target="_blank" href={goHref({ url: r.url, source: r.source, market: r.offerMarket }, r.id, "deal-finder")}>Buy</a></td>
+                <td className="py-2 pl-1 pr-3 text-right sm:px-3"><a className={buyButtonClass(r.source)} rel="sponsored nofollow noopener" target="_blank" href={goHref({ url: r.url, source: r.source, market: r.offerMarket }, r.id, "deal-finder")}>Buy</a></td>
               </tr>
             ))}
           </tbody>
