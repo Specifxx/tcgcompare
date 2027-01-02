@@ -8,6 +8,7 @@ import { pickStory, storyLine, storyRows, tryWords, type Story, type StoryOffer 
 import { isPreorder } from "@/lib/preorders";
 import { CURRENCY, MARKET_LABEL, MARKETS, type Market, type Product } from "@/lib/site-types";
 import { SITE } from "@/site.config";
+import { MovingTiles, type TilePic } from "./MovingTiles";
 import { PriceStory } from "./PriceStory";
 
 /** Products read in a market before the scene settles for one whose price line never moved. */
@@ -59,6 +60,19 @@ function storyOf(p: Product, m: Market): Story | null {
   };
 }
 
+/** The products that drift past in the tiles: the most wanted of each kind in turn, so a case, a box, a pack and a deck are all there. */
+function tilePics(ranked: Product[]): TilePic[] {
+  const kinds = new Map<string, Product[]>();
+  for (const p of ranked) kinds.set(p.sealedType ?? "", [...(kinds.get(p.sealedType ?? "") ?? []), p]);
+  const lists = [...kinds.values()];
+  return Array.from({ length: 18 }, (_, i) => lists.map((l) => l[i]))
+    .flat()
+    .filter((p): p is Product => !!p)
+    .slice(0, 18)
+    .map((p) => ({ name: shortName(p.name), img: imageAt(p.image, "200w") }))
+    .filter((p): p is TilePic => !!p.img);
+}
+
 /** The scroll story under the ads (owner, 2026-12-29): what the site does, on one real product a market. */
 export function HomeStory({ className }: { className?: string }) {
   const ranked = wanted();
@@ -77,6 +91,14 @@ export function HomeStory({ className }: { className?: string }) {
   return (
     <div className={className}>
       <PriceStory stories={stories} first={first} site={SITE.name} hint="Type a set, a box, a pack or a case. Matches show before you press Enter." />
+      <MovingTiles
+        stories={stories}
+        first={first}
+        pics={tilePics(ranked)}
+        browse={{ href: "/sealed", label: "Browse everything" }}
+        collection={{ href: "/collection", label: "Start a collection" }}
+        scan={{ href: "/singles/scan", label: "Open the scanner", img: "https://tcgplayer-cdn.tcgplayer.com/product/22800_200w.jpg", name: "Dark Magician", note: "Point your phone at a Yu-Gi-Oh! or One Piece card, in the browser, and see what it has been selling for." }}
+      />
     </div>
   );
 }

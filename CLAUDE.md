@@ -274,6 +274,11 @@ view opens with those three rows, always. A price: "View deal". None: a tagged s
 green, every other store's is grey. With no eBay listing stored, the eBay block shows tagged search tiles (never an API call, never a price). Amazon only ever shows its API's price.
 Replaces every older line on button words and colours, "an empty block is not drawn" for eBay, and "no Amazon" in price rows. `tests/three-rows.test.ts`.
 
+## The home page's moving tiles (owner, 2027-01-02)
+
+`components/home/MovingTiles.tsx` (the same file on all eleven card sites: change every one) sits under the price story, never above an ad or a product row. Real products
+and today's prices only; motion follows the scroll and no words are hidden. `tests/moving-tiles.test.ts`.
+
 ## Checks
 
 ```
