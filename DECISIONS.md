@@ -5324,3 +5324,16 @@ PRICE JUST MAKE THE BUTTON SAY "CHECK ON XXX""; "WE SHOULD STILL HAVE SOME EBAY 
 - **A TCGplayer row with only its last known price** is the first row too, still marked with its date, and its button says "Check on TCGplayer".
 - **The eBay block is never empty:** with no listing of ours it shows this product and others of its set as tagged searches, with no price and no eBay call.
 - **Singapore has no Amazon row:** we have no Amazon programme there. `tests/three-rows.test.ts`.
+
+## 2027-01-02: My collection works like RiftCompare's, and is one tap away (owner)
+
+"WE NEED TO IMPROVE THE COLLECTION TO BE SIMILAR TO HOW RIFTCOMPARE DOES IT ... WE NEED TO BE ABLE TO QUICKLY NAVIGATE TO IT AS WELL".
+
+- The page: value today with this week's change, "Since you bought" (an item's paid price can be typed in), "What moved this week", a search that
+  adds without leaving the page, then a picture of everything owned, dearest first.
+- The way in: a Collection link in the header (icon from 768px, the word from 1440px, where the row has room), the phone's bottom bar, the menu.
+- `w` in `/collection-prices.json` is the price a week ago on the SAME basis as today's, or absent. A price with no such record (often
+  TCGplayer's own low) says nothing rather than comparing two different kinds of price; a change over 3x is a wrong listing and is left out. The
+  week's total is said only when the items it covers are at least half of the value.
+- `lib/vault-board.ts`, `components/vault/VaultBoard.tsx`, `board.css` and `CollectionHeaderLink.tsx` are the same files on nine card sites
+  (Dex, MTG, TCG Prices, Gundam, Lorcana, YGO, Cyberpunk, Fab, SWU): change all nine. `tests/vault-board.test.ts`.
