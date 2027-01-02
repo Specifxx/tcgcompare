@@ -34,7 +34,7 @@ export interface VaultItem {
   addedAt: string;
 }
 
-export type PriceFile = { currency?: Record<string, string>; products?: { id: string; prices?: Record<string, { cents: number; url?: string }> }[] };
+export type PriceFile = { currency?: Record<string, string>; products?: { id: string; /** its page, after the market: what the search finds it by */ u?: string; prices?: Record<string, { cents: number; url?: string; /** the price a week ago, on the same basis */ w?: number }> }[] };
 
 export interface ValuedItem extends VaultItem {
   /** today's price per unit in its market, or null when no store has it in stock */

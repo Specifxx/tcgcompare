@@ -4,7 +4,7 @@
 // TCG Singles DB's open card API: one CDN-cached request per set the cards come from, kept for the visit in sessionStorage so
 // moving between pages doesn't ask again.
 import { useEffect, useState } from "react";
-import { cardPriceMap, isCardId, setsToFetch, SINGLES_API, type OpenSetFile } from "@/lib/card-collection";
+import { cardPriceMap, historyEligible, isCardId, parseCardId, setsToFetch, SINGLES_API, type OpenSetFile } from "@/lib/card-collection";
 
 const memo = new Map<string, Promise<OpenSetFile | null>>();
 const SESSION = "ce_card_sets_v1";
@@ -72,4 +72,39 @@ export function useCardPrices(ids: readonly string[]): { prices: Record<string, 
   }, [key]);
   const failed = ready && !!key && Object.values(sets).every((f) => !f);
   return { prices: cardPriceMap(cardIds, sets), sets, ready, failed };
+}
+
+/**
+ * The cards' prices a week before their last reading, by item id, from the same history the value chart draws (VaultHistory.tsx). That history
+ * is a card's dearest printing's, so only a card held in that printing has one; the rest are left out.
+ */
+export function useCardWeek(ids: readonly string[], sets: Record<string, OpenSetFile | null>): Record<string, number> {
+  const key = [...new Set(ids.filter((id) => isCardId(id) && historyEligible(id, sets)))].sort().join(",");
+  const [week, setWeek] = useState<Record<string, number>>({});
+  useEffect(() => {
+    let live = true;
+    const bySet = new Map<string, string[]>();
+    for (const id of key ? key.split(",") : []) {
+      const r = parseCardId(id)!;
+      bySet.set(`${r.game}/${r.set}`, [...(bySet.get(`${r.game}/${r.set}`) ?? []), id]);
+    }
+    Promise.all(
+      [...bySet].map(([k, list]) =>
+        fetch(`${SINGLES_API}/history/${k}?ids=${[...new Set(list.map((id) => parseCardId(id)!.tcgId))].sort((a, b) => a - b).join(",")}`, { credentials: "omit" })
+          .then((r) => (r.ok ? r.json() : null))
+          .then((j: { history?: Record<string, [number, number][]> } | null) =>
+            list.flatMap((id): [string, number][] => {
+              const pts = j?.history?.[String(parseCardId(id)!.tcgId)] ?? [];
+              const was = pts.filter(([d]) => d <= (pts[pts.length - 1]?.[0] ?? 0) - 7).pop();
+              return was && was[1] > 0 ? [[id, was[1]]] : [];
+            }),
+          )
+          .catch(() => []),
+      ),
+    ).then((rows) => live && setWeek(Object.fromEntries(rows.flat())));
+    return () => {
+      live = false;
+    };
+  }, [key]);
+  return week;
 }

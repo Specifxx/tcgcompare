@@ -22,7 +22,7 @@ export const metadata: Metadata = {
 
 export default function CollectionPage() {
   return (
-    <div className="mx-auto w-full max-w-3xl py-6 sm:py-10">
+    <div className="mx-auto w-full max-w-5xl py-6 sm:py-10">
       <h1 className="page-h1">My collection</h1>
       <p className="mt-2 text-sm opacity-75">Cards and sealed, every game: what it is worth today, and what it has made against what you paid.</p>
       <p className="mt-2">

@@ -10,6 +10,7 @@ import { MobileMenu } from "./MobileMenu";
 import { MarketPicker } from "./ClientPrefs";
 import { HeaderNavItems, type HeaderNavItem } from "./HeaderNav";
 import { SearchBox } from "./SearchBox";
+import { CollectionHeaderLink } from "./vault/CollectionHeaderLink";
 import { CartHeaderLink } from "@/components/cart/CartHeaderLink";
 import { AccountHeaderLink, PremiumHeaderLink } from "@/components/premium/AccountHeaderLink";
 import { PremiumMenu } from "@/components/plans/PremiumMenu";
@@ -74,6 +75,9 @@ export function Header() {
         <div className="hdr-search min-w-0 flex-1 xl:min-w-[12rem]">
           <SearchBox size="sm" />
         </div>
+        {/* My collection, one tap from every page (owner, 2027-01-02: "quickly navigate to it as well like in riftcompare"). Phones have its tab
+            in the bottom bar. */}
+        <CollectionHeaderLink />
         {/* Premium (owner, 2026-12-25: a drop-down with every feature, on every site): the menu from xl, a star to the plans below it.
             On a phone the same list opens inside the menu (MobileMenu.tsx). */}
         <PremiumMenu className="hidden min-[1340px]:block" />

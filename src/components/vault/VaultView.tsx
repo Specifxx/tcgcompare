@@ -4,7 +4,7 @@
 // market (prices are never converted), the change since the items were added, the change since the last look, and a
 // share line with the real totals. Signed in, the list also follows the member's account (lib/vault-sync.ts) and can be
 // valued in a weekly email they switch on here (VaultWeekly).
-import { useEffect, useMemo, useState } from "react";
+import { Fragment, useEffect, useMemo, useState } from "react";
 import {
   collectionCsv,
   formatMoney,
@@ -15,8 +15,6 @@ import {
   readDays,
   readVault,
   recordDay,
-  setItemCost,
-  setItemQty,
   shareText,
   sinceAdded,
   totalsByMarket,
@@ -47,6 +45,9 @@ import { VaultAppPoints } from "./VaultAppPoints";
 import { useCardPrices } from "./useCardPrices";
 import { isCardId, parseCardId, tcgplayerProductUrl, type OpenSetFile } from "@/lib/card-collection";
 import { ebaySearchUrl, goHref } from "@/lib/affiliate";
+import { CollectionGrid, MoversPanel, SinceBoughtPanel } from "./VaultBoard";
+import { useCardWeek } from "./useCardPrices";
+import { weekChange, withWeek } from "@/lib/vault-board";
 import { VaultWeekly } from "./VaultAccount";
 import { startVaultSync } from "@/lib/vault-sync";
 import { usePremium } from "@/components/premium/usePremium";
@@ -139,46 +140,6 @@ function Spark({ days, market }: { days: DayTotal[]; market: string }) {
   );
 }
 
-/** "Paid $12.00": tap to say what you really paid per item (it starts as the price on the day it was added). */
-function CostEdit({ cents, currency, onSave }: { cents: number; currency: string; onSave: (c: number) => void }) {
-  const [open, setOpen] = useState(false);
-  const [v, setV] = useState("");
-  if (!open)
-    return (
-      <button
-        type="button"
-        className="ce-vault-cost"
-        onClick={() => {
-          setV(cents > 0 ? (cents / 100).toFixed(2) : "");
-          setOpen(true);
-        }}
-        aria-label={cents > 0 ? `Paid ${formatMoney(cents, currency)} each. Change` : "Add what you paid"}
-      >
-        {cents > 0 ? `paid ${formatMoney(cents, currency)}` : "add what you paid"}
-      </button>
-    );
-  const save = () => {
-    const n = Number(v.replace(/[^0-9.]/g, ""));
-    onSave(Number.isFinite(n) && n > 0 ? Math.round(n * 100) : 0);
-    setOpen(false);
-  };
-  return (
-    <form
-      className="ce-vault-costform"
-      onSubmit={(e) => {
-        e.preventDefault();
-        save();
-      }}
-    >
-      <label>
-        <span className="sr-only">Paid per item, {currency}</span>
-        <input inputMode="decimal" autoFocus value={v} onChange={(e) => setV(e.target.value)} onBlur={save} placeholder="0.00" aria-label={`Paid per item, ${currency}`} />
-      </label>
-      <span className="ce-vault-muted">{currency} each</span>
-    </form>
-  );
-}
-
 /** Signed out: the list works here at once, kept in this browser; signing in keeps it on every device. A line, never a prompt. */
 function GuestNote() {
   return (
@@ -191,6 +152,12 @@ function GuestNote() {
     </p>
   );
 }
+
+/** A single card's own TCGplayer page, tagged; a sealed product has its page here instead. */
+const buyHref = (i: ValuedItem) => {
+  const card = parseCardId(i.id);
+  return card ? goHref({ url: tcgplayerProductUrl(card.tcgId), source: "tcgplayer", market: "US" }, undefined, "collection") : null;
+};
 
 export function VaultView() {
   const premium = usePremium();
@@ -217,7 +184,8 @@ export function VaultView() {
 
   const cards = useCardPrices((items ?? []).map((i) => i.id));
   const hasCards = (items ?? []).some((i) => isCardId(i.id));
-  const valued = useMemo(() => (items ? valueItems(items, file, cards.prices) : []), [items, file, cards.prices]);
+  const cardWeek = useCardWeek((items ?? []).map((i) => i.id), cards.sets);
+  const valued = useMemo(() => withWeek(items ? valueItems(items, file, cards.prices) : [], file, cardWeek), [items, file, cards.prices, cardWeek]);
   const totals = useMemo(() => totalsByMarket(valued), [valued]);
   const binder = useMemo(() => valued.map((i) => binderItem(i, cards.sets)), [valued, cards.sets]);
   useEffect(() => {
@@ -301,17 +269,16 @@ export function VaultView() {
         totals.map((t, n) => {
           const since = sinceAdded(valued, t.market);
           const prev = lastLook(prevDays, t.market);
-          const mine = valued.filter((i) => i.market === t.market && i.nowCents != null && i.addedCents > 0);
-          const best = mine.sort((a, b) => ((b.nowCents ?? 0) - b.addedCents) * b.qty - ((a.nowCents ?? 0) - a.addedCents) * a.qty)[0];
-          const bestPct = best ? pctChange(best.addedCents, best.nowCents ?? 0) : null;
+          const week = weekChange(valued, t.market);
           return (
-            <section key={t.market} className="ce-vault-total" aria-label={`Collection value in ${t.market}`}>
+            <Fragment key={t.market}>
+            <section className="ce-vault-total" aria-label={`Collection value in ${t.market}`}>
               <div className="ce-vault-label">
                 Worth today · {hasCards && t.market === "US" ? "US$, store prices and TCGplayer market" : `${t.market} stores, ${t.currency}`}
               </div>
               <div className="ce-vault-big tabular">{formatMoney(t.nowCents, t.currency)}</div>
               <div className="ce-vault-moves">
-                {since && <Change from={since.from} to={since.to} currency={t.currency} label="against what you paid" />}
+                {week && <Change from={week.from} to={week.to} currency={t.currency} label="this week" />}
                 {prev && <Change from={prev.c} to={t.nowCents} currency={t.currency} label={`since ${new Date(`${prev.d}T00:00:00Z`).toLocaleDateString(undefined, { day: "numeric", month: "short" })}`} />}
               </div>
               {member ? (
@@ -326,14 +293,6 @@ export function VaultView() {
                   <dt>Items</dt>
                   <dd className="tabular">{t.units}</dd>
                 </div>
-                {best && bestPct != null && bestPct > 0 && !isCardId(best.id) && (
-                  <div>
-                    <dt>Up most</dt>
-                    <dd>
-                      <a href={best.href}>{best.name}</a> <span className="ce-vault-change is-up">+{bestPct}%</span>
-                    </dd>
-                  </div>
-                )}
                 {t.unpriced > 0 && (
                   <div>
                     <dt>Not counted</dt>
@@ -352,57 +311,33 @@ export function VaultView() {
                 )}
               </div>
             </section>
+            <div className="ce-board-pair">
+              <SinceBoughtPanel items={valued} market={t.market} currency={t.currency} />
+              <MoversPanel items={valued} market={t.market} href={(i) => buyHref(i) ?? i.href} />
+            </div>
+            </Fragment>
           );
         })}
-      <VaultWeekly />
-      {file && cards.ready && <VaultHistory items={valued} cardSets={cards.sets} />}
       <VaultCards />
       <VaultSearch file={file} />
+      <CollectionGrid
+        items={valued}
+        ready={!!file && cards.ready}
+        link={(i) => (isCardId(i.id) ? { href: buyHref(i)!, paid: true } : { href: i.href })}
+        title={(i) => (isCardId(i.id) ? i.name.split(" · ")[0] : i.name)}
+        sub={(i) => (isCardId(i.id) ? i.name.split(" · ").slice(1).join(" · ") || "Card" : `${i.market} stores`)}
+        none={(i) => (isCardId(i.id) ? "No price yet" : "Not in stock")}
+        extra={(i) =>
+          isCardId(i.id) ? (
+            <a href={goHref({ url: ebaySearchUrl(i.name.split(" · ").slice(0, 2).join(" ")), source: "ebay", market: "US" }, undefined, "collection")} rel="sponsored noopener" target="_blank">
+              eBay
+            </a>
+          ) : null
+        }
+      />
       <VaultImport />
-      <ul className="ce-vault-list" aria-label="What you own">
-        {valued.map((i) => {
-          const key = itemKey(i);
-          const card = parseCardId(i.id);
-          const href = card ? goHref({ url: tcgplayerProductUrl(card.tcgId), source: "tcgplayer", market: "US" }, undefined, "collection") : i.href;
-          return (
-            <li key={key} className="ce-vault-row">
-              {i.image ? <img src={i.image} alt={i.name} width={56} height={56} loading="lazy" decoding="async" /> : <span className="ce-vault-ph" aria-hidden="true" />}
-              <div className="ce-vault-name">
-                <a href={href} {...(card ? { rel: "sponsored noopener", target: "_blank" } : {})}>
-                  {card ? i.name.split(" · ")[0] : i.name}
-                </a>
-                <div className="ce-vault-muted">
-                  {card ? i.name.split(" · ").slice(1).join(" · ") || "Card" : i.market}
-                  {i.nowCents != null && i.qty > 1 ? ` · ${formatMoney(i.nowCents, i.currency)} each` : ""}
-                  {" · "}
-                  <CostEdit cents={i.addedCents} currency={i.currency} onSave={(c) => writeVault(setItemCost(readVault(), key, c))} />
-                  {card && (
-                    <>
-                      {" · "}
-                      <a href={goHref({ url: ebaySearchUrl(i.name.split(" · ").slice(0, 2).join(" ")), source: "ebay", market: "US" }, undefined, "collection")} rel="sponsored noopener" target="_blank">
-                        eBay
-                      </a>
-                    </>
-                  )}
-                </div>
-              </div>
-              <div className="ce-vault-price tabular">
-                {i.nowCents != null ? formatMoney(i.nowCents * i.qty, i.currency) : <span className="ce-vault-muted">{!file || (card && !cards.ready) ? "…" : card ? "No price yet" : "Not in stock"}</span>}
-                {i.nowCents != null && i.addedCents > 0 && <Change from={i.addedCents * i.qty} to={i.nowCents * i.qty} currency={i.currency} label="" />}
-              </div>
-              <span className="ce-vault-qty" aria-label={`How many ${i.name} you own`}>
-                <button type="button" onClick={() => writeVault(setItemQty(readVault(), key, i.qty - 1))} aria-label={i.qty === 1 ? `Remove ${i.name}` : "One fewer"}>
-                  −
-                </button>
-                <span className="tabular">{i.qty}</span>
-                <button type="button" onClick={() => writeVault(setItemQty(readVault(), key, i.qty + 1))} aria-label="One more">
-                  +
-                </button>
-              </span>
-            </li>
-          );
-        })}
-      </ul>
+      {file && cards.ready && <VaultHistory items={valued} cardSets={cards.sets} />}
+      <VaultWeekly />
       <p className="ce-vault-muted">
         Sealed products are valued at the cheapest in-stock store price in their region today, the price you would pay to buy one again; single
         cards at TCGplayer&apos;s market price (recent sales) in US$. Neither is what a buyer would pay you. Prices are never converted between
