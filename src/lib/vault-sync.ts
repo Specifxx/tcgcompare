@@ -73,7 +73,7 @@ export function mergeThreeWay(base: VaultItem[], local: VaultItem[], remote: Vau
         ...l,
         qty,
         // "What I paid" (setItemCost) edited on one side only takes that side, like a quantity.
-        addedCents: b && l.addedCents === b.addedCents && r.addedCents ? r.addedCents : l.addedCents || r.addedCents,
+        addedCents: b ? (l.addedCents === b.addedCents ? r.addedCents : l.addedCents) : l.addedCents || r.addedCents,
         addedAt: l.addedAt < r.addedAt ? l.addedAt : r.addedAt,
         image: l.image ?? r.image ?? null,
       };
@@ -100,11 +100,12 @@ export function mergeThreeWay(base: VaultItem[], local: VaultItem[], remote: Vau
   return out.slice(0, VAULT_MAX_ITEMS);
 }
 
-/** Same items, same quantities (order and display fields aside): nothing to write. */
+/** Same items, same quantities, same price paid (order and display fields aside): nothing to write. */
 export function sameList(a: VaultItem[], b: VaultItem[]): boolean {
   if (a.length !== b.length) return false;
-  const m = new Map(a.map((i) => [itemKey(i), i.qty]));
-  return b.every((i) => m.get(itemKey(i)) === i.qty);
+  // The price paid counts too: a member can change it (VaultBoard.tsx), and it must reach their other devices.
+  const m = new Map(a.map((i) => [itemKey(i), `${i.qty}:${i.addedCents}`]));
+  return b.every((i) => m.get(itemKey(i)) === `${i.qty}:${i.addedCents}`);
 }
 
 export interface SyncState {

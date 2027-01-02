@@ -7,7 +7,8 @@
 // our product pages show: /collection-prices.json.
 import { SITE } from "@/site.config";
 import { buildAlertFeed, lowestByMarket, type AlertFeed } from "./alert-feed";
-import { priceOf, products } from "./data";
+import { historyThrough, priceOf, products, storeLowsOf } from "./data";
+import { weekAgo } from "./week-ago";
 import { SITE_URL } from "./site";
 import { CURRENCY, MARKETS, type Offer } from "./site-types";
 
@@ -71,11 +72,22 @@ export function buildPriceApi(now = new Date()): PriceApi {
  * What /collection and the profile value a member's items by: the price our own product pages show, TCGplayer's included.
  * For our pages only: not offered for reuse, not open to other origins, and no document points to it.
  */
-export function buildCollectionPrices(now = new Date()): { products: { id: string; prices: Record<string, { cents: number }> }[] } {
+export function buildCollectionPrices(now = new Date()): { products: { id: string; u: string; prices: Record<string, { cents: number; w?: number }> }[] } {
+  const lows = new Map(products().map((p) => [String(p.id), () => storeLowsOf(p)]));
+  const through = historyThrough();
   return {
-    products: Object.entries(buildAlertFeed(now).items).map(([id, it]) => ({
-      id,
-      prices: Object.fromEntries(Object.entries(it.p).map(([m, cents]) => [m, { cents: cents as number }])),
-    })),
+    products: Object.entries(buildAlertFeed(now).items).map(([id, it]) => {
+      const was = lows.get(id)?.() ?? {};
+      return {
+        id,
+        u: it.u,
+        prices: Object.fromEntries(
+          Object.entries(it.p).map(([m, cents]) => {
+            const w = weekAgo(was[m], cents as number, through);
+            return [m, w ? { cents: cents as number, w } : { cents: cents as number }];
+          }),
+        ),
+      };
+    }),
   };
 }

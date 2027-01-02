@@ -14,6 +14,7 @@ import "@/components/plans/member.css";
 import "@/components/cart/cart.css";
 import "@/components/cart/cart-drawer.css";
 import "@/components/vault/vault.css";
+import "@/components/vault/board.css";
 import "@/components/site-reviews/site-reviews.css";
 // The site's own look on top of the shared one (src/content/site.css; empty on a site that needs none).
 import "@/content/site.css";
